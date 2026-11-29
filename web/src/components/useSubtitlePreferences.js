@@ -6,8 +6,6 @@ import {
   OPACIDADE_MIN,
   OPACIDADE_MAX,
   OPACIDADE_DEF,
-  DELAY_MIN,
-  DELAY_MAX,
   limitar,
 } from "./legendas.js";
 
@@ -16,8 +14,11 @@ import {
 // Responsabilidade unica: ler/escrever tamanho, opacidade do FUNDO, fonte,
 // contorno, cores e atraso via `useSettings`, com validacao de intervalos.
 //
+// O ATRASO nao esta aqui de proposito: e' por (fonte, titulo) e vive em
+// `useAtrasoLegenda` + `storage/atrasosLegenda.js`.
+//
 // Devolve: { subTamanho, subOpacidade, subFonte, subContorno, subCorTexto,
-//           subCorFundo, subDelay, updateSubtitles }
+//           subCorFundo, updateSubtitles }
 export function useSubtitlePreferences() {
   const { settings, update } = useSettings();
 
@@ -33,12 +34,6 @@ export function useSubtitlePreferences() {
     settings.subContorno === undefined ? "sombra" : String(settings.subContorno);
   const subCorTexto = settings.subCorTexto || "branco";
   const subCorFundo = settings.subCorFundo || "preto";
-  const subDelay = limitar(
-    Number(settings.subDelay || 0),
-    DELAY_MIN,
-    DELAY_MAX,
-    0
-  );
 
   const updateSubtitles = useCallback(
     (campo, valor) => {
@@ -54,14 +49,11 @@ export function useSubtitlePreferences() {
     subContorno,
     subCorTexto,
     subCorFundo,
-    subDelay,
     updateSubtitles,
     TAMANHOS,
     FONTES,
     OPACIDADE_MIN,
     OPACIDADE_MAX,
     OPACIDADE_DEF,
-    DELAY_MIN,
-    DELAY_MAX,
   };
 }

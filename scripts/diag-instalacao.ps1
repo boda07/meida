@@ -123,7 +123,19 @@ try {
 }
 
 Secao "4. CACHE DO AUTO-UPDATE (ficou um instalador a meio?)"
-$updir = "$env:LOCALAPPDATA\meida-updater"
+# O nome da pasta vem do `updaterCacheDirName` que o electron-builder escreve em
+# resources/app-update.yml (hoje "streamapp-updater"). Estava fixo em
+# "meida-updater" e por isso o diagnostico dizia "sem cache" com o instalador
+# la' dentro - exactamente o caso em que se precisa dele.
+$updir = $null
+foreach ($c in $instaladas) {
+  $cfg = Join-Path $c "resources\app-update.yml"
+  if (-not (Test-Path $cfg)) { continue }
+  $linha = Get-Content $cfg | Where-Object { $_ -match "^updaterCacheDirName:" } | Select-Object -First 1
+  if ($linha) { $updir = Join-Path $env:LOCALAPPDATA $linha.Split(":")[1].Trim() }
+}
+if (-not $updir) { $updir = "$env:LOCALAPPDATA\streamapp-updater" }
+if (-not (Test-Path $updir)) { $updir = "$env:LOCALAPPDATA\meida-updater" }
 if (Test-Path $updir) {
   Get-ChildItem $updir -Recurse -File -ErrorAction SilentlyContinue |
     Select-Object -First 20 |

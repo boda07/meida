@@ -1,0 +1,59 @@
+name: Testes
+
+# Corre a suite (`npm test`) no GitHub, em Windows.
+#
+# PORQUE SO' AGORA: a suite so' corria na maquina de quem escrevia o codigo, e
+# uma regressao que ela apanhava (a perda do `salta()` do player) passou porque
+# nada a corria num PR. O `pages.yml` publica o site; este so' testa.
+#
+# `windows-latest` e' o alvo real: a app e' Electron/Windows x64 e a suite tem
+# caminhos, processos (servidores que arrancam e morrem) e binarios desse
+# sistema. Quando os testes deixarem de depender do Windows, muda-se para
+# `ubuntu-latest` — nao antes, senao a CI falha por portabilidade e nao por bug.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Um push novo no mesmo ramo cancela a run anterior: a suite arranca servidores
+# e nao vale a pena ter duas a competir por portas.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    # A suite demora ~4 min e as dependencias outros tantos. 30 min da' folga
+    # para uma run lenta sem ficar pendurada a gastar minutos.
+    timeout-minutes: 30
+    env:
+      # Testes que batem no TMDB a serio (onboarding). Sem estes secrets os
+      # casos ficam SALTADOS e o resumo diz quantos — nao falham em silencio.
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+    steps:
+      # `v7`: e' a versao que corre em Node 24 (as antigas avisavam da
+      # depreciacao do Node 20 em cada run).
+      - uses: actions/checkout@v7
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            server/package-lock.json
+      # So' o `server` e o `web`: a suite importa as dependencias deles (react,
+      # webtorrent, subtitle) e nao usa o electron nem o eslint da raiz. O
+      # `npm ci` da raiz descarregava o Electron (~100 MB) para nada.
+      - name: Dependencias
+        run: |
+          npm ci --prefix server
+          npm ci --prefix web
+      - name: npm test
+        run: npm test

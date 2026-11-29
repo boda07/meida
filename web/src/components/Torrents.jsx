@@ -64,6 +64,9 @@ export default function Torrents({ type, imdb, title, season, episode, anime, de
               src={videoSrc}
               infoHash={selected.infoHash}
               subtitles={subs}
+              fonte="torrents"
+              tipo={type}
+              id={imdb}
               startAt={startAt}
               onProgress={onProgress}
               onRemoved={() => {

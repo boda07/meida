@@ -1,7 +1,7 @@
 // Feed de atividade: "X viu o episodio 3 da temporada 2 de Y".
 //
 // Duas leituras, a mesma fonte (`activity`, migracao 10):
-//   * `/feed` — quem o utilizador segue + ele proprio (precisa de sessao);
+//   * `/feed` — so' quem o utilizador segue (precisa de sessao);
 //   * `/users/:username/activity` — o historico de um perfil (publico ou dono).
 //
 // A privacidade e' a mesma da biblioteca: perfil publico -> todos veem; privado

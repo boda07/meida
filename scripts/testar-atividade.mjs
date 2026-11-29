@@ -16,9 +16,11 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
 import { linkDaAtividade } from "../web/src/lib/atividade.js";
+import { cortarParaHome, LIMITE_HOME } from "../web/src/activity/limiteHome.js";
 import { juntarPagina } from "../web/src/activity/itensAtividade.js";
 import { traduzir } from "../web/src/i18n/traduzir.js";
 import { DICIONARIO } from "../web/src/i18n/traducoes.js";
+import { DEFAULT_SETTINGS } from "../web/src/storage/settings.js";
 
 const RAIZ = resolve(process.argv[2] || ".");
 
@@ -32,6 +34,20 @@ function ok(rotulo, cond, extra = "") {
     mau++;
     console.log("  FALHA " + rotulo + (extra ? "  ->  " + extra : ""));
   }
+}
+
+console.log("");
+console.log("  0) a Home mostra um feed curto (o perfil mostra tudo)");
+{
+  // A Home abria com a lista inteira (ate' 20) e empurrava o catalogo para
+  // fora do ecra; a regra vive numa funcao pura para nao depender do React.
+  const seis = [1, 2, 3, 4, 5, 6].map((id) => ({ id }));
+  ok("a Home corta em " + LIMITE_HOME + " entradas", cortarParaHome(seis, true).length === LIMITE_HOME, String(cortarParaHome(seis, true).length));
+  ok("o perfil nao corta nada", cortarParaHome(seis, false).length === 6, String(cortarParaHome(seis, false).length));
+  ok("com menos entradas mostra as que ha", cortarParaHome(seis.slice(0, 2), true).length === 2);
+  ok("sem lista nao rebenta", cortarParaHome(null, true).length === 0 && cortarParaHome(undefined, false).length === 0);
+  // A seccao tambem se pode esconder nas Definicoes (quem quer so' o catalogo).
+  ok("o feed vem ligado por omissao", DEFAULT_SETTINGS.mostrarFeedHome === true, String(DEFAULT_SETTINGS.mostrarFeedHome));
 }
 
 console.log("");
@@ -84,7 +100,7 @@ console.log("  2) as frases existem nos dois idiomas, com os mesmos marcadores")
     "Ainda não há atividade.",
     "Ainda não há atividade. Marca um episódio ou um filme como visto e aparece aqui.",
     "Ainda não há atividade por aqui.",
-    "Segue pessoas para veres o que andam a ver — ou marca um episódio como visto.",
+    "Segue pessoas para veres o que andam a ver.",
     "Carregar mais",
     "A carregar...",
   ];

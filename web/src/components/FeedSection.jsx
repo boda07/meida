@@ -9,13 +9,23 @@
 import { Link } from "react-router-dom";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useAtividade } from "../activity/useAtividade.js";
+import { cortarParaHome } from "../activity/limiteHome.js";
 import ActivityList from "./ActivityList.jsx";
 
-export default function FeedSection({ username = null, showHeader = false }) {
+/**
+ * @param {object} p
+ * @param {string|null} [p.username]  perfil a mostrar (null = feed da Home)
+ * @param {boolean} [p.showHeader]  cabecalho grande + lista curta (Home)
+ * @param {string} [p.perfil]  username de quem esta' a ver, para o "Ver toda a
+ *   atividade" levar ao proprio perfil
+ */
+export default function FeedSection({ username = null, showHeader = false, perfil = "" }) {
   const t = useT();
   const { items, loading, loadingMore, error, hasMore, carregarMais } = useAtividade({
     username,
   });
+  const visiveis = cortarParaHome(items, showHeader);
+  const haMais = (items || []).length > visiveis.length || hasMore;
 
   const empty = username ? (
     <p className="muted">
@@ -25,7 +35,7 @@ export default function FeedSection({ username = null, showHeader = false }) {
     <div className="feed-empty">
       <p>{t("Ainda não há atividade por aqui.")}</p>
       <p className="muted">
-        {t("Segue pessoas para veres o que andam a ver — ou marca um episódio como visto.")}
+        {t("Segue pessoas para veres o que andam a ver.")}
       </p>
       <Link className="modal-btn" to="/users">
         {t("Descobrir pessoas")}
@@ -49,13 +59,24 @@ export default function FeedSection({ username = null, showHeader = false }) {
       )}
 
       <ActivityList
-        items={items}
+        items={visiveis}
         loading={loading}
         error={error}
         empty={empty}
+        tamanhoAvatar={showHeader ? 32 : 40}
       />
 
-      {hasMore && !loading && !error && (
+      {/* Na Home a lista e' curta (4): quem quer o historico vai ao perfil, que
+          tem a lista toda e o "Carregar mais". */}
+      {showHeader && haMais && perfil ? (
+        <div className="feed-more">
+          <Link className="feed-ver-tudo" to={`/u/${encodeURIComponent(perfil)}`}>
+            {t("Ver toda a atividade")}
+          </Link>
+        </div>
+      ) : null}
+
+      {!showHeader && hasMore && !loading && !error && (
         <div className="feed-more">
           <button
             className="lib-pager-btn"

@@ -114,27 +114,27 @@ export function recordActivity(e) {
   );
 }
 
-// Feed de quem o utilizador segue + ele proprio.
+// Feed de quem o utilizador segue.
+//
+// A PROPRIA atividade NAO entra: o perfil e' o sitio dela, e a Home nao deve
+// repetir o que a pessoa acabou de ver. (Antes vinha "o que segues + tu", e na
+// Home a primeira coisa que se via era a nossa lista.)
 //
 // Privacidade: so entram perfis publicos. Seguir um perfil privado NAO da'
 // acesso ao diario — a regra e' a mesma de `canViewProfile`: publico -> todos,
-// privado -> so o dono. O proprio utilizador entra sempre, mesmo que tenha o
-// perfil privado.
+// privado -> so o dono.
 export function listFeedActivity(viewerId, { limit = 20, offset = 0 } = {}) {
   const rows = db
     .prepare(
       `SELECT a.*, u.username, u.avatar
        FROM activity a
        JOIN users u ON u.id = a.user_id
-       WHERE a.user_id = ?
-          OR (
-            u.is_public = 1
-            AND a.user_id IN (SELECT followee_id FROM follows WHERE follower_id = ?)
-          )
+       WHERE u.is_public = 1
+         AND a.user_id IN (SELECT followee_id FROM follows WHERE follower_id = ?)
        ORDER BY a.watched_at DESC, a.id DESC
        LIMIT ? OFFSET ?`
     )
-    .all(viewerId, viewerId, limit + 1, offset);
+    .all(viewerId, limit + 1, offset);
   return {
     items: rows.slice(0, limit).map(toApiActivity),
     hasMore: rows.length > limit,

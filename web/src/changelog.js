@@ -6,6 +6,25 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.1",
+      items: [
+        "Melhoria: a Home ficou muito mais curta. A secção da atividade mostra só 4 entradas e um link «Ver toda a atividade», que abre o teu perfil com a lista completa — o catálogo volta a aparecer no primeiro ecrã.",
+        "Correção: o feed da Home já não mostra a tua própria atividade, só a de quem segues. A tua lista continua no teu perfil, como sempre.",
+        "Novidade: podes tirar a secção da atividade da Home. Definições → Conteúdo → Atividade na Home → Esconder, e voltas a mostrar quando quiseres.",
+        "Novidade: o atraso das legendas passou a ser ajustável no leitor — o menu das legendas ganhou um controlo para adiantar ou atrasar, com prévia ao vivo enquanto arrastas, e as setas do teclado andam 0,5 s. O 0 repõe o valor.",
+        "Correção: o atraso fica guardado por fonte e por título. Antes, acertar a legenda num episódio estragava os outros; agora cada título lembra o seu ajuste (os 24 mais recentes) e o resto segue o valor geral.",
+        "Correção: no leitor, o aviso de que a legenda das fontes em iframe é a da página externa aparece agora na ficha do título, e o menu das legendas devolve o foco ao botão quando o fechas com Esc.",
+      ],
+      items_en: [
+        "Improvement: Home is much shorter now. The activity section shows just 4 entries and a «See all activity» link that opens your profile with the full list — the catalog is back on the first screen.",
+        "Fix: the Home feed no longer shows your own activity, only what the people you follow are watching. Your list is still on your profile, as always.",
+        "New: you can remove the activity section from Home. Settings → Content → Activity on Home → Hide, and bring it back whenever you want.",
+        "New: subtitle delay can now be adjusted in the player — the subtitle menu has a control to move it earlier or later, with a live preview while you drag, and the arrow keys step 0.5 s. 0 resets it.",
+        "Fix: the delay is now stored per source and title. Before, fixing the subtitles on one episode broke every other; each title now remembers its own value (the 24 most recent) and the rest follows the general setting.",
+        "Fix: in the player, the note that iframe sources use the external page's subtitles now shows on the title page, and the subtitle menu returns focus to the button when you close it with Esc.",
+      ],
+    },
+  {
       version: "1.8.0",
       items: [
         "Novidade: o menu das legendas ganhou as opções que faltavam — contorno do texto (nenhum, sombra, contorno, realçado), cor do texto e cor do fundo, além do tamanho e da fonte.",

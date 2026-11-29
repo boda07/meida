@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SubtitleTracks, SubtitleMenu } from "./subtitles.jsx";
+import { SubtitleTracks, SubtitleMenu, AtrasoLegendaAviso } from "./subtitles.jsx";
 import PlayerControls from "./PlayerControls.jsx";
 import QualityMenu from "./QualityMenu.jsx";
 import { usePlayerShortcuts } from "./usePlayerShortcuts.js";
@@ -9,6 +9,10 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { pularVisivel, autoskipDestino, formatarTempo } from "./pularIntro.js";
 import { useHlsEngine } from "./useHlsEngine.js";
 import { useVideoProgress } from "./useVideoProgress.js";
+import { useAtrasoLegenda } from "./useAtrasoLegenda.js";
+import { useValorAdiado } from "./useValorAdiado.js";
+import { useSubtitleSelection } from "./useSubtitleSelection.js";
+import { useAvisoRapido } from "./useAvisoRapido.js";
 
 // Player HLS próprio (sem anúncios) com legendas.
 //
@@ -25,16 +29,35 @@ export default function HlsPlayer({
   onErro, // falha fatal irrecuperavel: o Player passa para a fonte seguinte
   intro = null,
   outro = null,
+  fonte = "", // quem serve este video (o atraso das legendas e' por fonte)
+  tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
+  id = "",
 }) {
   const t = useT();
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const { settings } = useSettings();
+  // A resolucao do atraso vive aqui e nao no menu porque as <track> tambem
+  // precisam dele (e' o URL delas que leva o `atraso`).
+  const { atraso, definir: definirAtraso, ajustar } = useAtrasoLegenda({ fonte, tipo, id });
+  // As <track> levam o atraso no URL: sem este adiamento, cada passo do teclado
+  // (ou do slider) recarregava o .vtt. O menu e o aviso mostram `atraso` (o
+  // imediato); so' o URL espera pelo fim do gesto.
+  const atrasoAplicado = useValorAdiado(atraso, 250);
+  const { selecionada, selecionar } = useSubtitleSelection({
+    videoRef,
+    subtitles,
+    delay: atrasoAplicado,
+  });
+  const [avisoAtraso, mostrarAvisoAtraso] = useAvisoRapido();
   const src = sources[0]?.url;
   // `src` e' string: o `isM3U8` tem de ir a parte, senao o hook nunca o ve'.
   const isM3U8 = sources[0]?.isM3U8;
   useVideoSync(videoRef); // Watch Party: sincroniza play/pause/seek
-  usePlayerShortcuts(videoRef, containerRef); // Atalhos de teclado
+  usePlayerShortcuts(videoRef, containerRef, {
+    // `[` / `]` / `\`: atraso das legendas, com o valor no ecra.
+    onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),
+  });
 
   // ── Engine hls.js (qualidade + recuperacao de erros) ──
   const { niveis, nivelAuto, ativo, mudarQualidade } = useHlsEngine({
@@ -150,7 +173,7 @@ export default function HlsPlayer({
       >
         {/* SEM `controls`: a barra e' nossa (ver `PlayerControls.jsx`). */}
         <video ref={videoRef} autoPlay={settings.autoplay} crossOrigin="anonymous" playsInline>
-          <SubtitleTracks subtitles={subtitles} delay={settings.subDelay || 0} />
+          <SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} />
         </video>
         {pulando && (
           <button
@@ -164,6 +187,7 @@ export default function HlsPlayer({
             <span className="skip-btn-sub">{t("Ir para {t}", { t: formatarTempo(pulando.destino) })}</span>
           </button>
         )}
+        {avisoAtraso !== null && <AtrasoLegendaAviso segundos={avisoAtraso} />}
         <PlayerControls videoRef={videoRef}>
           <QualityMenu
             niveis={niveis}
@@ -171,7 +195,14 @@ export default function HlsPlayer({
             ativo={ativo}
             onMudar={mudarQualidade}
           />
-          <SubtitleMenu videoRef={videoRef} subtitles={subtitles} />
+          <SubtitleMenu
+            videoRef={videoRef}
+            subtitles={subtitles}
+            delay={atraso}
+            onDelay={definirAtraso}
+            selecionada={selecionada}
+            onSelecionar={selecionar}
+          />
         </PlayerControls>
       </div>
     </div>

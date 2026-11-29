@@ -1,4 +1,5 @@
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useSettings } from "../settings/SettingsContext.jsx";
 import ContinueWatching from "../components/ContinueWatching.jsx";
 import FeedSection from "../components/FeedSection.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
@@ -21,17 +22,21 @@ import { useCatalogo } from "../home/useCatalogo.js";
 export default function Home({ generos = "" }) {
   const t = useT();
   const { user } = useAuth();
+  const { settings } = useSettings();
   const { rows, porGenero, error, loading } = useCatalogo(generos);
 
   return (
     <div className="catalog-page home home-feed-page">
-      {/* O feed aparece sempre, mesmo que o catalogo ainda esteja a carregar (ou
-          tenha falhado). Antes, um erro do TMDB escondia a pagina inteira — e o
-          feed nao depende do TMDB para nada.
+      {/* O feed aparece mesmo que o catalogo ainda esteja a carregar (ou tenha
+          falhado). Antes, um erro do TMDB escondia a pagina inteira — e o feed
+          nao depende do TMDB para nada.
           Sem sessao nao ha feed: `/api/feed` exige autenticacao e um 401 no
           primeiro bloco da Home parecia a app partida a quem so' quer espreitar
-          o catalogo. Quem nao tem conta ve o catalogo de sempre. */}
-      {user ? <FeedSection showHeader /> : null}
+          o catalogo. Quem nao tem conta ve o catalogo de sempre.
+          Desligado nas Definicoes (`mostrarFeedHome`), a Home e' so' catalogo. */}
+      {user && settings.mostrarFeedHome !== false ? (
+        <FeedSection showHeader perfil={user.username} />
+      ) : null}
 
       <div className="rows">
         <ContinueWatching />

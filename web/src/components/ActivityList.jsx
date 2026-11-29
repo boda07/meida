@@ -12,7 +12,7 @@ import { fraseDaAtividade } from "../activity/fraseAtividade.jsx";
 import Avatar from "./Avatar.jsx";
 import LoadingStatus from "./LoadingStatus.jsx";
 
-export default function ActivityList({ items, loading, error, empty }) {
+export default function ActivityList({ items, loading, error, empty, tamanhoAvatar = 40 }) {
   const t = useT();
 
   if (loading) return <LoadingStatus>{t("A carregar a atividade")}</LoadingStatus>;
@@ -43,7 +43,7 @@ export default function ActivityList({ items, loading, error, empty }) {
               <Avatar
                 avatar={it.user?.avatar}
                 name={it.user?.username || "?"}
-                size={40}
+                size={tamanhoAvatar}
                 userId={it.user?.id}
               />
             </Link>

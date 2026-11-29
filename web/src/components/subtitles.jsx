@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
 import {
   cssLegendas,
+  formatarAtraso,
   urlComAtraso,
   ROTULO_TAMANHO,
   ROTULO_FONTE,
@@ -20,8 +21,8 @@ import {
   DELAY_MAX,
 } from "./legendas.js";
 import { useSubtitlePreferences } from "./useSubtitlePreferences.js";
-import { useAutoSubtitle } from "./useAutoSubtitle.js";
 import { useClickOutside } from "./useClickOutside.js";
+import { useTeclaEsc } from "./useTeclaEsc.js";
 
 // Normaliza codigos de idioma variados (pt, pt-BR, por, en, eng...).
 // Devolve 0 (nao corresponde), 1 (corresponde) ou 2 (corresponde em
@@ -63,6 +64,10 @@ export function preferredIndex(subtitles, pref) {
 // mexer neles. O `delay` entra na `key` para o React trocar o elemento quando o
 // atraso muda — se nao entrasse, reutilizava o <track> antigo e a legenda ficava
 // igual.
+//
+// Quem chama ja' traz o atraso ADIADO (`useValorAdiado`): o menu mostra o valor
+// de agora, mas o URL espera pelo fim do gesto. Quem reaplica a faixa escolhida
+// depois desta troca e' o `useSubtitleSelection`.
 export function SubtitleTracks({ subtitles = [], delay = 0 }) {
   const t = useT();
   return (
@@ -77,6 +82,21 @@ export function SubtitleTracks({ subtitles = [], delay = 0 }) {
         />
       ))}
     </>
+  );
+}
+
+/**
+ * O atraso no ecra, para as teclas `[` / `]` / `\`.
+ *
+ * O menu mostra o mesmo numero, mas esta' fechado quando se ajusta com o video
+ * a dar — sem isto o gesto era a' cegas, que era o problema do slider.
+ */
+export function AtrasoLegendaAviso({ segundos }) {
+  const t = useT();
+  return (
+    <div className="aviso-atraso" role="status">
+      {t("Atraso das legendas: {valor}", { valor: formatarAtraso(segundos) })}
+    </div>
   );
 }
 
@@ -101,13 +121,23 @@ export function SubtitleTracks({ subtitles = [], delay = 0 }) {
  * Monta-se dentro da barra de controlos (`PlayerControls.jsx`), por isso e'
  * posicionado em absoluto.
  */
-export function SubtitleMenu({ videoRef, subtitles = [] }) {
+export function SubtitleMenu({
+  videoRef,
+  subtitles = [],
+  delay = 0,
+  onDelay = () => {},
+  selecionada = -1,
+  onSelecionar = () => {},
+}) {
   const t = useT();
-  const [val, setVal] = useState("-1");
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef(null);
+  const botaoRef = useRef(null);
 
-  // Preferencias de exibicao (tamanho, opacidade, fonte, atraso).
+  // Preferencias de exibicao (tamanho, opacidade, fonte, cores).
+  //
+  // O ATRASO nao vem daqui: e' por (fonte, titulo) e chega pronto do player
+  // (`useAtrasoLegenda`), porque as <track> tambem o precisam.
   const {
     subTamanho,
     subOpacidade,
@@ -115,22 +145,12 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
     subContorno,
     subCorTexto,
     subCorFundo,
-    subDelay,
     updateSubtitles,
   } = useSubtitlePreferences();
 
-  // Seleciona automaticamente a legenda do idioma preferido.
-  useAutoSubtitle({ videoRef, subtitles });
-
-  function apply(idx) {
-    const tracks = videoRef.current?.textTracks;
-    if (tracks) {
-      for (let k = 0; k < tracks.length; k++) {
-        tracks[k].mode = k === idx ? "showing" : "hidden";
-      }
-    }
-    setVal(String(idx));
-  }
+  // A escolha da faixa vive no player (`useSubtitleSelection`): quando o
+  // atraso muda, as <track> sao RECRIADAS, e e' ele que volta a ligar a legenda.
+  // Aqui so' se mostra o que esta' ligado e se pede a troca.
 
   // O `<video>` recebe as variaveis de CSS que o `::cue` consome. E' aqui que a
   // opacidade, a fonte e o tamanho mudam — nao ha' componente no meio.
@@ -152,9 +172,19 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
   }, [videoRef, subTamanho, subOpacidade, subFonte, subContorno, subCorTexto, subCorFundo]);
 
   // Clicar fora fecha o popup. Sem isto ficava aberto por cima do video.
-  useClickOutside(caixaRef, () => setAberto(false), { active: aberto });
+  // O Escape nao e' tratado aqui: tem de devolver o foco ao botao, e' o que
+  // `fecharComFoco` faz (um `useClickOutside` so' fechava).
+  useClickOutside(caixaRef, () => setAberto(false), { active: aberto, escape: false });
 
-  const ligada = val !== "-1";
+  // Fechar com Esc devolve o foco ao botao que abriu o popup. Sem isto, quem
+  // navega por teclado ficava com o foco no <body> depois de o popup sumir.
+  const fecharComFoco = () => {
+    setAberto(false);
+    botaoRef.current?.focus();
+  };
+  useTeclaEsc(fecharComFoco, { active: aberto });
+
+  const ligada = selecionada >= 0;
 
   if (!subtitles.length) return null;
 
@@ -167,12 +197,13 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
     subContorno !== "sombra" ||
     subCorTexto !== "branco" ||
     subCorFundo !== "preto" ||
-    subDelay !== 0;
+    delay !== 0;
 
   return (
     <div className="sub-cc" ref={caixaRef}>
       <button
         type="button"
+        ref={botaoRef}
         className={classeBotao}
         onClick={() => setAberto((a) => !a)}
         title={t("Legendas")}
@@ -187,6 +218,25 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
 
       {aberto && (
         <div className="pc-pop" role="menu">
+          {/* A previa: uma linha de legenda com as MESMAS variaveis do `::cue`
+              (ver `cssLegendas`). O popup tapa boa parte do video — sem isto,
+              mudar tamanho, cor e opacidade era as cegas. E' decorativa, por
+              isso `aria-hidden` (um leitor de ecra nao tem o que ler aqui). */}
+          <p
+            className="sub-previa"
+            aria-hidden="true"
+            style={cssLegendas({
+              tamanho: subTamanho,
+              opacidade: subOpacidade,
+              fonte: subFonte,
+              contorno: subContorno,
+              corTexto: subCorTexto,
+              corFundo: subCorFundo,
+            })}
+          >
+            <span>{t("Exemplo de legenda")}</span>
+          </p>
+
           <div className="pc-pop-sec">
             <p className="pc-pop-titulo">{t("Legenda")}</p>
             {/* A primeira opcao e' SEM legendas. E' a resposta a "eu deveria
@@ -196,7 +246,7 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
               role="menuitemradio"
               aria-checked={!ligada}
               className={!ligada ? "on" : ""}
-              onClick={() => apply(-1)}
+              onClick={() => onSelecionar(-1)}
             >
               {t("Desligadas")}
             </button>
@@ -205,9 +255,9 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
                 key={`${s.url}-${i}`}
                 type="button"
                 role="menuitemradio"
-                aria-checked={val === String(i)}
-                className={val === String(i) ? "on" : ""}
-                onClick={() => apply(i)}
+                aria-checked={selecionada === i}
+                className={selecionada === i ? "on" : ""}
+                onClick={() => onSelecionar(i)}
               >
                 {t(s.label)}
               </button>
@@ -298,13 +348,10 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
                 min={DELAY_MIN}
                 max={DELAY_MAX}
                 step="0.5"
-                value={subDelay}
-                onChange={(e) => updateSubtitles("subDelay", Number(e.target.value))}
+                value={delay}
+                onChange={(e) => onDelay(Number(e.target.value))}
               />
-              <em>
-                {subDelay > 0 ? "+" : ""}
-                {subDelay}s
-              </em>
+              <em>{formatarAtraso(delay)}</em>
             </label>
 
             {podeRepor ? (
@@ -321,7 +368,9 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
                   updateSubtitles("subContorno", "sombra");
                   updateSubtitles("subCorTexto", "branco");
                   updateSubtitles("subCorFundo", "preto");
-                  updateSubtitles("subDelay", 0);
+                  // O atraso e' POR TITULO: o "Repor" APAGA o desta fonte e
+                  // titulo (volta ao global). Gravar 0 fixava-o em 0.
+                  onDelay(null);
                 }}
               >
                 {t("Repor")}

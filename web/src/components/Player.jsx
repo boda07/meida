@@ -39,6 +39,8 @@ export default function Player({
   startAt,
   onProgress,
   audio,
+  tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
+  id = "", //   para o atraso das legendas ser guardado por (fonte, titulo)
 }) {
   const t = useT();
   const iframeRef = useRef(null);
@@ -132,6 +134,9 @@ export default function Player({
           key={`${nativoUrl}-${audio || "sub"}`}
           sources={nativoPronto.sources}
           subtitles={nativoPronto.subtitles || []}
+          fonte={active?.name || ""}
+          tipo={tipo}
+          id={id}
           startAt={startAt}
           onProgress={onProgress}
           onLoaded={marcarCarregado}

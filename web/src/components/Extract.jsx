@@ -69,7 +69,15 @@ export default function Extract({ details, season, episode, startAt, onProgress 
   const allSubs = [...subs, ...(data.subtitles || [])];
   return (
     <>
-      <HlsPlayer sources={data.sources} subtitles={allSubs} startAt={startAt} onProgress={onProgress} />
+      <HlsPlayer
+        sources={data.sources}
+        subtitles={allSubs}
+        fonte={data.provider}
+        tipo={details.type}
+        id={details.id}
+        startAt={startAt}
+        onProgress={onProgress}
+      />
       <p className="muted" style={{ fontSize: 12 }}>
         Fonte: {data.provider}
         {allSubs.length

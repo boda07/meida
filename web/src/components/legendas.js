@@ -114,6 +114,34 @@ export function limitar(valor, min, max, porOmissao) {
   return Math.min(max, Math.max(min, n));
 }
 
+/**
+ * O atraso depois de um passo de teclado (`[` e `]`). `direcao` +1 atrasa mais.
+ *
+ * O passo e' 0,5 s — o mesmo do slider — e o resultado e' arredondado a uma
+ * casa: `0,1 + 0,2` nao da' `0,3` em binario, e esse lixo ia parar ao URL
+ * (`&atraso=0.30000000000000004`) e ao localStorage.
+ */
+export function passoAtraso(atual, direcao, passo = 0.5) {
+  const base = limitar(atual, DELAY_MIN, DELAY_MAX, 0);
+  const sinal = Number(direcao) < 0 ? -1 : 1;
+  const n = Math.round((base + sinal * passo) * 10) / 10;
+  return limitar(n, DELAY_MIN, DELAY_MAX, 0);
+}
+
+/**
+ * O atraso como se escreve em pt-PT: "+0,5 s", "-1 s", "0 s".
+ *
+ * E' uma so' funcao porque o menu e o aviso das teclas mostram o mesmo numero:
+ * dois formatos davam dois valores diferentes para o mesmo atraso.
+ */
+export function formatarAtraso(segundos) {
+  const arredondado = Math.round(limitar(segundos, DELAY_MIN, DELAY_MAX, 0) * 10) / 10;
+  if (arredondado === 0) return "0 s";
+  const sinal = arredondado > 0 ? "+" : "-";
+  const corpo = String(Math.abs(arredondado)).replace(".", ",");
+  return sinal + corpo + " s";
+}
+
 /** O tamanho escolhido, em escala. Desconhecido -> 1. */
 export function tamanhoEscala(valor) {
   const achado = TAMANHOS.find((t) => t.id === valor);

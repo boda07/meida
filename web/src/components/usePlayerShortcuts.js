@@ -10,8 +10,20 @@ import { ecraInteiro } from "./ecraInteiro.js";
 //   Setas ^ v   -> volume
 //   M           -> mudo
 //   F           -> ecra inteiro
-export function usePlayerShortcuts(videoRef, containerRef) {
+//   [ / ]       -> atraso das legendas (- / + 0,5 s)
+//   \           -> repoe o atraso a zero
+//
+// As teclas do atraso so' existem quando o player as pede (`onAtraso`): um
+// player sem legendas nao ganha teclas que nao fazem nada.
+export function usePlayerShortcuts(videoRef, containerRef, { onAtraso } = {}) {
   const activeRef = useRef(false);
+  // O callback vive num ref porque o `useEffect` abaixo monta o listener UMA
+  // vez: sem isto ficava com o `onAtraso` da primeira renderizacao (e com o
+  // atraso de entao) para sempre.
+  const ajustarRef = useRef(null);
+  useEffect(() => {
+    ajustarRef.current = onAtraso || null;
+  }, [onAtraso]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -45,8 +57,12 @@ export function usePlayerShortcuts(videoRef, containerRef) {
       const video = videoRef.current;
       if (!video) return;
 
-      // Ignora combinações do browser (Ctrl+F, Alt+←, etc.).
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Ignora combinações do browser (Ctrl+F, Alt+←, etc.). Com uma excepcao:
+      // no teclado portugues `[` e `]` sao AltGr+8/9, e o AltGr chega ao
+      // browser como ctrlKey+altKey — sem isto as teclas do atraso nunca
+      // chegavam aqui.
+      const altGr = e.ctrlKey && e.altKey;
+      if (!altGr && (e.ctrlKey || e.metaKey || e.altKey)) return;
 
       // Teclas de alternância (play/pausa, mudo, ecrã inteiro) não repetem:
       // segurar a tecla não deve ciclar o estado.
@@ -83,6 +99,18 @@ export function usePlayerShortcuts(videoRef, containerRef) {
           e.preventDefault();
           video.volume = Math.max(0, (video.volume || 0) - 0.1);
           break;
+        case "[":
+        case "]":
+        case "\\": {
+          const aoAjustar = ajustarRef.current;
+          if (!aoAjustar) break;
+          e.preventDefault();
+          // `]` atrasa mais, `[` atrasa menos (como andar para a direita e para
+          // a esquerda na linha do tempo) e `\` repoe. As teclas repetem de
+          // proposito: e' a forma de andar varios passos de uma vez.
+          aoAjustar(e.key === "]" ? 1 : e.key === "[" ? -1 : 0);
+          break;
+        }
         case "m":
         case "M":
           e.preventDefault();

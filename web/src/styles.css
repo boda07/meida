@@ -812,10 +812,69 @@ h2 {
   font-size: 22px;
 }
 
+/* A Home mostra o feed COMPACTO (4 entradas): a lista inteira empurrava o
+   catalogo para fora do ecra. O perfil mantem o tamanho de leitura.
+   Tudo com `.feed-home` a' frente para o perfil nao encolher. */
+.feed-home .feed-head {
+  margin-bottom: 10px;
+}
+
+.feed-home .feed-eyebrow {
+  margin-bottom: 3px;
+  font-size: 10px;
+}
+
+.feed-home .feed-title {
+  font-size: clamp(21px, 2.4vw, 26px);
+}
+
+.feed-home .feed-sub {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.feed-home .feed-people-link {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.feed-home .activity-item {
+  grid-template-columns: 32px minmax(0, 1fr) 40px;
+  gap: 10px;
+  padding: 7px 8px;
+}
+
+.feed-home .activity-line {
+  font-size: 13.5px;
+}
+
+.feed-home .activity-time {
+  margin-top: 1px;
+  font-size: 11.5px;
+}
+
+.feed-home .activity-poster {
+  width: 40px;
+  height: 58px;
+}
+
 .feed-more {
   display: flex;
   justify-content: center;
   padding: 18px 0 8px;
+}
+
+.feed-ver-tudo {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.feed-ver-tudo:hover {
+  color: var(--accent-text);
+  border-bottom-color: currentColor;
 }
 
 .feed-empty {
@@ -4144,6 +4203,46 @@ h2 {
 
 /* O popup divide-se em duas secoes: a lista de legendas e as opcoes de como
    mostrar. O divisor e' fino e semMargem — o popup ja tem o seu padding. */
+/* A previa dentro do menu das legendas: uma linha de exemplo pintada com as
+   MESMAS variaveis do `::cue` (`--sub-*`), para se ver o tamanho, a cor, o
+   fundo e o contorno enquanto se mexe nos controlos. O popup tapa boa parte do
+   video — sem isto, mudar a aparencia era as cegas.
+
+   O fundo imita um "video" (um brilho em diagonal sobre cinzento) para a
+   opacidade da caixa ter algo por baixo. O `--sub-tamanho` do `::cue` e' uma
+   escala da altura do video; aqui a base e' fixa (13 px) e o multiplicador faz
+   o resto, senao a linha nao cabia nos 268 px do popup. */
+.sub-previa {
+  /* Fica presa ao topo do popup: este ja' rola num ecra baixo, e sem isto a
+     previa saia do ecra exactamente quando se mexe nos sliders do fundo.
+     `top: -6px` cobre o `padding` do `.pc-pop` (senao o conteudo passava por
+     uma tira de 6 px acima dela). */
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: 0 10px 8px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%),
+    #202024;
+  text-align: center;
+  font-family: var(--sub-fonte, inherit);
+  color: var(--sub-cor, #fff);
+  font-size: calc(13px * var(--sub-tamanho, 1));
+  line-height: 1.35;
+  text-shadow: var(--sub-sombra, 0 1px 3px rgba(0, 0, 0, 0.95));
+}
+
+/* O `::cue` pinta a caixa por linha; aqui a linha e' o `<span>`. */
+.sub-previa span {
+  background: var(--sub-fundo, rgba(0, 0, 0, 0.6));
+  border-radius: 3px;
+  padding: 0 5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 .pc-pop-sec + .pc-pop-sec {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   margin-top: 6px;
@@ -4752,6 +4851,36 @@ h2 {
   font-size: 11px;
   font-weight: 500;
   opacity: 0.75;
+}
+
+/* Atraso das legendas no ecra (teclas `[` / `]` / `\`). Por cima da barra,
+   para se ler sem tirar os olhos da legenda; sem eventos, para nao roubar
+   cliques ao video. */
+.aviso-atraso {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 7;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: aviso-atraso-entra 0.15s ease-out;
+}
+
+@keyframes aviso-atraso-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* Overlay "Reproduzir" quando o autoplay esta desligado */

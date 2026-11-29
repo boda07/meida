@@ -343,6 +343,8 @@ export default function Details() {
                 embeds={embeds}
                 deadIds={deadProviders}
                 title={details.title}
+                tipo={details.type || (details.isMovie ? "movie" : "tv")}
+                id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
                 startAt={startAt}
@@ -408,6 +410,8 @@ export default function Details() {
                 embeds={embeds}
                 deadIds={deadProviders}
                 title={details.title}
+                tipo={details.type || (details.isMovie ? "movie" : "tv")}
+                id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
                 startAt={startAt}
@@ -420,15 +424,22 @@ export default function Details() {
             <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
               {t("As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).", {
                 torrents: <b>{t("Torrents")}</b>,
-                extra: extractOn ? <> e <b>{t("Sem anúncios")}</b></> : null,
-              })}
+                // `""` e nao `null`: o `traduzir` deixa o `{extra}` LITERAL quando
+                // o valor e' nulo (para um `{n}` em falta nao virar "undefined"),
+                // e o paragrafo aparecia com "Torrents{extra}" no ecra.
+                extra: extractOn ? <> e <b>{t("Sem anúncios")}</b></> : "",
+              })}{" "}
+              {/* O aviso que faltava: nas fontes em iframe o menu das legendas nem
+                  existe (o Player monta so' o <iframe>), por isso quem muda o
+                  aspeto num player nosso e depois volta aqui ve "nada acontece". */}
+              {t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}
             </p>
             {party?.active && (
               <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
                 {t("🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.", {
                   nao: <b>{t("não")}</b>,
                   torrents: <b>{t("Torrents")}</b>,
-                  extra: extractOn ? <> ou <b>{t("Sem anúncios")}</b></> : null,
+                  extra: extractOn ? <> ou <b>{t("Sem anúncios")}</b></> : "",
                 })}
               </p>
             )}

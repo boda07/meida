@@ -39,6 +39,9 @@ export const DEFAULT_SETTINGS = {
   defaultTab: "providers", // separador inicial: providers | extract | torrents
   animeAudio: "sub", // anime: "sub" (legendado) ou "dub" (dobrado)
   showAdult: false, // mostrar conteudo adulto (anime NSFW/hentai) na pesquisa/filtros
+  // Mostrar a atividade de quem segues no topo da Home. E' uma opcao porque a
+  // secao ocupa o primeiro ecra e ha quem queira so' o catalogo.
+  mostrarFeedHome: true,
   accent: "#c90303", // cor de destaque da UI (botoes, realces)
   bgColor: "#070708", // cor de fundo da app
   bgStyle: "none", // estilo de fundo: none|glow|aurora|mesh|dots|grid|image

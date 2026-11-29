@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.1
+
+Home curta, feed sem a própria atividade e atraso de legendas por título.
+
+- **Home com 4 entradas** — `web/src/activity/limiteHome.js` (`LIMITE_HOME = 4`, `cortarParaHome(items, home)` pura, testável sem React) corta a lista na Home; o perfil continua com a lista completa e o "Carregar mais". `FeedSection` ganhou `perfil` (o username de quem vê, vindo do `Home.jsx` — importar `useAuth` lá dentro rebentava o teste que o renderiza sem `AuthProvider`) e o link `.feed-ver-tudo` para `/u/<user>`; o pager só aparece fora da Home. `ActivityList` aceita `tamanhoAvatar` (32 na Home, 40 no perfil). O CSS vive todo debaixo de `.feed-home`: título 24 px (era 40), linha 73 px (era ~106), cartaz 40×58. Medido com 5 atividades: ~900 px → 414 px, catálogo a começar em y=536 numa janela de 720.
+- **O feed não inclui o próprio** — `listFeedActivity` (`server/src/store/progress.js`) perdeu o ramo `a.user_id = ?`; só entram perfis públicos de quem se segue. O perfil (`/api/users/:username/activity`) não mudou. `server/test/activity.test.js` passou a exigir o contrário: a atividade própria não pode entrar no feed e continua no perfil (`listUserActivity`). O texto do estado vazio deixou de prometer "ou marca um episódio como visto" — isso já não te faz aparecer no feed.
+- **Opção para esconder** — `mostrarFeedHome: true` em `web/src/storage/settings.js`; `Home.jsx` só monta `FeedSection` com `user && settings.mostrarFeedHome !== false`; secção nova na aba Conteúdo de `Settings.jsx` (Mostrar/Esconder). Testado com cliques reais: esconder → Home começa no catálogo (y=122), recarregar mantém, voltar a mostrar repõe a secção.
+- **Atraso por (fonte, título)** — `web/src/storage/atrasosLegenda.js`: chaves `fonte|tipo:id`, mapa LRU com `MAX_ENTRADAS = 24`, `atrasoEfetivo()` com fallback no global, `apagar()` distinto de gravar 0. `useAtrasoLegenda` guarda o mapa em estado e usa `atrasoRef` no `ajustar` (uma rajada de 22 teclas dá +10 s, não +1,5 s). `useSubtitleSelection` reaplica a legenda no `loadedmetadata` (nascia `disabled`); `useValorAdiado`/`useAvisoRapido` servem a prévia e o aviso.
+- **Menu e ficha** — `subtitles.jsx` ganhou a linha do atraso (slider -10..+10, -/+ e "Repor") com prévia ao vivo; o Esc devolve o foco ao botão do CC. `Details.jsx` avisa que nas fontes em iframe a legenda é a do site (as opções de aspeto não chegam lá).
+- **CI** — `.github/workflows/testes.yml`: push para `main`, PR e dispatch manual; `windows-latest`, Node 24, cache dos lockfiles de `web`/`server`, `timeout-minutes: 30`, concurrency, `npm ci` só nos dois pacotes (nenhum teste importa electron/eslint) e `npm test`. `testar-onboarding-fim.mjs` salta com `saltar()` quando não há `TMDB_*` (secrets).
+- **Limpezas** — `IDEIAS.md` com a versão certa (1.8.0), `testar-watchparty-seguranca.mjs` deixou de correr duas vezes no `npm test`, 85 instaladores antigos (5,3 GB) apagados de `release/`.
+
+Verificação: `npm test` exit 0 (com e sem `server/.env`), `npm run lint` 0, `npm run build`, `verificar-cjk` limpo; `testar-atividade` 99, `testar-atraso-legendas` 67, `testar-legendas` 119, `testar-i18n` 38.
+
 ## 1.8.0
 
 Aparência das legendas e acabamento do player.

@@ -322,6 +322,21 @@ export default function Settings() {
         </div>
       </section>
 
+      <section className="set-section" data-tab="conteudo">
+        <h3>{t("Atividade na Home")}</h3>
+        <p className="muted">
+          {t("Mostra a atividade de quem segues no topo da Home. Desliga para veres só o catálogo.")}
+        </p>
+        <div className="set-row">
+          <Choice value={true} current={settings.mostrarFeedHome} onPick={(v) => update({ mostrarFeedHome: v })}>
+            {t("Mostrar")}
+          </Choice>
+          <Choice value={false} current={settings.mostrarFeedHome} onPick={(v) => update({ mostrarFeedHome: v })}>
+            {t("Esconder")}
+          </Choice>
+        </div>
+      </section>
+
       <section className="set-section" data-tab="reproducao">
         <h3>{t("Separador inicial")}</h3>
         <p className="muted">{t("Onde abrir por defeito ao ver um título.")}</p>

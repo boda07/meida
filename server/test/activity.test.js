@@ -5,7 +5,7 @@
 //     progresso avanca;
 //   * concluir o mesmo episodio duas vezes nao duplica a linha;
 //   * um filme de anime (sem temporada/episodio) nao vira "episodio 0";
-//   * o feed so' mostra perfis publicos que se seguem, alem do proprio;
+//   * o feed so' mostra perfis publicos que se seguem (a propria atividade nao);
 //   * a paginacao respeita `hasMore`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -136,11 +136,18 @@ test("uma serie sem numero de episodio e' serie, nao filme", () => {
   assert.equal(it.episode, null);
 });
 
-test("o feed inclui o proprio e quem se segue (perfil publico)", () => {
+test("o feed mostra quem se segue e NAO a propria atividade", () => {
   store.followUser(bruno, ana);
+  // O Bruno tambem tem atividade: ela nao pode aparecer no feed dele.
+  store.finishProgress({ userId: bruno, type: "movie", tmdbId: 7777, title: "Filme do Bruno" });
   const { items } = store.listFeedActivity(bruno);
   assert.ok(items.some((i) => i.user.username === "ana_atividade"));
-  // Carla nao segue ninguem: so' ve o que e' dela.
+  assert.equal(
+    items.filter((i) => i.user.username === "bruno_atividade").length,
+    0,
+    "a propria atividade entrou no feed"
+  );
+  // Carla nao segue ninguem: o feed dela e' vazio (a atividade dela nao conta).
   const carlaFeed = store.listFeedActivity(carla);
   assert.equal(carlaFeed.items.length, 0);
 });
@@ -149,8 +156,8 @@ test("perfil privado nao entra no feed de quem o segue", () => {
   store.setUserProfile(ana, { isPublic: false });
   const { items } = store.listFeedActivity(bruno);
   assert.equal(items.filter((i) => i.user.username === "ana_atividade").length, 0);
-  // O proprio continua a ver a sua atividade.
-  const propria = store.listFeedActivity(ana);
+  // A propria atividade continua no perfil (`listUserActivity`), nao no feed.
+  const propria = store.listUserActivity(ana);
   assert.ok(propria.items.length > 0);
 });
 

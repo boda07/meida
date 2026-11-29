@@ -20,6 +20,11 @@ const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "meida-onboarding-e2e-"));
 
 let ok = 0;
 let falhou = 0;
+let saltados = 0;
+const saltar = (porque) => {
+  saltados++;
+  console.log("  --    saltado: " + porque);
+};
 function ok_(nome, cond, extra = "") {
   if (cond) { ok++; console.log("  OK    " + nome); }
   else { falhou++; console.log("  FALHA " + nome + (extra ? "  ->  " + extra : "")); }
@@ -67,6 +72,12 @@ if (!arrancou) {
   process.exit(1);
 }
 ok_("`/api/health` responde", true);
+// Sem TMDB configurado (uma CI sem secrets, por exemplo) o `/api/genres`
+// devolve 500 e o `/api/discover` fica vazio. Esses casos nao sao defeito do
+// onboarding: sao uma dependencia externa em falta, por isso ficam SALTADOS e
+// o resumo conta-os — em vez de fazer a suite falhar por nao ter uma chave.
+const saude = await (await fetch(BASE + "/api/health")).json().catch(() => ({}));
+const tmdbOk = Boolean(saude && saude.tmdbConfigured);
 
 const H = { "content-type": "application/json" };
 const criar = async (nome) => {
@@ -112,10 +123,13 @@ try {
   // Sao **seis** pedidos em paralelo, e cada um pode falhar sem partir a folha:
   // e' o `Promise.all` todo com `.catch()` em cada um. Se algum devolvesse 500
   // sem o `.catch`, a folha nunca aparecia.
-  for (const rota of ["/api/genres?type=movie", "/api/mal/enabled", "/api/anilist/enabled", "/api/letterboxd/status", "/api/letterboxd/status"]) {
+  const rotas = ["/api/mal/enabled", "/api/anilist/enabled", "/api/letterboxd/status", "/api/letterboxd/status"];
+  if (tmdbOk) rotas.unshift("/api/genres?type=movie");
+  for (const rota of rotas) {
     const r = await fetch(BASE + rota, { headers: T1 });
     ok_(rota + " responde sem rebentar", r.status < 500, "=" + r.status);
   }
+  if (!tmdbOk) saltar("/api/genres sem TMDB configurado");
 
   console.log("");
   console.log("  5) o `malStatus`/`letterboxdStatus` dao `linked` (e nao 500 sem conta)");
@@ -135,19 +149,23 @@ try {
 
   console.log("");
   console.log("  6) `/api/genres` da a lista de que o passo dos generos vive");
-  const g = await (await fetch(BASE + "/api/genres?type=movie")).json();
-  ok_("devolve `genres`", Array.isArray(g.genres));
-  ok_("com `id` numerico e `name`", g.genres.length > 0 && g.genres.every((x) => Number.isFinite(Number(x.id)) && String(x.name || "").trim()), "n=" + (g.genres || []).length);
-  // **`generosParaOferecer` e' alimentado por isto.** Se o TMDB nao responde, a
-  // lista fica vazia e o passo e' saltado — nunca um wizard com zero opcoes.
-  ok_("ha generos suficientes para escolher (o passo nao fica vazio)", g.genres.length > 4, "n=" + g.genres.length);
+  if (tmdbOk) {
+    const g = await (await fetch(BASE + "/api/genres?type=movie")).json();
+    ok_("devolve `genres`", Array.isArray(g.genres));
+    ok_("com `id` numerico e `name`", g.genres.length > 0 && g.genres.every((x) => Number.isFinite(Number(x.id)) && String(x.name || "").trim()), "n=" + (g.genres || []).length);
+    // **`generosParaOferecer` e' alimentado por isto.** Se o TMDB nao responde, a
+    // lista fica vazia e o passo e' saltado — nunca um wizard com zero opcoes.
+    ok_("ha generos suficientes para escolher (o passo nao fica vazio)", g.genres.length > 4, "n=" + g.genres.length);
 
-  console.log("");
-  console.log("  7) o `/api/discover` aceita os generos escolhidos");
-  // E o consumidor da escolha: se isto nao aceitar `genres`, os generos do
-  // onboarding eram uma preferencia morta.
-  const dsc = await (await fetch(BASE + "/api/discover?type=movie&genres=28")).json();
-  ok_("responde com itens", dsc && Array.isArray(dsc.items || dsc), "keys=" + Object.keys(dsc || {}).join(","));
+    console.log("");
+    console.log("  7) o `/api/discover` aceita os generos escolhidos");
+    // E o consumidor da escolha: se isto nao aceitar `genres`, os generos do
+    // onboarding eram uma preferencia morta.
+    const dsc = await (await fetch(BASE + "/api/discover?type=movie&genres=28")).json();
+    ok_("responde com itens", dsc && Array.isArray(dsc.items || dsc), "keys=" + Object.keys(dsc || {}).join(","));
+  } else {
+    saltar("sem TMDB_API_KEY/ACCESS_TOKEN: /api/genres e /api/discover precisam do TMDB");
+  }
 } catch (e) {
   falhou++;
   console.log("  FALHA o teste rebentou: " + e.message);
@@ -156,5 +174,5 @@ try {
 }
 
 console.log("");
-console.log("  " + ok + " ok, " + falhou + " falha(s)");
+console.log("  " + ok + " ok, " + falhou + " falha(s)" + (saltados ? ", " + saltados + " saltado(s)" : ""));
 process.exit(falhou ? 1 : 0);

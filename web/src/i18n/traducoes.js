@@ -825,6 +825,9 @@ export const DICIONARIO = {
       "Perfil público — qualquer pessoa pode ver a tua biblioteca, listas e atividade.{estado}",
     "Mostrar anime adulto (NSFW/hentai) na pesquisa, nos filtros de género e no \"Escolhe algo para mim\". Desligado por defeito.":
       "Mostrar anime adulto (NSFW/hentai) na pesquisa, nos filtros de género e no \"Escolhe algo para mim\". Desligado por defeito.",
+    "Atividade na Home": "Atividade na Home",
+    "Mostra a atividade de quem segues no topo da Home. Desliga para veres só o catálogo.":
+      "Mostra a atividade de quem segues no topo da Home. Desliga para veres só o catálogo.",
     "média {media} · mediana {mediana}": "média {media} · mediana {mediana}",
     "A década conta {ano} dos {n} títulos: os restantes ainda não têm ano guardado. Abre a ficha de alguns, ou corre o preenchimento, e este número fica mais firme.":
       "A década conta {ano} dos {n} títulos: os restantes ainda não têm ano guardado. Abre a ficha de alguns, ou corre o preenchimento, e este número fica mais firme.",
@@ -833,6 +836,8 @@ export const DICIONARIO = {
     // --- Details.jsx: legendas, avisos do iframe e o botao de terminar episodio ---
     "As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).":
       "As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).",
+    "Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.":
+      "Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.",
     "🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.":
       "🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.",
     "Guarda no diário e avança o {b} para o próximo episódio{mal}":
@@ -909,6 +914,8 @@ export const DICIONARIO = {
     "Cor do texto": "Cor do texto",
     "Cor do fundo": "Cor do fundo",
     "Atraso": "Atraso",
+    "Atraso das legendas: {valor}": "Atraso das legendas: {valor}",
+    "Exemplo de legenda": "Exemplo de legenda",
     "Repor": "Repor",
     "Normal": "Normal",
     "Pequeno": "Pequeno",
@@ -1125,6 +1132,7 @@ export const DICIONARIO = {
     "A tua rede": "A tua rede",
     "O que andam a ver": "O que andam a ver",
     "A atividade recente de quem segues.": "A atividade recente de quem segues.",
+    "Ver toda a atividade": "Ver toda a atividade",
     "Descobrir pessoas": "Descobrir pessoas",
     "A carregar a atividade": "A carregar a atividade",
     "Não foi possível carregar a atividade: {erro}":
@@ -1142,8 +1150,8 @@ export const DICIONARIO = {
     "Ainda não há atividade. Marca um episódio ou um filme como visto e aparece aqui.":
       "Ainda não há atividade. Marca um episódio ou um filme como visto e aparece aqui.",
     "Ainda não há atividade por aqui.": "Ainda não há atividade por aqui.",
-    "Segue pessoas para veres o que andam a ver — ou marca um episódio como visto.":
-      "Segue pessoas para veres o que andam a ver — ou marca um episódio como visto.",
+    "Segue pessoas para veres o que andam a ver.":
+      "Segue pessoas para veres o que andam a ver.",
     // --- nomes proprios: iguais nos dois idiomas ---
     "Romaji": "Romaji",
     "Igual à interface": "Igual à interface",
@@ -1932,6 +1940,9 @@ export const DICIONARIO = {
     "servidor local deste computador": "this computer's local server",
     "Mostrar anime adulto (NSFW/hentai) na pesquisa, nos filtros de género e no \"Escolhe algo para mim\". Desligado por defeito.":
       'Show adult anime (NSFW/hentai) in search, in the genre filters and in "Pick something for me". Off by default.',
+    "Atividade na Home": "Activity on Home",
+    "Mostra a atividade de quem segues no topo da Home. Desliga para veres só o catálogo.":
+      "Shows what the people you follow are watching at the top of Home. Turn it off to see only the catalog.",
     "Perfil público — qualquer pessoa pode ver a tua biblioteca, listas e atividade.{estado}":
       "Public profile — anyone can see your library, lists and activity.{estado}",
     "média {media} · mediana {mediana}": "average {media} · median {mediana}",
@@ -1942,6 +1953,8 @@ export const DICIONARIO = {
     // --- Details.jsx: legendas, avisos do iframe e o botao de terminar episodio ---
     "As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).":
       "The app's own subtitles (including Portuguese) only work in the {torrents}{extra} tab (Providers are external pages in an iframe).",
+    "Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.":
+      "On iframe sources the subtitle belongs to the external page: the appearance options — size, colour and background — never reach it.",
     "🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.":
       "🔴 Watch Party: here (Providers) play/pause does {nao} sync — use {torrents}{extra} to watch in sync.",
     "Guarda no diário e avança o {b} para o próximo episódio{mal}":
@@ -2018,6 +2031,8 @@ export const DICIONARIO = {
     "Cor do texto": "Text color",
     "Cor do fundo": "Background color",
     "Atraso": "Delay",
+    "Atraso das legendas: {valor}": "Subtitle delay: {valor}",
+    "Exemplo de legenda": "Sample subtitle",
     "Repor": "Reset",
     "Normal": "Normal",
     "Pequeno": "Small",
@@ -2230,6 +2245,7 @@ export const DICIONARIO = {
     "A tua rede": "Your circle",
     "O que andam a ver": "What everyone's watching",
     "A atividade recente de quem segues.": "Recent activity from the people you follow.",
+    "Ver toda a atividade": "See all activity",
     "Descobrir pessoas": "Discover people",
     "A carregar a atividade": "Loading activity",
     "Não foi possível carregar a atividade: {erro}":
@@ -2247,8 +2263,8 @@ export const DICIONARIO = {
     "Ainda não há atividade. Marca um episódio ou um filme como visto e aparece aqui.":
       "No activity yet. Mark an episode or a movie as watched and it will show up here.",
     "Ainda não há atividade por aqui.": "No activity around here yet.",
-    "Segue pessoas para veres o que andam a ver — ou marca um episódio como visto.":
-      "Follow people to see what they're watching — or mark an episode as watched.",
+    "Segue pessoas para veres o que andam a ver.":
+      "Follow people to see what they're watching.",
     "Romaji": "Romaji",
     "Igual à interface": "Same as the interface",
   },

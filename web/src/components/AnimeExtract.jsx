@@ -53,6 +53,9 @@ export default function AnimeExtract({ details, episode, startAt, onProgress, au
       <HlsPlayer
         sources={data.sources}
         subtitles={data.subtitles}
+        fonte={data.provider}
+        tipo="anime"
+        id={details.id ?? details.title}
         startAt={startAt}
         onProgress={onProgress}
       />

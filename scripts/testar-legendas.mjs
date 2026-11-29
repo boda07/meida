@@ -218,6 +218,116 @@ console.log("  9) A opacidade guardada antes desta versao e' convertida UMA vez"
   delete globalThis.localStorage;
 }
 
+console.log("");
+console.log("  10) O passo de teclado e o valor no ecra");
+{
+  ok_("`]` soma 0,5 s", cliente.passoAtraso(0, 1) === 0.5);
+  ok_("`[` tira 0,5 s", cliente.passoAtraso(0, -1) === -0.5);
+  ok_("nao passa dos 10 s", cliente.passoAtraso(10, 1) === 10);
+  ok_("nao passa dos -10 s", cliente.passoAtraso(-10, -1) === -10);
+  ok_("um valor estragado comeca em 0", cliente.passoAtraso("abc", 1) === 0.5);
+  ok_("nao deixa lixo binario", cliente.passoAtraso(0.1, 1) === 0.6, String(cliente.passoAtraso(0.1, 1)));
+  ok_("um passo personalizado e' respeitado", cliente.passoAtraso(1, 1, 0.1) === 1.1);
+
+  ok_("0 escreve-se \"0 s\"", cliente.formatarAtraso(0) === "0 s");
+  ok_("+0,5 escreve-se \"+0,5 s\"", cliente.formatarAtraso(0.5) === "+0,5 s", cliente.formatarAtraso(0.5));
+  ok_("-1 escreve-se \"-1 s\"", cliente.formatarAtraso(-1) === "-1 s");
+  ok_("+1,5 usa virgula", cliente.formatarAtraso(1.5) === "+1,5 s", cliente.formatarAtraso(1.5));
+  ok_("lixo escreve-se \"0 s\"", cliente.formatarAtraso("abc") === "0 s");
+  ok_("acima do limite escreve-se \"+10 s\"", cliente.formatarAtraso(99) === "+10 s", cliente.formatarAtraso(99));
+}
+
+console.log("");
+console.log("  11) As teclas, o adiamento e o aviso estao ligados");
+{
+  // Tal como no 8: e' por TEXTO porque o que isto guarda e' a ligacao entre
+  // ficheiros, e o que pode regressar e' um player que deixe de pedir as
+  // teclas ou de reaplicar a legenda depois de o atraso recriar as <track>.
+  const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
+  const atalhos = ler("web/src/components/usePlayerShortcuts.js");
+  ok_("`[` esta' no switch", atalhos.includes('case "[":'));
+  ok_("`]` esta' no switch", atalhos.includes('case "]":'));
+  ok_("`\\` esta' no switch", atalhos.includes('case "\\\\":'));
+  ok_("o AltGr do teclado portugues nao e' bloqueado", atalhos.includes("const altGr = e.ctrlKey && e.altKey;"));
+  ok_("`]` atrasa e `[` adianta", atalhos.includes('aoAjustar(e.key === "]" ? 1 : e.key === "[" ? -1 : 0);'));
+
+  const menu = ler("web/src/components/subtitles.jsx");
+  ok_("o menu usa o valor formatado", menu.includes("<em>{formatarAtraso(delay)}</em>"));
+  ok_("o aviso existe", menu.includes("export function AtrasoLegendaAviso"));
+  ok_("o aviso mostra o atraso traduzido", menu.includes('t("Atraso das legendas: {valor}", { valor: formatarAtraso(segundos) })'));
+
+  for (const f of ["HlsPlayer.jsx", "VideoPlayer.jsx"]) {
+    const src = ler("web/src/components/" + f);
+    ok_(f + ": pede as teclas do atraso", src.includes("onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),"));
+    ok_(f + ": adia o atraso que vai no URL", src.includes("useValorAdiado(atraso, 250)"));
+    ok_(f + ": reaplica a legenda escolhida", src.includes("useSubtitleSelection({"));
+    ok_(f + ": as <track> levam o atraso adiado", src.includes("<SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} />"));
+    ok_(f + ": mostra o valor no ecra", src.includes("<AtrasoLegendaAviso segundos={avisoAtraso} />"));
+  }
+}
+
+console.log("");
+console.log("  12) Fechar com Esc devolve o foco ao botao");
+{
+  // Texto: o que pode regressar e' o menu fechar com Esc e deixar o foco no
+  // <body> (quem navega por teclado passa a precisar do rato para voltar).
+  const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
+  const menu = ler("web/src/components/subtitles.jsx");
+  ok_("o menu fecha com Esc pelo gancho comum", menu.includes("useTeclaEsc(fecharComFoco, { active: aberto });"));
+  ok_("o Escape nao e' fechado duas vezes (sem devolver o foco)", menu.includes("{ active: aberto, escape: false }"));
+  ok_("fechar devolve o foco ao botao", menu.includes("botaoRef.current?.focus();"));
+  ok_("o botao do CC esta' ligado ao ref", /<button[\s\S]{0,200}ref=\{botaoRef\}/.test(menu));
+}
+
+console.log("");
+console.log("  13) A previa do menu usa as variaveis do ::cue");
+{
+  // Texto: o que pode regressar e' o exemplo pintado com valores proprios (que
+  // mente sobre o efeito) ou um exemplo sem as variaveis (que nao muda).
+  const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
+  const menu = ler("web/src/components/subtitles.jsx");
+  const css = ler("web/src/styles.css");
+  ok_("a linha de exemplo existe", menu.includes('className="sub-previa"'));
+  ok_("o exemplo pinta-se com `cssLegendas`", /className="sub-previa"[\s\S]{0,400}cssLegendas\(\{/.test(menu));
+  ok_("o exemplo e' decorativo (fora do leitor de ecra)", /className="sub-previa"[\s\S]{0,80}aria-hidden="true"/.test(menu));
+  ok_("o texto do exemplo esta' traduzido", menu.includes('t("Exemplo de legenda")'));
+  const bloco = css.match(/\.sub-previa\s*\{[\s\S]*?\}/)?.[0] || "";
+  const blocoSpan = css.match(/\.sub-previa span\s*\{[\s\S]*?\}/)?.[0] || "";
+  ok_(
+    "o CSS do exemplo consome `--sub-tamanho`, `--sub-cor` e a sombra",
+    bloco.includes("--sub-tamanho") && bloco.includes("--sub-cor") && bloco.includes("--sub-sombra"),
+    bloco
+  );
+  ok_("a caixa do exemplo consome `--sub-fundo`", blocoSpan.includes("--sub-fundo"), blocoSpan);
+}
+
+console.log("");
+console.log("  14) A pagina do titulo avisa que o estilo nao chega ao iframe");
+{
+  // Nas fontes em iframe nao ha' barra nem menu das legendas (`Player.jsx`
+  // monta so' o <iframe>): sem esta nota, quem muda o aspeto num player nosso
+  // e depois escolhe um provider le^ "nada acontece" como se fosse um bug.
+  const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
+  const detalhes = ler("web/src/pages/Details.jsx");
+  const traducoes = ler("web/src/i18n/traducoes.js");
+  ok_("o aviso esta' na aba dos Providers", detalhes.includes("as opções de aspeto — tamanho, cor e fundo — não lhe chegam"));
+  ok_(
+    "o aviso diz que a legenda e' da pagina externa",
+    detalhes.includes("Nas fontes em iframe a legenda é a da página externa")
+  );
+  ok_(
+    "o aviso tem traducao inglesa",
+    traducoes.includes('"On iframe sources the subtitle belongs to the external page')
+  );
+  // O `{extra}` opcional tem de ir como `""`, nao `null`: o `traduzir` deixa o
+  // placeholder LITERAL quando o valor e' nulo, e o paragrafo aparecia com
+  // "Torrents{extra}" no ecra (visto ao vivo na pagina do titulo).
+  ok_(
+    "o `{extra}` opcional nao fica literal",
+    detalhes.includes('</> : "",') && !detalhes.includes("</> : null")
+  );
+}
+
 /* ---------- MUTACOES ---------- */
 // Um teste que passa porque o codigo esta certo nao prova nada.
 console.log("");
@@ -253,6 +363,18 @@ const MUTACOES = [
     "o cliente deixa de mandar o atraso no URL",
     "  return `${base}${sep}atraso=${encodeURIComponent(String(s))}`;",
     "  return base;",
+  ],
+  [
+    "cliente",
+    "o passo do teclado deixa de respeitar os limites",
+    "  return limitar(n, DELAY_MIN, DELAY_MAX, 0);",
+    "  return n;",
+  ],
+  [
+    "cliente",
+    "o valor perde a virgula decimal (fica 1.5 em vez de 1,5)",
+    '  const corpo = String(Math.abs(arredondado)).replace(".", ",");',
+    "  const corpo = String(Math.abs(arredondado));",
   ],
   [
     "cliente",

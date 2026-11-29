@@ -1,34 +1,29 @@
-// Laboratorio das legendas — pagina de DEV, nao faz parte da app.
+// Laboratorio do player — pagina de DEV, nao faz parte da app.
 //
-// PORQUE EXISTE: o menu das legendas so' aparece dentro do player, e o player
-// so' existe com um episodio a dar. Sem chave do TMDB nao ha' episodio, e
-// entao ninguem conseguia ver as opcoes (tamanho, contorno, cores, opacidade)
-// nem confirmar que a opacidade e' a da CAIXA e nao a do texto.
+// PORQUE EXISTE: o atraso das legendas so' se experimenta com um `<video>` a
+// dar e um `.vtt` a serio; sem chave do TMDB nao ha' episodio para abrir. Esta
+// pagina grava ~5 s de canvas (nao ha' ffmpeg na maquina) e monta o
+// **`HlsPlayer` VERDADEIRO** sobre esse ficheiro, com o `.vtt` local.
 //
-// Esta pagina monta os COMPONENTES REAIS (`SubtitleMenu`, `SubtitleTracks`),
-// com o `styles.css` real, sobre um video gerado aqui mesmo (canvas +
-// MediaRecorder, porque nao ha' ffmpeg na maquina) e um `.vtt` local.
-//
-// O video e' cinza uniforme (#808080) de proposito: e' contra esse valor que se
-// mede a caixa da legenda. A 60% de opacidade a caixa da ~51 (0,4 x 128); a 10%
-// da' ~115. Se a opacidade fosse a do texto, o branco (255) ia para ~141 a 10%.
+// E' o mesmo componente que a app usa, por isso o que se ve aqui — o menu, o
+// atraso guardado por titulo, o adiamento do URL e as teclas `[` / `]` / `\`
+// com o valor no ecra — e' o que se ve no episodio.
 //
 // Nao entra no build: o `vite build` so' usa o `index.html` da raiz.
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import "../src/styles.css";
 import { I18nProvider } from "../src/i18n/I18nContext.jsx";
 import { SettingsProvider } from "../src/settings/SettingsContext.jsx";
-import { SubtitleMenu, SubtitleTracks } from "../src/components/subtitles.jsx";
-import PlayerControls from "../src/components/PlayerControls.jsx";
+import HlsPlayer from "../src/components/HlsPlayer.jsx";
 
 const LEGENDA = [
   { url: "/laboratorio/legendas-teste.vtt", lang: "pt", label: "Português" },
 ];
 
 // Grava ~5 s de canvas num webm e devolve um object URL. Sem `ffmpeg`, e' a
-// unica forma de ter um <video> a serio — e o `::cue` so' pinta com media.
+// unica forma de ter um `<video>` a serio — e o `::cue` so' pinta com media.
 async function gravarVideoDeTeste() {
   // O canvas tem a MESMA proporcao alta do palco (0,4375). O `.player video`
   // do `styles.css` usa `object-fit: contain`: um canvas 16/9 num palco alto
@@ -86,73 +81,46 @@ async function gravarVideoDeTeste() {
 }
 
 function Palco() {
-  const videoRef = useRef(null);
+  const [url, setUrl] = useState(null);
   const [estado, setEstado] = useState("a gravar o video de teste (~5 s)");
   const [erro, setErro] = useState(null);
 
   useEffect(() => {
-    let url = null;
+    let criado = null;
     let vivo = true;
     gravarVideoDeTeste()
       .then((u) => {
-        url = u;
+        criado = u;
         if (!vivo) return;
-        videoRef.current.src = u;
-        setEstado("video pronto");
-        return videoRef.current.play();
-      })
-      .then(() => {
-        if (!vivo) return;
-        // Pausa dentro do primeiro cue (0,4–4,8 s): a legenda fica no ecra
-        // parada, e assim a medicao de pixels nao apanha um instante vazio.
-        videoRef.current.pause();
-        videoRef.current.currentTime = 1.2;
-        setEstado("a dar (parado no 1,2 s)");
+        setUrl(u);
+        setEstado("video pronto — [ / ] ajustam o atraso, \\ repoe");
       })
       .catch((e) => setErro(String(e && e.message ? e.message : e)));
 
     return () => {
       vivo = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, []);
-
-  // O laboratorio abre o menu sozinho e escolhe a legenda: e' o estado que se
-  // quer ver, e evita depender de alguem clicar antes da fotografia.
-  useEffect(() => {
-    const abertura = setTimeout(() => {
-      document.querySelector(".sub-cc-btn")?.click();
-    }, 700);
-    const escolha = setTimeout(() => {
-      const itens = document.querySelectorAll('.pc-pop button[role="menuitemradio"]');
-      if (itens.length > 1) itens[1].click();
-    }, 1100);
-    return () => {
-      clearTimeout(abertura);
-      clearTimeout(escolha);
+      if (criado) URL.revokeObjectURL(criado);
     };
   }, []);
 
   return (
     <div style={{ maxWidth: 1040, margin: "0 auto", padding: "10px 20px 30px" }}>
       <h1 style={{ fontSize: 14, margin: "0 0 8px", color: "#a9a9b2", fontWeight: 600 }}>
-        Laboratório das legendas — {estado}
+        {estado}
         {erro ? ` — erro: ${erro}` : ""}
       </h1>
 
-      {/* Altura fixa em vez de 16/9: a janela deste browser tem 500 px de
-          largura e o popup (326 px de alto) nao cabia nos 260 px de um player
-          16/9 — aparecia cortado pelo `overflow: hidden` do `.player`. */}
-      <div className="player" style={{ width: "100%", aspectRatio: "auto", height: 700 }}>
-        <video ref={videoRef} muted playsInline loop>
-          <SubtitleTracks subtitles={LEGENDA} delay={0} />
-        </video>
-
-        {/* A barra de controlos REAL, a mesma que o player da app usa. */}
-        <PlayerControls videoRef={videoRef}>
-          <SubtitleMenu videoRef={videoRef} subtitles={LEGENDA} />
-        </PlayerControls>
-      </div>
+      {/* O player REAL: menu, barra, atraso por titulo e as teclas. O video e'
+          progressivo (webm), por isso `isM3U8: false` — o hls.js nao entra. */}
+      {url ? (
+        <HlsPlayer
+          sources={[{ url, isM3U8: false }]}
+          subtitles={LEGENDA}
+          fonte="laboratorio"
+          tipo="movie"
+          id="laboratorio"
+        />
+      ) : null}
     </div>
   );
 }
