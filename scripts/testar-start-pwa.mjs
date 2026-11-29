@@ -36,7 +36,12 @@ function extrairDecisao(webDir, { forcar = false } = {}) {
       "if (semBuild) {",
       "if (true) { console.log('DECISAO:' + (motivo || 'NAO CONSTRUIR')); process.exit(0); } else if (semBuild) {"
     );
-  const tmp = path.join(os.tmpdir(), "opencode", "decisao-" + Math.random().toString(36).slice(2) + ".cjs");
+  // A pasta tem de existir: no Windows limpo (a CI) o `%TEMP%\opencode` nao
+  // existe e o `writeFileSync` morria com ENOENT — aqui passava porque alguem
+  // ja a tinha criado. Nome proprio para nao depender de nada instalado.
+  const tmpDir = path.join(os.tmpdir(), "meida-start-pwa");
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const tmp = path.join(tmpDir, "decisao-" + Math.random().toString(36).slice(2) + ".cjs");
   fs.writeFileSync(tmp, modificado, "utf8");
   const env = { ...process.env };
   if (forcar) env.MEIDA_FORCE_BUILD = "1";
