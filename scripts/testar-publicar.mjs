@@ -73,9 +73,21 @@ function ok_(nome, cond, extra = "") {
   else { falhou++; console.log("  FALHA " + nome + (extra ? "  ->  " + extra : "")); }
 }
 
+// As seccoes 1 e 2 precisam do `node_modules` da RAIZ. A CI instala so' o
+// `server/` e o `web/` (de proposito: nenhum outro teste importa electron ou
+// eslint) — sem esta guarda, o `require` do package.json rebentava com
+// MODULE_NOT_FOUND e a suite morria depois de mais de 80 passos verdes.
+// Fica explicito no resumo: saltado nao e' o mesmo que passou.
+const pacoteEB = path.join(RAIZ, "node_modules", "electron-builder", "package.json");
+const temEB = fs.existsSync(pacoteEB);
+let saltou = 0;
+
 console.log("");
 console.log("  1) o caminho do electron-builder existe mesmo");
-{
+if (!temEB) {
+  saltou++;
+  console.log("  SALTA  sem node_modules na raiz (corre `npm install` para testar a publicacao)");
+} else {
   const cli = caminhoCli("electron-builder");
   ok_("o cli.js esta onde o modulo diz", fs.existsSync(cli), cli);
   ok_("e o nome do pacote bate certo com o bin (electron-builder.cmd)", fs.existsSync(path.join(RAIZ, "node_modules", ".bin", "electron-builder.cmd")));
@@ -84,11 +96,14 @@ console.log("  1) o caminho do electron-builder existe mesmo");
 
 console.log("");
 console.log("  2) o electron-builder ARRANCA por esse caminho (isto e' a assercao)");
-{
+if (!temEB) {
+  saltou++;
+  console.log("  SALTA  sem electron-builder instalado");
+} else {
   // `--version` nao empacota nada: e' o teste mais barato que prova que o
   // processo e' mesmo lancado. Se der ENOENT, volta a falhar em silencio.
   const cli = caminhoCli("electron-builder");
-  const pin = require(path.join(RAIZ, "node_modules", "electron-builder", "package.json")).version;
+  const pin = require(pacoteEB).version;
   let saida = "";
   let codigo = 0;
   try {
@@ -164,5 +179,7 @@ console.log("  7) higiene");
 }
 
 console.log("");
-console.log("  " + ok + " ok, " + falhou + " falha(s)");
+console.log(
+  "  " + ok + " ok, " + falhou + " falha(s)" + (saltou ? ", " + saltou + " saltado(s)" : "")
+);
 process.exit(falhou ? 1 : 0);
