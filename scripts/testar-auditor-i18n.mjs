@@ -333,7 +333,11 @@ ok_("mas o resto do ficheiro continua a ser auditado", saidaMarcador.includes("A
 // DEIXAR de apontar o texto misturado com cada uma delas — se continuasse a
 // apontar, o teste passaria por acaso e nao provaria nada.
 
-const auditorFonte = fs.readFileSync(AUDITOR, "utf8");
+// Normalizar para LF: no Windows o checkout pode vir em CRLF (core.autocrlf) e
+// as ancoras das mutacoes abaixo usam `\n`. Sem isto, a mutacao da unidade CSS
+// nunca aplica e o teste falha com "MUTACAO IMPOSSIVEL" — foi o que aconteceu
+// no primeiro run da CI (46273744931), com o mesmo codigo a passar localmente.
+const auditorFonte = fs.readFileSync(AUDITOR, "utf8").replace(/\r\n/g, "\n");
 
 const MUTACOES = [
   // A ORIGINAL: a regex que apanha o texto de JSX excluia `{` do conjunto, e' o
