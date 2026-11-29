@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.2
+
+A CI passou a correr como deve; nenhuma mudança na app.
+
+- **O que falhou** — no primeiro run do workflow `Testes` (`46273744931`, sobre `5098526`), `testar-auditor-i18n.mjs` deu `MUTACAO IMPOSSIVEL (o codigo mudou): uma unidade CSS volta a ser apontada`, com 26 ok e 1 falha. Localmente dava 27.
+- **A causa** — é a única mutação com âncora de várias linhas (`...test(limpo)) {\n    return false;\n  }`). O checkout da CI fica em CRLF (`core.autocrlf=true` do git do Windows), o `\n` da âncora não bate, e o teste lê "impossível" em vez de falhar a sério. Reproduzido: com o auditor convertido para CRLF, a versão antiga dá exatamente 26/1.
+- **A correção** — `.gitattributes` novo com `* text=auto eol=lf` (o `eol=lf` ganha ao `core.autocrlf`, o checkout é o mesmo em todo o lado) e a leitura do auditor normalizada para LF antes de aplicar as mutações. Um clone com os 423 ficheiros de texto em CRLF mostrou que havia mais um teste na mesma situação (`testar-hls-attach-codigo.mjs`, âncora `useHlsEngine({ src, ... })`); com LF no repositório deixa de ser possível.
+- **Prova** — a suite completa foi corrida num clone com os ficheiros em CRLF: o auditor corrigido passa 27/0 (a versão antiga dá 26/1) e é onde apareceu o caso do hls.js.
+
+Verificação: `npm test` exit 0, `npm run lint` 0, `verificar-cjk` limpo.
+
 ## 1.8.1
 
 Home curta, feed sem a própria atividade e atraso de legendas por título.

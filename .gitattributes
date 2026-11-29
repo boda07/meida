@@ -1,0 +1,13 @@
+# Todos os ficheiros de texto ficam em LF, em qualquer maquina.
+#
+# PORQUE EXISTE: alguns testes comparam trechos de codigo com `\n` -- as
+# mutacoes do auditor de i18n (`testar-auditor-i18n.mjs`) e as ancoras do attach
+# do hls.js (`testar-hls-attach-codigo.mjs`). Num checkout CRLF a ancora nao
+# bate e o teste falha com "MUTACAO IMPOSSIVEL" (ou "assinatura ... passa
+# isM3U8") em vez de provar o que quer. Foi o que aconteceu na primeira run da
+# CI (46273744931), com o mesmo codigo a passar localmente.
+#
+# `eol=lf` ganha ao `core.autocrlf` (o git do Windows vem com `true`), por isso
+# o checkout e' o mesmo em todo o lado. Nao ha .cmd/.bat no repo; se entrarem,
+# precisam de `eol=crlf` proprio.
+* text=auto eol=lf

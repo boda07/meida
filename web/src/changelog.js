@@ -6,6 +6,15 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.2",
+      items: [
+        "Manutenção: a verificação automática do projeto — que corre a cada alteração para os erros não chegarem à app — passou a correr também no Windows, onde os instaladores são compilados. Não muda nada no que vês.",
+      ],
+      items_en: [
+        "Maintenance: the project's automatic check — which runs on every change so mistakes don't reach the app — now runs on Windows too, where the installers are built. Nothing changes in what you see.",
+      ],
+    },
+  {
       version: "1.8.1",
       items: [
         "Melhoria: a Home ficou muito mais curta. A secção da atividade mostra só 4 entradas e um link «Ver toda a atividade», que abre o teu perfil com a lista completa — o catálogo volta a aparecer no primeiro ecrã.",
