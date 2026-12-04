@@ -1,0 +1,42 @@
+# Dependabot: so' actualizacoes de SEGURANCA, e todas num PR so'.
+#
+# PORQUE: com os security updates ligados no GitHub, cada aviso do npm abre o
+# seu proprio PR e cada PR corre a suite toda do `testes.yml` (~4 min). Havia
+# ~80 avisos nos tres lockfiles: eram 80 runs para ler meia duzia de bumps.
+#
+# COMO: `directories` com os tres lockfiles + um grupo com
+# `applies-to: security-updates` e `patterns: ["*"]`. E' o exemplo oficial do
+# GitHub para agrupar security updates de varias directorias num PR.
+# `open-pull-requests-limit: 0` desliga as actualizacoes de VERSAO (essas sim
+# seguem o `schedule`); os security updates tem um limite proprio, interno e
+# nao configuravel, e nao sao afectados por este 0.
+#
+# ATENCAO: os security updates NAO esperam pelo `schedule`. Sao abertos quando
+# sai um aviso com correccao disponivel; o `weekly` abaixo so' governa as
+# actualizacoes de versao, que estao desligadas. O que isto garante e' um PR por
+# lote de avisos, nao um PR a uma hora fixa por semana.
+#
+# NOTA: o ficheiro so' conta depois de estar em `main` (o Dependabot so' le o
+# da branch por omissao).
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    # Os tres lockfiles do repo: raiz (electron, electron-builder, eslint),
+    # web (Vite, React) e server (Express, WebTorrent).
+    directories:
+      - "/"
+      - "/web"
+      - "/server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Lisbon"
+    # 0 = nenhum PR de actualizacao de versao. So' seguranca.
+    open-pull-requests-limit: 0
+    groups:
+      npm-seguranca:
+        applies-to: security-updates
+        patterns:
+          - "*"
