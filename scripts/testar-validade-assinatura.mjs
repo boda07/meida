@@ -127,7 +127,8 @@ ok_("e a assinatura bate com a derivacao documentada", assinar(ALVO, ts) === cre
 // ---------------------------------------------------------------------------
 console.log("");
 console.log("  7) no servidor REAL: assinado passa, sem assinatura nao");
-const PORTA = 5750 + (process.pid % 90);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-validade-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {

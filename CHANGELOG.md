@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.3
+
+Manutencao: Dependabot agrupado, politica de seguranca e portas dos testes. Nada muda no que o utilizador ve.
+
+- **Dependabot agrupado** — `.github/dependabot.yml` novo: uma entrada `npm` com `directories: ["/", "/web", "/server"]`, um grupo `npm-seguranca` com `applies-to: security-updates` e `patterns: ["*"]`, e `open-pull-requests-limit: 0`. Eram 83 alertas, um PR por dependencia e uma run da suite cada; os security updates tem um limite proprio (10) e nao sao afectados pelo 0. O `schedule` (segunda, 06:00) so' governa actualizacoes de versao: os security updates sao abertos quando sai o aviso, por isso o ficheiro garante um PR por lote, nao um por semana.
+- **Politica de seguranca** — `.github/SECURITY.md`: reporte privado (`/security/advisories/new`), o que incluir, prazos de melhor esforco, ambito apontado a ficheiros reais (auth, autorizacao por utilizador, SSRF/proxy e a assinatura de 12 h, Watch Party, IPC do Electron, `latest.yml`) e fora de ambito (providers de terceiros, adblock, alertas que o Dependabot ja segue). Documenta tambem que o backend escuta em `0.0.0.0` por omissao (`HOST`) e que `HOST=127.0.0.1` fecha a rede local.
+- **Portas dos testes** — `scripts/porta-livre.mjs`: `listen(0)` e le-se a porta que o sistema deu, em vez de `5900 + (process.pid % 90)`. Aplicado aos 16 scripts que arrancam o servidor a serio. O runner do Windows reserva faixas de portas e o `bind` morria com `EACCES` (5986 no `testar-fontes-anime`, outra no `testar-avatar-listas`): o mesmo commit deu verde e vermelho em tentativas seguidas.
+- **Bumps do Dependabot ja em main** — `js-yaml` 4.3.2 (`cb646c0`), `brace-expansion` 5.1.2 (`fb2f57f`) e `shell-quote` 1.12.0 + `concurrently` 9.2.5 (`ba64a47`). Os PRs #3, #4 e #5 fecharam 7 alertas (83 -> 76).
+
+Verificacao: os 17 scripts alterados corridos localmente com a porta nova (todos exit 0, zero falhas: fontes-anime 13, avatar-listas 12, wp-ip 13, trust-proxy 31, proxy-seguranca 16, auth-seguranca 6, avatar-etag 22, dias-fuso 75, filtro-alvos 111, rota-async 50, subtitles-seguranca 5, timing-login 15, validade-assinatura 26, watchparty-seguranca 39, stream-portao 42, anikoto 23), `node --check` nos 17, `verificar-cjk` limpo. A suite completa corre na CI do push.
+
 ## 1.8.2
 
 A CI passou a correr como deve; nenhuma mudança na app.

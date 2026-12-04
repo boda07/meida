@@ -6,6 +6,17 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.3",
+      items: [
+        "Manutenção: os avisos de segurança das bibliotecas que a app usa passam a chegar agrupados, em vez de um de cada vez. Não muda nada no que vês.",
+        "Manutenção: os testes internos do projeto deixaram de falhar ao calhas por a porta de rede estar ocupada. Não muda nada no que vês.",
+      ],
+      items_en: [
+        "Maintenance: security alerts for the libraries the app uses now arrive grouped instead of one at a time. Nothing changes in what you see.",
+        "Maintenance: the project's internal tests no longer fail at random because a network port was taken. Nothing changes in what you see.",
+      ],
+    },
+  {
       version: "1.8.2",
       items: [
         "Manutenção: a verificação automática do projeto — que corre a cada alteração para os erros não chegarem à app — passou a correr também no Windows, onde os instaladores são compilados. Não muda nada no que vês.",

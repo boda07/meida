@@ -117,7 +117,8 @@ console.log("  3) o cache dos magnets tem tecto");
 console.log("");
 console.log("  4) o que o servidor responde mesmo");
 
-const PORTA = 5400 + (process.pid % 90);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-stream-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {

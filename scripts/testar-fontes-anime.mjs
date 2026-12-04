@@ -14,7 +14,8 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 
 const RAIZ = process.cwd();
-const PORTA = 5970 + (process.pid % 20);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const BASE = `http://127.0.0.1:${PORTA}`;
 
 let ok = 0;

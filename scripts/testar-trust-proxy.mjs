@@ -57,7 +57,8 @@ console.log("  1) o ambiente e' lido, e o omissao e' 0");
 
 // ---------------------------------------------------------------------------
 async function comServador(envExtra, accao) {
-  const PORTA = 5850 + Math.floor(Math.random() * 40);
+  const { portaTemporaria } = await import("./porta-livre.mjs");
+  const PORTA = await portaTemporaria();
   const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-proxy-"));
   const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
     cwd: RAIZ,

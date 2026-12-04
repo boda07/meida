@@ -15,7 +15,8 @@ import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const RAIZ = process.cwd();
-const PORTA = 5890 + (process.pid % 40);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const SENHA = "senha-correta-123";
 
 let ok = 0;

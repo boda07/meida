@@ -184,7 +184,8 @@ console.log("  7b) a ROTA responde 400 (servidor real, nao o handler)");
 // que a rota publica recuse — e que o servidor interno nao seja buscado.
 {
   const { spawn } = await import("node:child_process");
-  const PORTA = 5760 + (process.pid % 90);
+  const { portaTemporaria } = await import("./porta-livre.mjs");
+  const PORTA = await portaTemporaria();
   const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-filtro-"));
   let escritas = 0;
   const http = await import("node:http");

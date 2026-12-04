@@ -20,7 +20,8 @@ import { dayOf, hojeEm, tzDoPedido } from "../server/src/services/dias.js";
 import { computeStreak } from "../server/src/routes/achievements.js";
 
 const RAIZ = process.cwd();
-const PORTA = 5950 + (process.pid % 30);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const BASE = `http://127.0.0.1:${PORTA}`;
 const SENHA = "senha-correta-123";
 

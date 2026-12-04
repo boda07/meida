@@ -332,7 +332,8 @@ fs.rmSync(DIR, { recursive: true, force: true, maxRetries: 3 });
 console.log("");
 {
   const { spawn } = await import("node:child_process");
-  const PORTA = 5300 + (process.pid % 90);
+  const { portaTemporaria } = await import("./porta-livre.mjs");
+  const PORTA = await portaTemporaria();
   const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-anikoto-srv-"));
   const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
     cwd: path.join(RAIZ, "server"),

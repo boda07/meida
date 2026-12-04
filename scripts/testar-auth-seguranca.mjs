@@ -14,7 +14,8 @@ function ok_(nome, cond, extra = "") {
   else { falhou++; console.log("  FALHA " + nome + (extra ? "  ->  " + extra : "")); }
 }
 
-const PORTA = 5800 + (process.pid % 90);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-auth-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {

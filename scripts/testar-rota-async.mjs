@@ -194,7 +194,8 @@ try {
 // ---------------------------------------------------------------------------
 console.log("");
 console.log("  3) o SERVIDOR REAL aguenta o pedido que o derrubava");
-const PORTA = 5700 + (process.pid % 90);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-async-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {

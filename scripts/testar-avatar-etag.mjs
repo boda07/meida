@@ -17,7 +17,8 @@ import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 
 const RAIZ = process.cwd();
-const PORTA = 5880 + (process.pid % 40);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let ok = 0;

@@ -28,7 +28,8 @@ function vttUrl(targetUrl, adulterarSig = false, ts = String(Date.now())) {
   return `/api/subtitles/vtt?${p.toString()}`;
 }
 
-const PORTA = 5700 + (process.pid % 90);
+const { portaTemporaria } = await import("./porta-livre.mjs");
+const PORTA = await portaTemporaria();
 const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-subtitles-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
