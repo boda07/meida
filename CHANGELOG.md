@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.4
+
+Três `overrides` do `server` acima do patch e dois `ignore` no Dependabot. Nada muda no que o utilizador vê.
+
+- **`server/package.json`** — `body-parser` 1.20.8 → 1.20.9 (DoS com bytes a mais depois de um body comprimido), `qs` 6.16.0 → 6.16.1 (`TypeError` no `stringify` com `arrayFormat: "comma"`) e `ip-address` 10.7.3 → 10.7.4 (`Address6` quadrático com zone id). Fecha os alertas #57, #58 e #56. O lockfile do `server` mudou exatamente nestas três entradas — 9 linhas, sem arrastar mais nada.
+- **`.github/dependabot.yml`** — `ignore` para `ip` e `tar`. Era isto que fazia a run semanal falhar com `security_update_not_found` e deixava o grupo sem PR: o `ip` 2.0.1 é a última versão e não tem patch; o `tar` 8 é major e o `app-builder-lib` 26.18.0, o mais recente, ainda exige `^7.5.7`. O agrupamento continua a valer para tudo o resto.
+- **`cross-spawn` e `ws` já tinham entrado** — o lote agrupado (#22) subiu `cross-spawn` para 7.1.2 e `ws` para 8.23.1 no `server`, muito antes do `npm audit` local se queixar delas: essa leitura era de um lock sem o #22. Depois do rebase sobre a `main`, as duas desapareceram do audit sem mais nenhuma alteração.
+
+Verificação: `npm install --prefix server --package-lock-only` mudou só 3 pacotes; `npm ci --prefix server` exit 0 com as versões novas confirmadas (1.20.9, 6.16.1, 10.7.4); `npm --prefix server test` **83 pass, 0 fail**; `testar-auth-seguranca` 6, `testar-trust-proxy` 31, `testar-proxy-seguranca` 16, `testar-subtitles-seguranca` 5 — todos 0 falhas; `npm run lint` 0; `npx yaml@2` valida o `dependabot.yml` com o `ignore` dentro.
+
 ## 1.8.3
 
 Manutencao: Dependabot agrupado, politica de seguranca e portas dos testes. Nada muda no que o utilizador ve.

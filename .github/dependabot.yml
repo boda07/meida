@@ -35,6 +35,16 @@ updates:
       timezone: "Europe/Lisbon"
     # 0 = nenhum PR de actualizacao de versao. So' seguranca.
     open-pull-requests-limit: 0
+    # Estes dois nao tem caminho de correccao e faziam a run semanal falhar com
+    # `security_update_not_found`, deixando o grupo inteiro sem PR:
+    #   - `ip` 2.0.1 e' a ultima versao e nao ha patch. O unico importador
+    #     (bittorrent-tracker/lib/server/parse-udp.js) usa `toString`, nunca o
+    #     `isPublic` do aviso, e o servidor UDP nao e' usado pela app.
+    #   - `tar` 8 e' major: o app-builder-lib 26.18.0, a mais recente, ainda
+    #     exige `^7.5.7`, por isso so' corrigia descendo o electron-builder.
+    ignore:
+      - dependency-name: "ip"
+      - dependency-name: "tar"
     groups:
       npm-seguranca:
         applies-to: security-updates

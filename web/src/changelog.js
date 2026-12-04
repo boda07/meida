@@ -6,6 +6,15 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.4",
+      items: [
+        "Manutenção: três bibliotecas do servidor receberam as correções de segurança que lhes faltavam. Não muda nada no que vês.",
+      ],
+      items_en: [
+        "Maintenance: three server libraries received the security fixes they were missing. Nothing changes in what you see.",
+      ],
+    },
+  {
       version: "1.8.3",
       items: [
         "Manutenção: os avisos de segurança das bibliotecas que a app usa passam a chegar agrupados, em vez de um de cada vez. Não muda nada no que vês.",
