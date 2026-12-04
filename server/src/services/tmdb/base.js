@@ -13,8 +13,12 @@ const { baseUrl, language, titleLanguage } = config.tmdb;
 const LANG_MAP = { pt: "pt-PT", en: "en-US" };
 
 function resolveLang(short, fallback) {
-  if (!short) return fallback;
-  return LANG_MAP[short] || (String(short).includes("-") ? short : fallback);
+  // `?titleLang=a&titleLang=b` chega como array e `?titleLang[x]=1` como
+  // objecto: a partir daqui so' passa string, senao o valor ia parar ao
+  // `searchParams.set` como array/objecto (CodeQL: type confusion).
+  const s = typeof short === "string" ? short.trim() : "";
+  if (!s) return fallback;
+  return LANG_MAP[s] || (s.includes("-") ? s : fallback);
 }
 
 // A partir das opcoes do pedido decide o idioma da sinopse e dos titulos.

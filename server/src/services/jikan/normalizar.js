@@ -38,7 +38,15 @@ export const clean = (d, romaji) =>
 export const isRomaji = (opts) => opts?.animeTitleLang === "romaji";
 
 function stripHtml(s) {
-  return String(s || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, "").trim();
+  let out = String(s || "").replace(/<br\s*\/?\s*>/gi, "\n");
+  // Repetir ate' estabilizar: numa so' passagem, `<scr<script>ipt>` deixava
+  // `<script>` para tras (CodeQL: incomplete multi-character sanitization).
+  for (let i = 0; i < 5; i++) {
+    const seguinte = out.replace(/<[^>]*>/g, "");
+    if (seguinte === out) break;
+    out = seguinte;
+  }
+  return out.trim();
 }
 
 export function normalizeAnilistAnime(a, romaji = false) {

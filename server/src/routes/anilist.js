@@ -1,6 +1,7 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import { requireAuth } from "../services/auth.js";
+import { rateLimiter } from "../services/rateLimit.js";
 import {
   anilistEnabled,
   buildAuthUrl,
@@ -32,7 +33,7 @@ anilistRouter.get("/anilist/status", requireAuth, (req, res) => {
 });
 
 // Inicia o OAuth: devolve o URL de autorizacao para o frontend abrir.
-anilistRouter.get("/anilist/login", requireAuth, (req, res) => {
+anilistRouter.get("/anilist/login", requireAuth, rateLimiter(20, 60_000), (req, res) => {
   if (!anilistEnabled()) return res.status(400).json({ error: "AniList nao configurado no servidor." });
   cleanup();
   const state = crypto.randomBytes(16).toString("hex");

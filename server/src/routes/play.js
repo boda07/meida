@@ -76,6 +76,13 @@ playRouter.get("/subtitles", async (req, res, next) => {
   }
 });
 
+// A mensagem de erro pode trazer o URL do extractor: sem `<`, `>` nem quebras
+// de linha, para o corpo `text/vtt` nao poder ser reinterpretado como HTML.
+function erroVtt(err) {
+  const msg = String(err?.message ?? "erro").replace(/[<>\r\n]/g, " ").slice(0, 200);
+  return `WEBVTT\n\nNOTE erro: ${msg}`;
+}
+
 // Descarrega uma legenda do OpenSubtitles (devolve VTT, com cache/retry).
 playRouter.get("/subtitles/download/:fileId", async (req, res) => {
   try {
@@ -83,7 +90,7 @@ playRouter.get("/subtitles/download/:fileId", async (req, res) => {
     res.setHeader("Content-Type", "text/vtt; charset=utf-8");
     res.send(vtt);
   } catch (err) {
-    res.status(500).send(`WEBVTT\n\nNOTE erro: ${err.message}`);
+    res.status(500).send(erroVtt(err));
   }
 });
 
@@ -97,6 +104,6 @@ playRouter.get("/subtitles/vtt", rateLimiter(20, 60_000), async (req, res) => {
     res.setHeader("Content-Type", "text/vtt; charset=utf-8");
     res.send(r.vtt);
   } catch (err) {
-    res.status(500).send(`WEBVTT\n\nNOTE erro: ${err.message}`);
+    res.status(500).send(erroVtt(err));
   }
 });

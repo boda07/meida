@@ -6,6 +6,17 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.6",
+      items: [
+        "Segurança: parâmetros repetidos ou mal formados já não conseguem confundir o servidor, e os erros das legendas deixaram de trazer HTML.",
+        "As páginas passaram para o react-router 7, a versão que corrige os avisos de segurança da navegação. O aspeto e o comportamento são os mesmos.",
+      ],
+      items_en: [
+        "Security: repeated or malformed parameters can no longer confuse the server, and subtitle errors no longer carry HTML.",
+        "Pages moved to react-router 7, the version that fixes the navigation security advisories. Look and behaviour are unchanged.",
+      ],
+    },
+  {
       version: "1.8.5",
       items: [
         "Segurança: as legendas externas deixaram de conseguir usar redirecionamentos para chegar a endereços internos da tua rede. Não muda nada no que vês.",

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.6
+
+Corrige os 11 alertas do CodeQL que sobravam (os outros 31 foram dispensados com motivo) e sobe o react-router e o tar. Nada muda no que o utilizador vê.
+
+- **`react-router-dom` 6.30.6 → 7.18.7** — fecha os 4 alertas do Dependabot: ReDoS em `matchPath`/`matchRoutes` e os open redirects de `redirect()`/`Link`/`useNavigate`. A utilização é toda declarativa (`BrowserRouter`, `Routes`, `Link`, `useNavigate`, `useParams`, `useSearchParams`), sem loaders nem `json()`/`defer()` — os 38 ficheiros que importam `react-router-dom` não mudaram uma linha. Build e lint passam; a navegação foi verificada em `/`, `/library` e `/details/tv/1399`.
+- **`tar` 7.5.22 → 7.5.24** — último patch da 7.x e o único alerta do tar que fecha sem major (#43). Os outros 16 continuam a exigir tar 8, que o `app-builder-lib` 26.18.0 (o mais recente) ainda não aceita (`^7.5.7`).
+- **Type confusion (#2/#3)** — `resolveLang` (`tmdb/base.js`) e `resolverIdioma` (`tmdb/localizacao.js`) só aceitam `string`: `?titleLang=a&titleLang=b` chega como array e `?titleLang[x]=1` como objeto, e nenhum dos dois pode ser chave do `LANG_MAP` nem voltar como idioma.
+- **Laço sem tecto (#1)** — `discoverManga` limita os tipos a 6. Cada tipo é um pedido ao Jikan com 400 ms de espera; `?types=a,b,c…` com centenas de entradas prendia o servidor durante minutos.
+- **Exception text (#33)** — a mensagem de erro das legendas perde `<`, `>` e quebras de linha antes de ir no corpo `text/vtt` (era o `err.message` cru, que pode trazer o URL do extractor).
+- **Double escaping (#40/#41)** — o `decodeEntities` do Letterboxd passa a ser uma só passagem: em cadeia, `&amp;quot;` virava `&quot;` e depois `"`.
+- **Sanitização incompleta (#42/#43)** — a remoção de tags do TVMaze e do Jikan repete até estabilizar (numa só passagem, `<scr<script>ipt>` deixava `<script>`).
+- **Hash fraco (#34)** — o nome dos ficheiros de cache passa de SHA-1 para SHA-256; só invalida a cache antiga.
+- **Rate limit (#7/#8)** — `rateLimiter(20, 60 s)` nos logins OAuth do AniList e do MAL.
+- **31 alertas dispensados com motivo** — 4 SSRF (URL validado antes do fetch: `alvoSeguro`, origem/path do MegaPlay, host fixo do Real-Debrid, wrapper `netFetch`), 2 rotas estáticas (`runtime-config.json`, fallback SPA), 2 rotas que já têm `rateLimiter` próprio, 1 SSE e 21 de testes (`used in tests`).
+
+Verificação: `npm --prefix server test` 83 pass, 0 fail; `npm run lint` 0; `npm run build` OK; CJK limpo. Os 11 alertas fecham no scan seguinte ao push.
+
 ## 1.8.5
 
 SSRF por redirecionamento nas legendas externas (CodeQL #16). Nada muda no que o utilizador vê.

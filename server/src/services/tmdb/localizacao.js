@@ -16,8 +16,12 @@ import { bestTitle } from "./titulos.js";
 // vem do(s) mesmo(s) pedido(s) — sem custo extra.
 const localMetaCache = new Map();
 
-const resolverIdioma = (titleLang) =>
-  LANG_MAP[titleLang] || (String(titleLang || "").includes("-") ? titleLang : "en-US");
+// So' string entra: um parametro repetido chega como array e `?x[y]=1` como
+// objecto, e nenhum dos dois pode ser chave do LANG_MAP nem voltar como idioma.
+const resolverIdioma = (titleLang) => {
+  const s = typeof titleLang === "string" ? titleLang.trim() : "";
+  return LANG_MAP[s] || (s.includes("-") ? s : "en-US");
+};
 
 // So o que ja e' conhecido (memoria/disco), sem pedidos ao TMDB. Para a lista
 // abrir ja com os titulos/cartazes localizados que temos.

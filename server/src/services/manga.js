@@ -226,7 +226,10 @@ export async function discoverManga(
     return params;
   };
 
-  const typeList = types.length ? types : [""];
+  // Tecto de 6: o Jikan so' aceita um tipo por pedido e entre eles ha' 400 ms
+  // de espera. Sem isto, `?types=a,b,c,...` com centenas de entradas prendia o
+  // servidor num laco que so' acabava quando os pedidos acabassem.
+  const typeList = types.length ? types.slice(0, 6) : [""];
   const all = [];
   let hasMore = false;
   for (let i = 0; i < typeList.length; i++) {

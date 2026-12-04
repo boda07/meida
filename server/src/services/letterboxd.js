@@ -58,13 +58,17 @@ export async function importDiary(username) {
   return items.filter((i) => (seen.has(i.tmdbId) ? false : seen.add(i.tmdbId)));
 }
 
+// Uma so' passagem: com replaces em cadeia, `&amp;quot;` virava `&quot;` na
+// primeira e `"` na segunda (double unescaping). Aqui cada entidade e' lida no
+// texto ORIGINAL, e o que sai nunca volta a ser lido.
 function decodeEntities(s) {
-  return String(s)
-    .replace(/&amp;/g, "&")
-    .replace(/&#0?39;/g, "'")
-    .replace(/&#x27;/gi, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&hellip;/g, "...");
+  return String(s).replace(/&(amp|quot|hellip|#0?39|#x27);/gi, (m, nome) => {
+    const n = nome.toLowerCase();
+    if (n === "amp") return "&";
+    if (n === "quot") return '"';
+    if (n === "hellip") return "...";
+    return "'";
+  });
 }
 
 // Importa TODOS os filmes vistos do utilizador (paginas /films/), com a nota
@@ -142,7 +146,7 @@ export async function importWatchlist(username, maxPages = 30) {
     const names = [...html.matchAll(/data-item-name="([^"]+)"/g)].map((m) => m[1]);
     if (!names.length) break;
     for (const raw of names) {
-      const name = raw.replace(/&amp;/g, "&").replace(/&#039;/g, "'").replace(/&quot;/g, '"');
+      const name = decodeEntities(raw);
       if (seenName.has(name)) continue;
       seenName.add(name);
       const m = name.match(/^(.*?)\s*\((\d{4})\)\s*$/);

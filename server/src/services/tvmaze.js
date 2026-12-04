@@ -9,7 +9,15 @@ import { cacheGet, cacheSet } from "./cache.js";
 const API = "https://api.tvmaze.com";
 
 function cleanHtml(s) {
-  return String(s || "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+  let out = String(s || "");
+  // Repetir ate' estabilizar: uma so' passagem deixa `<script>` de fora se a
+  // marca vier partida em duas (`<scr<script>ipt>`).
+  for (let i = 0; i < 5; i++) {
+    const seguinte = out.replace(/<[^>]*>/g, "");
+    if (seguinte === out) break;
+    out = seguinte;
+  }
+  return out.replace(/&nbsp;/g, " ").trim();
 }
 
 function normalizeEpisode(ep) {

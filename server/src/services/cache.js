@@ -23,8 +23,11 @@ const dataDir = process.env.DB_DIR
 const cacheDir = resolve(dataDir, "cache");
 mkdirSync(cacheDir, { recursive: true });
 
+// SHA-256 e nao SHA-1: o CodeQL marca o SHA-1 como algoritmo fraco (e um dia
+// sera' quebrado a serio). Aqui so' da o nome do ficheiro, por isso mudar de
+// hash so' invalida a cache antiga — nao ha nada a migrar.
 const fileFor = (key) =>
-  resolve(cacheDir, createHash("sha1").update(key).digest("hex") + ".json");
+  resolve(cacheDir, createHash("sha256").update(key).digest("hex") + ".json");
 
 export function cacheGet(key) {
   const hit = cacheGetTtl(key, 0);

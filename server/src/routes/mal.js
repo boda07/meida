@@ -1,6 +1,7 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import { requireAuth } from "../services/auth.js";
+import { rateLimiter } from "../services/rateLimit.js";
 import {
   malEnabled,
   makeVerifier,
@@ -32,7 +33,7 @@ malRouter.get("/mal/status", requireAuth, (req, res) => {
 });
 
 // Inicia o OAuth: devolve o URL de autorizacao para o frontend abrir.
-malRouter.get("/mal/login", requireAuth, (req, res) => {
+malRouter.get("/mal/login", requireAuth, rateLimiter(20, 60_000), (req, res) => {
   if (!malEnabled()) return res.status(400).json({ error: "MAL nao configurado no servidor." });
   cleanup();
   const state = crypto.randomBytes(16).toString("hex");
