@@ -193,7 +193,15 @@ export async function legendaDoUrl({ url, ts, sig }) {
     return { erro: seguro.motivo, status: 403 };
   }
 
-  const vtt = await fetchSubtitleAsVtt(url);
+  let vtt;
+  try {
+    vtt = await fetchSubtitleAsVtt(url);
+  } catch (err) {
+    // `seguirRedirectos` atira `ErroProxy` com status quando trava um salto
+    // (403); sem isto o cliente via um 500 de bug em vez do motivo.
+    if (typeof err.status === "number") return { erro: err.message, status: err.status };
+    throw err;
+  }
   if (Buffer.byteLength(vtt) > 2 * 1024 * 1024) {
     return { erro: "legenda excede o limite de 2 MB", status: 413 };
   }

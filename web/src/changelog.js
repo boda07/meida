@@ -6,6 +6,15 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.5",
+      items: [
+        "Segurança: as legendas externas deixaram de conseguir usar redirecionamentos para chegar a endereços internos da tua rede. Não muda nada no que vês.",
+      ],
+      items_en: [
+        "Security: external subtitles can no longer use redirects to reach internal addresses on your network. Nothing changes in what you see.",
+      ],
+    },
+  {
       version: "1.8.4",
       items: [
         "Manutenção: três bibliotecas do servidor receberam as correções de segurança que lhes faltavam. Não muda nada no que vês.",

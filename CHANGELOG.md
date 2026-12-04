@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.5
+
+SSRF por redirecionamento nas legendas externas (CodeQL #16). Nada muda no que o utilizador vê.
+
+- **`server/src/services/subtitles.js`** — o `fetchSubtitleAsVtt` validava o URL inicial com `alvoSeguro` e depois chamava `fetch(url)` a seco. O `redirect: "follow"` do `fetch` seguia um `302 Location: http://127.0.0.1:…` (ou `169.254.169.254`) sem nunca passar pelo filtro: o servidor buscava o destino interno e devolvia o corpo como VTT — leitura até 2 MB. Passa a usar `seguirRedirectos`, que segue os saltos um a um e revalida cada destino, como o `/api/proxy` faz desde a 1.5.5.
+- **`server/src/handlers/play.js`** — um salto bloqueado lança `ErroProxy` com `status` 403; sem isto a rota `/api/subtitles/vtt` respondia 500 e o motivo ficava escondido no `NOTE erro:`.
+- **`scripts/testar-proxy-redirect.mjs`** — secção 9 nova: um upstream em `localhost` (o único host permitido no teste) responde 302 para `127.0.0.1` e prova que o pedido é recusado **e** que o destino interno nunca chega a ser buscado; o mesmo host a redirecionar para outro caminho continua a passar.
+
+Nota: o CodeQL vai continuar a marcar o `fetch` inicial dentro de `proxy/redirecionamentos.js` (alerta da mesma família), porque não reconhece o `alvoSeguro` como sanitizador. Esse é falso positivo — ali o URL está validado antes e cada salto é revalidado. O das legendas não era.
+
+Verificação: `testar-proxy-redirect` 29 ok (26 antes), `testar-subtitles-seguranca` 5 ok, `npm --prefix server test` 83 pass, 0 fail, `npm run lint` 0, `verificar-cjk` limpo.
+
 ## 1.8.4
 
 Três `overrides` do `server` acima do patch e dois `ignore` no Dependabot. Nada muda no que o utilizador vê.

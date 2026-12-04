@@ -1,5 +1,5 @@
 import { config } from "../config.js";
-import { alvoSeguro } from "./proxy.js";
+import { alvoSeguro, seguirRedirectos } from "./proxy.js";
 
 const OS = "https://api.opensubtitles.com/api/v1";
 
@@ -111,7 +111,10 @@ export async function fetchSubtitleAsVtt(url) {
   // `async` desde 2026-10-19: o `alvoSeguro` resolve o nome do hostname.
   const seguro = await alvoSeguro(url);
   if (!seguro.ok) throw new Error(seguro.motivo);
-  const res = await fetch(url);
+  // `seguirRedirectos` e nao `fetch` directo: o `redirect: "follow"` seguia um
+  // 302 para `127.0.0.1`/`169.254.169.254` sem nunca o passar pelo filtro (SSRF),
+  // porque o `alvoSeguro` acima so' ve' o primeiro URL. Cada salto e' revalidado.
+  const { resposta: res } = await seguirRedirectos(url);
   if (!res.ok) throw new Error(`legenda ${res.status}`);
   return toVtt(await res.text());
 }

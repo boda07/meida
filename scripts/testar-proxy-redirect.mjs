@@ -270,6 +270,29 @@ ok_("todo o fetch segue os redirecionamentos a mao (nenhum em automatico)",
   ok_("e o limite de saltos existe", /MAX_SALTOS_REDIRECT = \d+/.test(t));
 }
 
+// ---------------------------------------------------------------------------
+console.log("");
+console.log("  9) a legenda externa (subtitles.js) tambem revalida cada salto");
+{
+  const { fetchSubtitleAsVtt } = await import(
+    pathToFileURL(path.join(RAIZ, "server", "src", "services", "subtitles.js")).href
+  );
+  const antes = pedidos.filter((p) => p.startsWith("INTERNO")).length;
+  let erro = null;
+  try {
+    // `localhost` esta' na lista de permitidos; o 302 manda para `127.0.0.1`,
+    // que nao esta'. E' o ataque da seccao 4, mas pelo caminho das legendas:
+    // antes desta correccao o `fetch` seguia-o sozinho.
+    await fetchSubtitleAsVtt(`http://localhost:${porta}/para-interno`);
+  } catch (e) { erro = e.message; }
+  ok_("um 302 para 127.0.0.1 e' recusado", /redirecionamento bloqueado/.test(String(erro)), String(erro));
+  const depois = pedidos.filter((p) => p.startsWith("INTERNO")).length;
+  ok_("e o destino interno nao foi buscado", depois === antes, "foi buscado " + (depois - antes) + " vez(es)");
+  // O caminho feliz continua a funcionar: mesmo host, outro caminho.
+  const vtt = await fetchSubtitleAsVtt(`http://localhost:${porta}/legendas.vtt`).catch((e) => "ERRO " + e.message);
+  ok_("uma legenda redireccionada no mesmo host passa", /^WEBVTT/.test(String(vtt)), String(vtt).slice(0, 60));
+}
+
 servidor.close();
 interno.close();
 console.log("");
