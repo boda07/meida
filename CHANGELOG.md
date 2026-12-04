@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.7
+
+Fecha os 20 alertas do Dependabot que restavam — todos `Development` e transitivos — com `overrides`, não com dispensas. Nada muda no que o utilizador vê.
+
+- **`tar` 8.1.2** (raiz) — os 16 alertas do node-tar (PAX, symlinks, framing, memória) só fecham em 8.x. O `app-builder-lib` 26.18.0 continua a pedir `^7.5.7`, por isso o override é a única forma de lá chegar. Não ficou pelo `npm install`: o `npm run app:pack` foi corrido a sério com o tar 8 e empacotou o instalador x64 completo (asar, nativos x64, NSIS e blockmap).
+- **`minimatch` 11.0.10** (raiz e `web/`) — DoS por globparts e o `escape()` dos 4 alertas. O `glob@7`, o `filelist` e o `workbox-build` pedem `^3`/`^5`; o `npm run build` foi corrido com o 11 e o PWA saiu inteiro.
+- **Escopo** — tudo `Development` e transitivo: nada disto vai para o instalador, é só a cadeia de build.
+
+Verificação: `npm run build` OK, `npm run app:pack` OK (x64, nativos corrigidos), `npm --prefix server test` 83 pass, 0 fail, CJK limpo.
+
 ## 1.8.6
 
 Corrige os 11 alertas do CodeQL que sobravam (os outros 31 foram dispensados com motivo) e sobe o react-router e o tar. Nada muda no que o utilizador vê.

@@ -9,6 +9,9 @@
     "build:pwa": "vite build && echo \"PWA pronto em web/dist (abrir /sw.js e /manifest.json)\"",
     "preview": "vite preview"
   },
+  "overrides": {
+    "minimatch": "11.0.10"
+  },
   "dependencies": {
     "hls.js": "^1.5.17",
     "react": "^18.3.1",

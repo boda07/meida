@@ -6,6 +6,15 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.7",
+      items: [
+        "Manutenção: as ferramentas de build passaram para as versões que corrigem os avisos do Dependabot. Não muda nada no que vês.",
+      ],
+      items_en: [
+        "Maintenance: the build tools moved to the versions that fix the Dependabot advisories. Nothing changes in what you see.",
+      ],
+    },
+  {
       version: "1.8.6",
       items: [
         "Segurança: parâmetros repetidos ou mal formados já não conseguem confundir o servidor, e os erros das legendas deixaram de trazer HTML.",
