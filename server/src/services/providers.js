@@ -19,11 +19,39 @@ export const PROVIDERS = [
 // Substituído: 111movies — o domínio morreu (DNS caído) em 2026-10-06; ver o
 // VidLove mais abaixo, que é o servidor de vídeo que ficou de pé.
   {
-    // moviesapi.club caiu (DNS morto) -> migrou para moviesapi.to.
-    id: "moviesapi",
-    name: "MoviesAPI",
-    movie: "https://moviesapi.to/movie/{tmdb}",
-    tv: "https://moviesapi.to/tv/{tmdb}-{season}-{episode}",
+    // VidLink NATIVO — o primeiro filme/serie reproduzido pelo NOSSO player, e
+    // nao num `<iframe>`. E' o equivalente ao MegaPlay nativo do anime: legendas
+    // escolhiveis, play/pausa que sincroniza no Watch Party e posicao no
+    // "Continua a ver".
+    //
+    // Medido a 2026-12-06 (Fight Club 550): `enc-dec.app/api/enc-vidlink` cifra
+    // o TMDB -> `vidlink.pro/api/b/movie/<token>` devolve qualidades mp4
+    // assinadas (360/480/720) no CDN e 15 faixas de legendas. O video e as
+    // legendas vao pelo nosso proxy, que ja' encaminha `Range`.
+    //
+    // Se a extracao falhar, a fonte continua a aparecer: o frontend cai no
+    // iframe do proprio vidlink.pro (por isso o `movie`/`tv` sao a pagina do
+    // player e nao um URL inventado).
+    id: "vidlink-nativo",
+    name: "VidLink (nativo, legendas)",
+    native: true,
+    movie: "https://vidlink.pro/movie/{tmdb}",
+    tv: "https://vidlink.pro/tv/{tmdb}/{season}/{episode}",
+  },
+  {
+    // VidNest: o player que o vidcore.org carrega num iframe. Medido a
+    // 2026-12-06 no browser: o `<video>` do `vidnest.pro/movie/27205` carrega com
+    // duracao 8888 s (2h28, o Inception) e o tempo avanca. Como responde bem
+    // sozinho, entra como fonte propria.
+    //
+    // ATENCAO: a pagina e' uma casca de JS (o HTML servido tem ~800 bytes), por
+    // isso um `curl` "nao ver nada" e' normal — quem prova e' o browser. O URL de
+    // serie tambem foi medido a 2026-12-06: `vidnest.pro/tv/1399/1/1` carrega
+    // com duracao 3697 s (Game of Thrones S01E01) e reproduz.
+    id: "vidnest",
+    name: "VidNest (filmes/series)",
+    movie: "https://vidnest.pro/movie/{tmdb}",
+    tv: "https://vidnest.pro/tv/{tmdb}/{season}/{episode}",
   },
   {
     // VidLove. Substitui o 111Movies (2026-10-06).
@@ -222,6 +250,17 @@ export const ANIME_PROVIDERS = [
   },
 ];
 
+// O MoviesAPI esteve em 1.o lugar ate' 2026-11-07. A 2026-12-06 o dominio
+// deixou de resolver (ENOTFOUND em `moviesapi.to` e `vidspark.to`, o destino do
+// 302 que ele fazia no iframe), por isso desceu para o fim em vez de ser
+// apagado: e' o mesmo criterio do VidAPI e do MegaPlay, que voltaram.
+const PROVIDER_MOVIESAPI = {
+  id: "moviesapi",
+  name: "MoviesAPI",
+  movie: "https://moviesapi.to/movie/{tmdb}",
+  tv: "https://moviesapi.to/tv/{tmdb}-{season}-{episode}",
+};
+
 function fill(template, vars) {
   return template.replace(/\{(\w+)\}/g, (_, key) =>
     vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : ""
@@ -261,7 +300,9 @@ export function buildAnimeEmbedSources({ mal, anilist, episode, audio }) {
 export function buildEmbedSources({ type, tmdb, imdb, season, episode }) {
   const vars = { tmdb, imdb, season, episode };
   const sources = [];
-  for (const p of PROVIDERS) {
+  // O MoviesAPI fica no fim sem estar na lista de cima (ver
+  // `PROVIDER_MOVIESAPI`); entra aqui para nao desaparecer do seletor.
+  for (const p of [...PROVIDERS, PROVIDER_MOVIESAPI]) {
     const template = type === "movie" ? p.movie : p.tv;
     if (!template) continue;
     if (type === "tv" && (season == null || episode == null)) continue;
@@ -269,6 +310,22 @@ export function buildEmbedSources({ type, tmdb, imdb, season, episode }) {
       provider: p.id,
       name: p.name,
       embedUrl: fill(template, vars),
+      // `native: true` diz ao frontend que esta fonte NAO vai para um iframe:
+      // ele pede o video ao servidor (ver `/api/nativo`). `nativeParams` leva o
+      // que o extrator precisa — assim o frontend nao tem de saber qual e' o
+      // provider nativo nem que parametros ele quer.
+      ...(p.native
+        ? {
+            native: true,
+            nativeParams: {
+              type,
+              tmdb: String(tmdb),
+              ...(type === "tv"
+                ? { season: String(season), episode: String(episode) }
+                : null),
+            },
+          }
+        : null),
     });
   }
   return sources;

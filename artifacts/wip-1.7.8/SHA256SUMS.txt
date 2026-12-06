@@ -1,0 +1,5 @@
+fb676abc9d349d73668cec420c8bee32276296ad9d8f5adf92501bc4d58ba53f  0001-1.7.8-allowlist-dos-idiomas-de-query-e-feed-que-nao-.patch
+ba60ccb702aeb962cf28805605a28be625aa02deeee9303d6fce6d879406b2e8  0002-1.7.8-a-suite-de-testes-corre-fora-do-Windows-e-o-co.patch
+f28e8b693c04ba50629e3db1380252e4465a23ae508fa327df83f18ecd23bc39  0003-1.7.8-o-teste-das-listas-fixa-os-corpos-acima-dos-10.patch
+8ff306bb4fdf22e4ee5f877ceb60db8ac9f92b19f460868071e7b37c5f398154  0004-1.7.8-a-opacidade-das-legendas-e-o-fundo-e-o-menu-ga.patch
+8b4211d98b191caac6d5a2e4350955430421e70c3e111a5bb90b541910134270  0005-1.7.9-o-menu-das-legendas-ganha-as-opcoes-do-nativo-.patch

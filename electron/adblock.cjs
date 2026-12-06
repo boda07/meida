@@ -98,6 +98,28 @@ const AD_HOSTS = [
   // continua a pedir /api/vidora/v1/* ao proprio vidspark.to.
   "anemonytahua.com", // dn.anemonytahua.com — "p1 GK"
   "tectrixsnavvle.com", // ca.tectrixsnavvle.com — "p2 GK"
+
+  // --- Medidos no vidcore.org a 2026-12-06 (o embed passou a resolver no
+  //     vidnest.pro). A lista estava desatualizada: o video mudou de cadeia e os
+  //     anuncios mudaram TODOS de casa — nada disto estava ca'. Medido com
+  //     `scripts/medir-adblock.cjs` (janela Electron escondida, o adblock real,
+  //     25 s de reproducao + um clique, com o content-type de cada pedido).
+  //
+  //     O MIME e' o que separa anuncio de video: so' entraram aqui os hosts que
+  //     serviram javascript/texto/gif/html de anuncio. O `tropascdn.click` serve
+  //     master.m3u8 e segmentos `video/MP2T` e NAO entrou — ver NEVER_BLOCK.
+  "adsco.re", // 4./6./c./*.l4|n4|s4 — ~70 pedidos de texto/javascript
+  "bicea.org", // /15/<hash>?uidm= — 30 pedidos (js, gif, text/plain)
+  "afders.org", // /1/<hash> — 6 pedidos de js
+  "antiadblocksystems.com", // detecta o bloqueador e repoe o anuncio (js)
+  "show-creative1.com", // cdn — /sb/interstitial/sweep/.../index.html
+  "1xbet-official.wiki", // /ads.html
+  "angolar.zeidaesparidsshi.cfd", // popunder (config com "s"/"b", como o hartlysiegeractos)
+  "smockeddesmoid.qpon", // /cuid/?f= — click-catcher do popunder
+  "horefund.com", // ax.horefund.com — popunder
+  "ailettefritts.com", // ey.ailettefritts.com — popunder
+  "google-analytics.com", // region1.google-analytics.com/g/collect — tracking
+  "googletagmanager.com", // gtm.js — tracking
 ];
 
 // Dominios que NUNCA podem ser bloqueados, porque o video deixaria de passar.
@@ -127,6 +149,8 @@ const NEVER_BLOCK = [
   // NAO sao. Sao o que resolve e entrega o stream. Bloquear qualquer um deles
   // deixa o player preto sem dar erro. `scripts/testar-adblock.cjs` verifica
   // esta lista de tempos em tempos.
+  "tropascdn.click", // master.m3u8 + segmentos video/MP2T do vidnest.pro (2026-12-06)
+  "thesubtitledb.org", // api./files.thesubtitledb.org = legendas
   "vdrk.site", // sub.vdrk.site = legendas; cache.vdrk.site = cache
   "movish.to", // player-sources, a fonte de verdade dos mirrors
   "downloadhub4u.xyz", // /proxy.php?url=... — o proxy que traz o stream

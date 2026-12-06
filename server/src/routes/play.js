@@ -10,6 +10,7 @@ import {
   animeAtivo,
   extractAtivo,
   megaplay,
+  filmeNativo,
   extrairAnime,
   extrair,
   legendas,
@@ -43,6 +44,18 @@ playRouter.get("/extract/enabled", (_req, res) => {
 playRouter.get("/anime/megaplay", async (req, res, next) => {
   try {
     responder(res, await megaplay({ url: req.query.url, audio: req.query.audio }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Reproducao nativa de filmes/series (VidLink): video + legendas em claro.
+// O cultivo e' curto ($0 do enc-dec + 1 do VidLink) mas nao e' um proxy: 30
+// pedidos/minuto por IP e' o dobro do que abrir um titulo precisa.
+playRouter.get("/nativo", rateLimiter(30, 60_000), async (req, res, next) => {
+  try {
+    const { type, tmdb, season, episode } = req.query;
+    responder(res, await filmeNativo({ type, tmdb, season, episode }));
   } catch (err) {
     next(err);
   }

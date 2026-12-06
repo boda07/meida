@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.8
+
+Auditoria das 12 fontes, uma fonte nova e o primeiro player NATIVO de filmes/series (ate' agora so' o anime o tinha).
+
+- **Auditoria (2026-12-06)** — 10 fontes vivas de 12. Mortas: `moviesapi` (`ENOTFOUND` em `moviesapi.to` e no `vidspark.to` para onde redireccionava no iframe) e `vidapi` (HTTP 200 com "404 — page not found"). O `vidlove` falhou com `EAI_AGAIN` e ficou como estava: e' DNS transitorio, nao um provider morto.
+- **MoviesAPI para o fim** — era a 1.a fonte e estava morta: a lista abria nela e caia sempre no fallback. Passou para o fim, como o VidAPI e com o mesmo criterio (pode voltar). Entra em `buildEmbedSources` por uma constante propria (`PROVIDER_MOVIESAPI`) para nao desaparecer do seletor.
+- **VidNest (filme + serie)** — fonte nova, medida no browser: `/movie/27205` carrega com duracao 8888 s (Inception) e `/tv/1399/1/1` com 3697 s (Game of Thrones S01E01), os dois com `readyState 4` e o tempo a avancar. A pagina e' uma casca de JS (~800 bytes no `curl`), por isso quem prova e' o browser.
+- **Player nativo de filmes/series (`vidlink-nativo`)** — extrator novo em `server/src/services/vidlinkNativo.js`: `enc-dec.app/api/enc-vidlink` cifra o TMDB, `vidlink.pro/api/b/...` devolve as qualidades mp4 assinadas e as legendas (15 faixas no Fight Club, 13 na serie). A rota `/api/nativo` devolve video e legendas ja' pelo nosso proxy, que ja' encaminhava `Range` (sem isso nao se avancava num filme de 2 h).
+  - **Guarda:** antes de responder `native: true`, o extrator faz um pedido `Range` ao CDN. Sem bytes, responde `native: false` e o iframe abre de imediato — sem 15 s de ecra preto. Medido a 2026-12-06: `bcdn.hakunaymatata.com` responde 428 sem cabecalhos e 429 com eles, tanto no Node como no Chromium; nesta rede o nativo ainda cai no iframe, noutra pode tocar.
+  - **Health-check:** sonda propria (`probeNativoFilme`) e **nao** marca a fonte como morta quando so' o nativo falha — o iframe da mesma pagina continua a servir, e tirar a entrada matava-o tambem.
+  - **Erros:** os codigos vao para `mensagemNativo`; quando a fonte e' de filme/serie e nao de MegaPlay, o Player mostra a mensagem generica (as especificas dizem "o MegaPlay", que ali seria mentira).
+- **Adblock** — a lista estava desactualizada desde 2026-11-10: o VidCore passou a resolver no `vidnest.pro` e os anuncios mudaram para `adsco.re` (~70 pedidos), `bicea.org` (30), `antiadblocksystems.com`, `show-creative1.com`, `1xbet-official.wiki`, popunders `.cfd`/`.qpon`, `horefund.com`/`ailettefritts.com` e tracking GTM/GA. Mais 12 dominios. O `tropascdn.click` — de onde saem o `master.m3u8` e os segmentos `video/MP2T` — entrou em `NEVER_BLOCK` e no teste, porque bloquear esse nome deixava o player preto sem erro.
+- **`scripts/medir-adblock.cjs`** — repete a medicao em qualquer player, com o content-type de cada pedido e uma sonda ao `<video>` (desce aos frames, forca o play e diz se o tempo avanca).
+
+Verificação: `npm --prefix server test` 83 pass, 0 fail; `npm run lint` 0; `npm run build` OK; `node scripts/testar-adblock.cjs` 32 bloqueados / 18 livres; `node scripts/testar-vidlink-nativo.mjs` ok; CJK limpo.
+
 ## 1.8.7
 
 Fecha os 20 alertas do Dependabot que restavam — todos `Development` e transitivos — com `overrides`, não com dispensas. Nada muda no que o utilizador vê.

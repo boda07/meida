@@ -37,6 +37,21 @@ const DEVEM_PASSAR = [
   // nunca pelo TLD — ver NEVER_BLOCK em electron/adblock.cjs.
   "https://ceriphtibbit.cfd/cuid/?f=https%3A%2F%2Fplayer.vidlove.cc",
   "https://tenio.kirpankinky.cfd/qualquer.js",
+  // Medidos no vidcore.org a 2026-12-06 (embed no vidnest.pro).
+  "https://4.adsco.re/",
+  "https://c.adsco.re/",
+  "https://5mbhgrygi4lg.l4.adsco.re/",
+  "https://bicea.org/15/fd7f74402d6aefe2aec56f50f49cdaf2?uidm=abc",
+  "https://afders.org/1/618f4ad8da0b99e8bfa2246c77b5c7bc",
+  "https://antiadblocksystems.com/uwfcliixtza",
+  "https://cdn.show-creative1.com/sb/interstitial/sweep/default/android_bigsystem/1/index.html",
+  "https://1xbet-official.wiki/ads.html",
+  "https://angolar.zeidaesparidsshi.cfd/gd/159722",
+  "https://smockeddesmoid.qpon/cuid/?f=https%3A%2F%2Fvidnest.pro",
+  "https://ax.horefund.com/ryrotsrBYmr/159721",
+  "https://ey.ailettefritts.com/rhpLVqjvu5i/159722",
+  "https://region1.google-analytics.com/g/collect?v=2",
+  "https://www.googletagmanager.com/gtm.js?id=GTM-PX37MN2R",
 ];
 
 // NUNCA pode ser bloqueado: sem isto o video fica preto, e o unico sinal para o
@@ -54,6 +69,15 @@ const NUNCA_BLOQUEAR = [
   // Segmentos de video (HLS via MSE).
   "https://steep-glitter-3ad4.mue2q5yz593e.workers.dev/x.m3u8",
   "https://little-field-fe85.instafashion662-3d4.workers.dev/segment.ts",
+  // O VIDEO do vidcore.org/vidnest.pro (medido a 2026-12-06): o master.m3u8 e
+  // os segmentos saem daqui. Se alguem bloquear "tropascdn" por parecer um
+  // CDN de anuncios, o player fica preto sem erro — e' exactamente por isto
+  // que esta' aqui.
+  "https://tropascdn.click/hls2/03/00003/jla42r9lrii1_o/master.m3u8?t=abc&s=1",
+  "https://tropascdn.click/hls2/03/00003/jla42r9lrii1_o/seg-1-v1-a1.ts",
+  // Legendas do mesmo player.
+  "https://api.thesubtitledb.org/get/7803094?format=vtt&remove_watermark=true",
+  "https://files.thesubtitledb.org/get/8pN5rWG06KwKYsbW_0QjPA?format=vtt",
   // O motor de reproducao.
   "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js",
   // O STREAM do VidLove (player.vidlove.cc) passa por dominios `.cfd` que sao,

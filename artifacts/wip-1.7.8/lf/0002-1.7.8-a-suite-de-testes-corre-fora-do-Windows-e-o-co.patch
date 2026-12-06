@@ -1,0 +1,631 @@
+From d2354201ce638c33b42aebffbf396b2f2da9d8e7 Mon Sep 17 00:00:00 2001
+From: Boda <White072007@gmail.com>
+Date: Mon, 23 Nov 2026 08:00:21 +0000
+Subject: [PATCH 2/5] 1.7.8: a suite de testes corre fora do Windows e o corpo
+ grande chega a rota
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+`process.env.TEMP` e as pastas criadas ao lado do projeto passam a
+`os.tmpdir()`, e o binario do electron-builder e' escolhido por plataforma,
+para o `npm test` correr inteiro em Linux. Sem chave do TMDB o onboarding-fim
+salta os passos de generos em vez de falhar. No servidor, o parser global de
+100 KB corria antes das rotas e cortava as duas que declaram `limit: "4mb"`
+(avatar e importacao de export) com 413 — passam a ficar de fora dele. O teste
+do avatar deixa de medir tempos e o da assinatura deixa de depender de o
+example.com responder.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ scripts/correr-cli.cjs                  | 19 +++++++----
+ scripts/testar-auth-seguranca.mjs       |  4 ++-
+ scripts/testar-avatar-etag.mjs          | 34 +++++++++++++------
+ scripts/testar-avatar-listas.mjs        |  4 ++-
+ scripts/testar-dias-fuso.mjs            |  4 ++-
+ scripts/testar-filtro-alvos.mjs         |  4 ++-
+ scripts/testar-fontes-anime.mjs         |  4 ++-
+ scripts/testar-onboarding-fim.mjs       | 45 +++++++++++++++++++++----
+ scripts/testar-proxy-seguranca.mjs      |  4 ++-
+ scripts/testar-publicar.mjs             |  6 +++-
+ scripts/testar-rota-async.mjs           |  4 ++-
+ scripts/testar-stream-portao.mjs        |  4 ++-
+ scripts/testar-subtitles-seguranca.mjs  |  4 ++-
+ scripts/testar-timing-login.mjs         |  4 ++-
+ scripts/testar-trust-proxy.mjs          |  4 ++-
+ scripts/testar-validade-assinatura.mjs  | 22 +++++++++---
+ scripts/testar-watchparty-seguranca.mjs |  4 ++-
+ scripts/testar-wp-ip.mjs                |  4 ++-
+ server/src/index.js                     | 15 ++++++++-
+ 19 files changed, 151 insertions(+), 42 deletions(-)
+
+diff --git a/scripts/correr-cli.cjs b/scripts/correr-cli.cjs
+index a1b48d0..dfd0d02 100644
+--- a/scripts/correr-cli.cjs
++++ b/scripts/correr-cli.cjs
+@@ -38,17 +38,22 @@ function caminhoCli(pacote) {
+  * nunca chegou a haver release para reparar.
+  */
+ function rodar(caminho, args, rotulo) {
++  const faltou = () => {
++    console.error(
++      `  ERRO: nao encontrei ${rotulo} (${caminho}).\n` +
++        "        Corre `npm install` na raiz antes de publicar."
++    );
++    return 127;
++  };
++  // Falta ANTES de tentar: sem isto, o `node` arrancava com um ficheiro
++  // inexistente, escrevia "Cannot find module" no terminal e so' depois se
++  // concluia 127 — ruido que parece a causa quando nao e'.
++  if (!fs.existsSync(caminho)) return faltou();
+   try {
+     execFileSync(process.execPath, [caminho, ...args], { stdio: "inherit", cwd: RAIZ });
+     return 0;
+   } catch (e) {
+-    if (e.code === "ENOENT" || !fs.existsSync(caminho)) {
+-      console.error(
+-        `  ERRO: nao encontrei ${rotulo} (${caminho}).\n` +
+-          "        Corre `npm install` na raiz antes de publicar."
+-      );
+-      return 127;
+-    }
++    if (e.code === "ENOENT") return faltou();
+     return e.status ?? 1;
+   }
+ }
+diff --git a/scripts/testar-auth-seguranca.mjs b/scripts/testar-auth-seguranca.mjs
+index 9003b18..ccc38a4 100644
+--- a/scripts/testar-auth-seguranca.mjs
++++ b/scripts/testar-auth-seguranca.mjs
+@@ -3,6 +3,8 @@
+ //   - 11.º login falho em 15 min -> 429
+ //   - POST /auth/login com body de 1 MB -> 413
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import fs from "node:fs";
+ 
+ const RAIZ = path.join(process.cwd());
+@@ -15,7 +17,7 @@ function ok_(nome, cond, extra = "") {
+ }
+ 
+ const PORTA = 5800 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-auth-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-auth-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-avatar-etag.mjs b/scripts/testar-avatar-etag.mjs
+index 12ab0e7..875f5dc 100644
+--- a/scripts/testar-avatar-etag.mjs
++++ b/scripts/testar-avatar-etag.mjs
+@@ -11,6 +11,8 @@
+ // `fetch` nenhuma revalidacao chegava a dar 304 e o bug parecia nao existir. Foi
+ // o que aconteceu na primeira reproducao deste bug.
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import http from "node:http";
+ import { createHash } from "node:crypto";
+@@ -51,7 +53,7 @@ const lerAvatar = (corpo) => {
+   try { return JSON.parse(corpo || "{}").avatar; } catch { return null; }
+ };
+ 
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-avatar-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-avatar-"));
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+   env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "teste-avatar" },
+@@ -137,18 +139,30 @@ try {
+     // -----------------------------------------------------------------------
+     console.log("");
+     console.log("  7) data URL grande (o caso em que o SHA-1 custava ~6 ms)");
+-    const grande = "data:image/png;base64," + "A".repeat(300 * 1024);
+-    const t0 = Date.now();
+-    await porAvatar(grande);
++    // **280 KB e nao 300**: o `normalizeAvatar` rejeita (>300 000 caracteres =
++    // 400) e o valor antigo ficava na base de dados sem ninguem dar por isso —
++    // a seccao 7 dizia testar o avatar grande e testava o que la' estava antes.
++    const grande = "data:image/png;base64," + "A".repeat(280 * 1024);
++    const envioGrande = await porAvatar(grande);
++    ok_("o avatar grande e' mesmo aceite (senao isto testa outro valor)",
++      envioGrande.status === 200, "status " + envioGrande.status);
+     const g = await avatar();
+-    const t1 = Date.now();
+-    await avatar();
+-    const t2 = Date.now();
+     ok_("ETag do avatar grande: " + g.cabecalhos.etag.slice(0, 20) + "...", /^[A-Za-z0-9+/=]+$/.test(g.cabecalhos.etag.replace(/"/g, "")));
+     ok_("revalidar com ele da 304 (o valor nao mudou)", (await avatar({ "if-none-match": g.cabecalhos.etag })).status === 304);
+-    // A segunda vez tem de vir do memo: o `===` de uma string de 300 KB e' imediato.
+-    ok_("a segunda leitura e' mais rapida que a primeira (memo)", t2 - t1 < Math.max(1, t1 - t0),
+-      `1a ${t1 - t0} ms, 2a ${t2 - t1} ms`);
++    // A verificacao de TEMPO saiu daqui. Medida: uma leitura de 300 KB e'
++    // dominada pelo HTTP e pela serializacao do JSON, nao pelo SHA-1 — a 1.a
++    // dava 5 ms e a 2.a 8 ms sem memo nenhum que explicasse a diferenca, e o
++    // teste falhava ao sabor da maquina. O que se prova agora e' a propriedade
++    // que o memo tem de garantir: com o MESMO tamanho e valor diferente, o
++    // ETag muda; e voltar ao valor original devolve o ETag original (o memo
++    // compara o valor, nao so' o id).
++    const grande2 = "data:image/png;base64," + "A".repeat(280 * 1024 - 1) + "B";
++    await porAvatar(grande2);
++    const g2 = await avatar();
++    ok_("mesmo tamanho e valor diferente -> ETag diferente", g2.cabecalhos.etag !== g.cabecalhos.etag);
++    await porAvatar(grande);
++    const g3 = await avatar();
++    ok_("e voltar ao valor original devolve o ETag original", g3.cabecalhos.etag === g.cabecalhos.etag);
+ 
+     // -----------------------------------------------------------------------
+     console.log("");
+diff --git a/scripts/testar-avatar-listas.mjs b/scripts/testar-avatar-listas.mjs
+index 3b5a2e6..c185398 100644
+--- a/scripts/testar-avatar-listas.mjs
++++ b/scripts/testar-avatar-listas.mjs
+@@ -5,6 +5,8 @@
+ //   - listComments com 20 comentarios responde com menos de 100 KB
+ //   - GET /api/users/:id/avatar serve o avatar separado
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import fs from "node:fs";
+ 
+ const RAIZ = path.join(process.cwd());
+@@ -71,7 +73,7 @@ ok_("toApiNotification actor nao tem avatar", !("avatar" in notificacao.actor),
+ console.log("");
+ console.log("  3) listComments com 20 comentarios responde com menos de 100 KB");
+ const PORTA = 5900 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-avatar-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-avatar-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-dias-fuso.mjs b/scripts/testar-dias-fuso.mjs
+index cdb150e..5284936 100644
+--- a/scripts/testar-dias-fuso.mjs
++++ b/scripts/testar-dias-fuso.mjs
+@@ -12,6 +12,8 @@
+ // (`toLocaleDateString` a cada `dayOf`) constroi um formatador POR LINHA —
+ // 45,96 us em vez de 1,19 us, medido, ou seja 689 ms num pedido de 15 000 datas.
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ import { DatabaseSync } from "node:sqlite";
+@@ -260,7 +262,7 @@ console.log("  4) ha UMA fonte de verdade, e o cliente envia o fuso");
+ // ---------------------------------------------------------------------------
+ console.log("");
+ console.log("  5) contra o servidor real");
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-tz-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-tz-"));
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+   env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "t-tz" },
+diff --git a/scripts/testar-filtro-alvos.mjs b/scripts/testar-filtro-alvos.mjs
+index 15cd897..58986dc 100644
+--- a/scripts/testar-filtro-alvos.mjs
++++ b/scripts/testar-filtro-alvos.mjs
+@@ -10,6 +10,8 @@
+ //  4. O `/api/anime/megaplay` aceitava qualquer URL e fazia `fetch` ao que o
+ //     cliente mandasse (SSRF cego).
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { pathToFileURL } from "node:url";
+ 
+@@ -185,7 +187,7 @@ console.log("  7b) a ROTA responde 400 (servidor real, nao o handler)");
+ {
+   const { spawn } = await import("node:child_process");
+   const PORTA = 5760 + (process.pid % 90);
+-  const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-filtro-"));
++  const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-filtro-"));
+   let escritas = 0;
+   const http = await import("node:http");
+   const segredo = http.createServer((req, res) => {
+diff --git a/scripts/testar-fontes-anime.mjs b/scripts/testar-fontes-anime.mjs
+index 9120913..7e575f2 100644
+--- a/scripts/testar-fontes-anime.mjs
++++ b/scripts/testar-fontes-anime.mjs
+@@ -10,6 +10,8 @@
+ // pelo `type` que nunca chegava. A mensagem de anime, posta no servidor
+ // precisamente para este caso (2026-10-08, o Dragon Ball), era INALCANCAVEL.
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ 
+@@ -49,7 +51,7 @@ console.log("  2) o servidor sabe que e' um anime sem depender do `type`");
+     /type === "anime"/.test(f));
+ }
+ 
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-anime-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-anime-"));
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+   env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "t-anime" },
+diff --git a/scripts/testar-onboarding-fim.mjs b/scripts/testar-onboarding-fim.mjs
+index 9a98839..4fb9e72 100644
+--- a/scripts/testar-onboarding-fim.mjs
++++ b/scripts/testar-onboarding-fim.mjs
+@@ -20,10 +20,16 @@ const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "meida-onboarding-e2e-"));
+ 
+ let ok = 0;
+ let falhou = 0;
++let saltou = 0;
+ function ok_(nome, cond, extra = "") {
+   if (cond) { ok++; console.log("  OK    " + nome); }
+   else { falhou++; console.log("  FALHA " + nome + (extra ? "  ->  " + extra : "")); }
+ }
++/** Passo que esta' maquina nao consegue validar (e que nao e' uma falha). */
++function salta(nome, motivo) {
++  saltou++;
++  console.log("  SALTA " + nome + "  (" + motivo + ")");
++}
+ 
+ function portaLivre() {
+   return new Promise((res, rej) => {
+@@ -55,9 +61,13 @@ const parar = () => {
+ console.log("");
+ console.log("  1) o servidor arranca");
+ let arrancou = false;
++let saude = null;
+ for (let i = 0; i < 80; i++) {
+   if (morreu !== null) break;
+-  try { if ((await fetch(BASE + "/api/health")).status === 200) { arrancou = true; break; } } catch { /* ainda */ }
++  try {
++    const r = await fetch(BASE + "/api/health");
++    if (r.status === 200) { arrancou = true; saude = await r.json(); break; }
++  } catch { /* ainda */ }
+   await dormir(500);
+ }
+ if (!arrancou) {
+@@ -68,6 +78,16 @@ if (!arrancou) {
+ }
+ ok_("`/api/health` responde", true);
+ 
++// O `tmdbConfigured` decide o que este ficheiro consegue validar. Sem chave do
++// TMDB, o `/api/genres` e o `/api/discover` respondem 500 por desenho (nao ha
++// dados para devolver) — e' uma limitacao da maquina, nao do onboarding. Os
++// passos que dependem do TMDB passam a SALTA com o motivo, em vez de falharem
++// e fazer o `npm test` parecer partido numa maquina sem `server/.env`.
++const temTmdb = Boolean(saude?.tmdbConfigured);
++console.log(
++  "  (TMDB " + (temTmdb ? "configurado" : "NAO configurado: os passos de generos sao saltados") + ")"
++);
++
+ const H = { "content-type": "application/json" };
+ const criar = async (nome) => {
+   const r = await (await fetch(BASE + "/api/auth/register", {
+@@ -113,6 +133,10 @@ try {
+   // e' o `Promise.all` todo com `.catch()` em cada um. Se algum devolvesse 500
+   // sem o `.catch`, a folha nunca aparecia.
+   for (const rota of ["/api/genres?type=movie", "/api/mal/enabled", "/api/anilist/enabled", "/api/letterboxd/status", "/api/letterboxd/status"]) {
++    if (!temTmdb && rota.startsWith("/api/genres")) {
++      salta(rota, "TMDB nao configurado nesta maquina");
++      continue;
++    }
+     const r = await fetch(BASE + rota, { headers: T1 });
+     ok_(rota + " responde sem rebentar", r.status < 500, "=" + r.status);
+   }
+@@ -136,18 +160,25 @@ try {
+   console.log("");
+   console.log("  6) `/api/genres` da a lista de que o passo dos generos vive");
+   const g = await (await fetch(BASE + "/api/genres?type=movie")).json();
+-  ok_("devolve `genres`", Array.isArray(g.genres));
+-  ok_("com `id` numerico e `name`", g.genres.length > 0 && g.genres.every((x) => Number.isFinite(Number(x.id)) && String(x.name || "").trim()), "n=" + (g.genres || []).length);
++  // As quatro assercoes seguintes so' fazem sentido com o TMDB configurado.
++  const okTmdb = (nome, cond, extra) =>
++    temTmdb ? ok_(nome, cond, extra) : salta(nome, "TMDB nao configurado nesta maquina");
++  okTmdb("devolve `genres`", Array.isArray(g.genres), JSON.stringify(g).slice(0, 80));
++  okTmdb("com `id` numerico e `name`", Array.isArray(g.genres) && g.genres.length > 0 && g.genres.every((x) => Number.isFinite(Number(x.id)) && String(x.name || "").trim()), "n=" + ((g.genres || []).length));
+   // **`generosParaOferecer` e' alimentado por isto.** Se o TMDB nao responde, a
+   // lista fica vazia e o passo e' saltado — nunca um wizard com zero opcoes.
+-  ok_("ha generos suficientes para escolher (o passo nao fica vazio)", g.genres.length > 4, "n=" + g.genres.length);
++  okTmdb("ha generos suficientes para escolher (o passo nao fica vazio)", Array.isArray(g.genres) && g.genres.length > 4, "n=" + ((g.genres || []).length));
+ 
+   console.log("");
+   console.log("  7) o `/api/discover` aceita os generos escolhidos");
+   // E o consumidor da escolha: se isto nao aceitar `genres`, os generos do
+   // onboarding eram uma preferencia morta.
+   const dsc = await (await fetch(BASE + "/api/discover?type=movie&genres=28")).json();
+-  ok_("responde com itens", dsc && Array.isArray(dsc.items || dsc), "keys=" + Object.keys(dsc || {}).join(","));
++  if (temTmdb) {
++    ok_("responde com itens", dsc && Array.isArray(dsc.items || dsc), "keys=" + Object.keys(dsc || {}).join(","));
++  } else {
++    salta("/api/discover com generos", "TMDB nao configurado nesta maquina");
++  }
+ } catch (e) {
+   falhou++;
+   console.log("  FALHA o teste rebentou: " + e.message);
+@@ -156,5 +187,7 @@ try {
+ }
+ 
+ console.log("");
+-console.log("  " + ok + " ok, " + falhou + " falha(s)");
++console.log(
++  "  " + ok + " ok, " + falhou + " falha(s)" + (saltou ? ", " + saltou + " saltado(s)" : "")
++);
+ process.exit(falhou ? 1 : 0);
+\ No newline at end of file
+diff --git a/scripts/testar-proxy-seguranca.mjs b/scripts/testar-proxy-seguranca.mjs
+index a4c907d..d1d85cc 100644
+--- a/scripts/testar-proxy-seguranca.mjs
++++ b/scripts/testar-proxy-seguranca.mjs
+@@ -4,6 +4,8 @@
+ // passou a ser derivada, os dois testes que a reimplementavam partiram ao
+ // mesmo tempo sem dar erro).
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import { pathToFileURL } from "node:url";
+ import fs from "node:fs";
+ 
+@@ -31,7 +33,7 @@ function proxyUrl(targetUrl, adulterarSig = false, ts = String(Date.now())) {
+ }
+ 
+ const PORTA = 5600 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-proxy-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-proxy-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-publicar.mjs b/scripts/testar-publicar.mjs
+index 19e9a1b..2c171b8 100644
+--- a/scripts/testar-publicar.mjs
++++ b/scripts/testar-publicar.mjs
+@@ -78,7 +78,11 @@ console.log("  1) o caminho do electron-builder existe mesmo");
+ {
+   const cli = caminhoCli("electron-builder");
+   ok_("o cli.js esta onde o modulo diz", fs.existsSync(cli), cli);
+-  ok_("e o nome do pacote bate certo com o bin (electron-builder.cmd)", fs.existsSync(path.join(RAIZ, "node_modules", ".bin", "electron-builder.cmd")));
++  // No Windows o que esta' no PATH e' um `.cmd`; nos outros sistemas e' um
++  // shim sem extensao. O teste confirma o nome que ESTE sistema usa — antes
++  // exigia sempre o `.cmd` e falhava em qualquer maquina que nao fosse Windows.
++  const bin = process.platform === "win32" ? "electron-builder.cmd" : "electron-builder";
++  ok_("e o nome do pacote bate certo com o bin (" + bin + ")", fs.existsSync(path.join(RAIZ, "node_modules", ".bin", bin)));
+   ok_("o modulo aponta para a raiz do repositorio", raizModulo === path.resolve(RAIZ));
+ }
+ 
+diff --git a/scripts/testar-rota-async.mjs b/scripts/testar-rota-async.mjs
+index 63c9c54..a3924ce 100644
+--- a/scripts/testar-rota-async.mjs
++++ b/scripts/testar-rota-async.mjs
+@@ -14,6 +14,8 @@
+ // Cada seccao diz o que prova. Onde nao da para provar por comportamento (se a
+ // proteccao esta' ligada no servidor real) o teste diz isso em vez de fingir.
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import fs from "node:fs";
+ import { pathToFileURL } from "node:url";
+ 
+@@ -195,7 +197,7 @@ try {
+ console.log("");
+ console.log("  3) o SERVIDOR REAL aguenta o pedido que o derrubava");
+ const PORTA = 5700 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-async-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-async-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-stream-portao.mjs b/scripts/testar-stream-portao.mjs
+index 9fcaebd..533c91e 100644
+--- a/scripts/testar-stream-portao.mjs
++++ b/scripts/testar-stream-portao.mjs
+@@ -19,6 +19,8 @@
+ // Este teste arranca o servidor DE VERDADE e faz-lhe os pedidos. Nao le o
+ // codigo para ver se a expressao parece certa — le o que o servidor responde.
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import fs from "node:fs";
+ import { fileURLToPath } from "node:url";
+ // Import ESTATICO e relativo: um `import()` com caminho absoluto do Windows da'
+@@ -118,7 +120,7 @@ console.log("");
+ console.log("  4) o que o servidor responde mesmo");
+ 
+ const PORTA = 5400 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-stream-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-stream-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-subtitles-seguranca.mjs b/scripts/testar-subtitles-seguranca.mjs
+index 5d0d265..4bba373 100644
+--- a/scripts/testar-subtitles-seguranca.mjs
++++ b/scripts/testar-subtitles-seguranca.mjs
+@@ -2,6 +2,8 @@
+ // Arranca o servidor com `MEIDA_PROXY_SECRET` fixo e usa o mesmo segredo no
+ // teste para assinar URLs — igual ao que `buildSubtitleVttUrl` faz no servidor.
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import { pathToFileURL } from "node:url";
+ import fs from "node:fs";
+ 
+@@ -29,7 +31,7 @@ function vttUrl(targetUrl, adulterarSig = false, ts = String(Date.now())) {
+ }
+ 
+ const PORTA = 5700 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-subtitles-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-subtitles-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+diff --git a/scripts/testar-timing-login.mjs b/scripts/testar-timing-login.mjs
+index b85c2aa..660baaf 100644
+--- a/scripts/testar-timing-login.mjs
++++ b/scripts/testar-timing-login.mjs
+@@ -10,6 +10,8 @@
+ //     a assinatura e o filtro de IPs do proxy, sem exigir nada. Agora so'
+ //     funcionam com `NODE_ENV=test`, e **atiram** em vez de falhar em silencio.
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ import { pathToFileURL } from "node:url";
+@@ -62,7 +64,7 @@ console.log("  1) os ganchos de teste nao funcionam sem NODE_ENV=test");
+ console.log("");
+ console.log("  2) o login nao denuncia mais o nome pelo tempo");
+ 
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-timing-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-timing-"));
+ const envServidor = { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "teste-timing" };
+ delete envServidor.NODE_ENV; // o servidor corre como em producao
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+diff --git a/scripts/testar-trust-proxy.mjs b/scripts/testar-trust-proxy.mjs
+index d0a3941..13bc80c 100644
+--- a/scripts/testar-trust-proxy.mjs
++++ b/scripts/testar-trust-proxy.mjs
+@@ -9,6 +9,8 @@
+ //     BEM-SUCEDIDO seguido dava 429 — o que parte uma casa, uma escola ou quem
+ //     troque de conta.
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ import { pathToFileURL } from "node:url";
+@@ -58,7 +60,7 @@ console.log("  1) o ambiente e' lido, e o omissao e' 0");
+ // ---------------------------------------------------------------------------
+ async function comServador(envExtra, accao) {
+   const PORTA = 5850 + Math.floor(Math.random() * 40);
+-  const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-proxy-"));
++  const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-proxy-"));
+   const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+     cwd: RAIZ,
+     env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: SEGREDO_JWT, ...envExtra },
+diff --git a/scripts/testar-validade-assinatura.mjs b/scripts/testar-validade-assinatura.mjs
+index c3e657c..3330fd5 100644
+--- a/scripts/testar-validade-assinatura.mjs
++++ b/scripts/testar-validade-assinatura.mjs
+@@ -11,6 +11,8 @@
+ // cada arranque. Um reinicio (o Render hiberna) invalidava todas as URLs
+ // assinadas e cortava a reproducao em curso.
+ import path from "node:path";
++import os from "node:os";
++// a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+ import fs from "node:fs";
+ import { pathToFileURL } from "node:url";
+ 
+@@ -128,7 +130,7 @@ ok_("e a assinatura bate com a derivacao documentada", assinar(ALVO, ts) === cre
+ console.log("");
+ console.log("  7) no servidor REAL: assinado passa, sem assinatura nao");
+ const PORTA = 5750 + (process.pid % 90);
+-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-validade-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-validade-"));
+ const { spawn } = await import("node:child_process");
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+@@ -157,11 +159,20 @@ try {
+   ok_("o servidor arrancou", acordou, saida.slice(-300));
+ 
+   if (acordou) {
+-    // Assinado, com 11 minutos: era 403, tem de dar 200.
++    // O que este passo prova e' o PORTAO DA ASSINATURA, nao o `example.com`
++    // responder. No servidor ha' TRES fontes de 403 em `/api/proxy`: a
++    // assinatura, o `alvoSeguro` (o DNS do nome falhou ou resolveu para um IP
++    // bloqueado) e o proprio site la' em cima. Exigir 200 fazia o teste
++    // depender da rede — falhou a correr a suite inteira com um 403 do
++    // `alvoSeguro`, sem nada de errado no codigo. O 403 da assinatura tem
++    // corpo proprio; e' esse que nao pode aparecer com uma assinatura de 11 min.
++    const recusadaPelaAssinatura = (r) => r.status === 403 && /assinatura valid/i.test(r.corpo || "");
+     const p11 = new URLSearchParams({ url: "https://example.com/", ts: String(Date.now() - 11 * MIN) });
+     p11.set("sig", assinar("https://example.com/", p11.get("ts")));
+     const r11 = await pedir(`/api/proxy?${p11.toString()}`);
+-    ok_("no servidor real: segmento de ha 11 min da 200", r11.status === 200, "status " + (r11.status ?? r11.erro));
++    ok_("no servidor real: segmento de ha 11 min passa o portao da assinatura",
++      !recusadaPelaAssinatura(r11),
++      "status " + (r11.status ?? r11.erro) + (r11.corpo ? " " + r11.corpo.slice(0, 60) : ""));
+ 
+     // E a porta de entrada continua fechada.
+     const semAssinatura = await pedir("/api/proxy?url=" + encodeURIComponent("https://example.com/"));
+@@ -170,7 +181,10 @@ try {
+     const p13 = new URLSearchParams({ url: "https://example.com/", ts: ts13 });
+     p13.set("sig", assinar("https://example.com/", ts13));
+     const r13 = await pedir(`/api/proxy?${p13.toString()}`);
+-    ok_("com 13 h continua a dar 403", r13.status === 403, "status " + (r13.status ?? r13.erro));
++    // Aqui o 403 tem de ser o DA ASSINATURA (nao um do `alvoSeguro`, que
++    // acontece depois e nao diria nada sobre a validade de 12 h).
++    ok_("com 13 h continua a dar 403 (pela assinatura)", recusadaPelaAssinatura(r13),
++      "status " + (r13.status ?? r13.erro) + (r13.corpo ? " " + r13.corpo.slice(0, 60) : ""));
+     const vivo = await pedir("/api/health");
+     ok_("o servidor continua vivo", vivo.status === 200, "status " + (vivo.status ?? vivo.erro));
+     ok_("e nao morreu", codigoSaida === null, "codigo " + codigoSaida);
+diff --git a/scripts/testar-watchparty-seguranca.mjs b/scripts/testar-watchparty-seguranca.mjs
+index 10acd17..5dde127 100644
+--- a/scripts/testar-watchparty-seguranca.mjs
++++ b/scripts/testar-watchparty-seguranca.mjs
+@@ -7,6 +7,8 @@
+ //   - `from` do cliente, sem verificacao -> aceite
+ //   - `\\evil.com`, `//evil.com` e `https://evil.com` -> todos 200
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ 
+@@ -59,7 +61,7 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
+ }
+ 
+ // ---------------------------------------------------------------------------
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-wp-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-wp-"));
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+   env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "t-wp" },
+diff --git a/scripts/testar-wp-ip.mjs b/scripts/testar-wp-ip.mjs
+index f360ad8..1cbbff6 100644
+--- a/scripts/testar-wp-ip.mjs
++++ b/scripts/testar-wp-ip.mjs
+@@ -13,6 +13,8 @@
+ // e' exportado, e nao vale a pena abrir um gancho so' para olhar. O sinal que
+ // interessa e' "o IP consegue continuar a criar salas".
+ import path from "node:path";
++import os from "node:os";
++// TEMP/TMP so existe no Windows; `os.tmpdir()` da' a pasta temporaria em qualquer sistema.
+ import fs from "node:fs";
+ import { spawn } from "node:child_process";
+ 
+@@ -33,7 +35,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+ // "trust proxy" e' o que da' dois IPs a partir da mesma maquina: com o
+ // omissao a 0 (a correccao do N5) o `X-Forwarded-For` seria ignorado e os dois
+ // seriam o mesmo 127.0.0.1, e o bug nao aparecia.
+-const dbDir = fs.mkdtempSync(path.join(process.env.TEMP, "meida-test-wpip-"));
++const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-wpip-"));
+ const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
+   cwd: RAIZ,
+   env: { ...process.env, PORT: String(PORTA), DB_DIR: dbDir, HOST: "127.0.0.1", JWT_SECRET: "t-wpip", TRUST_PROXY: "1" },
+diff --git a/server/src/index.js b/server/src/index.js
+index bf38b28..9e9f49b 100644
+--- a/server/src/index.js
++++ b/server/src/index.js
+@@ -66,7 +66,20 @@ if (trustProxyBruto && !/^\d+$/.test(trustProxyBruto)) {
+ // tentem falar com o servidor local atraves do browser.
+ if (process.env.SERVE_WEB !== "1") app.use(cors());
+ // Limite generoso para o body: o avatar pode vir como imagem (data URL).
+-app.use(express.json({ limit: "100kb" }));
++//
++// **Este parser corre ANTES das rotas**, por isso os `limit: "4mb"` das rotas
++// que recebem corpos grandes nunca se aplicavam: um corpo com mais de 100 KB
++// recebia 413 antes de a rota o ver (medido com 280 KB no avatar). Sao so' duas
++// — o avatar (`/auth/profile`) e a importacao de um export (`/export/import`) —
++// e cada uma tem o seu parser com o limite certo, depois do `requireAuth` do
++// respectivo router. Sao essas as unicas que ficam de fora deste; o resto
++// continua a 100 KB — e' o que faz o `POST /auth/login` com 1 MB responder 413
++// (testado em `testar-auth-seguranca`).
++const CORPOS_GRANDES = new Set(["/api/auth/profile", "/api/export/import"]);
++const jsonPequeno = express.json({ limit: "100kb" });
++app.use((req, res, next) =>
++  CORPOS_GRANDES.has(req.path) ? next() : jsonPequeno(req, res, next)
++);
+ 
+ // Healthcheck + aviso se o TMDB nao estiver configurado.
+ app.get("/api/health", (req, res) => {
+-- 
+2.43.0
+

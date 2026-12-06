@@ -1,0 +1,1018 @@
+From f36aac3d2feb1cbf144a266d932e5e59814f80b3 Mon Sep 17 00:00:00 2001
+From: Boda <White072007@gmail.com>
+Date: Fri, 27 Nov 2026 19:40:12 +0000
+Subject: [PATCH 5/5] 1.7.9: o menu das legendas ganha as opcoes do nativo e o
+ player leva acabamento
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A opacidade passou a ser a da caixa (`--sub-fundo`, `rgba` montada em JS) e o
+texto ficou sempre opaco; o menu ganhou contorno, cor do texto e cor do fundo,
+com migracao unica das definicoes antigas. O popup passou a ancorar a BARRA e
+nao ao botao: com 268 px, ancorado ao botao saia pela esquerda num player
+estreito. Na barra, seek e botoes ganharam resposta ao toque e o volume
+esconde-se abaixo de 560 px.
+
+`web/laboratorio/` e uma ferramenta de dev (fora do `dist`): monta os
+componentes reais com um `.vtt` local e mede os pixels das legendas a 60% e a
+10% para provar que a caixa e' que fica translucida.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ CHANGELOG.md                       |  16 ++
+ IDEIAS.md                          |   1 +
+ package.json                       |   2 +-
+ web/laboratorio/index.html         |  12 ++
+ web/laboratorio/laboratorio.jsx    | 168 ++++++++++++++++++
+ web/laboratorio/legendas-teste.vtt |   6 +
+ web/laboratorio/medir.cjs          | 175 +++++++++++++++++++
+ web/laboratorio/recorte.cjs        |  34 ++++
+ web/src/changelog.js               |  17 ++
+ web/src/components/subtitles.jsx   |   4 +-
+ web/src/styles.css                 | 265 ++++++++++++++++++++++-------
+ 11 files changed, 640 insertions(+), 60 deletions(-)
+ create mode 100644 web/laboratorio/index.html
+ create mode 100644 web/laboratorio/laboratorio.jsx
+ create mode 100644 web/laboratorio/legendas-teste.vtt
+ create mode 100644 web/laboratorio/medir.cjs
+ create mode 100644 web/laboratorio/recorte.cjs
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a72c188..1b3a597 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,21 @@
+ # Changelog
+ 
++## 1.7.9
++
++Aparência das legendas e acabamento do player.
++
++- **A opacidade é a da caixa** — a antiga `--sub-opacidade` (que pintava texto e caixa em conjunto) saiu. A opacidade entra agora na `rgba()` do `--sub-fundo`, montada em JS por `fundoRgba()` (`web/src/components/legendas.js`), e o texto ficou sempre opaco. O motivo de ser string montada em JS e não `rgb(var(--x) / var(--y))` no CSS: no `::cue` do Chromium uma sintaxe mais nova falha em silêncio, e a legenda ficava sem caixa sem ninguém saber porquê. `OPACIDADE_DEF` passou a **0,6** — o CSS antigo dava `0,6 × 1`, portanto quem nunca mexeu vê o mesmo.
++- **Migração única** — em `web/src/storage/settings.js`, um JSON sem `subCorFundo` significa definições antigas: `subOpacidade = 0,6 × antiga` e grava as três chaves novas. A própria chave é a marca de "já migrou"; sem ela, cada arranque voltava a multiplicar (0,6 → 0,36 → 0,216).
++- **Opções novas** — `subContorno` (nenhum/sombra/contorno/realçado), `subCorTexto` (branco/amarelo/preto) e `subCorFundo` (preto/cinza/branco/azul), com o `<select>` correspondente no menu. `cssLegendas()` devolve `--sub-tamanho`, `--sub-cor`, `--sub-fundo`, `--sub-sombra` e, quando há fonte escolhida, `--sub-fonte` — que precisa da classe `legenda-fonte` no `<video>` porque uma pilha de fontes com vírgulas não entra numa variável usada em `font-family`.
++- **Window Color/Opacity ficou de fora** — é o `::cue-region`, que o Chromium não implementa: as regras ficariam no ficheiro sem pintar nada. Registado em `IDEIAS.md` → "Decidido não fazer".
++- **O popup ancora à barra, não ao botão** — `.sub-cc` e `.pc-qual` passaram a `position: static` e o `.pc-pop` a `right: 10px`. Com os 268 px novos, ancorado ao botão o menu saía pela esquerda do ecrã num player estreito (apanhado no laboratório, com a posição medida: `x 102..370` dentro de um player `x 20..380`).
++- **Acabamento do menu** — `.pc-pop` com 268 px, canto 12, borda de 1 px, `backdrop-filter`, sombra em duas camadas e entrada de 0,14 s; opção escolhida com fundo do acento e ✓ à direita (o `::after` é um item flex, por isso alinha sozinho); `<select>` com `appearance: none` e setão SVG embutido; opacidade e atraso em linha própria (nome e valor em cima, slider a 100% da largura — na mesma linha, "Opacidade do fundo" ficava cortado pelo slider de 96 px); scrollbar fina; "Repor" como ghost button.
++- **Acabamento da barra** — seek com cantos redondos e transição de altura (4 → 6 px) também no foco, bolinha de 13 px com anel escuro (o vermelho desaparecia sobre imagem clara), botões com `:active` (num ecrã sem hover não havia resposta ao toque), slider do volume com 18 px de altura e escondido abaixo de 560 px, e o tempo passou a `0:01/0:04` (havia um espaço a mais antes da barra).
++- **Laboratório de dev** — `web/laboratorio/` monta os componentes reais (`SubtitleMenu`, `PlayerControls`) com um `.vtt` local e um vídeo gerado por `canvas` + `MediaRecorder` (não há ffmpeg nem root na máquina). `medir.cjs` compara os pixels das capturas a 60% e a 10%: caixa 49 → 110, texto 253 nas duas, razão 2,24 (a teoria dá 0,9/0,4 = 2,25). `recorte.cjs` corta a faixa da legenda. Só existe em dev — o `vite build` só usa o `index.html` da raiz, por isso nada disto entra no `dist` nem no instalador.
++- **Testes** — `testar-legendas.mjs` passou a 72 verificações (secções 7–9 reescritas: cores, contornos e migração) e a 8 mutações apanhadas; `testar-barra-player` 27 ok e `testar-icone-velocidade` 25 ok continuam a guardar a barra.
++
++Verificação: `npm test` (exit 0), `npm run lint` 0, `npm run build`, `scripts/auditar-pt-por-traduzir.cjs` limpo e `verificar-cjk` limpo.
++
+ ## 1.7.8
+ 
+ Endurecimento do feed de atividade e do catálogo (achados de uma revisão da 1.7.6/1.7.7).
+diff --git a/IDEIAS.md b/IDEIAS.md
+index 2d18878..eecd58d 100644
+--- a/IDEIAS.md
++++ b/IDEIAS.md
+@@ -325,6 +325,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
+ - **Avisar no Watch Party quando a fonte não sincroniza** — nas fontes em iframe aparece um aviso na barra da sala e na página do título: o `postMessage` não atravessa o cross-origin. O aviso diz que Torrents e "Sem anúncios" sincronizam, em vez de parecer que a app está partida.
+ - **Picture-in-Picture** — botão no player (`requestPictureInPicture`), com saída por `exitPictureInPicture`. Onde o browser não suporta, o erro é ignorado em silêncio. Feito na 1.6.2.
+ - **Aparência das legendas** (`SubtitleMenu`) — tamanho, fonte, contorno (nenhum/sombra/contorno/realçado), cor do texto, cor e **opacidade do fundo**. A opacidade é a da **caixa**, não a do texto: a meia opacidade alivia o fundo em vez de apagar a legenda. Quem tinha uma definição antiga ganha a conversão uma vez (1 → 0,6, o aspeto de antes); a chave `subCorFundo` é a marca de "já migrou". Tudo em variáveis CSS (`--sub-*`) postas no `<video>`.
++- **Acabamento do player e do menu das legendas** (1.7.9) — o popup passou a ancorar à **barra** e não ao botão (`right: 10px`, `.sub-cc`/`.pc-qual` `static`): com os 268 px novos, ancorado ao botão saía pela esquerda do ecrã num player estreito. Opção escolhida com pill do acento e ✓, `<select>` com setão SVG, opacidade e atraso em linha própria (o nome "Opacidade do fundo" era cortado pelo slider de 96 px). Na barra: seek com transição de altura, bolinha de 13 px com anel escuro, botões com `:active` e volume escondido abaixo de 560 px. Ver `web/laboratorio/` (só em dev).
+ - **Real-Debrid** — token em Definições; torrents em cache no RD reproduzem logo. Sem cache, cai para o WebTorrent local. Badge "⚡ Debrid", filtro só cache e os instant no topo. Rotas `/api/debrid/*`.
+ - **Multi-provider de torrents** — agregador no backend (`server/src/services/providers/`) que junta Torrentio + YTS. Adicionar um provider = criar um ficheiro na pasta `providers/` e registá-lo no `index.js`. Badge da fonte em cada torrent.
+ - **Links para sites externos** — abrir no RidoMovies (slug exato por série/época/episódio ou filme) e pesquisa no Google quando os providers internos falham ou a pedido.
+diff --git a/package.json b/package.json
+index 8dc986a..da3a361 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "streamapp",
+-  "version": "1.7.8",
++  "version": "1.7.9",
+   "private": true,
+   "description": "App pessoal tipo Stremio: catalogo TMDB + embed providers + torrents",
+   "main": "electron/main.cjs",
+diff --git a/web/laboratorio/index.html b/web/laboratorio/index.html
+new file mode 100644
+index 0000000..99ff16d
+--- /dev/null
++++ b/web/laboratorio/index.html
+@@ -0,0 +1,12 @@
++<!doctype html>
++<html lang="pt">
++  <head>
++    <meta charset="utf-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1" />
++    <title>Laboratorio das legendas</title>
++  </head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="./laboratorio.jsx"></script>
++  </body>
++</html>
+diff --git a/web/laboratorio/laboratorio.jsx b/web/laboratorio/laboratorio.jsx
+new file mode 100644
+index 0000000..7800422
+--- /dev/null
++++ b/web/laboratorio/laboratorio.jsx
+@@ -0,0 +1,168 @@
++// Laboratorio das legendas — pagina de DEV, nao faz parte da app.
++//
++// PORQUE EXISTE: o menu das legendas so' aparece dentro do player, e o player
++// so' existe com um episodio a dar. Sem chave do TMDB nao ha' episodio, e
++// entao ninguem conseguia ver as opcoes (tamanho, contorno, cores, opacidade)
++// nem confirmar que a opacidade e' a da CAIXA e nao a do texto.
++//
++// Esta pagina monta os COMPONENTES REAIS (`SubtitleMenu`, `SubtitleTracks`),
++// com o `styles.css` real, sobre um video gerado aqui mesmo (canvas +
++// MediaRecorder, porque nao ha' ffmpeg na maquina) e um `.vtt` local.
++//
++// O video e' cinza uniforme (#808080) de proposito: e' contra esse valor que se
++// mede a caixa da legenda. A 60% de opacidade a caixa da ~51 (0,4 x 128); a 10%
++// da' ~115. Se a opacidade fosse a do texto, o branco (255) ia para ~141 a 10%.
++//
++// Nao entra no build: o `vite build` so' usa o `index.html` da raiz.
++import React from "react";
++import ReactDOM from "react-dom/client";
++import { useEffect, useRef, useState } from "react";
++import "../src/styles.css";
++import { I18nProvider } from "../src/i18n/I18nContext.jsx";
++import { SettingsProvider } from "../src/settings/SettingsContext.jsx";
++import { SubtitleMenu, SubtitleTracks } from "../src/components/subtitles.jsx";
++import PlayerControls from "../src/components/PlayerControls.jsx";
++
++const LEGENDA = [
++  { url: "/laboratorio/legendas-teste.vtt", lang: "pt", label: "Português" },
++];
++
++// Grava ~5 s de canvas num webm e devolve um object URL. Sem `ffmpeg`, e' a
++// unica forma de ter um <video> a serio — e o `::cue` so' pinta com media.
++async function gravarVideoDeTeste() {
++  // O canvas tem a MESMA proporcao alta do palco (0,4375). O `.player video`
++  // do `styles.css` usa `object-fit: contain`: um canvas 16/9 num palco alto
++  // ficava com barras pretas e a legenda caia em cima do PRETO, onde a
++  // opacidade da caixa nao se ve nem se mede.
++  const L = 700;
++  const A = 1600;
++  const canvas = document.createElement("canvas");
++  canvas.width = L;
++  canvas.height = A;
++  const ctx = canvas.getContext("2d");
++  const t0 = performance.now();
++  let raf = 0;
++
++  function desenhar() {
++    // Cinza uniforme: e' o fundo que fica por tras da legenda e o valor com que
++    // a caixa translucida se mistura.
++    ctx.fillStyle = "#808080";
++    ctx.fillRect(0, 0, L, A);
++
++    const t = (performance.now() - t0) / 1000;
++    ctx.fillStyle = "#c90303";
++    ctx.fillRect(40 + ((t * 60) % 500), 250, 110, 110);
++
++    ctx.fillStyle = "#ffffff";
++    ctx.font = "bold 34px system-ui, sans-serif";
++    ctx.fillText("Episódio de teste", 40, 470);
++    ctx.font = "24px system-ui, sans-serif";
++    ctx.fillText("fundo #808080 para medir a caixa", 40, 510);
++
++    raf = requestAnimationFrame(desenhar);
++  }
++  desenhar();
++
++  const stream = canvas.captureStream(30);
++  const tipos = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
++  const mimeType = tipos.find((t) => window.MediaRecorder?.isTypeSupported?.(t));
++  const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
++  const pedacos = [];
++  rec.ondataavailable = (e) => {
++    if (e.data.size) pedacos.push(e.data);
++  };
++  const parado = new Promise((resolver) => {
++    rec.onstop = resolver;
++  });
++
++  rec.start();
++  await new Promise((r) => setTimeout(r, 5000));
++  rec.stop();
++  await parado;
++  cancelAnimationFrame(raf);
++  stream.getTracks().forEach((t) => t.stop());
++
++  return URL.createObjectURL(new Blob(pedacos, { type: mimeType || "video/webm" }));
++}
++
++function Palco() {
++  const videoRef = useRef(null);
++  const [estado, setEstado] = useState("a gravar o video de teste (~5 s)");
++  const [erro, setErro] = useState(null);
++
++  useEffect(() => {
++    let url = null;
++    let vivo = true;
++    gravarVideoDeTeste()
++      .then((u) => {
++        url = u;
++        if (!vivo) return;
++        videoRef.current.src = u;
++        setEstado("video pronto");
++        return videoRef.current.play();
++      })
++      .then(() => {
++        if (!vivo) return;
++        // Pausa dentro do primeiro cue (0,4–4,8 s): a legenda fica no ecra
++        // parada, e assim a medicao de pixels nao apanha um instante vazio.
++        videoRef.current.pause();
++        videoRef.current.currentTime = 1.2;
++        setEstado("a dar (parado no 1,2 s)");
++      })
++      .catch((e) => setErro(String(e && e.message ? e.message : e)));
++
++    return () => {
++      vivo = false;
++      if (url) URL.revokeObjectURL(url);
++    };
++  }, []);
++
++  // O laboratorio abre o menu sozinho e escolhe a legenda: e' o estado que se
++  // quer ver, e evita depender de alguem clicar antes da fotografia.
++  useEffect(() => {
++    const abertura = setTimeout(() => {
++      document.querySelector(".sub-cc-btn")?.click();
++    }, 700);
++    const escolha = setTimeout(() => {
++      const itens = document.querySelectorAll('.pc-pop button[role="menuitemradio"]');
++      if (itens.length > 1) itens[1].click();
++    }, 1100);
++    return () => {
++      clearTimeout(abertura);
++      clearTimeout(escolha);
++    };
++  }, []);
++
++  return (
++    <div style={{ maxWidth: 1040, margin: "0 auto", padding: "10px 20px 30px" }}>
++      <h1 style={{ fontSize: 14, margin: "0 0 8px", color: "#a9a9b2", fontWeight: 600 }}>
++        Laboratório das legendas — {estado}
++        {erro ? ` — erro: ${erro}` : ""}
++      </h1>
++
++      {/* Altura fixa em vez de 16/9: a janela deste browser tem 500 px de
++          largura e o popup (326 px de alto) nao cabia nos 260 px de um player
++          16/9 — aparecia cortado pelo `overflow: hidden` do `.player`. */}
++      <div className="player" style={{ width: "100%", aspectRatio: "auto", height: 700 }}>
++        <video ref={videoRef} muted playsInline loop>
++          <SubtitleTracks subtitles={LEGENDA} delay={0} />
++        </video>
++
++        {/* A barra de controlos REAL, a mesma que o player da app usa. */}
++        <PlayerControls videoRef={videoRef}>
++          <SubtitleMenu videoRef={videoRef} subtitles={LEGENDA} />
++        </PlayerControls>
++      </div>
++    </div>
++  );
++}
++
++ReactDOM.createRoot(document.getElementById("root")).render(
++  <React.StrictMode>
++    <I18nProvider>
++      <SettingsProvider>
++        <Palco />
++      </SettingsProvider>
++    </I18nProvider>
++  </React.StrictMode>
++);
+diff --git a/web/laboratorio/legendas-teste.vtt b/web/laboratorio/legendas-teste.vtt
+new file mode 100644
+index 0000000..7fc8560
+--- /dev/null
++++ b/web/laboratorio/legendas-teste.vtt
+@@ -0,0 +1,6 @@
++WEBVTT
++
++1
++00:00:00.400 --> 00:00:04.800
++Sabes o que isto significa?
++Não faço a menor ideia.
+diff --git a/web/laboratorio/medir.cjs b/web/laboratorio/medir.cjs
+new file mode 100644
+index 0000000..e1438f2
+--- /dev/null
++++ b/web/laboratorio/medir.cjs
+@@ -0,0 +1,175 @@
++/* global console, process */
++// Mede as duas fotografias do laboratorio: a 60% e a 10% de opacidade.
++//
++// O que se quer provar:
++//   1. o TEXTO nao apaga — os pixels das letras ficam brancos (255) nas duas;
++//   2. a CAIXA muda — os pixels que estao atras das letras passam de ~51 para
++//      ~115, porque o preto a 60% sobre cinza (#808080) da 51 e a 10% da 115.
++//
++// Como se distingue a caixa do texto e da sombra: a caixa e' a UNICA coisa que
++// muda entre as duas fotos (o texto ja' era opaco e a sombra nao depende da
++// opacidade). Entao "pixel de caixa" = pixel que ficou claramente mais claro,
++// mas que continua escuro nas duas.
++//
++// Correr a partir de `web/` (a `sharp` esta' nas dependencias do web):
++//   node laboratorio/medir.cjs <60.png> <10.png>
++const sharp = require("sharp");
++
++async function ler(caminho) {
++  const { data, info } = await sharp(caminho)
++    .removeAlpha()
++    .raw()
++    .toBuffer({ resolveWithObject: true });
++  return { data, info };
++}
++
++function luminancia(data, i) {
++  return 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
++}
++
++function mediana(valores) {
++  if (!valores.length) return NaN;
++  const v = [...valores].sort((a, b) => a - b);
++  const meio = Math.floor(v.length / 2);
++  return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
++}
++
++(async () => {
++  const [a60, a10] = process.argv.slice(2);
++  if (!a60 || !a10) {
++    console.error("uso: node laboratorio/medir.cjs <foto-60.png> <foto-10.png>");
++    process.exitCode = 2;
++    return;
++  }
++
++  const A = await ler(a60);
++  const B = await ler(a10);
++  if (A.info.width !== B.info.width || A.info.height !== B.info.height) {
++    console.error("as duas fotos tem de ter o mesmo tamanho");
++    process.exitCode = 2;
++    return;
++  }
++
++  const { width, height, channels } = A.info;
++
++  // O rectangulo do video descobre-se pelo cinza #808080 do fundo. Nao basta a
++  // caixa de todos os pixeis cinzentos: o texto branco do cabecalho tem bordas
++  // anti-aliased que caem exactamente no 128 e estragavam a caixa. So' contam
++  // as LINHAS com muitos pixeis cinzentos (as do video), e depois as colunas
++  // dentro dessas linhas.
++  const ehCinza = (i) =>
++    Math.abs(A.data[i] - 128) <= 2 &&
++    Math.abs(A.data[i + 1] - 128) <= 2 &&
++    Math.abs(A.data[i + 2] - 128) <= 2;
++
++  const linhas = [];
++  for (let y = 0; y < height; y++) {
++    let n = 0;
++    for (let x = 0; x < width; x++) if (ehCinza((y * width + x) * channels)) n++;
++    linhas.push(n);
++  }
++
++  const minimoLinha = Math.max(20, Math.round(width * 0.35));
++  let vy0 = -1;
++  let vy1 = -1;
++  for (let y = 0; y < height; y++) {
++    if (linhas[y] >= minimoLinha) {
++      if (vy0 < 0) vy0 = y;
++      vy1 = y;
++    }
++  }
++
++  let vx0 = width;
++  let vx1 = 0;
++  if (vy0 >= 0) {
++    for (let x = 0; x < width; x++) {
++      let n = 0;
++      for (let y = vy0; y <= vy1; y++) if (ehCinza((y * width + x) * channels)) n++;
++      if (n >= Math.max(10, Math.round((vy1 - vy0) * 0.3))) {
++        if (x < vx0) vx0 = x;
++        if (x > vx1) vx1 = x;
++      }
++    }
++  }
++  if (vx1 <= vx0 || vy1 <= vy0) {
++    console.error("nao encontrei o video (cinza #808080) nas fotos");
++    process.exitCode = 2;
++    return;
++  }
++
++  const largura = vx1 - vx0 + 1;
++  const altura = vy1 - vy0 + 1;
++
++  // So' a faixa de baixo do video, onde a legenda do Chrome e' desenhada, e sem
++  // a zona do botao das legendas (canto inferior direito, que tem um icone
++  // branco que nao e' texto de legenda).
++  const yDe = vy0 + Math.round(altura * 0.7);
++  const yAte = vy1;
++  const xDe = vx0;
++  const xAte = vx0 + Math.round(largura * 0.84);
++
++  console.log("video detectado:", `${largura} x ${altura} px`, `em (${vx0}, ${vy0})`);
++
++  const caixa60 = [];
++  const caixa10 = [];
++  const texto60 = [];
++  const texto10 = [];
++  let mudaram = 0;
++  let pixeis = 0;
++
++  for (let y = yDe; y < yAte; y++) {
++    for (let x = xDe; x < xAte; x++) {
++      const i = (y * width + x) * channels;
++      const l60 = luminancia(A.data, i);
++      const l10 = luminancia(B.data, i);
++      pixeis++;
++
++      // Texto: branco nas duas fotos (o texto sempre foi opaco). O limiar e'
++      // 244 e nao 255 por causa do anti-aliasing das letras: as bordas dos
++      // glifos misturam-se com a caixa e ficam um pouco abaixo do branco.
++      if (l60 >= 244 && l10 >= 244) {
++        texto60.push(l60);
++        texto10.push(l10);
++        continue;
++      }
++
++      // Caixa: claramente mais claro na foto dos 10%, mas ainda escuro nas duas.
++      // (51 -> 115 a 60% -> 10%; uma sombra fica escura nas duas e nao entra.)
++      if (l60 < 150 && l10 < 170 && l10 - l60 > 25) {
++        caixa60.push(l60);
++        caixa10.push(l10);
++        mudaram++;
++      }
++    }
++  }
++
++  const m60 = mediana(caixa60);
++  const m10 = mediana(caixa10);
++
++  console.log("faixa medida:", `${xAte - xDe} x ${yAte - yDe} px`, `(x ${xDe}-${xAte}, y ${yDe}-${yAte})`);
++  console.log("pixeis na faixa:", pixeis);
++  console.log("");
++  console.log("TEXTO  (pixeis brancos nas duas fotos):");
++  console.log("  quantidade a 60%:", texto60.length, "| a 10%:", texto10.length);
++  console.log("  brilho mediano a 60%:", mediana(texto60).toFixed(1), "| a 10%:", mediana(texto10).toFixed(1));
++  console.log("  brilho maximo a 60%:", Math.max(...texto60).toFixed(1), "| a 10%:", Math.max(...texto10).toFixed(1));
++  console.log("");
++  console.log("CAIXA  (pixeis que ficaram mais claros):");
++  console.log("  quantidade:", mudaram);
++  console.log("  brilho mediano a 60%:", m60.toFixed(1), "| a 10%:", m10.toFixed(1));
++  console.log("  razao 10%/60%:", (m10 / m60).toFixed(2), "(esperado ~2.25 para preto 0.6 -> 0.1 sobre o mesmo fundo)");
++  console.log("");
++
++  const textoOk =
++    mediana(texto60) >= 244 &&
++    mediana(texto10) >= 244 &&
++    Math.abs(mediana(texto60) - mediana(texto10)) < 3 &&
++    texto60.length > 200 &&
++    texto10.length >= texto60.length;
++  const caixaOk = m60 > 30 && m60 < 75 && m10 > 95 && m10 < 135 && mudaram > 500;
++  console.log("VEREDITO:");
++  console.log("  texto nao apaga (branco nas duas):", textoOk ? "OK" : "FALHOU");
++  console.log("  opacidade e' da caixa (a caixa muda, o texto nao):", caixaOk ? "OK" : "FALHOU");
++
++  if (!textoOk || !caixaOk) process.exitCode = 1;
++})();
+diff --git a/web/laboratorio/recorte.cjs b/web/laboratorio/recorte.cjs
+new file mode 100644
+index 0000000..bf7f4de
+--- /dev/null
++++ b/web/laboratorio/recorte.cjs
+@@ -0,0 +1,34 @@
++/* global console, process */
++// Recorta a faixa de baixo da captura, onde a legenda e' desenhada.
++//
++// Sem texto desenhado por cima: o `sharp` desta maquina nao tem fontes
++// configuradas e o SVG com texto saia todo em quadradinhos.
++//
++//   node laboratorio/recorte.cjs <foto.png> <saida.png> [inicio=0.88]
++const sharp = require("sharp");
++
++(async () => {
++  const [entrada, saida, inicio] = process.argv.slice(2);
++  if (!entrada || !saida) {
++    console.error("uso: node laboratorio/recorte.cjs <foto.png> <saida.png> [inicio]");
++    process.exitCode = 2;
++    return;
++  }
++
++  const fracao = Number(inicio) || 0.88;
++  const { width, height } = await sharp(entrada).metadata();
++  const left = Math.round(width * 0.04);
++  const top = Math.round(height * fracao);
++
++  await sharp(entrada)
++    .extract({
++      left,
++      top,
++      width: width - left * 2,
++      height: height - top,
++    })
++    .png()
++    .toFile(saida);
++
++  console.log("recorte escrito em", saida, `${width - left * 2} x ${height - top}`);
++})();
+diff --git a/web/src/changelog.js b/web/src/changelog.js
+index 4c064f4..4bb8d3e 100644
+--- a/web/src/changelog.js
++++ b/web/src/changelog.js
+@@ -5,6 +5,23 @@
+ // versao; quem nao encontra a sua ve o portugues (a lingua original).
+ export const CHANGELOG = [
+ 
++  {
++      version: "1.7.9",
++      items: [
++        "Novidade: o menu das legendas ganhou as opções que faltavam — contorno do texto (nenhum, sombra, contorno, realçado), cor do texto e cor do fundo, além do tamanho e da fonte.",
++        "Correção: a opacidade das legendas passou a ser a do fundo. Antes, a meia opacidade apagava o texto e a caixa ao mesmo tempo; agora a legenda fica sempre nítida e o que se esbate é o preto por trás. Quem já tinha uma opacidade escolhida fica com o mesmo aspeto de antes.",
++        "Melhoria: o menu das legendas ficou mais fácil de usar — fundo mais definido, a opção escolhida realçada com um visto, cada opção com o seu controlo na mesma linha, e os sliders de opacidade e atraso com a largura toda.",
++        "Correção: o menu das legendas saía pela esquerda do ecrã quando o leitor era estreito. Agora abre sempre encostado à direita do leitor.",
++        "Melhoria: a barra do leitor responde ao toque (os botões afundam ao carregar), a bolinha da barra de progresso tem um contorno que se vê sobre imagens claras, e numa janela estreita o volume esconde-se para dar lugar aos botões que fazem falta.",
++      ],
++      items_en: [
++        "New: the subtitle menu has the options that were missing — text edge (none, shadow, outline, raised), text colour and background colour, on top of size and font.",
++        "Fix: subtitle opacity now applies to the background. Before, half opacity faded the text and the box together; now the subtitle stays sharp and only the black behind it fades. Anyone who had already picked an opacity keeps the same look as before.",
++        "Improvement: the subtitle menu is easier to use — a more defined surface, the selected option highlighted with a check, each option with its control on the same row, and the opacity and delay sliders using the full width.",
++        "Fix: the subtitle menu ran off the left of the screen on a narrow player. It now always opens against the player's right edge.",
++        "Improvement: the player bar responds to touch (buttons sink when pressed), the progress knob has an outline that shows over bright scenes, and on a narrow window the volume slider hides to make room for the buttons that matter.",
++      ],
++    },
+   {
+       version: "1.7.8",
+       items: [
+diff --git a/web/src/components/subtitles.jsx b/web/src/components/subtitles.jsx
+index 741bf02..df007b3 100644
+--- a/web/src/components/subtitles.jsx
++++ b/web/src/components/subtitles.jsx
+@@ -278,7 +278,7 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
+             </label>
+ 
+             {/* A opacidade e' do FUNDO: o texto fica sempre opaco. */}
+-            <label className="pc-pop-linha">
++            <label className="pc-pop-linha pc-pop-linha-slider">
+               <span>{t("Opacidade do fundo")}</span>
+               <input
+                 type="range"
+@@ -291,7 +291,7 @@ export function SubtitleMenu({ videoRef, subtitles = [] }) {
+               <em>{Math.round(subOpacidade * 100)}%</em>
+             </label>
+ 
+-            <label className="pc-pop-linha">
++            <label className="pc-pop-linha pc-pop-linha-slider">
+               <span>{t("Atraso")}</span>
+               <input
+                 type="range"
+diff --git a/web/src/styles.css b/web/src/styles.css
+index 1a6dc31..cfb83c8 100644
+--- a/web/src/styles.css
++++ b/web/src/styles.css
+@@ -3731,11 +3731,13 @@ h2 {
+ .pc-seek-trilho {
+   position: relative;
+   height: 4px;
+-  border-radius: 2px;
+-  background: rgba(255, 255, 255, 0.28);
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.26);
++  transition: height 0.12s ease;
+ }
+ 
+-.pc-seek:hover .pc-seek-trilho {
++.pc-seek:hover .pc-seek-trilho,
++.pc-seek:focus-visible .pc-seek-trilho {
+   height: 6px;
+ }
+ 
+@@ -3756,12 +3758,14 @@ h2 {
+   inset: 0 auto 0 0;
+   width: 0;
+   height: 4px;
+-  border-radius: 2px;
+-  background: rgba(255, 255, 255, 0.18);
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.16);
+   pointer-events: none;
++  transition: height 0.12s ease;
+ }
+ 
+-.pc-seek:hover .pc-seek-carregado {
++.pc-seek:hover .pc-seek-carregado,
++.pc-seek:focus-visible .pc-seek-carregado {
+   height: 6px;
+ }
+ 
+@@ -3769,13 +3773,16 @@ h2 {
+   position: absolute;
+   top: 50%;
+   left: 0;
+-  width: 12px;
+-  height: 12px;
+-  margin-left: -6px;
++  width: 13px;
++  height: 13px;
++  margin-left: -6.5px;
+   border-radius: 50%;
+   background: var(--accent, #c90303);
++  /* Anel escuro a volta da bolinha: sem ele, no canto de um video claro, a
++     bolinha vermelha confundia-se com a imagem por tras. */
++  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4), 0 1px 6px rgba(0, 0, 0, 0.45);
+   transform: translateY(-50%) scale(0);
+-  transition: transform 0.15s;
++  transition: transform 0.15s ease, box-shadow 0.15s ease;
+ }
+ 
+ .pc-seek:hover .pc-seek-bolinha,
+@@ -3792,6 +3799,8 @@ h2 {
+   display: flex;
+   align-items: center;
+   gap: 6px;
++  /* Arrastar o slider do volume nao pode seleccionar o texto da barra. */
++  user-select: none;
+ }
+ 
+ .pc-btn {
+@@ -3802,15 +3811,21 @@ h2 {
+   justify-content: center;
+   flex: none;
+   border: none;
+-  border-radius: 8px;
++  border-radius: 9px;
+   background: transparent;
+   color: #fff;
+   cursor: pointer;
+-  transition: background 0.2s;
++  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+ }
+ 
+ .pc-btn:hover {
+-  background: rgba(255, 255, 255, 0.14);
++  background: rgba(255, 255, 255, 0.16);
++}
++
++/* Feedback de pressao: num ecra sensivel ao toque nao ha' hover, por isso sem
++   isto o botao nao responde ao dedo (e parece que o toque se perdeu). */
++.pc-btn:active {
++  transform: scale(0.92);
+ }
+ 
+ .pc-btn:focus-visible {
+@@ -3852,8 +3867,7 @@ h2 {
+ }
+ 
+ .pc-tempo-de {
+-  opacity: 0.65;
+-  margin-left: 4px;
++  opacity: 0.6;
+ }
+ 
+ /* Empurra o volume e o ecra inteiro para a direita. */
+@@ -3869,16 +3883,29 @@ h2 {
+ 
+ .pc-volume-tilho {
+   width: 72px;
++  height: 18px;
+   accent-color: var(--accent, #c90303);
+   cursor: pointer;
+ }
+ 
++/* Num player estreito o slider do volume rouba o espaco aos botoes que fazem
++   falta (play, legendas, ecra inteiro); o botao do mudo continua a existir. */
++@media (max-width: 560px) {
++  .pc-volume-tilho {
++    display: none;
++  }
++}
++
+ /* O botao de qualidade: mostra a RESOLUCAO em texto ("1080p") em vez de um
+    icone de engrenagem. Um icone obriga a abrir o menu para saber em que se
+    esta'; o numero diz logo, e cabe nos 34 px de altura da barra. O texto e'
+    menor que o dos botoes com icone para nao parecer um botao diferente. */
++/* `static` de proposito: o popup (`pc-pop`) passa a ser posicionado contra a
++   BARRA, e nao contra o botao. Ancorado ao botao, um popup de 268 px num player
++   estreito saia pela esquerda do ecra (o botao esta' a meio da barra). Assim
++   fica sempre encostado a' direita do player, como no YouTube/Netflix. */
+ .pc-qual {
+-  position: relative;
++  position: static;
+   display: flex;
+   align-items: center;
+ }
+@@ -3900,7 +3927,8 @@ h2 {
+ /* O popup da qualidade fica alinhado pela DIREITA do botao (como o das
+    legendas) para nao sair do ecra quando o botao esta' a meio da barra. */
+ .pc-qual-pop {
+-  min-width: 132px;
++  width: auto;
++  min-width: 168px;
+ }
+ 
+ /* ===== Estilo das legendas (o `::cue` do <video>) ==========================
+@@ -3974,7 +4002,8 @@ h2 {
+    (`PlayerControls.jsx`), que o mete entre o tempo e o volume. E' o que
+    resolvia o problema original — estar a chocar com os botoes do browser. */
+ .sub-cc {
+-  position: relative;
++  /* Ver o comentario em `.pc-qual`: o popup ancora a' barra. */
++  position: static;
+   display: flex;
+   align-items: center;
+ }
+@@ -3986,15 +4015,19 @@ h2 {
+   align-items: center;
+   justify-content: center;
+   border: none;
+-  border-radius: 8px;
++  border-radius: 9px;
+   background: transparent;
+   color: #fff;
+   cursor: pointer;
+-  transition: background 0.2s;
++  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+ }
+ 
+ .sub-cc-btn:hover {
+-  background: rgba(255, 255, 255, 0.14);
++  background: rgba(255, 255, 255, 0.16);
++}
++
++.sub-cc-btn:active {
++  transform: scale(0.92);
+ }
+ 
+ .sub-cc-btn:focus-visible {
+@@ -4005,7 +4038,8 @@ h2 {
+ /* Legenda ligada: fundo marcado com a cor de destaque, para se ver sem abrir
+    o menu. */
+ .sub-cc-btn.on {
+-  background: rgba(255, 255, 255, 0.14);
++  background: rgba(201, 3, 3, 0.18);
++  color: var(--accent-text, #dc5b5b);
+   box-shadow: inset 0 -2px 0 var(--accent, #c90303);
+ }
+ 
+@@ -4023,108 +4057,225 @@ h2 {
+ .pc-pop {
+   position: absolute;
+   bottom: calc(100% + 10px);
+-  right: 0;
+-  min-width: 190px;
+-  max-height: 60vh;
++  right: 10px;
++  width: 268px;
++  /* Num player estreito o popup nao pode sair do ecra pela esquerda. */
++  max-width: calc(100vw - 28px);
++  max-height: 62vh;
+   overflow-y: auto;
++  overscroll-behavior: contain;
+   display: flex;
+   flex-direction: column;
+-  padding: 4px;
+-  border-radius: 8px;
+-  background: rgba(18, 18, 24, 0.97);
+-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
++  padding: 6px;
++  border-radius: 12px;
++  border: 1px solid rgba(255, 255, 255, 0.09);
++  background: rgba(15, 15, 19, 0.97);
++  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.45);
++  backdrop-filter: blur(16px);
++  scrollbar-width: thin;
++  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
++  /* 0,14 s: entra sem se fazer esperar. Chega para o olho perceber de onde veio. */
++  animation: pc-pop-entrar 0.14s ease-out;
++}
++
++.pc-pop::-webkit-scrollbar {
++  width: 8px;
++}
++
++.pc-pop::-webkit-scrollbar-thumb {
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.2);
++}
++
++@keyframes pc-pop-entrar {
++  from {
++    opacity: 0;
++    transform: translateY(6px);
++  }
++  to {
++    opacity: 1;
++    transform: none;
++  }
+ }
+ 
+ .pc-pop button {
+-  padding: 8px 10px;
++  /* `flex` + `space-between`: o visto da opcao escolhida fica na direita, como
++     numa lista de menu, sem precisar de um elemento so' para ele. */
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px;
++  min-height: 32px;
++  padding: 7px 10px;
+   border: none;
+-  border-radius: 6px;
++  border-radius: 8px;
+   background: transparent;
+   color: #fff;
+   cursor: pointer;
+   text-align: left;
++  font: inherit;
+   font-size: 13px;
++  line-height: 1.25;
+   white-space: nowrap;
++  transition: background 0.12s ease, color 0.12s ease;
+ }
+ 
+ .pc-pop button:hover {
+-  background: rgba(255, 255, 255, 0.1);
++  background: rgba(255, 255, 255, 0.09);
+ }
+ 
+-/* A legenda escolhida. O ponto e' para se ver qual esta' ligada sem ler. */
++/* A legenda escolhida. O fundo tingido diz qual esta' ligada mesmo sem ler o
++   texto, e o visto fica na direita (ver o `flex` acima). */
+ .pc-pop button.on {
+-  color: var(--accent-text, #dc5b5b);
++  color: #fff;
+   font-weight: 700;
++  background: rgba(201, 3, 3, 0.18);
++}
++
++.pc-pop button.on:hover {
++  background: rgba(201, 3, 3, 0.26);
+ }
+ 
+ .pc-pop button.on::after {
+-  content: " \2713";
++  content: "\2713";
++  color: var(--accent-text, #dc5b5b);
++  font-size: 12px;
+ }
+ 
+ /* O popup divide-se em duas secoes: a lista de legendas e as opcoes de como
+    mostrar. O divisor e' fino e semMargem — o popup ja tem o seu padding. */
+ .pc-pop-sec + .pc-pop-sec {
+-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+-  margin-top: 4px;
+-  padding-top: 4px;
++  border-top: 1px solid rgba(255, 255, 255, 0.08);
++  margin-top: 6px;
++  padding-top: 6px;
+ }
+ 
+ .pc-pop-titulo {
+-  margin: 4px 10px 2px;
++  margin: 7px 10px 4px;
+   font-size: 10px;
+-  letter-spacing: 0.06em;
++  letter-spacing: 0.09em;
+   text-transform: uppercase;
+-  opacity: 0.55;
+-  font-weight: 700;
++  opacity: 0.45;
++  font-weight: 800;
+ }
+ 
+ /* Cada opcao e' uma linha: nome a esquerda, controlo a direita. */
+ .pc-pop-linha {
+   display: flex;
+   align-items: center;
+-  gap: 8px;
++  gap: 10px;
+   padding: 5px 10px;
++  border-radius: 8px;
+   font-size: 12.5px;
+   white-space: nowrap;
+   cursor: pointer;
+ }
+ 
++/* A linha realca ao passar o rato: sem isto nao se percebia que o nome e' o
++   rotulo do controlo que esta' ao lado. */
++.pc-pop-linha:hover {
++  background: rgba(255, 255, 255, 0.05);
++}
++
+ .pc-pop-linha > span {
+   flex: 1;
+-  min-width: 62px;
++  min-width: 0;
++  color: rgba(255, 255, 255, 0.9);
+ }
+ 
++/* O `<select>` do sistema traz a caixa do Windows e um triangulo cinzento que
++   nao combinam com o popup escuro. Aqui perde o desenho nativo e ganha o mesmo
++   setao do resto da app (SVG na `background-image`). */
+ .pc-pop-linha select {
+-  padding: 4px 6px;
+-  border-radius: 4px;
+-  background: var(--bg-surface, #1a1a22);
++  appearance: none;
++  -webkit-appearance: none;
++  width: 108px;
++  max-width: 46%;
++  padding: 5px 22px 5px 9px;
++  border-radius: 8px;
++  border: 1px solid rgba(255, 255, 255, 0.14);
++  background-color: rgba(255, 255, 255, 0.06);
++  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
++  background-repeat: no-repeat;
++  background-position: right 8px center;
++  background-size: 9px;
+   color: #fff;
+-  border: 1px solid #444;
++  font: inherit;
+   font-size: 12px;
+-  max-width: 110px;
++  cursor: pointer;
++  text-overflow: ellipsis;
++  transition: background-color 0.12s ease, border-color 0.12s ease;
++}
++
++.pc-pop-linha select:hover {
++  border-color: rgba(255, 255, 255, 0.26);
++  background-color: rgba(255, 255, 255, 0.1);
++}
++
++/* A lista aberta e' do sistema, mas o fundo das opcoes pode ser escuro. */
++.pc-pop-linha select option {
++  background: #16161c;
++  color: #fff;
+ }
+ 
+-/* O "cursor" (slider) e' branco para se ver sobre a caixa escura. */
++/* O slider continua o nativo (`accent-color`), que ja' pinta a parte andada e
++   combina com o acento; so' cresce em altura para o dedo o apanhar. */
+ .pc-pop-linha input[type="range"] {
+   width: 96px;
++  height: 18px;
+   accent-color: var(--accent, #c90303);
+   cursor: pointer;
+ }
+ 
++/* Opacidade e atraso: o nome e o valor ficam na primeira linha e o slider ocupa
++   a segunda, inteiro. Na mesma linha, "Opacidade do fundo" (o nome mais longo)
++   ficava cortado pelo slider, e um slider de 96 px num menu de 268 e' dificil de
++   acertar com o dedo. */
++.pc-pop-linha-slider {
++  flex-wrap: wrap;
++  row-gap: 1px;
++}
++
++.pc-pop-linha-slider > span {
++  flex: 1 1 auto;
++}
++
++.pc-pop-linha-slider > em {
++  order: 2;
++}
++
++.pc-pop-linha-slider > input[type="range"] {
++  order: 3;
++  flex: 1 1 100%;
++  width: auto;
++  margin: 1px 0 2px;
++}
++
+ .pc-pop-linha em {
+   font-style: normal;
+   font-variant-numeric: tabular-nums;
+-  min-width: 34px;
++  min-width: 40px;
+   text-align: right;
+-  opacity: 0.8;
++  opacity: 0.75;
+ }
+ 
+ .sub-cc-repor {
+-  margin: 4px 10px 6px;
+-  padding: 4px 8px !important;
+-  font-size: 11.5px !important;
+-  opacity: 0.7;
+-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
++  justify-content: center;
++  margin: 8px 10px 4px;
++  padding: 7px 10px !important;
++  font-size: 12px !important;
++  font-weight: 600;
++  opacity: 0.85;
++  border: 1px solid rgba(255, 255, 255, 0.16) !important;
++  border-radius: 8px !important;
++  background: rgba(255, 255, 255, 0.04) !important;
++  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
++}
++
++.sub-cc-repor:hover {
++  opacity: 1;
++  background: rgba(255, 255, 255, 0.09) !important;
++  border-color: rgba(255, 255, 255, 0.26) !important;
+ }
+ 
+ /* O seletor de qualidade que vivia aqui (`Qualidade:` + `<select>`, por baixo do
+-- 
+2.43.0
+

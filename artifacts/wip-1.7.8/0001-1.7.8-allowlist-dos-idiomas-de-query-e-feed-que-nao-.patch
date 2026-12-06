@@ -1,0 +1,624 @@
+From ec04780a49f5e0b1d69e6b2f4a9e1a6718a1aa9a Mon Sep 17 00:00:00 2001
+From: Boda <White072007@gmail.com>
+Date: Sun, 22 Nov 2026 23:45:05 +0000
+Subject: [PATCH 1/5] 1.7.8: allowlist dos idiomas de query e feed que nao
+ perde a lista
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Os idiomas pedidos pelo cliente (titleLang, overviewLang, genreLang) iam inteiros para a URL do TMDB e cada valor novo criava uma chave de cache e um pedido por item, mesmo em endpoints publicos. Passam por uma allowlist (pt/en), o backfill do feed exige sessao, e as restantes correcoes da revisao (carregar mais, cartaz/titulo do feed, guarda DIP, nits) entram com testes.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ CHANGELOG.md                       | 15 ++++++
+ eslint.config.mjs                  |  7 ++-
+ package.json                       |  2 +-
+ scripts/testar-solid.mjs           | 19 ++++---
+ scripts/testar-start-pwa.mjs       |  9 +++-
+ server/src/routes/activity.js      |  7 ++-
+ server/src/services/tmdb.js        | 58 ++++++++++++++++----
+ server/src/store/progress.js       | 35 +++++++++++-
+ server/test/activity.test.js       | 87 ++++++++++++++++++++++++++++++
+ web/src/activity/useAtividade.js   | 12 +++--
+ web/src/changelog.js               | 17 ++++++
+ web/src/components/FeedSection.jsx | 11 +++-
+ web/src/components/ProfileMenu.jsx |  7 +--
+ web/src/components/QualityMenu.jsx |  2 +-
+ web/src/components/WatchParty.jsx  |  4 +-
+ web/src/i18n/traducoes.js          |  4 ++
+ web/src/storage/settings.js        | 13 ++++-
+ 17 files changed, 274 insertions(+), 35 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index bab4a9d..a72c188 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,20 @@
+ # Changelog
+ 
++## 1.7.8
++
++Endurecimento do feed de atividade e do catálogo (achados de uma revisão da 1.7.6/1.7.7).
++
++- **Idiomas de query com allowlist** — `titleLang`, `overviewLang` e `genreLang` são parâmetros de query e seguiam inteiros para a URL do TMDB. Cada valor novo criava uma chave de cache própria (`tmdb:*` no catálogo, `tmeta:*` no feed) e um pedido por item, por isso um endpoint público podia encher a cache e gastar a quota do dono só a variar a string. O `server/src/services/tmdb.js` ganhou a lista `IDIOMAS` (`pt`, `en`, `pt-PT`, `en-US`) e `idiomaPermitido()`; `normalizarTitleLang()`, `resolveLang()` (catálogo, agora exportada) e `alvoDeIdioma()` (a porta única para a URL do TMDB, exportada) passam todos por ela. O `getGenres()`, o `getGenreVocab()` e o `getGenreMap()` tinham cada um a sua **cópia** da regra antiga (todos alimentados por `?genreLang=`); os três passaram a usar `alvoDeIdioma()`.
++- **Backfill só com sessão** — `/api/users/:username/activity` é público (`optionalAuth`). O `preencherTitulosLocalizados` deixou de correr sem `req.user`: um pedido anónimo já não dispara dezenas de pedidos ao TMDB. A resposta fica com os títulos guardados, que é o estado de antes do backfill existir.
++- **"Carregar mais" não apaga o feed** — o `useAtividade` separou o erro da página seguinte (`errorMais`) do erro da primeira; o `FeedSection` mostra-o **abaixo** da lista e o botão continua a poder ser carregado. Antes, um erro aqui substituía o feed inteiro por uma mensagem e o botão desaparecia.
++- **Cartaz e título do feed** — `recordActivity` (agora em `server/src/store/progress.js`) corta o título a 300 caracteres e só guarda cartazes em caminho TMDB ou nos CDN que a app usa (`image.tmdb.org`, `cdn.myanimelist.net`, `s4.anilist.co`). O `poster` vem do corpo do pedido e é carregado no browser de quem segue: um URL qualquer era um pixel de rastreio.
++- **Guarda DIP alargada** — ESLint (`web/src/**/*.jsx`) e `scripts/testar-solid.mjs` cobrem todo o `web/src` excepto `auth/`, `i18n/`, `storage/` e `main.jsx`, que são donos dessas APIs. O teste passou de 63 para 68 ficheiros `.jsx` analisados, e inclui `activity/fraseAtividade.jsx`.
++- **Definições** — um valor guardado que não seja objecto (`"abc"`, `[]`) volta ao omissão em vez de ser espalhado no `settingsStore.get()`; o aviso de definições corrompidas passou a português.
++- **Nits** — `useClickOutside` com `active` explícito no `ProfileMenu` e no `WatchParty` (ouvintes fechados eram trabalho a cada clique), e a indentação de dois comentários.
++- **Teste frágil** — `scripts/testar-start-pwa.mjs` escrevia em `os.tmpdir()/opencode/`, uma pasta que só existe por acaso nalgumas máquinas (foi outra ferramenta que a criou); nas outras o teste falhava com `ENOENT`. Passou a `mkdtempSync`.
++
++Testes: 5 novos casos em `server/test/activity.test.js` — cartaz de domínio desconhecido, cartazes legítimos preservados, título cortado, allowlist do `titleLang` e allowlist do catálogo (`resolveLang` + `alvoDeIdioma`, o alvo que o `getGenres` usa). Verificação: `npm test` (servidor 88/88; os restantes scripts passam), `npm run lint` 0, `npm run build`, `scripts/auditar-pt-por-traduzir.cjs` limpo, `verificar-cjk` limpo.
++
+ ## 1.7.7
+ 
+ Refactor **SRP/DIP** dos dois lados, sem mudança de comportamento. Objectivo: cada ficheiro tem uma responsabilidade e as páginas/componentes deixam de falar com o `localStorage`, com a rede e com listeners globais.
+diff --git a/eslint.config.mjs b/eslint.config.mjs
+index 66db405..0ddb673 100644
+--- a/eslint.config.mjs
++++ b/eslint.config.mjs
+@@ -64,7 +64,12 @@ export default [
+   // `scripts/testar-solid.mjs`, que apanha o que o ESLint não consegue (o
+   // `addEventListener`, que é um método do elemento e não uma propriedade global).
+   {
+-    files: ["web/src/pages/**/*.jsx", "web/src/components/*.jsx"],
++    // Todo o `web/src` é desenho, excepto as camadas que SÃO donas destas APIs:
++    // `storage/` (preferências), `auth/` (sessão) e `i18n/` (idioma da interface)
++    // falam com o `localStorage` por desenho, e o `main.jsx` lê o
++    // runtime-config com `fetch` antes de o React existir.
++    files: ["web/src/**/*.jsx"],
++    ignores: ["web/src/auth/**", "web/src/i18n/**", "web/src/main.jsx"],
+     rules: {
+       "no-restricted-globals": [
+         "error",
+diff --git a/package.json b/package.json
+index 08c58a8..8dc986a 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "streamapp",
+-  "version": "1.7.7",
++  "version": "1.7.8",
+   "private": true,
+   "description": "App pessoal tipo Stremio: catalogo TMDB + embed providers + torrents",
+   "main": "electron/main.cjs",
+diff --git a/scripts/testar-solid.mjs b/scripts/testar-solid.mjs
+index 20b71bf..4ffb0ea 100644
+--- a/scripts/testar-solid.mjs
++++ b/scripts/testar-solid.mjs
+@@ -74,20 +74,27 @@ const PADROES = [
+   { re: /\b(document|window)\.addEventListener\b/, nome: "addEventListener global" },
+ ];
+ 
++// Camadas que SÃO donas destas APIs: preferências (`storage/`), sessão
++// (`auth/`) e idioma da interface (`i18n/`). Todo o resto de `web/src` é desenho
++// e passa pela regra. Antes olhava-se só para `pages/` e `components/`, e as
++// pastas novas (`activity/`, `home/`, `library/`, `settings/`, `watchparty/`)
++// escapavam — inclusive `activity/fraseAtividade.jsx`.
++const IGNORAR = new Set(["auth", "i18n", "storage"]);
++
+ function ficheiros(dir) {
+   const lista = [];
+   for (const e of readdirSync(dir, { withFileTypes: true })) {
+     const p = join(dir, e.name);
+-    if (e.isDirectory()) lista.push(...ficheiros(p));
+-    else if (e.name.endsWith(".jsx")) lista.push(p);
++    if (e.isDirectory()) {
++      if (!IGNORAR.has(e.name)) lista.push(...ficheiros(p));
++    } else if (e.name.endsWith(".jsx") && e.name !== "main.jsx") {
++      lista.push(p);
++    }
+   }
+   return lista;
+ }
+ 
+-const ALVOS = [
+-  ...ficheiros(join(RAIZ, "web", "src", "pages")),
+-  ...ficheiros(join(RAIZ, "web", "src", "components")),
+-].filter((f) => statSync(f).isFile());
++const ALVOS = ficheiros(join(RAIZ, "web", "src")).filter((f) => statSync(f).isFile());
+ 
+ console.log("");
+ console.log("  --- solid: páginas e componentes sem acesso directo ---");
+diff --git a/scripts/testar-start-pwa.mjs b/scripts/testar-start-pwa.mjs
+index 442a1bb..532d437 100644
+--- a/scripts/testar-start-pwa.mjs
++++ b/scripts/testar-start-pwa.mjs
+@@ -36,12 +36,17 @@ function extrairDecisao(webDir, { forcar = false } = {}) {
+       "if (semBuild) {",
+       "if (true) { console.log('DECISAO:' + (motivo || 'NAO CONSTRUIR')); process.exit(0); } else if (semBuild) {"
+     );
+-  const tmp = path.join(os.tmpdir(), "opencode", "decisao-" + Math.random().toString(36).slice(2) + ".cjs");
++  // `mkdtempSync` cria a pasta e da' um nome unico. Antes escrevia-se em
++  // `os.tmpdir()/opencode/`, uma pasta que so' existe por acaso nalgumas
++  // maquinas (foi outra ferramenta que a criou); nas outras dava ENOENT e o
++  // teste falhava sem ter nada a ver com o `start-pwa`.
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-start-pwa-"));
++  const tmp = path.join(dir, "decisao.cjs");
+   fs.writeFileSync(tmp, modificado, "utf8");
+   const env = { ...process.env };
+   if (forcar) env.MEIDA_FORCE_BUILD = "1";
+   const r = spawnSync(process.execPath, [tmp], { cwd: RAIZ, encoding: "utf8", env });
+-  fs.rmSync(tmp, { force: true });
++  fs.rmSync(dir, { recursive: true, force: true });
+   const m = /DECISAO:(.*)/.exec(r.stdout || "");
+   return { decisao: m ? m[1].trim() : "(sem saida)", stdout: r.stdout || "", stderr: r.stderr || "" };
+ }
+diff --git a/server/src/routes/activity.js b/server/src/routes/activity.js
+index b0c44f7..0605bb6 100644
+--- a/server/src/routes/activity.js
++++ b/server/src/routes/activity.js
+@@ -37,7 +37,12 @@ function responderPagina(req, res, listar) {
+   const { items, hasMore } = listar({ limit, offset });
+   const emFalta = localizarTitulos(items, req.query.titleLang);
+   res.json({ items, hasMore });
+-  preencherTitulosLocalizados(emFalta, req.query.titleLang);
++  // O preenchimento em segundo plano so' acontece com sessao. Estas rotas sao
++  // publicas (`/users/:username/activity` le-se sem conta), e um pedido anonimo
++  // que dispara dezenas de pedidos ao TMDB e' uma forma barata de gastar a quota
++  // de outra pessoa. Sem isto, a resposta fica com os titulos guardados — que
++  // e' o estado de antes do backfill existir.
++  if (req.user) preencherTitulosLocalizados(emFalta, req.query.titleLang);
+ }
+ 
+ activityRouter.get("/feed", requireAuth, (req, res) => {
+diff --git a/server/src/services/tmdb.js b/server/src/services/tmdb.js
+index c7009c5..780f6be 100644
+--- a/server/src/services/tmdb.js
++++ b/server/src/services/tmdb.js
+@@ -6,9 +6,44 @@ const { baseUrl, language, titleLanguage } = config.tmdb;
+ 
+ // Mapeia os codigos curtos das definicoes ("pt"/"en") para os do TMDB.
+ const LANG_MAP = { pt: "pt-PT", en: "en-US" };
+-function resolveLang(short, fallback) {
+-  if (!short) return fallback;
+-  return LANG_MAP[short] || (String(short).includes("-") ? short : fallback);
++
++// Idiomas aceites nos parametros de idioma (`?titleLang=`, `?overviewLang=`,
++// `?genreLang=`). Sao valores de QUERY, escritos por quem pede: cada valor novo
++// criava uma chave de cache propria (memoria e disco) e um pedido ao TMDB, por
++// isso um endpoint publico podia encher a cache — e gastar a quota do dono — so'
++// a variar a string. A lista e' a dos idiomas que a app tem.
++const IDIOMAS = new Set(["pt", "en", "pt-PT", "en-US"]);
++
++/** O valor do pedido, se for um dos idiomas suportados; `null` se nao for. */
++function idiomaPermitido(valor) {
++  const v = String(valor ?? "").trim();
++  return IDIOMAS.has(v) ? v : null;
++}
++
++/** O idioma dos titulos reduzido aos que a app suporta (o resto fica em ingles). */
++export function normalizarTitleLang(valor) {
++  return idiomaPermitido(valor) ?? "en-US";
++}
++
++/**
++ * Traduz o codigo curto das definicoes para o do TMDB. O que nao esta' na lista
++ * cai no `fallback` da chamada (nunca vai tal e qual para a URL do TMDB).
++ *
++ * Exportada para o teste poder chamar: e' a porta de entrada de `?overviewLang=`
++ * e `?titleLang=` no catalogo.
++ */
++export function resolveLang(short, fallback) {
++  const idioma = idiomaPermitido(short);
++  if (!idioma) return fallback;
++  return LANG_MAP[idioma] || idioma;
++}
++
++// Alvo no TMDB (`pt-PT`, `en-US`) a partir do valor do pedido, ja' normalizado.
++// E' a unica porta para a URL do TMDB: exportada para o teste poder provar que
++// um idioma fora da lista nao passa.
++export function alvoDeIdioma(titleLang) {
++  const curto = normalizarTitleLang(titleLang);
++  return LANG_MAP[curto] || (curto.includes("-") ? curto : "en-US");
+ }
+ 
+ // A partir das opcoes do pedido decide o idioma da sinopse e dos titulos.
+@@ -494,8 +529,7 @@ function pickPoster(posters, short) {
+ // abrir já com os títulos/cartazes localizados que temos.
+ export function getLocalizedMetaCached(type, id, titleLang) {
+   if (type !== "movie" && type !== "tv") return null;
+-  const target =
+-    LANG_MAP[titleLang] || (String(titleLang || "").includes("-") ? titleLang : "en-US");
++  const target = alvoDeIdioma(titleLang);
+   const key = `${type}:${id}:${target}`;
+   if (localMetaCache.has(key)) return localMetaCache.get(key);
+   const disk = cacheGet(`tmeta:${key}`);
+@@ -558,8 +592,7 @@ export function preencherTitulosLocalizados(emFalta, titleLang, concorrencia = 1
+ const localMetaCache = new Map();
+ export async function getLocalizedMeta(type, id, titleLang) {
+   if (type !== "movie" && type !== "tv") return null;
+-  const target =
+-    LANG_MAP[titleLang] || (String(titleLang || "").includes("-") ? titleLang : "en-US");
++  const target = alvoDeIdioma(titleLang);
+   const short = target.slice(0, 2);
+   const key = `${type}:${id}:${target}`;
+   if (localMetaCache.has(key)) return localMetaCache.get(key);
+@@ -648,7 +681,9 @@ export async function getExternalImdb(type, id) {
+ const genreCache = {};
+ export async function getGenres(type, lang) {
+   if (type !== "movie" && type !== "tv") throw new Error("type invalido");
+-  const target = LANG_MAP[lang] || (String(lang || "").includes("-") ? lang : "en-US");
++  // `lang` vem de `?genreLang=` (ou das sinopses) e vai para a URL do TMDB e
++  // para a chave da cache: mesma allowlist dos titulos, e nao uma copia da regra.
++  const target = alvoDeIdioma(lang);
+   const key = `${type}:${target}`;
+   if (genreCache[key]) return genreCache[key];
+   const data = await tmdbFetch(`/genre/${type}/list`, {}, target);
+@@ -763,7 +798,8 @@ const genreVocabCache = {};
+  * corrigir maiusculas e traduzir, tudo de uma vez.
+  */
+ export async function getGenreVocab(lang) {
+-  const target = LANG_MAP[lang] || (String(lang || "").includes("-") ? lang : "en-US");
++  // Mesma allowlist dos titulos: `lang` vem de `?genreLang=`.
++  const target = alvoDeIdioma(lang);
+   if (genreVocabCache[target]) return genreVocabCache[target];
+   try {
+     const reqs = [
+@@ -804,7 +840,9 @@ const genreMapCache = {};
+  * TMDB (+ traducao manual dos de anime). null se o idioma alvo for ingles.
+  */
+ export async function getGenreMap(lang) {
+-  const target = LANG_MAP[lang] || (String(lang || "").includes("-") ? lang : null);
++  // Idem: o que nao esta' na lista conta como ingles (e o ingles devolve null
++  // logo abaixo, porque nao ha nada para traduzir).
++  const target = alvoDeIdioma(lang);
+   if (!target || target === "en-US") return null;
+   if (genreMapCache[target]) return genreMapCache[target];
+   try {
+diff --git a/server/src/store/progress.js b/server/src/store/progress.js
+index 44b8e27..ab8d7b5 100644
+--- a/server/src/store/progress.js
++++ b/server/src/store/progress.js
+@@ -80,6 +80,37 @@ function toApiActivity(r) {
+   };
+ }
+ 
++// Um titulo de feed nao precisa de mais do que isto, e o texto vem do corpo do
++// pedido: sem tecto, uma linha do feed podia trazer dezenas de kB para quem te
++// segue.
++const TITULO_MAX = 300;
++
++// Cartazes que se aceitam mostrar no feed. O `poster` tambem vem do cliente e
++// aparece no browser de OUTRAS pessoas: um URL qualquer era um pixel de
++// rastreio a carregar para quem te segue. Aceita-se o caminho do TMDB (que o
++// cliente junta a `image.tmdb.org`) e os CDN que a app ja' usa para anime.
++const CARTAZ_HOSTS = new Set(["image.tmdb.org", "cdn.myanimelist.net", "s4.anilist.co"]);
++
++function tituloDoFeed(titulo) {
++  if (titulo == null) return null;
++  const t = String(titulo).trim();
++  return t ? t.slice(0, TITULO_MAX) : null;
++}
++
++function cartazDoFeed(poster) {
++  if (poster == null) return null;
++  const p = String(poster).trim();
++  if (!p) return null;
++  if (p.startsWith("/")) return p; // caminho do TMDB
++  try {
++    const u = new URL(p);
++    if (u.protocol !== "https:") return null;
++    return CARTAZ_HOSTS.has(u.hostname.toLowerCase()) ? p : null;
++  } catch {
++    return null;
++  }
++}
++
+ /**
+  * Regista um episodio/filme concluido. Chamado no fim, ANTES de o progresso
+  * avancar para o episodio seguinte.
+@@ -104,8 +135,8 @@ export function recordActivity(e) {
+     e.userId,
+     e.type,
+     Number(e.tmdbId),
+-    e.title ?? null,
+-    e.poster ?? null,
++    tituloDoFeed(e.title),
++    cartazDoFeed(e.poster),
+     e.season ?? 0,
+     e.episode ?? 0,
+     e.kind === "episode" ? "episode" : e.kind === "series" ? "series" : "movie",
+diff --git a/server/test/activity.test.js b/server/test/activity.test.js
+index dfe8a71..fbfb9a8 100644
+--- a/server/test/activity.test.js
++++ b/server/test/activity.test.js
+@@ -175,3 +175,90 @@ test("paginacao devolve hasMore e nao repete", () => {
+   const ids = new Set(primeira.items.map((i) => i.id));
+   assert.ok(segunda.items.every((i) => !ids.has(i.id)), "as duas paginas repetiram itens");
+ });
++
++/* ===== O que vem do cliente e vai para o feed de OUTRAS pessoas ===== */
++
++test("o feed nao guarda um cartaz de um dominio desconhecido", () => {
++  // O `poster` vem do corpo do pedido e e' carregado no browser de quem segue:
++  // sem filtro, um URL qualquer era um pixel de rastreio.
++  store.finishProgress({
++    userId: bruno,
++    type: "movie",
++    tmdbId: 9001,
++    title: "Rastreio",
++    poster: "https://tracker.example/pixel.gif",
++  });
++  const it = store.listUserActivity(bruno).items.find((x) => x.tmdbId === 9001);
++  assert.ok(it, "falta a atividade");
++  assert.equal(it.poster, null);
++});
++
++test("o feed guarda os cartazes que a app usa (TMDB, MAL, AniList)", () => {
++  store.finishProgress({
++    userId: bruno,
++    type: "movie",
++    tmdbId: 9002,
++    title: "TMDB",
++    poster: "/abc.jpg",
++  });
++  store.finishProgress({
++    userId: bruno,
++    type: "anime",
++    tmdbId: 9003,
++    title: "MAL",
++    poster: "https://cdn.myanimelist.net/images/anime/100.jpg",
++  });
++  const items = store.listUserActivity(bruno).items;
++  assert.equal(items.find((x) => x.tmdbId === 9002).poster, "/abc.jpg");
++  assert.equal(
++    items.find((x) => x.tmdbId === 9003).poster,
++    "https://cdn.myanimelist.net/images/anime/100.jpg"
++  );
++});
++
++test("o titulo do feed e' cortado (o texto vem do cliente)", () => {
++  store.finishProgress({
++    userId: bruno,
++    type: "movie",
++    tmdbId: 9004,
++    title: "x".repeat(2000),
++  });
++  const it = store.listUserActivity(bruno).items.find((x) => x.tmdbId === 9004);
++  assert.equal(it.title.length, 300);
++});
++
++test("o idioma dos titulos vem de uma lista fixa, nao de uma string qualquer", async () => {
++  const { normalizarTitleLang } = await import("../src/services/tmdb.js");
++  assert.equal(normalizarTitleLang("pt"), "pt");
++  assert.equal(normalizarTitleLang("en-US"), "en-US");
++  assert.equal(normalizarTitleLang("pt-PT"), "pt-PT");
++  // Cada valor novo era uma chave de cache propria e um pedido ao TMDB por item:
++  // sem lista, um endpoint publico enchia a cache so' a variar a string.
++  for (const v of ["fr-FR", "x-a", "pt_BR", "", null, undefined]) {
++    assert.equal(normalizarTitleLang(v), "en-US", "aceitou " + String(v));
++  }
++});
++
++test("os idiomas do catalogo (overviewLang/titleLang) tambem vem de uma lista fixa", async () => {
++  // O mesmo buraco do feed existia em `/api/catalog`: `overviewLang=de-DE` ia
++  // inteiro para a URL do TMDB e criava uma entrada de cache por valor.
++  const { resolveLang, alvoDeIdioma } = await import("../src/services/tmdb.js");
++  assert.equal(resolveLang("pt", "en-US"), "pt-PT");
++  assert.equal(resolveLang("en", "pt-PT"), "en-US");
++  assert.equal(resolveLang("en-US", "pt-PT"), "en-US");
++  assert.equal(resolveLang("pt-PT", "en-US"), "pt-PT");
++  assert.equal(resolveLang("", "pt-PT"), "pt-PT", "vazio segue o omissao");
++  assert.equal(resolveLang(undefined, "en-US"), "en-US");
++  for (const v of ["fr-FR", "de-DE", "x-a", "pt_BR", "senha"]) {
++    assert.equal(resolveLang(v, "pt-PT"), "pt-PT", "aceitou " + String(v));
++  }
++  // `alvoDeIdioma` e' a porta unica para a URL do TMDB (`getLocalizedMeta` e
++  // `getGenres`): o que nao esta' na lista fica em ingles, em vez de virar uma
++  // chave de cache nova por cada string inventada.
++  assert.equal(alvoDeIdioma("pt"), "pt-PT");
++  assert.equal(alvoDeIdioma("en"), "en-US");
++  assert.equal(alvoDeIdioma("pt-PT"), "pt-PT");
++  for (const v of ["fr-FR", "x-a", "", null, undefined]) {
++    assert.equal(alvoDeIdioma(v), "en-US", "aceitou " + String(v));
++  }
++});
+diff --git a/web/src/activity/useAtividade.js b/web/src/activity/useAtividade.js
+index cad8b15..fb40675 100644
+--- a/web/src/activity/useAtividade.js
++++ b/web/src/activity/useAtividade.js
+@@ -23,6 +23,9 @@ export function useAtividade({ username = null, enabled = true, limit = POR_PAGI
+   const [loading, setLoading] = useState(false);
+   const [loadingMore, setLoadingMore] = useState(false);
+   const [error, setError] = useState(null);
++  // Erro do "carregar mais" separado do primeiro carregamento: um falhanco na
++  // pagina seguinte nao pode apagar a lista que ja' esta' no ecra.
++  const [errorMais, setErrorMais] = useState(null);
+   const [hasMore, setHasMore] = useState(false);
+ 
+   // Os titulos vem localizados do servidor (o texto guardado e' o do momento em
+@@ -44,6 +47,7 @@ export function useAtividade({ username = null, enabled = true, limit = POR_PAGI
+     let vivo = true;
+     setLoading(true);
+     setError(null);
++    setErrorMais(null);
+     setItems(null);
+     setHasMore(false);
+     buscar(0)
+@@ -66,7 +70,7 @@ export function useAtividade({ username = null, enabled = true, limit = POR_PAGI
+   const carregarMais = useCallback(async () => {
+     if (loadingMore || !hasMore || items === null) return;
+     setLoadingMore(true);
+-    setError(null);
++    setErrorMais(null);
+     try {
+       const d = await buscar(items.length);
+       // A regra de juntar (sem repetir o que ja' esta' a vista) vive num modulo
+@@ -74,11 +78,13 @@ export function useAtividade({ username = null, enabled = true, limit = POR_PAGI
+       setItems((antes) => juntarPagina(antes, d?.items));
+       setHasMore(Boolean(d?.hasMore));
+     } catch (e) {
+-      setError(e.message);
++      // Fica em `errorMais`: a lista continua a vista e o botao continua a
++      // poder ser carregado outra vez.
++      setErrorMais(e.message);
+     } finally {
+       setLoadingMore(false);
+     }
+   }, [buscar, hasMore, items, loadingMore]);
+ 
+-  return { items, loading, loadingMore, error, hasMore, carregarMais };
++  return { items, loading, loadingMore, error, errorMais, hasMore, carregarMais };
+ }
+diff --git a/web/src/changelog.js b/web/src/changelog.js
+index 4b3599e..4c064f4 100644
+--- a/web/src/changelog.js
++++ b/web/src/changelog.js
+@@ -5,6 +5,23 @@
+ // versao; quem nao encontra a sua ve o portugues (a lingua original).
+ export const CHANGELOG = [
+ 
++  {
++      version: "1.7.8",
++      items: [
++        "Correção: o catálogo e o feed só pedem títulos em português ou inglês. Um pedido com outro idioma já não faz a app ir buscar e guardar uma cópia nova de cada título.",
++        "Correção: se o \"Carregar mais\" do feed de atividade falhar, a lista que já estava no ecrã mantém-se e podes tentar outra vez. Antes, a mensagem de erro substituía o feed todo.",
++        "Segurança: o cartaz de uma atividade só aparece se vier dos serviços de imagens da própria app, e o título tem um limite de tamanho — os dois vinham do pedido e eram mostrados a quem te segue.",
++        "Correção: uma definição guardada inválida volta ao omissão, em vez de deixar valores estranhos espalhados pela app.",
++        "Manutenção: a regra \"as páginas e os componentes não falam com os dados sozinhos\" passou a cobrir todas as pastas da interface, e não só duas.",
++      ],
++      items_en: [
++        "Fix: the catalog and the feed now only ask for titles in Portuguese or English. A request with another language no longer makes the app fetch and store a fresh copy of every title.",
++        "Fix: if the feed's \"Load more\" fails, the list already on screen stays and you can try again. Before, the error message replaced the whole feed.",
++        "Security: an activity's poster is only shown if it comes from the app's own image services, and the title has a size limit — both came from the request and were shown to the people who follow you.",
++        "Fix: an invalid saved setting falls back to the default instead of leaving odd values around the app.",
++        "Maintenance: the rule \"pages and components don't talk to the data on their own\" now covers every UI folder, not just two.",
++      ],
++    },
+   {
+       version: "1.7.7",
+       items: [
+diff --git a/web/src/components/FeedSection.jsx b/web/src/components/FeedSection.jsx
+index a4cc829..d051aa4 100644
+--- a/web/src/components/FeedSection.jsx
++++ b/web/src/components/FeedSection.jsx
+@@ -13,7 +13,7 @@ import ActivityList from "./ActivityList.jsx";
+ 
+ export default function FeedSection({ username = null, showHeader = false }) {
+   const t = useT();
+-  const { items, loading, loadingMore, error, hasMore, carregarMais } = useAtividade({
++  const { items, loading, loadingMore, error, errorMais, hasMore, carregarMais } = useAtividade({
+     username,
+   });
+ 
+@@ -55,6 +55,15 @@ export default function FeedSection({ username = null, showHeader = false }) {
+         empty={empty}
+       />
+ 
++      {/* Erro da pagina SEGUINTE: a lista fica, e o botao continua la' para
++          tentar outra vez. Antes, um erro aqui substituia o feed inteiro por
++          uma mensagem e o botao desaparecia. */}
++      {errorMais && (
++        <p className="status error">
++          {t("Não foi possível carregar mais atividade: {erro}", { erro: errorMais })}
++        </p>
++      )}
++
+       {hasMore && !loading && !error && (
+         <div className="feed-more">
+           <button
+diff --git a/web/src/components/ProfileMenu.jsx b/web/src/components/ProfileMenu.jsx
+index 81524e3..8e6a241 100644
+--- a/web/src/components/ProfileMenu.jsx
++++ b/web/src/components/ProfileMenu.jsx
+@@ -32,9 +32,10 @@ export default function ProfileMenu() {
+     }
+   }
+ 
+-  // Fecha ao clicar fora. Fica sempre ligado (o menu não tem estado "aberto"
+-// aqui — o `open` decide só o que se desenha).
+-  useClickOutside(ref, () => setOpen(false), { escape: false });
++  // Fecha ao clicar fora. Só com o menu aberto: o `open` decide o que se
++  // desenha, e um ouvinte no `document` com o menu fechado e' trabalho a cada
++  // clique da app.
++  useClickOutside(ref, () => setOpen(false), { active: open, escape: false });
+ 
+   // Sem sessao: o MESMO icone abre um menu com as portas de entrada. Antes era
+   // um link directo para /login, e as Definicoes (que nao precisam de conta)
+diff --git a/web/src/components/QualityMenu.jsx b/web/src/components/QualityMenu.jsx
+index 578cc1c..ef4c143 100644
+--- a/web/src/components/QualityMenu.jsx
++++ b/web/src/components/QualityMenu.jsx
+@@ -22,7 +22,7 @@ export default function QualityMenu({ niveis = [], nivelAuto = true, ativo = -1,
+   const [aberto, setAberto] = useState(false);
+   const caixaRef = useRef(null);
+ 
+-// Clicar fora fecha, `Escape` fecha. Mesmo comportamento do menu de legendas —
++  // Clicar fora fecha, `Escape` fecha. Mesmo comportamento do menu de legendas —
+   // se um deles fechar e o outro não, parece um bug.
+   useClickOutside(caixaRef, () => setAberto(false), { active: aberto });
+ 
+diff --git a/web/src/components/WatchParty.jsx b/web/src/components/WatchParty.jsx
+index e12ea11..6eed22f 100644
+--- a/web/src/components/WatchParty.jsx
++++ b/web/src/components/WatchParty.jsx
+@@ -32,8 +32,8 @@ export default function WatchParty() {
+     return n || fallback;
+   };
+ 
+-  // Fecha ao clicar fora.
+-  useClickOutside(ref, () => setOpen(false), { escape: false });
++  // Fecha ao clicar fora (só com o painel aberto).
++  useClickOutside(ref, () => setOpen(false), { active: open, escape: false });
+ 
+   if (!party?.enabled) return null; // Watch Party não configurado neste build
+ 
+diff --git a/web/src/i18n/traducoes.js b/web/src/i18n/traducoes.js
+index 5bbec43..f3dc28c 100644
+--- a/web/src/i18n/traducoes.js
++++ b/web/src/i18n/traducoes.js
+@@ -1115,6 +1115,8 @@ export const DICIONARIO = {
+     "A carregar a atividade": "A carregar a atividade",
+     "Não foi possível carregar a atividade: {erro}":
+       "Não foi possível carregar a atividade: {erro}",
++    "Não foi possível carregar mais atividade: {erro}":
++      "Não foi possível carregar mais atividade: {erro}",
+     "Sem título": "Sem título",
+     "Alguém": "Alguém",
+     "{user} viu o filme {title}": "{user} viu o filme {title}",
+@@ -2206,6 +2208,8 @@ export const DICIONARIO = {
+     "A carregar a atividade": "Loading activity",
+     "Não foi possível carregar a atividade: {erro}":
+       "Couldn't load activity: {erro}",
++    "Não foi possível carregar mais atividade: {erro}":
++      "Couldn't load more activity: {erro}",
+     "Sem título": "Untitled",
+     "Alguém": "Someone",
+     "{user} viu o filme {title}": "{user} watched the movie {title}",
+diff --git a/web/src/storage/settings.js b/web/src/storage/settings.js
+index 8f337a3..e850873 100644
+--- a/web/src/storage/settings.js
++++ b/web/src/storage/settings.js
+@@ -114,13 +114,22 @@ export const settingsStore = {
+       // nenhum sinal de porque. Guarda-se o que estava lá (para se recuperar à
+       // mão) e escreve-se na consola.
+       console.warn(
+-        "[settings] stored settings are corrupt and were reset to defaults. " +
+-          "Kept a copy under " + SETTINGS_KEY + "_aviso. Detail: " +
++        // Mensagem para quem develope, nao e' interface (o mesmo criterio do
++        // aviso do watch party).
++        // i18n: mensagem de consola, nao e' texto de interface.
++        "[settings] as definições guardadas estão corrompidas e voltaram ao omissão. " +
++          "Ficou uma cópia em " + SETTINGS_KEY + "_aviso. Detalhe: " +
+           (e && e.message)
+       );
+       aviso.set(cru.slice(0, 200000));
+       return { ...DEFAULT_SETTINGS };
+     }
++    // JSON válido mas que não é um objecto de definições (ex.: `"abc"`, `[]`).
++    // Espalhar isto no spread metia chaves `0`, `1`, `2`… no objecto final e o
++    // resultado deixava de ser um conjunto de definições.
++    if (!guardado || typeof guardado !== "object" || Array.isArray(guardado)) {
++      return { ...DEFAULT_SETTINGS };
++    }
+     return { ...DEFAULT_SETTINGS, ...aplicarMigracoes(guardado) };
+   },
+ 
+-- 
+2.43.0
+

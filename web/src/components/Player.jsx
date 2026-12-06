@@ -87,22 +87,30 @@ export default function Player({
 
   const finalSrc = active ? applyPlaybackPrefs(active.embedUrl, settings) : null;
 
-  // Fonte nativa (MegaPlay): o servidor devolve o m3u8 e as legendas em claro.
+  // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
+  // O MegaPlay quer o URL do embed; o VidLink (filmes/series) quer os
+  // `nativeParams` que o servidor mandou junto com a fonte.
   const nativoUrl = active?.native ? active.embedUrl : null;
   const {
     nativoPronto,
     codigo: nativoCodigo,
     falhouPedido: nativoFalhouPedido,
-  } = useNativeVideoSource({ nativoUrl, audio });
+  } = useNativeVideoSource({ nativoUrl, audio, nativeParams: active?.nativeParams });
   const isNativoPronto = Boolean(nativoPronto);
   // O texto do "pedido falhou" e a traducao do codigo vivem aqui (e nao no
   // gancho) porque sao interface. O `detalhe` tecnico do servidor fica na
   // consola: mostra-lo no ecra dava frases em portugues sem acentos, mesmo em
   // ingles (B2).
+  // As mensagens de `mensagemNativo` falam do MegaPlay (foram escritas para o
+  // anime). Um filme/serie nativo (VidLink) que falhe nao pode dizer "o MegaPlay
+  // respondeu com um erro": nesse caso fica a mensagem generica, que e' verdade
+  // sem nomear a fonte errada.
   const nativoMensagem = nativoFalhouPedido
     ? t("O pedido ao servidor falhou.")
     : nativoCodigo
-      ? mensagemNativo(nativoCodigo, t)
+      ? active?.nativeParams
+        ? t("Nativo indisponível: não foi possível reproduzir agora.")
+        : mensagemNativo(nativoCodigo, t)
       : null;
 
   // Erro fatal do hls.js na fonte nativa: mesma logica do timeout de 15s.

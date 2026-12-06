@@ -1,0 +1,78 @@
+From f09a0335190b3f9d794d92614f064d574156225d Mon Sep 17 00:00:00 2001
+From: Boda <White072007@gmail.com>
+Date: Mon, 23 Nov 2026 08:09:48 +0000
+Subject: [PATCH 3/5] 1.7.8: o teste das listas fixa os corpos acima dos 100 KB
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+O parser global de 100 KB corre antes das rotas, por isso as duas rotas que
+declaram `limit: "4mb"` (avatar e importacao de export) so' chegam a ver um
+corpo grande por causa da excepcao no `index.js`. O `testar-avatar-listas` passa
+a provar isso com pedidos reais: import de 218 KB da 200, sem token da 401 (a
+autenticacao vem antes do parser) e o login com 1 MB continua a dar 413.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ scripts/testar-avatar-listas.mjs | 37 ++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+diff --git a/scripts/testar-avatar-listas.mjs b/scripts/testar-avatar-listas.mjs
+index c185398..c4da4fa 100644
+--- a/scripts/testar-avatar-listas.mjs
++++ b/scripts/testar-avatar-listas.mjs
+@@ -4,6 +4,7 @@
+ //   - toUserCard / toApiComment / toApiNotification nao devolvem avatar inline
+ //   - listComments com 20 comentarios responde com menos de 100 KB
+ //   - GET /api/users/:id/avatar serve o avatar separado
++//   - os corpos acima dos 100 KB do parser global chegam as rotas que os pedem
+ import path from "node:path";
+ import os from "node:os";
+ // a pasta temporaria nao pode ficar ao lado do projeto: no CI o repositorio pode estar numa pasta so-de-leitura.
+@@ -139,6 +140,42 @@ try {
+     const avatarResp = await pedir(`/api/users/${meuId}/avatar`);
+     ok_("GET /api/users/:id/avatar devolve 200 ou 404", avatarResp.status === 200 || avatarResp.status === 404, "status " + avatarResp.status);
+ 
++    // ---------- 4) corpo grande chega as rotas que o pedem ----------
++    // O parser global de 100 KB corre ANTES das rotas. Sem a excepcao em
++    // `server/src/index.js`, um avatar ou um export com mais de 100 KB levava
++    // 413 antes de a rota o ver — e a rota declarava `limit: "4mb"` para nada.
++    // Este passo fixa as DUAS rotas que o pedem: se alguem voltar a meter um
++    // `express.json` unico, aparece aqui em vez de aparecer a um utilizador a
++    // importar um ficheiro grande. (O avatar tem o teste do `testar-avatar-etag`.)
++    const exportGrande = JSON.stringify({
++      format: "json",
++      library: Array.from({ length: 2500 }, (_, i) => ({
++        title: "Titulo de teste numero " + i, type: "movie", tmdb: i, visto: true, nota: 80,
++      })),
++    });
++    const kB = Math.round(exportGrande.length / 1024);
++    const importComToken = await pedir("/api/export/import", {
++      method: "POST",
++      headers: { "Content-Type": "application/json", ...headers },
++      body: exportGrande,
++    });
++    ok_(`import de ${kB} KB (acima dos 100 KB do parser global) e' aceite`,
++      importComToken.status === 200, "status " + importComToken.status);
++    const importSemToken = await pedir("/api/export/import", {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: exportGrande,
++    });
++    ok_("e sem token e' 401, nao 413 (o router autentica antes do parser)",
++      importSemToken.status === 401, "status " + importSemToken.status);
++    // O limite global nao subiu: o login continua a fechar-se aos 100 KB.
++    const loginGrande = await pedir("/api/auth/login", {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ username: "x", password: "b".repeat(1024 * 1024) }),
++    });
++    ok_("e o login com 1 MB continua a dar 413", loginGrande.status === 413, "status " + loginGrande.status);
++
+     ok_("o servidor nao morreu a meio do teste", !servidorMorto, servidorMorto ? "morreu com " + servidorMorto : "");
+   }
+ } finally {
+-- 
+2.43.0
+

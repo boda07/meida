@@ -6,6 +6,21 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.8",
+      items: [
+        "Novo: os filmes e as séries já podem ser vistos no nosso próprio leitor, e não numa janela do site — com legendas à escolha e o play/pausa sincronizado na Watch Party. Quando a fonte não o permitir, abre como antes.",
+        "Novo: entrou mais uma fonte de filmes e séries, o VidNest.",
+        "Corrigido: o MoviesAPI, que era a primeira fonte, deixou de estar online. Passou para o fim da lista, por isso a app abre agora numa fonte que funciona.",
+        "Corrigido: os anúncios voltaram aos players porque as redes mudaram de endereço. A lista de bloqueio foi refeita com os domínios medidos hoje.",
+      ],
+      items_en: [
+        "New: films and series can now play in our own player instead of the site's window — with subtitle choice and play/pause synced in Watch Party. When the source doesn't allow it, it opens as before.",
+        "New: one more film and series source, VidNest.",
+        "Fixed: MoviesAPI, which was the first source, went offline. It moved to the end of the list, so the app now opens on one that works.",
+        "Fixed: ads came back to the players because the networks changed addresses. The block list was rebuilt from today's measured domains.",
+      ],
+    },
+  {
       version: "1.8.7",
       items: [
         "Manutenção: as ferramentas de build passaram para as versões que corrigem os avisos do Dependabot. Não muda nada no que vês.",

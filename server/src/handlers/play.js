@@ -11,6 +11,7 @@ import {
   embedUrlValido,
   tracksParaSubtitulos,
 } from "../services/megaplayNativo.js";
+import { extrairVidlinkNativo } from "../services/vidlinkNativo.js";
 import { buildProxyUrl, buildSubtitleVttUrl, assinaturaValida, alvoSeguro } from "../services/proxy.js";
 import {
   searchSubtitles,
@@ -82,6 +83,47 @@ export async function megaplay({ url, audio }) {
       codigo: "sem_video",
       detalhe: "erro interno a extrair o video",
     };
+  }
+}
+
+// Reproducao NATIVA de um filme/serie (VidLink sem iframe).
+//
+// Mesmo contrato do `megaplay()`: devolve `native: false` + `codigo` quando nao
+// consegue, e o frontend mostra o iframe da mesma fonte — que continua a
+// funcionar. Nunca lanca por falha do provider; o `try` fica para o caso de um
+// dia rebentar, porque uma rota `async` no Express 4 deixaria o pedido pendurado.
+export async function filmeNativo({ type, tmdb, season, episode }) {
+  try {
+    const r = await extrairVidlinkNativo({ type, tmdb, season, episode });
+    if (!r.ok) {
+      return {
+        native: false,
+        codigo: r.codigo || "sem_video",
+        detalhe: r.detalhe || "extracao nativa indisponivel",
+      };
+    }
+    return {
+      native: true,
+      provider: "vidlink",
+      sources: [
+        {
+          quality: r.source.quality,
+          isM3U8: r.source.isM3U8,
+          // O CDN do VidLink assina o URL por IP/cliente; o `Referer` vai igual
+          // porque e' o que o proprio player envia.
+          url: buildProxyUrl(r.source.url, r.referer),
+        },
+      ],
+      subtitles: r.subtitles.map((s) => ({
+        lang: s.lang,
+        label: s.label,
+        url: buildSubtitleVttUrl(s.url),
+        source: "vidlink",
+      })),
+    };
+  } catch (e) {
+    log.warn("vidlink", `rota /nativo rebentou: ${e.message}`);
+    return { native: false, codigo: "sem_video", detalhe: "erro interno a extrair o video" };
   }
 }
 

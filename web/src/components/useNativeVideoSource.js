@@ -11,7 +11,7 @@ import { api } from "../api/client.js";
 // cliente que o traduz; `detalhe` e' texto tecnico e fica SO' na consola.
 // `falhouPedido` marca o caso em que o pedido nem chegou ao servidor (esse texto
 // e' traduzido no Player).
-export function useNativeVideoSource({ nativoUrl, audio }) {
+export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
   const [nativeState, setNativeState] = useState({
     url: null,
     data: null,
@@ -19,6 +19,12 @@ export function useNativeVideoSource({ nativoUrl, audio }) {
     detalhe: null,
     falhouPedido: false,
   });
+
+  // Chave estavel dos parametros: o objecto `nativeParams` e' recriado em cada
+  // render do Details, e usa-lo nas dependencias fazia um pedido por render.
+  const chaveParams = nativeParams
+    ? `${nativeParams.type}:${nativeParams.tmdb}:${nativeParams.season || ""}:${nativeParams.episode || ""}`
+    : "";
 
   useEffect(() => {
     if (!nativoUrl) {
@@ -40,8 +46,14 @@ export function useNativeVideoSource({ nativoUrl, audio }) {
       falhouPedido: false,
     });
 
-    api
-      .animeMegaplay({ url: nativoUrl, audio })
+    // Fonte nativa de FILME/SERIE: o servidor mandou `nativeParams` (tipo, tmdb,
+    // temporada, episodio) e o pedido vai pela rota propria. Sem eles e' o
+    // MegaPlay, que quer o URL do embed e o audio.
+    const pedido = nativeParams
+      ? api.filmeNativo(nativeParams)
+      : api.animeMegaplay({ url: nativoUrl, audio });
+
+    pedido
       .then((d) => {
         if (!vivo) return;
         if (d?.native && d.sources?.length) {
@@ -91,7 +103,8 @@ export function useNativeVideoSource({ nativoUrl, audio }) {
     return () => {
       vivo = false;
     };
-  }, [nativoUrl, audio]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nativoUrl, audio, chaveParams]);
 
   // O m3u8 so vale para a fonte que o pediu.
   const atual = nativeState.url === nativoUrl ? nativeState : null;

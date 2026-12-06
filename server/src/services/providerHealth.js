@@ -6,6 +6,7 @@
 // memoria; o check corre em background, sem bloquear pedidos.
 import { PROVIDERS, ANIME_PROVIDERS } from "./providers.js";
 import { extrairMegaPlayNativo } from "./megaplayNativo.js";
+import { extrairVidlinkNativo } from "./vidlinkNativo.js";
 import { cacheGet, cacheSet } from "./cache.js";
 import { log } from "./log.js";
 
@@ -195,13 +196,53 @@ async function probeNativo(url) {
   return { ok: true, status: pagina.status, ms, nativo: true };
 }
 
+// Sonda do nativo de FILMES/SERIES (VidLink). Mesma ideia do `probeNativo`:
+// a pagina do player responder 200 nao prova que a extracao funciona, e e' a
+// extracao que o utilizador ve. Aqui nao ha' pagina para sondar primeiro — o
+// que se testa e' o caminho completo (enc-dec -> VidLink -> fonte), com o
+// mesmo titulo de teste do resto do health-check.
+async function probeNativoFilme(url) {
+  // **A pagina manda, nao a extracao.** Esta fonte tem duas vidas: o player
+  // nativo (que pode estar bloqueado pelo CDN) e o iframe da mesma pagina (que
+  // continua a funcionar). Marcar a fonte como morta por a extracao falhar
+  // fazia o frontend saltar a entrada INTEIRA — e o iframe que funcionava
+  // desaparecia com ela.
+  const pagina = await probe(url);
+  if (!pagina.ok) {
+    return { ...pagina, error: `${pagina.error} (a pagina do player)` };
+  }
+
+  const t0 = Date.now();
+  let r = null;
+  try {
+    r = await extrairVidlinkNativo({ type: "movie", tmdb: TEST_MOVIE });
+  } catch (e) {
+    log.warn("provider:health", `extracao nativa (filme) lancou: ${e.message}`);
+  }
+  const ms = Date.now() - t0;
+  if (!r || !r.ok) {
+    // Viva (o iframe da'), mas o nativo nao: o `error` viaja para a interface
+    // como nota, sem tirar a fonte da lista.
+    return {
+      ok: true,
+      status: pagina.status,
+      error: `nativo indisponivel: ${r?.detalhe || "sem video"}`,
+      ms,
+      nativo: true,
+    };
+  }
+  return { ok: true, status: pagina.status, ms, nativo: true };
+}
+
 function runCheck() {
   const tests = [
     ...PROVIDERS.filter((p) => p.movie).map((p) => ({
       id: p.id,
       name: p.name,
       type: "movie",
-      native: false,
+      // As fontes nativas de filmes/series tem sonda propria (a pagina responder
+      // 200 nao diz que a extracao funciona — ver `probeNativoFilme`).
+      native: !!p.native,
       url: p.movie.replace("{tmdb}", String(TEST_MOVIE)),
     })),
     ...ANIME_PROVIDERS.map((p) => ({
@@ -225,7 +266,11 @@ function runCheck() {
       // `probeNativo`), o iframe pela pagina. Sao entradas SEPARADAS na lista e
       // com o MESMO URL, por isso sem isto as duas recebiam o resultado uma da
       // outra — e uma delas ficava "ok" sem nunca ter sido testada a sério.
-      const r = t.native ? await probeNativo(t.url) : await probe(t.url);
+      const r = !t.native
+        ? await probe(t.url)
+        : t.type === "anime"
+          ? await probeNativo(t.url)
+          : await probeNativoFilme(t.url);
       if (!r.ok) {
         log.warn("provider", `${t.name} (${t.id}) falhou`, {
           status: r.status,
