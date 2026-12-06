@@ -100,9 +100,16 @@ console.log("");
 console.log("  4) cada entrada vai ao probe que lhe corresponde");
 {
   ok_("o `native` entra no teste", /native: !!p\.native/.test(HEALTH));
-  ok_("e escolhe o probe por esse campo",
-    /t\.native \? await probeNativo\(t\.url\) : await probe\(t\.url\)/.test(HEALTH),
-    "as duas voltavam a receber a mesma sonda");
+  // Tres sondas: a pagina (por omissao), a do MegaPlay (anime) e a do VidLink
+  // (filmes/series, `/api/nativo`). Sem esta separacao, o nativo de filmes era
+  // sondado pela pagina e aparecia "ok" sem a extracao alguma vez correr.
+  ok_(
+    "e escolhe o probe por esse campo",
+    /!t\.native\s*\n\s*\? await probe\(t\.url\)/.test(HEALTH) &&
+      /t\.type === "anime"\s*\n\s*\? await probeNativo\(t\.url\)/.test(HEALTH) &&
+      /: await probeNativoFilme\(t\.url\)/.test(HEALTH),
+    "as duas voltavam a receber a mesma sonda"
+  );
   ok_("o resultado viaja com o `id` da entrada", /id: t\.id,/.test(HEALTH));
   ok_("e com o `native`, para a interface poder distinguir",
     /native: !!t\.native,/.test(HEALTH));
@@ -116,8 +123,13 @@ console.log("  5) o resto nao se partiu");
   // nao do URL: e' por isso que ids distintos chegam a estados distintos.
   const HOOK = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "useProviderHealth.js"), "utf8");
   ok_("o frontend separa por `id` (e nao por url)", /map\(\(p\) => p\.id\)/.test(HOOK));
-  // Os providers de filme continuam a ser sondados pela pagina.
-  ok_("os de filme continuam no probe normal", /type: "movie",\s*\n\s*native: false/.test(HEALTH));
+  // Os providers de filme sem `native` continuam a ser sondados pela pagina;
+  // so' o nativo (VidLink) e' que vai a `probeNativoFilme`.
+  ok_(
+    "os de filme nao sao forcados a nativo",
+    !/type: "movie",\s*\n\s*native: true/.test(HEALTH) &&
+      /native: !!p\.native/.test(HEALTH)
+  );
   ok_("e o probe normal da pagina nao foi mexido", /async function probe\(url\)/.test(HEALTH));
   ok_("a pagina do player continua a ser testada no nativo", /probe\(url\)/.test(HEALTH));
   // E `native` tem de chegar a `/providers`, senao o frontend nem sabe.
