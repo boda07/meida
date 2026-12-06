@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { PROVIDERS } from "../server/src/services/providers.js";
+import { PROVIDERS, buildEmbedSources } from "../server/src/services/providers.js";
 import { motivoDePaginaMorta } from "../server/src/services/providerHealth.js";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -85,16 +85,32 @@ console.log("  2) uma pagina BOA que fala de 'page not found' nao e' morta");
 }
 
 console.log("");
-console.log("  3) o VidAPI saiu da frente da lista");
+console.log("  3) o VidAPI e o MoviesAPI sairam da frente da lista");
 {
   ok_("ha mais de um provider", PROVIDERS.length > 1, String(PROVIDERS.length));
   ok_("o primeiro ja' nao e' o VidAPI", PROVIDERS[0]?.id !== "vidapi", PROVIDERS[0]?.id);
-  ok_("o primeiro e' o MoviesAPI", PROVIDERS[0]?.id === "moviesapi", PROVIDERS[0]?.id);
+  // O MoviesAPI morreu (ENOTFOUND, 2026-12-06) e saiu de `PROVIDERS`; o que
+  // abre a lista e' o VidLink NATIVO, com sonda propria.
+  ok_(
+    "o primeiro e' o VidLink nativo",
+    PROVIDERS[0]?.id === "vidlink-nativo" && PROVIDERS[0]?.native === true,
+    PROVIDERS[0]?.id
+  );
   ok_("o VidAPI continua na lista (pode voltar)", PROVIDERS.some((p) => p.id === "vidapi"));
   ok_(
     "e esta' no FIM",
     PROVIDERS[PROVIDERS.length - 1]?.id === "vidapi",
     PROVIDERS.map((p) => p.id).join(", ")
+  );
+  // O MoviesAPI saiu de `PROVIDERS` mas nao do seletor: entra em
+  // `buildEmbedSources` como ultimo, e essa e' a unica razao de ele ainda
+  // existir. Se desaparecer de la', deixa de haver a fonte para onde voltar.
+  ok_("o MoviesAPI ja' nao esta' em PROVIDERS", !PROVIDERS.some((p) => p.id === "moviesapi"));
+  const embeds = buildEmbedSources({ type: "movie", tmdb: "550" });
+  ok_(
+    "mas continua no seletor, no fim",
+    embeds[embeds.length - 1]?.provider === "moviesapi",
+    embeds.map((e) => e.provider).join(", ")
   );
   ok_("o VidAPI ainda tem os dois templates", (() => {
     const v = PROVIDERS.find((p) => p.id === "vidapi");
