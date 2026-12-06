@@ -7,6 +7,7 @@
 import { PROVIDERS, ANIME_PROVIDERS } from "./providers.js";
 import { extrairMegaPlayNativo } from "./megaplayNativo.js";
 import { extrairVidlinkNativo } from "./vidlinkNativo.js";
+import { extrairCinejoyNativo } from "./cinejoyNativo.js";
 import { cacheGet, cacheSet } from "./cache.js";
 import { log } from "./log.js";
 
@@ -196,7 +197,8 @@ async function probeNativo(url) {
   return { ok: true, status: pagina.status, ms, nativo: true };
 }
 
-// Sonda do nativo de FILMES/SERIES (VidLink). Mesma ideia do `probeNativo`:
+// Sonda do nativo de FILMES/SERIES (Cinejoy, com VidLink como alternativa).
+// Mesma ideia do `probeNativo`:
 // a pagina do player responder 200 nao prova que a extracao funciona, e e' a
 // extracao que o utilizador ve. Aqui nao ha' pagina para sondar primeiro — o
 // que se testa e' o caminho completo (enc-dec -> VidLink -> fonte), com o
@@ -215,7 +217,13 @@ async function probeNativoFilme(url) {
   const t0 = Date.now();
   let r = null;
   try {
-    r = await extrairVidlinkNativo({ type: "movie", tmdb: TEST_MOVIE });
+    // Mesma ordem da rota: Cinejoy primeiro, VidLink como segunda tentativa.
+    r = await extrairCinejoyNativo({ type: "movie", tmdb: TEST_MOVIE });
+    // Prazo esgotado nao e' fonte morta: nao vale a pena somar o VidLink (e os
+    // timeouts dele) a um check que ja' demorou 12 s.
+    if (!r.ok && r.codigo !== "tempo") {
+      r = await extrairVidlinkNativo({ type: "movie", tmdb: TEST_MOVIE });
+    }
   } catch (e) {
     log.warn("provider:health", `extracao nativa (filme) lancou: ${e.message}`);
   }

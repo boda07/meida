@@ -19,21 +19,21 @@ export const PROVIDERS = [
 // Substituído: 111movies — o domínio morreu (DNS caído) em 2026-10-06; ver o
 // VidLove mais abaixo, que é o servidor de vídeo que ficou de pé.
   {
-    // VidLink NATIVO — o primeiro filme/serie reproduzido pelo NOSSO player, e
-    // nao num `<iframe>`. E' o equivalente ao MegaPlay nativo do anime: legendas
-    // escolhiveis, play/pausa que sincroniza no Watch Party e posicao no
-    // "Continua a ver".
+    // NATIVO de filmes/series: reproduzido pelo NOSSO player, nao num `<iframe>`.
+    // E' o equivalente ao MegaPlay nativo do anime: legendas escolhiveis,
+    // play/pausa que sincroniza no Watch Party e posicao no "Continua a ver".
     //
-    // Medido a 2026-12-06 (Fight Club 550): `enc-dec.app/api/enc-vidlink` cifra
-    // o TMDB -> `vidlink.pro/api/b/movie/<token>` devolve qualidades mp4
-    // assinadas (360/480/720) no CDN e 15 faixas de legendas. O video e as
-    // legendas vao pelo nosso proxy, que ja' encaminha `Range`.
+    // A extracao tenta a Cinejoy e, se falhar, o VidLink (ver
+    // `handlers/play.js`). A Cinejoy e' a primeira porque o CDN do VidLink
+    // (`bcdn.hakunaymatata.com`) devolve 428/429 a muitas redes — medido a
+    // 2026-12-06. O fluxo da Cinejoy esta' descrito em `cinejoyNativo.js`.
     //
     // Se a extracao falhar, a fonte continua a aparecer: o frontend cai no
-    // iframe do proprio vidlink.pro (por isso o `movie`/`tv` sao a pagina do
-    // player e nao um URL inventado).
-    id: "vidlink-nativo",
-    name: "VidLink (nativo, legendas)",
+    // iframe do vidlink.pro (por isso o `movie`/`tv` sao a pagina do player e
+    // nao um URL inventado). Nao usar a pagina da Cinejoy como fallback: um
+    // dominio novo e' mais um sitio para partir.
+    id: "filme-nativo",
+    name: "Nativo (filmes/series, legendas)",
     native: true,
     movie: "https://vidlink.pro/movie/{tmdb}",
     tv: "https://vidlink.pro/tv/{tmdb}/{season}/{episode}",
@@ -320,6 +320,9 @@ export function buildEmbedSources({ type, tmdb, imdb, season, episode }) {
             nativeParams: {
               type,
               tmdb: String(tmdb),
+              // O `imdb` e' o que o OpenSubtitles usa para completar as
+              // legendas quando a fonte nao traz portugues (ver `filmeNativo`).
+              ...(imdb ? { imdb: String(imdb) } : null),
               ...(type === "tv"
                 ? { season: String(season), episode: String(episode) }
                 : null),

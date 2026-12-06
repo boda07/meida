@@ -119,7 +119,12 @@ console.log("  4) classificacao local/remota no cliente");
 ok("/api/rows/popular-movies e' local", isLocalApiPath("/api/rows/popular-movies") === true);
 ok("/api/rows (sem id) e' local", isLocalApiPath("/api/rows") === true);
 ok("nao apanha /api/rowsxxx por prefixo", isLocalApiPath("/api/rowsxxx") === false);
-ok("/api/library continua remota", isLocalApiPath("/api/library") === false);
+  ok("/api/library continua remota", isLocalApiPath("/api/library") === false);
+  // O video e' SEMPRE local, mesmo com dados na nuvem: sem esta entrada o
+  // `/api/nativo` ia para o servidor remoto e respondia 401 (visto na app a
+  // 2026-12-06), e o player caia sempre no iframe.
+  ok("/api/nativo e' local", isLocalApiPath("/api/nativo") === true);
+  ok("/api/nativoxxx nao apanha por prefixo", isLocalApiPath("/api/nativoxxx") === false);
 
 /* ---------- 5) Os links ---------- */
 

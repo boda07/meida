@@ -12,12 +12,15 @@ import {
   tracksParaSubtitulos,
 } from "../services/megaplayNativo.js";
 import { extrairVidlinkNativo } from "../services/vidlinkNativo.js";
+import { extrairCinejoyNativo } from "../services/cinejoyNativo.js";
 import { buildProxyUrl, buildSubtitleVttUrl, assinaturaValida, alvoSeguro } from "../services/proxy.js";
 import {
   searchSubtitles,
   fetchSubtitleAsVtt,
   subtitlesEnabled,
   getSubtitleVttCached,
+  temPortugues,
+  entradasOpenSubtitles,
 } from "../services/subtitles.js";
 
 // O extrator de anime (player proprio) esta configurado?
@@ -92,9 +95,20 @@ export async function megaplay({ url, audio }) {
 // consegue, e o frontend mostra o iframe da mesma fonte — que continua a
 // funcionar. Nunca lanca por falha do provider; o `try` fica para o caso de um
 // dia rebentar, porque uma rota `async` no Express 4 deixaria o pedido pendurado.
-export async function filmeNativo({ type, tmdb, season, episode }) {
+export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
   try {
-    const r = await extrairVidlinkNativo({ type, tmdb, season, episode });
+    // A Cinejoy mede primeiro: o CDN do VidLink responde 429 a esta rede
+    // (2026-12-06). O VidLink fica como segunda tentativa, para nao se perder
+    // quando o CDN dele voltar a aceitar.
+    let r = await extrairCinejoyNativo({ type, tmdb, season, episode });
+    let provider = "cinejoy";
+    // Se a Cinejoy esgotou o prazo, NAO se tenta o VidLink: ele tem os seus
+    // proprios timeouts e a rota ficaria pendurada mais ~30 s. Um "tempo" e'
+    // sinal de rede lenta, nao de fonte morta — o iframe resolve melhor.
+    if (!r.ok && r.codigo !== "tempo") {
+      r = await extrairVidlinkNativo({ type, tmdb, season, episode });
+      provider = "vidlink";
+    }
     if (!r.ok) {
       return {
         native: false,
@@ -102,24 +116,43 @@ export async function filmeNativo({ type, tmdb, season, episode }) {
         detalhe: r.detalhe || "extracao nativa indisponivel",
       };
     }
+
+    // A Cinejoy nem sempre traz portugues. Quando nao traz, completa-se com o
+    // OpenSubtitles — a mesma integracao do botao de legendas. Falhar aqui nao
+    // pode estragar o video: fica com as faixas que a fonte deu.
+    const extras = [];
+    if (provider === "cinejoy" && !temPortugues(r.subtitles) && imdb && subtitlesEnabled()) {
+      try {
+        const lista = await searchSubtitles({ imdb, season, episode, languages: "pt,pt-br" });
+        extras.push(...entradasOpenSubtitles(lista).slice(0, 3));
+      } catch (e) {
+        log.warn("cinejoy", `OpenSubtitles falhou: ${e.message}`);
+      }
+    }
+
     return {
       native: true,
-      provider: "vidlink",
+      provider,
       sources: [
         {
           quality: r.source.quality,
           isM3U8: r.source.isM3U8,
-          // O CDN do VidLink assina o URL por IP/cliente; o `Referer` vai igual
-          // porque e' o que o proprio player envia.
+          // O `Referer` e' o do provider: o proxy tambem deriva o `Origin` dele.
           url: buildProxyUrl(r.source.url, r.referer),
         },
       ],
-      subtitles: r.subtitles.map((s) => ({
-        lang: s.lang,
-        label: s.label,
-        url: buildSubtitleVttUrl(s.url),
-        source: "vidlink",
-      })),
+      subtitles: [
+        ...r.subtitles.map((s) => ({
+          lang: s.lang,
+          label: s.label,
+          // O CDN da Cinejoy exige `Origin`, por isso as legendas vao pelo proxy;
+          // as do VidLink sao VTT publicos e vao pelo conversor.
+          url:
+            provider === "cinejoy" ? buildProxyUrl(s.url, r.referer) : buildSubtitleVttUrl(s.url),
+          source: provider,
+        })),
+        ...extras,
+      ],
     };
   } catch (e) {
     log.warn("vidlink", `rota /nativo rebentou: ${e.message}`);

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.9
+
+O player nativo de filmes/series passa a ter uma fonte que funciona nesta rede: a Cinejoy. O VidLink continua como alternativa.
+
+- **Extractor Cinejoy (`server/src/services/cinejoyNativo.js`)** — `enc-dec.app/api/enc-cinejoy` cifra o pedido, o `data` vai como corpo para `api.wing.st/g`, os bytes voltam e o `dec-cinejoy` abre o JSON com `stream[0].playlist` e `captions`. O CDN (`lightspeed.st`) exige `Origin: https://cinejoy.pk`; sem ele responde 404 "Removed". O video vai pelo nosso proxy, que deriva o `Origin` do `referer` e reescreve a playlist (incluindo `#EXT-X-MAP` e as faixas de audio).
+  - Os segmentos tem extensao `.png` e `Content-Type: image/png`, mas sao fMP4 normal (`styp`/`msdh`). Medido no Fight Club: 2088 segmentos, 8349 s.
+  - **Prazo:** 12 s para os quatro servidores (cada pedido usa o que sobra, no maximo 6 s) e 4 s para a sonda ao CDN. Esgotado, devolve `codigo: "tempo"` e o handler **nao** tenta o VidLink, que somaria ~30 s.
+  - **Guarda:** sonda o master e a primeira variante antes de responder `native: true`.
+- **OpenSubtitles quando falta portugues** — `nativeParams` passa a levar `imdb`; se a Cinejoy nao trouxer nenhuma faixa `pt`/`pt-BR`, `filmeNativo` pede `pt,pt-br` ao OpenSubtitles e junta as 3 melhores (URL `/api/subtitles/download/:fileId`). Se o OpenSubtitles falhar, o video fica com as faixas que a fonte deu.
+- **`/api/nativo` e' local (`web/src/api/client.js`)** — faltava em `LOCAL_API_PREFIXES`: em modo "dados na nuvem" o pedido ia para o servidor remoto e respondia 401, e o player caia sempre no iframe. Visto na app Electron real a 2026-12-06.
+- **Avisos por baixo do player** — "As legendas proprias..." e "Watch Party: aqui (Providers)..." so' aparecem quando a fonte escolhida nao e' nativa.
+
+Verificacao: `npm --prefix server test` 83/83; `npm test` completo OK; `npm run lint` 0; `npm run build` OK; `testar-legendas` 121 ok; `testar-cinejoy-nativo` 7 grupos; CJK limpo. Captura na app Electron (perfil isolado): Fight Club a tocar 0:04/2:19:08, 1080p, 10 faixas (7 Cinejoy + 3 PT-BR OpenSubtitles).
+
 ## 1.8.8
 
 Auditoria das 12 fontes, uma fonte nova e o primeiro player NATIVO de filmes/series (ate' agora so' o anime o tinha).

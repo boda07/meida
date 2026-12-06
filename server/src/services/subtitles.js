@@ -27,6 +27,29 @@ export function toVtt(text) {
   return "WEBVTT\n\n" + body;
 }
 
+// Alguma faixa em portugues? `pt`, `pt-BR`, `pt-PT` — e `pob`/`pb`, os codigos
+// que o OpenSubtitles usa para PT do Brasil. E' o que decide se vale a pena
+// pedir ao OpenSubtitles para completar as legendas da fonte nativa.
+export function temPortugues(subtitles) {
+  if (!Array.isArray(subtitles)) return false;
+  return subtitles.some((s) => /^(pt(-|$)|pob$|pb$)/i.test(String(s?.lang || "").trim()));
+}
+
+// Lista do `searchSubtitles` -> entradas que o player entende. O URL e' o mesmo
+// que o botao de legendas usa (`/api/subtitles/download/:fileId`), que devolve
+// VTT com cache e retry.
+export function entradasOpenSubtitles(lista) {
+  if (!Array.isArray(lista)) return [];
+  return lista
+    .filter((s) => s?.fileId)
+    .map((s) => ({
+      lang: s.lang,
+      label: s.label,
+      url: `/api/subtitles/download/${s.fileId}`,
+      source: "opensubtitles",
+    }));
+}
+
 // Pesquisa legendas no OpenSubtitles por IMDB id (+ temporada/episodio).
 // Ordena a dar prioridade a portugues de Portugal (pt/por) acima de PT-BR,
 // para o europeu nao ficar enterrado nos resultados (PT-BR tem mais downloads).

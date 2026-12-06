@@ -54,8 +54,8 @@ playRouter.get("/anime/megaplay", async (req, res, next) => {
 // pedidos/minuto por IP e' o dobro do que abrir um titulo precisa.
 playRouter.get("/nativo", rateLimiter(30, 60_000), async (req, res, next) => {
   try {
-    const { type, tmdb, season, episode } = req.query;
-    responder(res, await filmeNativo({ type, tmdb, season, episode }));
+    const { type, tmdb, imdb, season, episode } = req.query;
+    responder(res, await filmeNativo({ type, tmdb, imdb, season, episode }));
   } catch (err) {
     next(err);
   }

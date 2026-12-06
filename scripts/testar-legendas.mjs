@@ -326,6 +326,18 @@ console.log("  14) A pagina do titulo avisa que o estilo nao chega ao iframe");
     "o `{extra}` opcional nao fica literal",
     detalhes.includes('</> : "",') && !detalhes.includes("</> : null")
   );
+  // Numa fonte NATIVA as legendas sao nossas: o aviso estava a mentir por
+  // baixo do player nativo (visto na app a 2026-12-06).
+  ok_(
+    "o aviso so' aparece em fonte de iframe",
+    /!embeds\[playerIndex\]\?\.native\s*&&/.test(detalhes)
+  );
+  // O aviso do Watch Party dizia a mesma mentira: numa fonte nativa o
+  // play/pausa E' nosso, por isso sincroniza.
+  ok_(
+    "o aviso do Watch Party tambem so' aparece em iframe",
+    /party\?\.active && !embeds\[playerIndex\]\?\.native/.test(detalhes)
+  );
 }
 
 /* ---------- MUTACOES ---------- */

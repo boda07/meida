@@ -90,10 +90,10 @@ console.log("  3) o VidAPI e o MoviesAPI sairam da frente da lista");
   ok_("ha mais de um provider", PROVIDERS.length > 1, String(PROVIDERS.length));
   ok_("o primeiro ja' nao e' o VidAPI", PROVIDERS[0]?.id !== "vidapi", PROVIDERS[0]?.id);
   // O MoviesAPI morreu (ENOTFOUND, 2026-12-06) e saiu de `PROVIDERS`; o que
-  // abre a lista e' o VidLink NATIVO, com sonda propria.
+  // abre a lista e' o nativo de filmes/series, com sonda propria.
   ok_(
-    "o primeiro e' o VidLink nativo",
-    PROVIDERS[0]?.id === "vidlink-nativo" && PROVIDERS[0]?.native === true,
+    "o primeiro e' o nativo de filmes/series",
+    PROVIDERS[0]?.id === "filme-nativo" && PROVIDERS[0]?.native === true,
     PROVIDERS[0]?.id
   );
   ok_("o VidAPI continua na lista (pode voltar)", PROVIDERS.some((p) => p.id === "vidapi"));

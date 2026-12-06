@@ -6,6 +6,19 @@
 export const CHANGELOG = [
 
   {
+      version: "1.8.9",
+      items: [
+        "Novo: o leitor próprio de filmes e séries passou a usar uma fonte que funciona mesmo quando a anterior estava bloqueada. Quando a fonte não traz legendas em português, elas são buscadas automaticamente.",
+        "Corrigido: em fontes do leitor próprio já não aparecem os avisos a dizer que as legendas e a sincronização da Watch Party só funcionam noutro sítio.",
+        "Melhorado: se a fonte demorar, o leitor desiste em poucos segundos e abre a página normal, em vez de ficar à espera.",
+      ],
+      items_en: [
+        "New: our own film and series player now uses a source that works even when the previous one was blocked. When the source has no Portuguese subtitles, they are fetched automatically.",
+        "Fixed: on our own player, the notes saying subtitles and Watch Party sync only work elsewhere no longer appear.",
+        "Improved: if a source is slow, the player gives up within seconds and opens the normal page instead of waiting.",
+      ],
+    },
+  {
       version: "1.8.8",
       items: [
         "Novo: os filmes e as séries já podem ser vistos no nosso próprio leitor, e não numa janela do site — com legendas à escolha e o play/pausa sincronizado na Watch Party. Quando a fonte não o permitir, abre como antes.",

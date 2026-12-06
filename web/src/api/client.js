@@ -30,6 +30,7 @@ const LOCAL_API_PREFIXES = [
   "/api/genres",
   "/api/pick",
   "/api/sources",
+  "/api/nativo",
   "/api/providers",
   "/api/torrents",
   "/api/extract",

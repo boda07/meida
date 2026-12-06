@@ -421,6 +421,11 @@ export default function Details() {
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
             )}
+            {/* So' quando a fonte escolhida e' um iframe. Numa fonte NATIVA as
+                legendas sao nossas (Cinejoy/OpenSubtitles) e o menu existe — o
+                aviso estava a mentir por baixo do player nativo (visto na app a
+                2026-12-06). */}
+            {!embeds[playerIndex]?.native && (
             <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
               {t("As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).", {
                 torrents: <b>{t("Torrents")}</b>,
@@ -434,7 +439,11 @@ export default function Details() {
                   aspeto num player nosso e depois volta aqui ve "nada acontece". */}
               {t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}
             </p>
-            {party?.active && (
+            )}
+            {/* Mesma condicao das legendas: numa fonte nativa o play/pausa E'
+                nosso e sincroniza no Watch Party — o aviso so' faz sentido em
+                iframe. */}
+            {party?.active && !embeds[playerIndex]?.native && (
               <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
                 {t("🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.", {
                   nao: <b>{t("não")}</b>,
