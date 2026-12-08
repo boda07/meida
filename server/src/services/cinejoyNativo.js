@@ -149,76 +149,91 @@ export async function extrairCinejoyNativo({
 
   const params = { type, tmdb, season, episode };
   const fim = Date.now() + prazoMs;
-  let dados = null;
-  let servidor = null;
+  let ultimaFalha = null;
+
+  // Um servidor cujo CDN recusa NAO invalida os outros: cada um devolve a sua
+  // playlist, e o proximo pode estar num host que responde. So' se todos
+  // falharem (ou o prazo acabar) e' que a rota devolve `native: false`.
   for (const s of SERVIDORES) {
     if (Date.now() >= fim) break;
+
+    let dados;
     try {
       dados = await tentar(s, params, fim);
-      if (dados) {
-        servidor = s;
-        break;
-      }
     } catch (e) {
       log.warn("cinejoy", `servidor ${s} falhou: ${e.message}`);
-      // O prazo acabou: os outros servidores nao vao ter tempo. Sair ja' em vez
-      // de somar mais um timeout por servidor.
+      ultimaFalha =
+        Date.now() >= fim
+          ? falha("tempo", "a Cinejoy demorou demasiado a responder")
+          : falha("rede", `o servidor ${s} nao respondeu (${e.message})`);
       if (Date.now() >= fim) break;
+      continue;
     }
-  }
-  if (!dados) {
-    return Date.now() >= fim
-      ? falha("tempo", "a Cinejoy demorou demasiado a responder")
-      : falha("sem_video", "a Cinejoy nao devolveu stream para este titulo");
-  }
 
-  const hls = (dados.stream || []).find((s) => s && s.type === "hls" && s.playlist);
-  if (!hls) return falha("sem_video", "a Cinejoy nao devolveu uma playlist HLS");
-
-  // Sonda: sem bytes, `native: false` e o iframe abre de imediato em vez de
-  // 15 s de ecra preto (a licao do VidLink). Tem prazo proprio, curto.
-  const fimSonda = Date.now() + PRAZO_SONDA_MS;
-  try {
-    const teste = await fetchComPrazo(
-      hls.playlist,
-      { headers: { ...HEADERS, Range: "bytes=0-400" } },
-      fimSonda
-    );
-    const corpo = await teste.text();
-    if ((teste.status !== 200 && teste.status !== 206) || !corpo.includes("#EXTM3U")) {
-      log.warn("cinejoy", `CDN recusou a playlist: HTTP ${teste.status}`);
-      return falha("sem_video", `o CDN do video recusou o pedido (HTTP ${teste.status})`);
+    const hls = (dados?.stream || []).find((x) => x && x.type === "hls" && x.playlist);
+    if (!hls) {
+      ultimaFalha = falha("sem_video", `o servidor ${s} nao devolveu uma playlist HLS`);
+      continue;
     }
-    const variante = corpo
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .find((l) => l && !l.startsWith("#"));
-    if (variante) {
-      const urlVariante = new URL(variante, hls.playlist).toString();
-      const v = await fetchComPrazo(
-        urlVariante,
+
+    // Sonda: sem bytes, `native: false` e o iframe abre de imediato em vez de
+    // 15 s de ecra preto (a licao do VidLink). Tem prazo proprio, curto.
+    const fimSonda = Date.now() + PRAZO_SONDA_MS;
+    try {
+      const teste = await fetchComPrazo(
+        hls.playlist,
         { headers: { ...HEADERS, Range: "bytes=0-400" } },
         fimSonda
       );
-      if (v.status !== 200 && v.status !== 206) {
-        log.warn("cinejoy", `CDN recusou a variante: HTTP ${v.status}`);
-        return falha("sem_video", `o CDN do video recusou a variante (HTTP ${v.status})`);
+      const corpo = await teste.text();
+      if ((teste.status !== 200 && teste.status !== 206) || !corpo.includes("#EXTM3U")) {
+        log.warn("cinejoy", `CDN recusou a playlist (${s}): HTTP ${teste.status}`);
+        ultimaFalha = falha("sem_video", `o CDN do video recusou o pedido (HTTP ${teste.status})`);
+        continue;
       }
+      const variante = corpo
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => l && !l.startsWith("#"));
+      if (variante) {
+        const urlVariante = new URL(variante, hls.playlist).toString();
+        const v = await fetchComPrazo(
+          urlVariante,
+          { headers: { ...HEADERS, Range: "bytes=0-400" } },
+          fimSonda
+        );
+        if (v.status !== 200 && v.status !== 206) {
+          log.warn("cinejoy", `CDN recusou a variante (${s}): HTTP ${v.status}`);
+          ultimaFalha = falha(
+            "sem_video",
+            `o CDN do video recusou a variante (HTTP ${v.status})`
+          );
+          continue;
+        }
+      }
+    } catch (e) {
+      if (e.prazo || Date.now() >= fimSonda) {
+        log.warn("cinejoy", `a sonda ao CDN (${s}) passou do prazo`);
+        ultimaFalha = falha("tempo", "o CDN do video demorou demasiado a responder");
+        if (Date.now() >= fim) break;
+        continue;
+      }
+      log.warn("cinejoy", `CDN (${s}) nao respondeu: ${e.message}`);
+      ultimaFalha = falha("rede", `o CDN do video nao respondeu (${e.message})`);
+      continue;
     }
-  } catch (e) {
-    if (e.prazo || Date.now() >= fimSonda) {
-      log.warn("cinejoy", "a sonda ao CDN passou do prazo");
-      return falha("tempo", "o CDN do video demorou demasiado a responder");
-    }
-    log.warn("cinejoy", `CDN nao respondeu: ${e.message}`);
-    return falha("rede", `o CDN do video nao respondeu (${e.message})`);
+
+    return {
+      ok: true,
+      servidor: s,
+      source: { url: hls.playlist, quality: "auto", isM3U8: true },
+      subtitles: mapearLegendasCinejoy(hls.captions),
+      referer: REFERER,
+    };
   }
 
-  return {
-    ok: true,
-    servidor,
-    source: { url: hls.playlist, quality: "auto", isM3U8: true },
-    subtitles: mapearLegendasCinejoy(hls.captions),
-    referer: REFERER,
-  };
+  if (ultimaFalha) return ultimaFalha;
+  return Date.now() >= fim
+    ? falha("tempo", "a Cinejoy demorou demasiado a responder")
+    : falha("sem_video", "a Cinejoy nao devolveu stream para este titulo");
 }

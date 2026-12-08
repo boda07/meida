@@ -24,6 +24,10 @@ import {
   CODIGOS_NATIVO,
   mensagemNativo,
 } from "../web/src/components/mensagemNativo.js";
+import {
+  deveRetentar,
+  esperaTentativa,
+} from "../web/src/components/nativoTentativas.js";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SERVICO = path.join(RAIZ, "server/src/services/megaplayNativo.js");
@@ -410,7 +414,20 @@ console.log("  3) o gancho guarda o codigo e o detalhe");
     /return \{ nativoPronto, codigo, detalhe, falhouPedido \};/.test(hook)
   );
   ok_("ja' nao usa motivo", !/motivo/.test(hook));
-  ok_("distingue o pedido que nem chegou", /falhouPedido: true/.test(hook));
+  ok_("distingue o pedido que nem chegou", /falhou\(null, null, true\)/.test(hook));
+  ok_(
+    "volta a tentar falhas passageiras",
+    deveRetentar("rede") && deveRetentar("tempo") && deveRetentar(null)
+  );
+  ok_(
+    "nao volta a tentar um titulo que nao existe",
+    !deveRetentar("sem_data_id") && !deveRetentar("url_invalido")
+  );
+  ok_(
+    "a espera cresce e tem tecto",
+    esperaTentativa(0) === 2000 && esperaTentativa(99) === 30000
+  );
+  ok_("o gancho agenda a nova tentativa", /setTimeout\(pedir, espera\)/.test(hook));
 }
 
 /* ---------- 4. O mapa codigo -> mensagem e as traducoes ---------- */

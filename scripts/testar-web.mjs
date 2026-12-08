@@ -127,6 +127,13 @@ ok_(
     maus.slice(0, 3).join(" | ")
   );
   ok_("o Header usa noBrowser()", /noBrowser\(\)/.test(fs.readFileSync(path.join(raiz, "components", "Header.jsx"), "utf8")));
+  // O player nativo depende do servidor LOCAL: na versao web o pedido sai do
+  // Render e o CDN da Cinejoy responde `fetch failed` de la' (2026-12-08).
+  const player = fs.readFileSync(path.join(raiz, "components", "Player.jsx"), "utf8");
+  ok_(
+    "o Player so' tenta o nativo fora da versao web",
+    /active\?\.native && !noBrowser\(\)/.test(player)
+  );
 }
 
 /* ---------- 7) A `noBrowser()` responde mesmo ao `window` ---------- */

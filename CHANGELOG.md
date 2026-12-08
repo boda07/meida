@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0
+
+O nativo de filmes/series deixa de desistir a' primeira falha: o servidor tenta os outros servidores da Cinejoy e a app volta a pedir sozinha. Na web o nativo deixa de ser tentado (o CDN nao responde de la') e o iframe abre limpo.
+
+- **Cinejoy: um CDN que recusa nao mata a tentativa** — o extractor continuava a devolver falha quando a sonda ao primeiro servidor falhava, apesar de os outros poderem estar noutro host. Agora cada servidor e' tentado por ordem (Light, Nebula, Sirius, Polaris), a sonda corre por servidor e a extracao so' falha quando todos falham ou o prazo de 12 s acaba. O codigo da ultima falha e' o que chega ao cliente.
+- **App: novas tentativas com espera crescente** — `web/src/components/nativoTentativas.js` (novo) decide o que vale a pena repetir: falhas passageiras (`rede`, `tempo`, `http`, `sem_video`, pedido que nem chegou) voltam aos 2, 5, 10, 20 e 30 s, sem limite de tentativas; `sem_data_id` e `url_invalido` sao definitivos. O gancho `useNativeVideoSource` agenda a tentativa, cancela-a ao sair da fonte e, quando o nativo responde, o Player troca do iframe para o HlsPlayer sozinho. O iframe continua a tocar entretanto.
+- **Web: o nativo nao e' tentado** — `Player.jsx` so' usa o nativo fora da versao web. Medido a 2026-12-08: o mesmo pedido devolve `native: true` em ~1 s no servidor local e `codigo: "rede"` ("o CDN do video nao respondeu (fetch failed)") a partir do Render, onde o CDN da Cinejoy nao responde. No site o iframe abre de imediato, sem o aviso "Nativo indisponivel" por cima de um player que funciona.
+- **Dependabot (`glob`)** — o alerta `GHSA-c6wh-w8c3-cv3g` so' fecha no `glob` 14.0.6+. Overrides para `glob@14.0.8` e `@electron/asar@4.3.4` (o asar 3 usava `promisify(glob)` e nao funciona com a API nova; o 4 usa `glob@^14` e expoe `createPackageFromStreams`/`statFile`, que sao o que o electron-builder chama). Os dois lockfiles ficaram sem `glob` vulneravel; `npm audit` a 0 no `web/` (na raiz resta o `zod` high, anterior). O `npm run app:pack` x64 foi corrido com o asar 4.
+
+Verificacao: `npm --prefix server test` 83/83; `testar-cinejoy-nativo` 8 grupos (inclui CDN recusado -> servidor seguinte); `testar-nativo-motivo` 79 ok; `npm run build` OK; lint 0; CJK limpo; `app:pack` OK. Na app Electron real (perfil isolado, Fight Club): com `/api/nativo` bloqueado caiu no iframe ("The request to the server failed") e, depois de desbloquear, o nativo voltou sozinho em 5 s e tocou (duracao 8348 s).
+
 ## 1.8.9
 
 O player nativo de filmes/series passa a ter uma fonte que funciona nesta rede: a Cinejoy. O VidLink continua como alternativa.

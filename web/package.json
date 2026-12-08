@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "overrides": {
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.10",
+    "glob": "14.0.8"
   },
   "dependencies": {
     "hls.js": "^1.5.17",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
+import { deveRetentar, esperaTentativa } from "./nativoTentativas.js";
 
 // Fonte nativa de video (MegaPlay sem iframe).
 //
@@ -38,6 +39,72 @@ export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
       return;
     }
     let vivo = true;
+    let timer = null;
+    let tentativa = 0;
+
+    // Falhou: guarda o codigo (para o iframe mostrar o aviso certo) e agenda
+    // outra tentativa. O iframe fica a tocar entretanto; se o nativo voltar,
+    // o Player troca para ele sozinho.
+    function falhou(codigo, detalhe, falhouPedido) {
+      if (!vivo) return;
+      setNativeState({
+        url: nativoUrl,
+        data: null,
+        codigo,
+        detalhe,
+        falhouPedido,
+      });
+      if (!deveRetentar(codigo)) return;
+      const espera = esperaTentativa(tentativa);
+      tentativa += 1;
+      // i18n (log tecnico, nao interface)
+      console.warn(`[nativo] nova tentativa em ${espera} ms`);
+      timer = setTimeout(pedir, espera);
+    }
+
+    function pedir() {
+      // Fonte nativa de FILME/SERIE: o servidor mandou `nativeParams` (tipo,
+      // tmdb, temporada, episodio) e o pedido vai pela rota propria. Sem eles
+      // e' o MegaPlay, que quer o URL do embed e o audio.
+      const pedido = nativeParams
+        ? api.filmeNativo(nativeParams)
+        : api.animeMegaplay({ url: nativoUrl, audio });
+
+      pedido
+        .then((d) => {
+          if (!vivo) return;
+          if (d?.native && d.sources?.length) {
+            setNativeState({
+              url: nativoUrl,
+              data: d,
+              codigo: null,
+              detalhe: null,
+              falhouPedido: false,
+            });
+          } else {
+            // O servidor devolveu native:false ou sem sources. O codigo e' para
+            // traduzir; o detalhe tecnico fica na consola (nunca no ecra).
+            const codigo = d?.codigo || null;
+            const detalhe = d?.detalhe || d?.error || null;
+            console.warn("[nativo] extraction failed:", codigo, detalhe, {
+              url: nativoUrl,
+              audio,
+            });
+            falhou(codigo, detalhe, false);
+          }
+        })
+        .catch((e) => {
+          if (!vivo) return;
+          // Sem codigo do servidor (o pedido nem chegou): a interface diz o que
+          // aconteceu, e o texto fica no Player (que tem o `t`), nao aqui.
+          console.warn("[nativo] request failed:", e?.message || e, {
+            url: nativoUrl,
+            audio,
+          });
+          falhou(null, null, true);
+        });
+    }
+
     setNativeState({
       url: nativoUrl,
       data: null,
@@ -45,63 +112,11 @@ export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
       detalhe: null,
       falhouPedido: false,
     });
-
-    // Fonte nativa de FILME/SERIE: o servidor mandou `nativeParams` (tipo, tmdb,
-    // temporada, episodio) e o pedido vai pela rota propria. Sem eles e' o
-    // MegaPlay, que quer o URL do embed e o audio.
-    const pedido = nativeParams
-      ? api.filmeNativo(nativeParams)
-      : api.animeMegaplay({ url: nativoUrl, audio });
-
-    pedido
-      .then((d) => {
-        if (!vivo) return;
-        if (d?.native && d.sources?.length) {
-          setNativeState({
-            url: nativoUrl,
-            data: d,
-            codigo: null,
-            detalhe: null,
-            falhouPedido: false,
-          });
-        } else {
-          // O servidor devolveu native:false ou sem sources. O codigo e' para
-          // traduzir; o detalhe tecnico fica na consola (nunca no ecra).
-          const codigo = d?.codigo || null;
-          const detalhe = d?.detalhe || d?.error || null;
-          console.warn("[nativo] extraction failed:", codigo, detalhe, {
-            url: nativoUrl,
-            audio,
-          });
-          setNativeState({
-            url: nativoUrl,
-            data: null,
-            codigo,
-            detalhe,
-            falhouPedido: false,
-          });
-        }
-      })
-      .catch((e) => {
-        if (vivo) {
-          // Sem codigo do servidor (o pedido nem chegou): a interface diz o que
-          // aconteceu, e o texto fica no Player (que tem o `t`), nao aqui.
-          console.warn("[nativo] request failed:", e?.message || e, {
-            url: nativoUrl,
-            audio,
-          });
-          setNativeState({
-            url: nativoUrl,
-            data: null,
-            codigo: null,
-            detalhe: null,
-            falhouPedido: true,
-          });
-        }
-      });
+    pedir();
 
     return () => {
       vivo = false;
+      if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nativoUrl, audio, chaveParams]);

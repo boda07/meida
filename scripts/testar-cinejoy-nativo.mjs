@@ -117,9 +117,63 @@ function ok(cond, nome, extra) {
   ok(ms < 3000, "nao espera pelos 4 servidores", ms + "ms");
 }
 
+// 8) Um servidor cujo CDN recusa nao pode acabar a tentativa: os outros
+// servidores podem estar noutro host. Sem isto, o cliente repetia sempre o
+// mesmo primeiro servidor e o nativo nunca voltava.
+{
+  const original = globalThis.fetch;
+  const chamadas = [];
+  let servidorAtual = "";
+  const ruim = "https://cdn1.lightspeed.st/a/master.m3u8";
+  const boa = "https://cdn2.lightspeed.st/b/master.m3u8";
+  const resposta = ({ ok = true, status = 200, json, text = "", bytes } = {}) => ({
+    ok,
+    status,
+    json: async () => json,
+    text: async () => text,
+    arrayBuffer: async () => bytes ?? new ArrayBuffer(0),
+  });
+
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    chamadas.push(u);
+    if (u.startsWith("https://enc-dec.app/api/enc-cinejoy")) {
+      const m = /[?&]server=([^&]+)/.exec(decodeURIComponent(u));
+      servidorAtual = m ? m[1] : "";
+      return resposta({ json: { result: { data: "abc", state: "st" } } });
+    }
+    if (u === "https://api.wing.st/g") {
+      return resposta({ bytes: Buffer.from("cifrado").buffer });
+    }
+    if (u.startsWith("https://enc-dec.app/api/dec-cinejoy")) {
+      const playlist = servidorAtual === "Nebula" ? boa : ruim;
+      return resposta({
+        json: { result: { data: { stream: [{ type: "hls", playlist, captions: [] }] } } },
+      });
+    }
+    if (u === ruim) return resposta({ ok: false, status: 403, text: "no" });
+    if (u === boa) return resposta({ text: "#EXTM3U\nvariante.m3u8" });
+    if (u.endsWith("variante.m3u8")) return resposta({ text: "" });
+    throw new Error("URL inesperado no teste: " + u);
+  };
+
+  const r = await extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 5000 });
+  globalThis.fetch = original;
+
+  ok(r.ok, "sonda falhada nao mata a extracao", r.codigo || "");
+  ok(r.servidor === "Nebula", "passa ao servidor seguinte", r.servidor || "");
+  const urls = chamadas.map((u) => decodeURIComponent(u));
+  ok(
+    urls.some((u) => u.includes("server=Light")) && urls.some((u) => u.includes("server=Nebula")),
+    "tentou Light e Nebula"
+  );
+}
+
 if (falhas) {
   console.error(`\ncinejoy nativo: ${falhas} problema(s).`);
   process.exitCode = 1;
 } else {
-  console.log("  cinejoy nativo ok: 7 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo).");
+  console.log(
+    "  cinejoy nativo ok: 8 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor)."
+  );
 }

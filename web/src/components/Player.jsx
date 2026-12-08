@@ -6,6 +6,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { usePlayerFallback } from "./usePlayerFallback.js";
 import { useNativeVideoSource } from "./useNativeVideoSource.js";
 import { mensagemNativo } from "./mensagemNativo.js";
+import { noBrowser } from "../lib/web.js";
 
 // Um provider pode devolver um `data:` URL (vi um a servir
 // `data:application/pdf;base64,...` — um PDF disfarçado de página). Não é um
@@ -90,7 +91,12 @@ export default function Player({
   // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
   // O MegaPlay quer o URL do embed; o VidLink (filmes/series) quer os
   // `nativeParams` que o servidor mandou junto com a fonte.
-  const nativoUrl = active?.native ? active.embedUrl : null;
+  //
+  // Na versao WEB nao ha' servidor local: o pedido sai do servidor do site e o
+  // CDN da Cinejoy responde `fetch failed` de la (medido no Render a 2026-12-08,
+  // enquanto o mesmo pedido local devolve o video em ~1 s). Sem nativo, o
+  // iframe da fonte abre de imediato — e' o leitor que o site sempre teve.
+  const nativoUrl = active?.native && !noBrowser() ? active.embedUrl : null;
   const {
     nativoPronto,
     codigo: nativoCodigo,

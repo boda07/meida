@@ -6,6 +6,19 @@
 export const CHANGELOG = [
 
   {
+      version: "1.9.0",
+      items: [
+        "Melhorado: quando o leitor próprio não consegue abrir o vídeo por um problema de rede, volta a tentar sozinho e experimenta outro servidor da fonte. Assim que consegue, troca para o leitor próprio sem ser preciso fazer nada.",
+        "Corrigido: na versão web, o leitor próprio já não mostra o aviso de indisponível por cima do player da página, que continua a funcionar.",
+        "Manutenção: duas dependências usadas só na preparação da app foram actualizadas para fechar avisos de segurança.",
+      ],
+      items_en: [
+        "Improved: when our own player can't start the video because of a network problem, it keeps retrying and tries another server from the source. As soon as it succeeds, it switches to our player without you doing anything.",
+        "Fixed: on the web version, our player no longer shows an unavailable notice on top of the page's player, which keeps working.",
+        "Maintenance: two dependencies used only when preparing the app were updated to close security advisories.",
+      ],
+    },
+  {
       version: "1.8.9",
       items: [
         "Novo: o leitor próprio de filmes e séries passou a usar uma fonte que funciona mesmo quando a anterior estava bloqueada. Quando a fonte não traz legendas em português, elas são buscadas automaticamente.",
