@@ -8,6 +8,7 @@
 import { db } from "../db/index.js";
 import { usernamesMencionados } from "../services/mencoes.js";
 import { getUserByUsername } from "./users.js";
+import { blockedEitherWay } from "./blocks.js";
 import { criarNotificacao } from "./notifications.js";
 import { now } from "./util.js";
 
@@ -50,8 +51,13 @@ export function addComment(entry) {
 
   let parentId = null;
   if (entry.parentId != null) {
-    const p = db.prepare("SELECT id FROM comments WHERE id = ? AND deleted_at IS NULL").get(entry.parentId);
+    const p = db
+      .prepare("SELECT id, user_id FROM comments WHERE id = ? AND deleted_at IS NULL")
+      .get(entry.parentId);
     if (!p) return { error: "parent" };
+    // Responder a quem nos bloqueou (ou a quem bloqueamos) nao e' uma conversa:
+    // recusa-se, em vez de deixar uma resposta que o outro nunca vai ver.
+    if (blockedEitherWay(entry.userId, p.user_id)) return { error: "blocked" };
     // Aninhamento real: responder a uma resposta e' responder A ESSA resposta.
     //
     // Antes isto era `p.parent_id ?? p.id`, que colava a resposta na raiz. Era
@@ -115,7 +121,7 @@ export function addComment(entry) {
   try {
     for (const nome of usernamesMencionados(body)) {
       const alvo = getUserByUsername(nome);
-      if (!alvo) continue;
+      if (!alvo || blockedEitherWay(entry.userId, alvo.id)) continue;
       criarNotificacao({
         userId: alvo.id,
         kind: "mention",
@@ -145,16 +151,26 @@ export function listComments({ type, tmdbId, season, episode, viewerId }) {
       `SELECT c.*, u.username FROM comments c
        JOIN users u ON u.id = c.user_id
        WHERE c.media_type = ? AND c.external_id = ? AND c.season IS ? AND c.episode IS ?
+         AND NOT EXISTS (
+           SELECT 1 FROM blocks b
+           WHERE (b.blocker_id = c.user_id AND b.blocked_id = ?)
+              OR (b.blocker_id = ? AND b.blocked_id = c.user_id)
+         )
        ORDER BY c.created_at ASC`
     )
-    .all(type, tmdbId, season ?? null, episode ?? null);
+    .all(type, tmdbId, season ?? null, episode ?? null, viewerId ?? 0, viewerId ?? 0);
 
   const byId = new Map();
   for (const r of rows) byId.set(r.id, toApiComment(r, viewerId));
   const roots = [];
   for (const c of byId.values()) {
-    if (c.parentId && byId.has(c.parentId)) byId.get(c.parentId).replies.push(c);
-    else roots.push(c);
+    if (c.parentId) {
+      // Uma resposta cujo pai foi escondido (autor bloqueado) nao sobe para
+      // raiz: desaparece com o pai.
+      if (byId.has(c.parentId)) byId.get(c.parentId).replies.push(c);
+    } else {
+      roots.push(c);
+    }
   }
   return roots;
 }
@@ -166,7 +182,10 @@ export function getComment(id, viewerId) {
        JOIN users u ON u.id = c.user_id WHERE c.id = ?`
     )
     .get(id);
-  return r ? toApiComment(r, viewerId) : null;
+  if (!r) return null;
+  // Um comentario isolado tambem respeita o bloqueio.
+  if (viewerId && blockedEitherWay(viewerId, r.user_id)) return null;
+  return toApiComment(r, viewerId);
 }
 
 // So o autor apaga. Se tiver respostas, apaga-se o texto mas a linha fica
@@ -193,6 +212,7 @@ export function likeComment(userId, id) {
     .prepare("SELECT id, user_id FROM comments WHERE id = ? AND deleted_at IS NULL")
     .get(id);
   if (!r) return { ok: false, error: "notfound" };
+  if (blockedEitherWay(userId, r.user_id)) return { ok: false, error: "blocked" };
   const guard = db
     .prepare(
       `INSERT INTO comment_likes (comment_id, user_id, created_at) VALUES (?, ?, ?)
@@ -214,6 +234,14 @@ export function likeComment(userId, id) {
 }
 
 export function unlikeComment(userId, id) {
+  const c = db.prepare("SELECT user_id FROM comments WHERE id = ?").get(id);
   db.prepare("DELETE FROM comment_likes WHERE comment_id = ? AND user_id = ?").run(id, userId);
+  // Tirar o gosto desfaz o aviso que ele criou. Sem isto o sino guardava para
+  // sempre um gosto que ja nao existe (IDEIAS.md).
+  if (c) {
+    db.prepare(
+      "DELETE FROM notifications WHERE user_id = ? AND actor_id = ? AND kind = 'like' AND ref_id = ?"
+    ).run(c.user_id, userId, id);
+  }
   return { ok: true, likes: commentLikes(id) };
 }

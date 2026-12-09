@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { NOMES_IDIOMA } from "../i18n/traducoes.js";
@@ -85,6 +86,37 @@ export default function Settings() {
   useEffect(() => {
     settingsTabStore.set(tab);
   }, [tab]);
+
+  // Quem bloqueei. Sem esta lista, desbloquear exigia saber o nome de cor.
+  const [bloqueados, setBloqueados] = useState(null);
+  const [bloqueioBusy, setBloqueioBusy] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setBloqueados(null);
+      return undefined;
+    }
+    let vivo = true;
+    api
+      .blockedUsers()
+      .then((d) => vivo && setBloqueados(d.users || []))
+      .catch(() => vivo && setBloqueados([]));
+    return () => {
+      vivo = false;
+    };
+  }, [user]);
+
+  async function desbloquear(id) {
+    setBloqueioBusy(id);
+    try {
+      await api.unblock(id);
+      setBloqueados((lista) => (lista || []).filter((u) => u.id !== id));
+    } catch {
+      /* ignora */
+    } finally {
+      setBloqueioBusy(0);
+    }
+  }
 
   // Mudar as sinopses nao deve arrastar os generos: se estes estao a seguir as
   // sinopses (genreLang vazio), fixa-os no idioma antigo ao trocar as sinopses.
@@ -804,6 +836,43 @@ export default function Settings() {
               </button>
             )}
             {error && <p className="auth-error">{error}</p>}
+          </>
+        )}
+      </section>
+
+      {/* ===== Bloqueados ===== */}
+      <section className="set-section" data-tab="perfil">
+        <h3>{t("Bloqueados")}</h3>
+        {!user ? (
+          <p className="muted">
+            <Link to="/login">{t("Entra")}</Link> {t("para veres quem bloqueaste.")}
+          </p>
+        ) : bloqueados === null ? (
+          <p className="muted">{t("A carregar...")}</p>
+        ) : bloqueados.length === 0 ? (
+          <p className="muted">{t("Ninguém bloqueado.")}</p>
+        ) : (
+          <>
+            <p className="muted">
+              {t("Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.")}
+            </p>
+            <ul className="people-list">
+              {bloqueados.map((b) => (
+                <li key={b.id} className="people-row">
+                  <Link to={`/u/${encodeURIComponent(b.username)}`} className="people-link">
+                    <Avatar avatar={b.avatar} name={b.username} size={40} userId={b.id} />
+                    <span>{b.username}</span>
+                  </Link>
+                  <button
+                    className="set-choice"
+                    onClick={() => desbloquear(b.id)}
+                    disabled={bloqueioBusy === b.id}
+                  >
+                    {t("Desbloquear")}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </section>

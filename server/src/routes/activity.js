@@ -11,6 +11,7 @@ import { requireAuth, optionalAuth } from "../services/auth.js";
 import { localizarTitulos, preencherTitulosLocalizados } from "../services/tmdb.js";
 import {
   canViewProfile,
+  blockedEitherWay,
   getProfileByUsername,
   listFeedActivity,
   listUserActivity,
@@ -47,6 +48,11 @@ activityRouter.get("/feed", requireAuth, (req, res) => {
 activityRouter.get("/users/:username/activity", optionalAuth, (req, res) => {
   const perfil = getProfileByUsername(req.params.username);
   if (!perfil) return res.status(404).json({ error: "Utilizador nao encontrado." });
+  // O historico tambem fecha nos dois sentidos. Um 404 para quem bloqueou evita
+  // que o perfil "exista" por uma rota lateral.
+  if (req.user && blockedEitherWay(req.user.id, perfil.id)) {
+    return res.status(404).json({ error: "Utilizador nao encontrado." });
+  }
   if (!canViewProfile(req.user?.id, perfil)) {
     return res.status(403).json({ error: "Este perfil é privado." });
   }

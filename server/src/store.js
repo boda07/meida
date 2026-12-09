@@ -13,5 +13,6 @@ export * from "./store/library.js";
 export * from "./store/progress.js";
 export * from "./store/lists.js";
 export * from "./store/social.js";
+export * from "./store/blocks.js";
 export * from "./store/notifications.js";
 export * from "./store/comments.js";

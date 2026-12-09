@@ -285,6 +285,10 @@ export const api = {
   sugerirUsers: (q) => get("/api/users/suggest", { q: q ?? "" }),
   follow: (id) => post(`/api/users/${id}/follow`, {}),
   unfollow: (id) => del(`/api/users/${id}/follow`),
+  // Bloquear corta follows e avisos nos dois sentidos (servidor).
+  block: (id) => post(`/api/users/${id}/block`, {}),
+  unblock: (id) => del(`/api/users/${id}/block`),
+  blockedUsers: () => get("/api/blocks"),
   userAvatar: (id) => get(`/api/users/${encodeURIComponent(id)}/avatar`),
 
   // Watch Party: envia um evento para a sala (o servidor difunde aos outros).

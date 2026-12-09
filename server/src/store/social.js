@@ -5,6 +5,7 @@
 // deixar o SQLite explodir.
 import { db } from "../db/index.js";
 import { getUserById } from "./users.js";
+import { blockedEitherWay } from "./blocks.js";
 import { criarNotificacao } from "./notifications.js";
 import { now } from "./util.js";
 
@@ -17,6 +18,10 @@ export { toUserCard };
 export function followUser(followerId, followeeId) {
   if (Number(followerId) === Number(followeeId)) return { ok: false, error: "self" };
   if (!getUserById(followeeId)) return { ok: false, error: "notfound" };
+  // Um bloqueio vale nos dois sentidos: nem quem bloqueou segue, nem quem foi
+  // bloqueado. Sem esta guarda, o botao "Seguir" de um perfil bloqueado
+  // recriava a ligacao que o bloqueio acabou de cortar.
+  if (blockedEitherWay(followerId, followeeId)) return { ok: false, error: "blocked" };
   const r = db
     .prepare(
       `INSERT INTO follows (follower_id, followee_id, created_at) VALUES (?, ?, ?)
@@ -41,6 +46,12 @@ export function unfollowUser(followerId, followeeId) {
   const r = db
     .prepare("DELETE FROM follows WHERE follower_id = ? AND followee_id = ?")
     .run(followerId, followeeId);
+  // O aviso de follow nasceu desta accao. Deixar de seguir tem de o apagar:
+  // senao fica no sino uma pessoa que ja nao se segue (IDEIAS.md). E' de
+  // proposito mesmo quando o follow ja nao existia: limpa avisos antigos.
+  db.prepare(
+    "DELETE FROM notifications WHERE user_id = ? AND actor_id = ? AND kind = 'follow'"
+  ).run(followeeId, followerId);
   return { ok: true, removed: r.changes > 0 };
 }
 
@@ -81,12 +92,27 @@ export function listFollowing(userId) {
     .map(toUserCard);
 }
 
-export function searchUsers(query, limit = 20) {
+export function searchUsers(query, limit = 20, viewerId = null) {
   const q = String(query || "").trim();
   if (!q) return [];
+  const ver = Number(viewerId) || 0;
+  // Quem bloqueou ou foi bloqueado nao aparece na pesquisa nem nas sugestoes
+  // de "@". Uma lista que oferece alguem que nos bloqueou e' uma armadilha.
+  const filtro = ver
+    ? ` AND id NOT IN (
+         SELECT blocked_id FROM blocks WHERE blocker_id = ?
+         UNION
+         SELECT blocker_id FROM blocks WHERE blocked_id = ?
+       )`
+    : "";
+  const params = [`%${q}%`];
+  if (ver) params.push(ver, ver);
+  params.push(Math.max(1, Math.min(50, Number(limit) || 20)));
   return db
-    .prepare("SELECT id, username, avatar FROM users WHERE username LIKE ? ORDER BY username LIMIT ?")
-    .all(`%${q}%`, Math.max(1, Math.min(50, Number(limit) || 20)))
+    .prepare(
+      `SELECT id, username, avatar FROM users WHERE username LIKE ?${filtro} ORDER BY username LIMIT ?`
+    )
+    .all(...params)
     .map(toUserCard);
 }
 
@@ -104,11 +130,23 @@ export function sugerirUsers(query, viewerId, limit = 20) {
   // alguem. `searchUsers("")` devolve vazio de proposito (para a pagina de
   // procurar amigos), por isso aqui a lista sem filtro e' a primeira pagina
   // por ordem alfabetica.
+  const ver = Number(viewerId) || 0;
+  const limite = Math.max(1, Math.min(50, Number(limit) || 20));
   const lista = q
-    ? searchUsers(q, limit)
+    ? searchUsers(q, limite, ver)
     : db
-        .prepare("SELECT id, username, avatar FROM users ORDER BY username LIMIT ?")
-        .all(Math.max(1, Math.min(50, Number(limit) || 20)))
+        .prepare(
+          `SELECT id, username, avatar FROM users${
+            ver
+              ? ` WHERE id NOT IN (
+                    SELECT blocked_id FROM blocks WHERE blocker_id = ?
+                    UNION
+                    SELECT blocker_id FROM blocks WHERE blocked_id = ?
+                  )`
+              : ""
+          } ORDER BY username LIMIT ?`
+        )
+        .all(...(ver ? [ver, ver] : []), limite)
         .map(toUserCard);
   if (!viewerId || lista.length === 0) return { users: lista, linked: [] };
   const ids = lista.map((u) => u.id);
@@ -138,5 +176,7 @@ export function sugerirUsers(query, viewerId, limit = 20) {
 // (Seguir nao da' acesso; quem quer partilhar poem o perfil publico.)
 export function canViewProfile(viewerId, profile) {
   if (!profile) return false;
+  // O bloqueio fecha o perfil nos dois sentidos, antes da regra de privacidade.
+  if (viewerId && blockedEitherWay(viewerId, profile.id)) return false;
   return Boolean(profile.isPublic) || Number(viewerId) === Number(profile.id);
 }

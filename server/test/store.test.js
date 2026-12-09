@@ -23,6 +23,8 @@ const store = await import("../src/store.js");
 const ESPERADOS = [
   "addComment",
   "addListTitle",
+  "blockUser",
+  "blockedEitherWay",
   "canViewProfile",
   "clearWatchlist",
   "createList",
@@ -46,8 +48,10 @@ const ESPERADOS = [
   "getUserById",
   "getUserByUsername",
   "importProgress",
+  "isBlocked",
   "isFollowing",
   "likeComment",
+  "listBlocked",
   "listComments",
   "listFollowers",
   "listFollowing",
@@ -67,6 +71,7 @@ const ESPERADOS = [
   "setUserAvatar",
   "setUserProfile",
   "startProgress",
+  "unblockUser",
   "unfollowUser",
   "unlikeComment",
   "updateProgress",
@@ -458,4 +463,85 @@ test("responder a uma resposta avisa QUEM esta' a ser respondido, nao a raiz", (
 
   // O dinis nao recebeu nada: ninguem lhe respondeu.
   assert.equal(de(fundo.id).length, 0);
+});
+
+test("bloqueio: corta follows e avisos nos dois sentidos", () => {
+  const a = store.createUser("blk_a", "h");
+  const b = store.createUser("blk_b", "h");
+
+  store.followUser(a.id, b.id);
+  store.followUser(b.id, a.id);
+  const c = store.addComment({ userId: b.id, type: "movie", tmdbId: 770, body: "B" });
+  store.likeComment(a.id, c.id);
+
+  assert.equal(store.isFollowing(a.id, b.id), true);
+  assert.equal(store.isFollowing(b.id, a.id), true);
+  assert.ok(store.listNotifications(b.id).some((n) => n.kind === "follow" && n.actor.id === a.id));
+  assert.ok(store.listNotifications(b.id).some((n) => n.kind === "like" && n.actor.id === a.id));
+
+  assert.deepEqual(store.blockUser(a.id, b.id), { ok: true });
+  assert.equal(store.isBlocked(a.id, b.id), true);
+  assert.equal(store.blockedEitherWay(a.id, b.id), true);
+  assert.deepEqual(store.listBlocked(a.id).map((u) => u.username), ["blk_b"]);
+  assert.equal(store.isFollowing(a.id, b.id), false);
+  assert.equal(store.isFollowing(b.id, a.id), false);
+  assert.equal(store.listNotifications(b.id).some((n) => n.actor?.id === a.id), false);
+  assert.equal(store.listNotifications(a.id).some((n) => n.actor?.id === b.id), false);
+  assert.equal(store.canViewProfile(a.id, store.getUserById(b.id)), false);
+
+  assert.deepEqual(store.followUser(b.id, a.id), { ok: false, error: "blocked" });
+  assert.deepEqual(store.followUser(a.id, b.id), { ok: false, error: "blocked" });
+
+  // Repetir o bloqueio nao rebenta e desbloquear nao repoe o passado.
+  assert.deepEqual(store.blockUser(a.id, b.id), { ok: true });
+  assert.deepEqual(store.unblockUser(a.id, b.id), { ok: true, removed: true });
+  assert.equal(store.blockedEitherWay(a.id, b.id), false);
+  assert.equal(store.isFollowing(a.id, b.id), false, "desbloquear nao repoe follows");
+  assert.equal(store.followUser(b.id, a.id).ok, true, "depois de desbloquear, seguir volta a funcionar");
+});
+
+test("bloqueio esconde comentarios, respostas e mencoes nos dois sentidos", () => {
+  const a = store.createUser("blk_c", "h");
+  const b = store.createUser("blk_d", "h");
+  const ca = store.addComment({ userId: a.id, type: "movie", tmdbId: 880, body: "A" });
+  store.addComment({ userId: b.id, type: "movie", tmdbId: 880, body: "@blk_c ola" });
+
+  assert.equal(store.listComments({ type: "movie", tmdbId: 880, viewerId: a.id }).length, 2);
+  assert.ok(store.listNotifications(a.id).some((n) => n.kind === "mention" && n.actor.id === b.id));
+
+  store.blockUser(a.id, b.id);
+  assert.equal(store.listComments({ type: "movie", tmdbId: 880, viewerId: a.id }).length, 1);
+  assert.equal(store.listComments({ type: "movie", tmdbId: 880, viewerId: b.id }).length, 1);
+  assert.equal(
+    store.listComments({ type: "movie", tmdbId: 880, viewerId: null }).length,
+    2,
+    "sem sessao ve os dois"
+  );
+  assert.equal(store.getComment(ca.id, b.id), null, "o comentario isolado tambem fecha");
+  assert.ok(store.getComment(ca.id, a.id), "o autor continua a ver o seu");
+
+  const r = store.addComment({ userId: b.id, type: "movie", tmdbId: 880, parentId: ca.id, body: "resp" });
+  assert.deepEqual(r, { error: "blocked" });
+
+  assert.deepEqual(store.likeComment(b.id, ca.id), { ok: false, error: "blocked" });
+
+  const antes = store.listNotifications(a.id).length;
+  store.addComment({ userId: b.id, type: "movie", tmdbId: 881, body: "@blk_c outra" });
+  assert.equal(store.listNotifications(a.id).length, antes, "mencao de quem bloqueou nao notifica");
+});
+
+test("desfazer o follow e o gosto apaga o aviso que criaram", () => {
+  const a = store.createUser("blk_e", "h");
+  const b = store.createUser("blk_f", "h");
+
+  store.followUser(a.id, b.id);
+  assert.equal(store.listNotifications(b.id).filter((n) => n.kind === "follow").length, 1);
+  store.unfollowUser(a.id, b.id);
+  assert.equal(store.listNotifications(b.id).filter((n) => n.kind === "follow").length, 0);
+
+  const c = store.addComment({ userId: b.id, type: "movie", tmdbId: 990, body: "B" });
+  store.likeComment(a.id, c.id);
+  assert.equal(store.listNotifications(b.id).filter((n) => n.kind === "like").length, 1);
+  store.unlikeComment(a.id, c.id);
+  assert.equal(store.listNotifications(b.id).filter((n) => n.kind === "like").length, 0);
 });

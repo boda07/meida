@@ -463,4 +463,33 @@ export const MIGRATIONS = [
       `);
     },
   },
+
+  {
+    version: 11,
+    name: "bloqueios",
+    up(db) {
+      // Um bloqueio e' uma linha (quem bloqueia -> quem fica bloqueado).
+      //
+      // **Porque uma tabela propria e nao uma flag.** A pergunta "A bloqueou
+      // B?" tem de ser respondida nos dois sentidos em todos os caminhos:
+      // perfil, comentarios, mencoes, follows e avisos. Uma linha unica com
+      // (menor_id, maior_id) perdia QUEM bloqueou, e sem isso nao se sabe quem
+      // pode desbloquear. Duas colunas dizem-no sem ambiguidade.
+      //
+      // O CHECK impede bloquear-se a si proprio, como no `follows`. O indice
+      // inverso serve a pergunta "quem me bloqueou?", que e' a que esconde o
+      // perfil de quem foi bloqueado.
+      db.exec(`
+        CREATE TABLE blocks (
+          blocker_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          blocked_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          created_at TEXT    NOT NULL,
+          PRIMARY KEY (blocker_id, blocked_id),
+          CHECK (blocker_id <> blocked_id)
+        );
+
+        CREATE INDEX idx_blocks_blocked ON blocks(blocked_id);
+      `);
+    },
+  },
 ];

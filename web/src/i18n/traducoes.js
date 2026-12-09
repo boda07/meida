@@ -224,6 +224,16 @@ export const DICIONARIO = {
       "Procurar género/tema (ex.: time travel)",
     "A carregar géneros...": "A carregar géneros...",
     "Perfil privado": "Perfil privado",
+    // --- bloqueios (UserProfile.jsx, Settings.jsx) ---
+    "Bloquear": "Bloquear",
+    "Desbloquear": "Desbloquear",
+    "Bloqueados": "Bloqueados",
+    "Ninguém bloqueado.": "Ninguém bloqueado.",
+    "para veres quem bloqueaste.": "para veres quem bloqueaste.",
+    "Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.":
+      "Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.",
+    "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
+      "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.",
     "em pausa": "em pausa",
     "média": "média",
     "Segue o utilizador, mas a biblioteca só ele a vê.":
@@ -1346,6 +1356,16 @@ export const DICIONARIO = {
       "Search genre/theme (e.g. time travel)",
     "A carregar géneros...": "Loading genres...",
     "Perfil privado": "Private profile",
+    // --- blocks (UserProfile.jsx, Settings.jsx) ---
+    "Bloquear": "Block",
+    "Desbloquear": "Unblock",
+    "Bloqueados": "Blocked",
+    "Ninguém bloqueado.": "No one is blocked.",
+    "para veres quem bloqueaste.": "to see who you blocked.",
+    "Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.":
+      "You blocked this user. They cannot see your profile, your comments or your notifications.",
+    "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
+      "Blocked users cannot follow you, mention you or send you notifications.",
     "em pausa": "on pause",
     "média": "average",
     "Segue o utilizador, mas a biblioteca só ele a vê.":

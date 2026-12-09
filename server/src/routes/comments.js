@@ -38,6 +38,7 @@ commentsRouter.post("/comments", requireAuth, (req, res) => {
   if (c?.error === "empty") return res.status(400).json({ error: "Escreve alguma coisa." });
   if (c?.error === "long") return res.status(400).json({ error: "O comentario e' demasiado longo." });
   if (c?.error === "parent") return res.status(404).json({ error: "Comentario a responder nao existe." });
+  if (c?.error === "blocked") return res.status(403).json({ error: "Nao podes responder a este comentario." });
   res.json({ comment: c });
 });
 
@@ -50,6 +51,9 @@ commentsRouter.delete("/comments/:id", requireAuth, (req, res) => {
 
 commentsRouter.post("/comments/:id/like", requireAuth, (req, res) => {
   const r = likeComment(req.user.id, Number(req.params.id));
+  if (!r.ok && r.error === "blocked") {
+    return res.status(403).json({ error: "Nao podes gostar deste comentario." });
+  }
   if (!r.ok) return res.status(404).json({ error: "Comentario nao existe." });
   res.json(r);
 });

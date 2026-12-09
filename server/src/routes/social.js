@@ -20,6 +20,10 @@ import {
   searchUsers,
   sugerirUsers,
   canViewProfile,
+  blockUser,
+  unblockUser,
+  listBlocked,
+  isBlocked,
   listLibrary,
   listLists,
   getList,
@@ -36,7 +40,7 @@ function publicLibrary(userId) {
 socialRouter.get("/users", optionalAuth, (req, res) => {
   const q = String(req.query.q || "").trim();
   if (!q) return res.json({ users: [] });
-  res.json({ users: searchUsers(q, 20) });
+  res.json({ users: searchUsers(q, 20, req.user?.id ?? null) });
 });
 
 // Quem sugerir para uma "@mencao": toda a gente, mas quem tem ligacao connosco
@@ -55,7 +59,14 @@ socialRouter.get("/users/suggest", optionalAuth, (req, res) => {
 socialRouter.get("/users/:username", optionalAuth, (req, res) => {
   const p = getProfileByUsername(req.params.username);
   if (!p) return res.status(404).json({ error: "Utilizador nao encontrado." });
-  const isMe = req.user?.id === p.id;
+  const viewer = req.user?.id ?? null;
+  // Quem foi bloqueado pelo dono nao ve o perfil. 404, e nao 403: um 403
+  // confirmava que a conta existe, que e' precisamente o que o bloqueio tira.
+  if (viewer && isBlocked(p.id, viewer)) {
+    return res.status(404).json({ error: "Utilizador nao encontrado." });
+  }
+  const blockedByMe = viewer ? isBlocked(viewer, p.id) : false;
+  const isMe = viewer === p.id;
   res.json({
     user: {
       id: p.id,
@@ -67,9 +78,18 @@ socialRouter.get("/users/:username", optionalAuth, (req, res) => {
     },
     ...followCounts(p.id),
     isMe,
-    isFollowing: req.user ? isFollowing(req.user.id, p.id) : false,
-    canView: canViewProfile(req.user?.id, p),
+    // Num perfil bloqueado por mim, "a seguir" e' sempre falso (o bloqueio
+    // cortou os follows), mas nao se mostra o botao de seguir.
+    isFollowing: viewer && !blockedByMe ? isFollowing(viewer, p.id) : false,
+    canView: canViewProfile(viewer, p),
+    blockedByMe,
   });
+});
+
+// Lista de bloqueados, para as Definicoes. Sem isto, desbloquear exigia saber
+// de cor o nome de quem se bloqueou.
+socialRouter.get("/blocks", requireAuth, (req, res) => {
+  res.json({ users: listBlocked(req.user.id) });
 });
 
 // Avatar de um utilizador, servido separadamente (nao inline nas listas).
@@ -182,6 +202,9 @@ socialRouter.post("/users/:id/follow", requireAuth, (req, res) => {
   if (!r.ok && r.error === "self") {
     return res.status(400).json({ error: "Nao podes seguir-te a ti proprio." });
   }
+  if (!r.ok && r.error === "blocked") {
+    return res.status(403).json({ error: "Nao podes seguir este utilizador." });
+  }
   if (!r.ok) return res.status(404).json({ error: "Utilizador nao encontrado." });
   res.json({ ok: true, isFollowing: true, ...followCounts(target.id) });
 });
@@ -191,4 +214,23 @@ socialRouter.delete("/users/:id/follow", requireAuth, (req, res) => {
   if (!target) return res.status(404).json({ error: "Utilizador nao encontrado." });
   unfollowUser(req.user.id, target.id);
   res.json({ ok: true, isFollowing: false, ...followCounts(target.id) });
+});
+
+// Bloquear corta follows e avisos nos dois sentidos (ver store/blocks.js).
+socialRouter.post("/users/:id/block", requireAuth, (req, res) => {
+  const target = resolveTarget(req.params.id);
+  if (!target) return res.status(404).json({ error: "Utilizador nao encontrado." });
+  const r = blockUser(req.user.id, target.id);
+  if (!r.ok && r.error === "self") {
+    return res.status(400).json({ error: "Nao podes bloquear-te a ti proprio." });
+  }
+  if (!r.ok) return res.status(404).json({ error: "Utilizador nao encontrado." });
+  res.json({ ok: true, blocked: true });
+});
+
+socialRouter.delete("/users/:id/block", requireAuth, (req, res) => {
+  const target = resolveTarget(req.params.id);
+  if (!target) return res.status(404).json({ error: "Utilizador nao encontrado." });
+  unblockUser(req.user.id, target.id);
+  res.json({ ok: true, blocked: false });
 });

@@ -252,6 +252,29 @@ export default function UserProfile() {
     }
   }
 
+  async function toggleBlock() {
+    if (!user || !profile) return;
+    setBusy(true);
+    try {
+      if (profile.blockedByMe) await api.unblock(profile.user.id);
+      else await api.block(profile.user.id);
+      // Volta a ler o perfil: e' o servidor que diz o que ficou visivel e se o
+      // bloqueio existe. Assim a UI nao inventa um estado que o store recusou.
+      const d = await api.userProfile(username);
+      setProfile(d);
+      setItems(null);
+      setLists(null);
+      setPeople(null);
+      setOpenList(null);
+      setOpenListItems(null);
+      setTab("activity");
+    } catch {
+      /* ignora */
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function switchTab(id) {
     setTab(id);
     if (id === "followers" || id === "following") setPeople(null);
@@ -274,6 +297,7 @@ export default function UserProfile() {
 
   const u = profile.user;
   const isMe = profile.isMe;
+  const bloqueado = Boolean(profile.blockedByMe);
   // As estatisticas so fazem sentido com a biblioteca carregada. Durante o
   // carregamento a zona dos numeros nao aparece: mostrar zeros que a seguir
   // seriam numeros reais e' pior do que nao mostrar nada.
@@ -309,13 +333,24 @@ export default function UserProfile() {
             </Link>
           ) : (
             user && (
-              <button
-                className={`modal-btn ${profile.isFollowing ? "ghost" : ""}`}
-                onClick={toggleFollow}
-                disabled={busy}
-              >
-                {profile.isFollowing ? "A seguir" : "Seguir"}
-              </button>
+              <>
+                {!bloqueado && (
+                  <button
+                    className={`modal-btn ${profile.isFollowing ? "ghost" : ""}`}
+                    onClick={toggleFollow}
+                    disabled={busy}
+                  >
+                    {profile.isFollowing ? "A seguir" : "Seguir"}
+                  </button>
+                )}
+                <button
+                  className={`modal-btn ${bloqueado ? "" : "ghost"}`}
+                  onClick={toggleBlock}
+                  disabled={busy}
+                >
+                  {bloqueado ? t("Desbloquear") : t("Bloquear")}
+                </button>
+              </>
             )
           )}
         </div>
@@ -373,6 +408,7 @@ export default function UserProfile() {
         </dl>
       )}
 
+      {!bloqueado && (
       <div className="profile-tabs" role="tablist">
         {[
           { id: "activity", label: "Atividade" },
@@ -393,8 +429,13 @@ export default function UserProfile() {
           </button>
         ))}
       </div>
+      )}
 
-      {!canView ? (
+      {bloqueado ? (
+        <p className="muted profile-locked">
+          {t("Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.")}
+        </p>
+      ) : !canView ? (
         <p className="muted profile-locked">
           {t("🔒 Este perfil é privado.")}{" "}
           {user ? t("Segue o utilizador, mas a biblioteca só ele a vê.") : t("Entra para o adicionares.")}

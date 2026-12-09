@@ -15,6 +15,7 @@
 //    falhar em duplicado e a notificação não é criada outra vez. Sem isto,
 //    carregar no like várias vezes enche o sino de ruído.
 import { db } from "../db/index.js";
+import { blockedEitherWay } from "./blocks.js";
 import { now } from "./util.js";
 
 /**
@@ -36,6 +37,12 @@ export function criarNotificacao({
   if (!userId || !kind) return { ok: false, error: "faltam userId/kind" };
   // Regra 1: nada de notificar-se a si proprio.
   if (actorId != null && Number(actorId) === Number(userId)) return { ok: false, skipped: "proprio" };
+
+  // Regra 3: um bloqueio corta os avisos nos dois sentidos. Isto apanha likes,
+  // respostas, mencoes e follows mesmo quando a rota nao os travou.
+  if (actorId != null && blockedEitherWay(actorId, userId)) {
+    return { ok: false, skipped: "bloqueio" };
+  }
 
   // O comentario tem de existir e estar visivel. Sem isto, uma resposta a um
   // comentario apagado criava uma notificacao para nada.
@@ -91,6 +98,11 @@ export function listNotifications(userId, limite = 40) {
        FROM notifications n
        LEFT JOIN users u ON u.id = n.actor_id
        WHERE n.user_id = ?
+         AND NOT EXISTS (
+           SELECT 1 FROM blocks b
+           WHERE (b.blocker_id = n.user_id AND b.blocked_id = n.actor_id)
+              OR (b.blocker_id = n.actor_id AND b.blocked_id = n.user_id)
+         )
        ORDER BY n.created_at DESC, n.id DESC
        LIMIT ?`
     )
@@ -120,7 +132,15 @@ export function toApiNotification(r) {
 /** Quantas nao lidas. E' o numero do sino. */
 export function countUnread(userId) {
   return db
-    .prepare("SELECT COUNT(*) c FROM notifications WHERE user_id = ? AND read = 0")
+    .prepare(
+      `SELECT COUNT(*) c FROM notifications n
+       WHERE n.user_id = ? AND n.read = 0
+         AND NOT EXISTS (
+           SELECT 1 FROM blocks b
+           WHERE (b.blocker_id = n.user_id AND b.blocked_id = n.actor_id)
+              OR (b.blocker_id = n.actor_id AND b.blocked_id = n.user_id)
+         )`
+    )
     .get(userId).c;
 }
 

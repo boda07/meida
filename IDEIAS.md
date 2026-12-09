@@ -90,11 +90,15 @@ Análise a `C:\Users\white\Documents\RAI PAP` (PHP + MySQL, 29 tabelas). **Só l
 
 ### Desfazer desfaz o aviso — a mais barata e a mais justa
 
+> **Feito na 1.9.1.** `unfollowUser` e `unlikeComment` apagam o aviso que criaram; `server/test/store.test.js` prova-o nos dois sentidos.
+
 > `server/src/store.js` — `unlikeComment()` e `unfollowUser()` **não** apagam a notificação que criaram. Se gostaste de um comentário e o autor recebeu o aviso, e depois tiras o gosto, **o aviso fica lá para sempre**.
 
 O ProdSound tem isto em **6 sítios espelhados** (`toggle_repost.php:31`, `perfil.php:34,66,88,110`, `explorar.php:57`): cada `unfollow` / `unlike` / `desbloquear` faz o `DELETE FROM Notificacoes` correspondente. São duas linhas por função, mais um teste que verifica que tirar o gosto limpa o aviso. **A primeira coisa a fazer desta lista.**
 
 ### Bloquear utilizador (e o que tem de acontecer junto)
+
+> **Feito na 1.9.1.** Tabela `blocks` (migração 11), rotas de bloqueio e lista em Definições → Perfil. O bloqueio corta follows e avisos nos dois sentidos e fecha perfil, comentários, respostas, gostos e menções.
 
 A MEIDA **não tem tabela de bloqueio nenhuma**. E não é um extra: há comentários abertos, `@menções` e `follow`. Bloquear tem de:
 
