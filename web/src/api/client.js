@@ -17,6 +17,7 @@
 // define depois de ler o runtime-config.json / falar com o processo Electron.
 import { tokenStore } from "../storage/token.js";
 import { settingsStore } from "../storage/settings.js";
+import { baseNativo, ehApiNativo } from "../lib/nativoWeb.js";
 const LOCAL_API_PREFIXES = [
   "/api/health",
   "/api/catalog",
@@ -56,6 +57,11 @@ function isLocalApiPath(path) {
 export { isLocalApiPath };
 
 function baseFor(path) {
+  // Na web o nativo nao pode sair da origem do site: o Render nao alcanca o
+  // CDN. Vai para o relay (o servidor de dados), que assina o proxy. No
+  // desktop e no dev local `baseNativo()` e' "" e a rota fica local, como antes.
+  const nativo = baseNativo();
+  if (nativo && ehApiNativo(path)) return nativo;
   const remote =
     (typeof window !== "undefined" && window.MEIDA_REMOTE_DATA_BASE) || "";
   if (remote && path.startsWith("/api/") && !isLocalApiPath(path)) {

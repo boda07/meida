@@ -4,10 +4,14 @@ Guia para pôr as **contas, biblioteca, diário, perfis, seguidores e comentári
 do MEIDA num servidor **grátis e sem cartão**, para tu e os teus amigos usarem a
 mesma coisa em computadores diferentes.
 
-> **Importante — o vídeo NÃO passa por aqui.** As fontes, torrents,
+> **Importante — no desktop, o vídeo NÃO passa por aqui.** As fontes, torrents,
 > Real-Debrid e o streaming continuam a correr **em cada computador**. Só sobem
 > para a nuvem os **dados leves** (JSON/SQLite). Foi de propósito: assim o vídeo
 > fica sempre rápido e nunca depende do servidor grátis.
+>
+> **Excepção: a versão web.** O Render não alcança o CDN da Cinejoy, por isso o
+> leitor nativo da web (`/api/nativo`, `/api/anime/megaplay`) usa este servidor
+> como relay e **o vídeo passa por aqui**. O plano grátis tem limites de tráfego.
 
 ---
 

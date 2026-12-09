@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ehVersaoWeb, URL_RELEASE } from "../web/src/lib/web.js";
+import { absolutizarNativo, ehApiNativo } from "../web/src/lib/nativoWeb.js";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -127,12 +128,11 @@ ok_(
     maus.slice(0, 3).join(" | ")
   );
   ok_("o Header usa noBrowser()", /noBrowser\(\)/.test(fs.readFileSync(path.join(raiz, "components", "Header.jsx"), "utf8")));
-  // O player nativo depende do servidor LOCAL: na versao web o pedido sai do
-  // Render e o CDN da Cinejoy responde `fetch failed` de la' (2026-12-08).
+  // O player nativo usa o servidor local no desktop/dev e o relay na web.
   const player = fs.readFileSync(path.join(raiz, "components", "Player.jsx"), "utf8");
   ok_(
-    "o Player so' tenta o nativo fora da versao web",
-    /active\?\.native && !noBrowser\(\)/.test(player)
+    "o Player tenta o nativo no desktop ou com relay na web",
+    /active\?\.native && \(!noBrowser\(\) \|\| baseNativo\(\)\)/.test(player)
   );
 }
 
@@ -160,6 +160,87 @@ ok_(
   ok_("noBrowser(): em localhost nao mostra", (await comWindow({ location: { hostname: "localhost" } })) === false);
   ok_("noBrowser(): no Electron nao mostra", (await comWindow({ electronAPI: {}, location: { hostname: "meida.onrender.com" } })) === false);
   ok_("noBrowser(): sem window nao mostra", (await comWindow(undefined)) === false);
+
+  /* ---------- 8) O relay do nativo na web ---------- */
+  const nativoJs = path.join(AQUI, "..", "web", "src", "lib", "nativoWeb.js");
+
+  async function comNativo(w) {
+    const antigo = globalThis.window;
+    globalThis.window = w;
+    try {
+      const mod = await import(
+        "file:///" + nativoJs.replace(/\\/g, "/") + "?w=" + Math.random()
+      );
+      return mod.baseNativo();
+    } finally {
+      if (antigo === undefined) delete globalThis.window;
+      else globalThis.window = antigo;
+    }
+  }
+
+  ok_(
+    "baseNativo(): a web usa o servidor de dados",
+    (await comNativo({
+      location: { hostname: "meida.onrender.com" },
+      MEIDA_REMOTE_DATA_BASE: "https://meida.fadehost.app/",
+    })) === "https://meida.fadehost.app"
+  );
+  ok_(
+    "baseNativo(): MEIDA_NATIVE_BASE ganha ao servidor de dados",
+    (await comNativo({
+      location: { hostname: "meida.onrender.com" },
+      MEIDA_REMOTE_DATA_BASE: "https://meida.fadehost.app",
+      MEIDA_NATIVE_BASE: "https://relay.exemplo.pt",
+    })) === "https://relay.exemplo.pt"
+  );
+  ok_(
+    "baseNativo(): localhost nao usa relay",
+    (await comNativo({
+      location: { hostname: "localhost" },
+      MEIDA_REMOTE_DATA_BASE: "https://meida.fadehost.app",
+    })) === ""
+  );
+  ok_(
+    "baseNativo(): Electron nao usa relay",
+    (await comNativo({
+      electronAPI: {},
+      location: { hostname: "meida.onrender.com" },
+      MEIDA_REMOTE_DATA_BASE: "https://meida.fadehost.app",
+    })) === ""
+  );
+  ok_("baseNativo(): sem window nao usa relay", (await comNativo(undefined)) === "");
+
+  ok_("ehApiNativo: /api/nativo", ehApiNativo("/api/nativo") === true);
+  ok_("ehApiNativo: /api/nativo com query", ehApiNativo("/api/nativo?type=movie") === true);
+  ok_("ehApiNativo: /api/anime/megaplay", ehApiNativo("/api/anime/megaplay?url=x") === true);
+  ok_("ehApiNativo: /api/anime/extract fica local", ehApiNativo("/api/anime/extract") === false);
+  ok_("ehApiNativo: /api/nativoxxx nao passa", ehApiNativo("/api/nativoxxx") === false);
+
+  const nativo = absolutizarNativo(
+    {
+      native: true,
+      sources: [{ url: "/api/proxy?url=a", isM3U8: true }],
+      subtitles: [{ url: "/api/proxy?url=b" }, { url: "https://cdn.exemplo/c.vtt" }],
+    },
+    "https://meida.fadehost.app"
+  );
+  ok_(
+    "absolutizarNativo(): source relativo vira absoluto",
+    nativo.sources[0].url === "https://meida.fadehost.app/api/proxy?url=a"
+  );
+  ok_(
+    "absolutizarNativo(): legenda relativa vira absoluta",
+    nativo.subtitles[0].url === "https://meida.fadehost.app/api/proxy?url=b"
+  );
+  ok_(
+    "absolutizarNativo(): legenda absoluta fica igual",
+    nativo.subtitles[1].url === "https://cdn.exemplo/c.vtt"
+  );
+  ok_(
+    "absolutizarNativo(): sem base nao mexe",
+    absolutizarNativo({ sources: [{ url: "/api/proxy?url=a" }] }, "").sources[0].url ===
+      "/api/proxy?url=a"
+  );
 }
 
 /* ---------- 6) MUTACAO ---------- */

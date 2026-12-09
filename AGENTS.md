@@ -100,10 +100,11 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 
 ## Servidor partilhado e modo web
 
-- **Dados:** `https://meida.fadehost.app` (grátis, `/data` persistente, hiberna). Só dados — **vídeo é sempre local**. Embutido em `electron/default-server.txt`; precedência: `MEIDA_DEFAULT_SERVER` > ficheiro > `""`.
+- **Dados:** `https://meida.fadehost.app` (grátis, `/data` persistente, hiberna). No desktop, **o vídeo é sempre local**. Na versão web, o leitor nativo usa este servidor como relay (ver abaixo). Embutido em `electron/default-server.txt`; precedência: `MEIDA_DEFAULT_SERVER` > ficheiro > `""`.
 - Guardar `JWT_SECRET`, `ADMIN_TOKEN`, `TMDB_*`, `MAL_*`. **`MAL_REDIRECT_URI` = `https://meida.fadehost.app/api/mal/callback`** no FadeHost e em myanimelist.net/apiconfig.
 - Migração: `npm --prefix server run export:json -- saida.json` → `POST /api/admin/seed` com `x-admin-token`. O export inclui `user_tokens` mas não sessões JWT.
 - **O FadeHost não serve a interface web** (só API): não definir lá `SERVE_WEB` nem `HOST`.
+- **Nativo na versão web:** o Render não alcança o CDN da Cinejoy (`fetch failed`). Na web, `/api/nativo` e `/api/anime/megaplay` vão para o servidor de dados (`MEIDA_REMOTE_DATA_BASE`, ou `MEIDA_NATIVE_BASE` se definido), que assina o proxy. **O vídeo passa pelo FadeHost**; no desktop e no dev local continua a sair do servidor local. O primeiro pedido depois de hibernar pode demorar ~50 s e gastar tráfego do plano grátis. Ver `web/src/lib/nativoWeb.js`.
 - **A versão web vive em `https://meida.onrender.com`** (serviço `meida`, criado à mão; o `render.yaml` é só blueprint). O free **hiberna**: o primeiro pedido demora ~50 s.
 - **No Render, o Start Command tem de ser `npm run serve:pwa`** (só arranca; o build é feito no passo de build). O `start:pwa` local constrói se a fonte for mais nova; `MEIDA_FORCE_BUILD=1` força. Quando `PORT` vem do ambiente, o servidor usa **uma** porta (sem saltar para port+1).
 - Gera PWA (`dist/sw.js`). Aviso inofensivo: `WebTorrent: uTP not supported ... utp-native` — o uTP não está compilado; TCP/WebRTC funcionam.

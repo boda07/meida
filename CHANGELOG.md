@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.1
+
+O nativo de filmes/series e o MegaPlay passam a funcionar na versao web. O Render nao alcanca o CDN da Cinejoy (`fetch failed`), por isso o pedido sai do servidor de dados (FadeHost), que ja' tem a rota e o proxy assinado. No desktop e no dev local nada muda: o nativo continua a sair do servidor local.
+
+- **`web/src/lib/nativoWeb.js` (novo)** — `baseNativo()` so' devolve uma base no browser hospedado (`noBrowser()`), com `MEIDA_NATIVE_BASE` a ganhar ao `MEIDA_REMOTE_DATA_BASE`; em localhost e no Electron devolve `""`. `ehApiNativo()` cobre so' `/api/nativo` e `/api/anime/megaplay`. `absolutizarNativo()` torna os caminhos `/api/proxy?...` absolutos para o relay.
+- **`api/client.js`** — as duas rotas nativas passam pelo relay quando ha' base; as restantes rotas locais continuam a sair da origem do site. **`Player.jsx`** — o portao passou a `active?.native && (!noBrowser() || baseNativo())`. **`useNativeVideoSource.js`** — absolutiza `sources` e `subtitles` antes de os entregar ao hls.js.
+- **Servidor** — sem codigo novo: a rota `/api/nativo` e o proxy assinado ja' existiam. O FadeHost foi atualizado de 1.8.9 para 1.9.0 (a rota so' entrou na 1.9.0) e passou a responder `native: true` em 4,3 s.
+- **Medido no FadeHost (2026-12-09)** — playlist `200` com CORS `*`; variante `200` (536 KB); primeiro segmento `200` (394 KB, fMP4 `styp/msdh`); legenda `200` (`text/vtt`). No Electron a sério, com a app servida em `lvh.me` (modo web, `electron:false`): `/api/nativo` e `/api/proxy` `200`, `video.readyState=4`, duracao `8348 s`, a tocar aos 21,7 s, 7 faixas de legendas e nenhum iframe.
+
+Verificacao: `testar-web` 40 ok (inclui base/rotas/URLs absolutas); `npm test` completo; `npm run build`; lint 0; CJK limpo.
+
 ## 1.9.0
 
 O nativo de filmes/series deixa de desistir a' primeira falha: o servidor tenta os outros servidores da Cinejoy e a app volta a pedir sozinha. Na web o nativo deixa de ser tentado (o CDN nao responde de la') e o iframe abre limpo.

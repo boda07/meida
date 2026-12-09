@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
+import { absolutizarNativo, baseNativo } from "../lib/nativoWeb.js";
 import { deveRetentar, esperaTentativa } from "./nativoTentativas.js";
 
 // Fonte nativa de video (MegaPlay sem iframe).
@@ -71,8 +72,11 @@ export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
         : api.animeMegaplay({ url: nativoUrl, audio });
 
       pedido
-        .then((d) => {
+        .then((resposta) => {
           if (!vivo) return;
+          // Na web o relay devolve caminhos relativos; sem os tornar absolutos
+          // o hls.js pedia-os ao Render, que nao os serve.
+          const d = absolutizarNativo(resposta, baseNativo());
           if (d?.native && d.sources?.length) {
             setNativeState({
               url: nativoUrl,

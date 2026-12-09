@@ -6,6 +6,17 @@
 export const CHANGELOG = [
 
   {
+      version: "1.9.1",
+      items: [
+        "Novo: o leitor próprio de filmes e séries já funciona na versão web. Escolhe a fonte «Nativo» e o vídeo abre no nosso leitor, com legendas à escolha, retoma onde ficaste e sincroniza o play/pausa na Watch Party.",
+        "O vídeo da versão web passa pelo mesmo servidor dos dados. O primeiro arranque pode demorar alguns segundos; se o leitor próprio falhar, a página da fonte abre como antes.",
+      ],
+      items_en: [
+        "New: our own film and series player now works on the web version. Choose the «Nativo» source and the video opens in our player, with subtitle choice, resume where you stopped, and play/pause synced in Watch Party.",
+        "Web video goes through the same server as your data. The first start can take a few seconds; if our player fails, the source page opens as before.",
+      ],
+    },
+  {
       version: "1.9.0",
       items: [
         "Melhorado: quando o leitor próprio não consegue abrir o vídeo por um problema de rede, volta a tentar sozinho e experimenta outro servidor da fonte. Assim que consegue, troca para o leitor próprio sem ser preciso fazer nada.",
