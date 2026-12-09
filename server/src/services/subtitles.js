@@ -120,20 +120,11 @@ export async function searchSubtitles(opts = {}) {
 }
 
 // O OpenSubtitles NAO conhece o codigo `pt`: pedi-lo devolve zero resultados
-// (medido a 2026-12-09). Os codigos reais sao `pt-pt` (Portugal) e `pt-br`
-// (Brasil). Por isso o portugues pede-se em dois passos: primeiro `pt-pt`; o
-// Brasil so' entra quando nao existe nenhuma faixa europeia, e vai rotulado
-// como PT-BR para o utilizador saber o que esta' a ver. O `procurar` e'
-// injectavel para o teste provar a ordem sem tocar na rede.
+// (medido a 2026-12-09). O codigo de Portugal e' `pt-pt`. So' esse e' pedido:
+// sem faixa europeia fica sem legenda, nunca se cai para `pt-br`. O `procurar`
+// e' injectavel para o teste provar o codigo sem tocar na rede.
 export async function pesquisarPortugues(opts = {}, procurar = searchSubtitles) {
-  let pt = [];
-  try {
-    pt = await procurar({ ...opts, languages: "pt-pt" });
-  } catch {
-    // Falha de rede/cota no europeu: ainda vale a pena tentar o Brasil.
-  }
-  if (pt.length) return pt;
-  return procurar({ ...opts, languages: "pt-br" });
+  return procurar({ ...opts, languages: "pt-pt" });
 }
 
 // Obtem o ficheiro da legenda (pede link ao OpenSubtitles) e devolve em VTT.

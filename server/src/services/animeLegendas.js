@@ -4,8 +4,8 @@
 //   1. o URL `/stream/ani/{anilist}/{ep}/{audio}` da' o id do AniList e o episodio;
 //   2. a AniList da' o idMal, o titulo, o ano e o formato;
 //   3. o TMDB (match por titulo/ano) da' o IMDb;
-//   4. o OpenSubtitles da' as faixas PT-PT (o PT-BR so' entra quando nao ha'
-//      nenhuma faixa europeia).
+//   4. o OpenSubtitles da' as faixas PT-PT. Sem faixa europeia, fica sem
+//      legenda: o PT-BR nao entra.
 //
 // Sem IMDb, procura-se por titulo+ano; o `year` e' o que evita o live-action
 // homonimo. Falhar aqui nunca impede o video de tocar: o handler fica com as
@@ -211,7 +211,7 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
   const episode = ehFilme ? undefined : meta.episode;
   let lista = [];
 
-  // PT-PT primeiro; o PT-BR so' aparece quando nao ha' faixa europeia.
+  // So' PT-PT: uma faixa do Brasil nao serve de recurso.
   try {
     if (info?.imdb) {
       lista = await pesquisarPortugues({

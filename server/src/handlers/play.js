@@ -132,9 +132,9 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
     }
 
     // A Cinejoy nem sempre traz portugues. Quando nao traz, completa-se com o
-    // OpenSubtitles — a mesma integracao do botao de legendas. PT-PT primeiro;
-    // o PT-BR so' entra quando nao ha' europeu. Falhar aqui nao pode estragar o
-    // video: fica com as faixas que a fonte deu.
+    // OpenSubtitles — a mesma integracao do botao de legendas. So' PT-PT: o
+    // PT-BR nao entra. Falhar aqui nao pode estragar o video: fica com as
+    // faixas que a fonte deu.
     const extras = [];
     if (provider === "cinejoy" && !temPortugues(r.subtitles) && imdb && subtitlesEnabled()) {
       try {

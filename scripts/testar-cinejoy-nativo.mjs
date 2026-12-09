@@ -251,35 +251,39 @@ function ok(cond, nome, extra) {
 }
 
 // 11) Portugues: o codigo `pt` nao existe no OpenSubtitles (devolve zero).
-// `pt-pt` e' o primeiro pedido; o PT-BR so' entra quando o europeu falta.
+// Pede-se so' `pt-pt`; sem faixa europeia fica sem legenda, nunca PT-BR.
 {
   const vistos = [];
   const europeu = await pesquisarPortugues({ imdb: "tt2560140" }, async (o) => {
     vistos.push(o.languages);
     return [{ lang: "pt-PT" }];
   });
-  ok(vistos.join(",") === "pt-pt", "pede pt-pt primeiro", vistos.join(","));
+  ok(vistos.join(",") === "pt-pt", "pede so' pt-pt", vistos.join(","));
   ok(europeu.length === 1 && europeu[0].lang === "pt-PT", "fica com o europeu");
 
   const tentativas = [];
-  const brasileiro = await pesquisarPortugues({ imdb: "tt0388629" }, async (o) => {
+  const semEuropeu = await pesquisarPortugues({ imdb: "tt0388629" }, async (o) => {
     tentativas.push(o.languages);
-    return o.languages === "pt-br" ? [{ lang: "pt-BR" }] : [];
+    return [];
   });
-  ok(tentativas.join(",") === "pt-pt,pt-br", "sem PT-PT cai para PT-BR", tentativas.join(","));
-  ok(brasileiro.length === 1 && brasileiro[0].lang === "pt-BR", "o recurso brasileiro serve");
+  ok(tentativas.join(",") === "pt-pt", "sem PT-PT nao pede PT-BR", tentativas.join(","));
+  ok(semEuropeu.length === 0, "sem europeu a lista fica vazia");
 
   const depoisDeErro = [];
-  const recuperado = await pesquisarPortugues({ imdb: "tt1" }, async (o) => {
-    depoisDeErro.push(o.languages);
-    if (o.languages === "pt-pt") throw new Error("429");
-    return [{ lang: "pt-BR" }];
-  });
-  ok(depoisDeErro.join(",") === "pt-pt,pt-br", "erro no PT-PT ainda tenta PT-BR", depoisDeErro.join(","));
-  ok(recuperado.length === 1, "a falha do europeu nao deixa a lista vazia");
+  let atirou = false;
+  try {
+    await pesquisarPortugues({ imdb: "tt1" }, async (o) => {
+      depoisDeErro.push(o.languages);
+      throw new Error("429");
+    });
+  } catch {
+    atirou = true;
+  }
+  ok(depoisDeErro.join(",") === "pt-pt", "o erro nao cai para PT-BR", depoisDeErro.join(","));
+  ok(atirou, "o erro chega a quem pediu");
 }
 
-// 12) Ao vivo (best-effort): One Piece ep 1 tem de trazer pt do OpenSubtitles.
+// 12) Ao vivo (best-effort): Frieren ep 1 tem de trazer PT-PT do OpenSubtitles.
 // Se a rede ou a cota falharem, avisa mas nao falha o teste — a regra pura ja'
 // foi provada acima; este grupo e' a prova de que a cadeia real funciona.
 {
@@ -289,13 +293,13 @@ function ok(cond, nome, extra) {
     let veio = false;
     try {
       const extras = await legendasPtAnime({
-        embedUrl: "https://megaplay.buzz/stream/ani/21/1/sub",
+        embedUrl: "https://megaplay.buzz/stream/ani/154587/1/sub",
       });
       if (extras.length) {
         veio = true;
         ok(
-          extras.some((e) => /^(pt|pob|pb)/i.test(String(e.lang || ""))),
-          "One Piece ep 1 traz legenda pt",
+          extras.every((e) => /^pt-pt$/i.test(String(e.lang || ""))),
+          "Frieren ep 1 traz so' PT-PT",
           extras.map((e) => e.lang).join(",")
         );
         ok(
@@ -306,7 +310,7 @@ function ok(cond, nome, extra) {
     } catch (e) {
       console.log("  AVISO  prova ao vivo falhou: " + e.message);
     }
-    if (!veio) console.log("  AVISO  sem legendas ao vivo (rede/cota); a regra pura esta' testada.");
+    if (!veio) console.log("  AVISO  sem PT-PT ao vivo (rede/cota); a regra pura esta' testada.");
 
     // A 2.a temporada e' o caso que a S1 estragava: o URL tem episodio 1, mas o
     // OpenSubtitles tem de receber season=2. A release prova-o no label.
@@ -321,8 +325,8 @@ function ok(cond, nome, extra) {
           aot.map((e) => e.label).join(" | ")
         );
         ok(
-          aot.some((e) => /^pt-pt$/i.test(String(e.lang || ""))),
-          "AoT S2 traz PT-PT, nao so' PT-BR",
+          aot.every((e) => /^pt-pt$/i.test(String(e.lang || ""))),
+          "AoT S2 so' traz PT-PT",
           aot.map((e) => e.lang).join(",")
         );
       } else {
