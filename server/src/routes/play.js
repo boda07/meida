@@ -43,7 +43,14 @@ playRouter.get("/extract/enabled", (_req, res) => {
 // Reproducao nativa do MegaPlay (m3u8 + legendas em claro, sem iframe).
 playRouter.get("/anime/megaplay", async (req, res, next) => {
   try {
-    responder(res, await megaplay({ url: req.query.url, audio: req.query.audio }));
+    responder(
+      res,
+      await megaplay({
+        url: req.query.url,
+        audio: req.query.audio,
+        imdb: req.query.imdb,
+      })
+    );
   } catch (err) {
     next(err);
   }

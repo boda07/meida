@@ -13,7 +13,7 @@ import { deveRetentar, esperaTentativa } from "./nativoTentativas.js";
 // cliente que o traduz; `detalhe` e' texto tecnico e fica SO' na consola.
 // `falhouPedido` marca o caso em que o pedido nem chegou ao servidor (esse texto
 // e' traduzido no Player).
-export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
+export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
   const [nativeState, setNativeState] = useState({
     url: null,
     data: null,
@@ -69,7 +69,7 @@ export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
       // e' o MegaPlay, que quer o URL do embed e o audio.
       const pedido = nativeParams
         ? api.filmeNativo(nativeParams)
-        : api.animeMegaplay({ url: nativoUrl, audio });
+        : api.animeMegaplay({ url: nativoUrl, audio, imdb });
 
       pedido
         .then((resposta) => {
@@ -123,7 +123,7 @@ export function useNativeVideoSource({ nativoUrl, audio, nativeParams }) {
       if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nativoUrl, audio, chaveParams]);
+  }, [nativoUrl, audio, imdb, chaveParams]);
 
   // O m3u8 so vale para a fonte que o pediu.
   const atual = nativeState.url === nativoUrl ? nativeState : null;

@@ -41,6 +41,7 @@ export default function Player({
   startAt,
   onProgress,
   audio,
+  imdb = "", // anime: IMDb do titulo, para o OpenSubtitles completar pt
   tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
   id = "", //   para o atraso das legendas ser guardado por (fonte, titulo)
 }) {
@@ -103,7 +104,12 @@ export default function Player({
     nativoPronto,
     codigo: nativoCodigo,
     falhouPedido: nativoFalhouPedido,
-  } = useNativeVideoSource({ nativoUrl, audio, nativeParams: active?.nativeParams });
+  } = useNativeVideoSource({
+    nativoUrl,
+    audio,
+    imdb,
+    nativeParams: active?.nativeParams,
+  });
   const isNativoPronto = Boolean(nativoPronto);
   // O texto do "pedido falhou" e a traducao do codigo vivem aqui (e nao no
   // gancho) porque sao interface. O `detalhe` tecnico do servidor fica na

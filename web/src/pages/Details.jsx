@@ -350,6 +350,7 @@ export default function Details() {
                 startAt={startAt}
                 onProgress={reportPos}
                 audio={animeAudio}
+                imdb={details.imdbId}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
@@ -417,6 +418,7 @@ export default function Details() {
                 startAt={startAt}
                 onProgress={reportPos}
                 audio={animeAudio}
+                imdb={details.imdbId}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>

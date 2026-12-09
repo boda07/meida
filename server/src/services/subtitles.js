@@ -58,19 +58,44 @@ function langRank(lang) {
   return l === "pt" || l === "por" || l === "pt-pt" || l === "por-pt" ? 0 : 1;
 }
 
-export async function searchSubtitles({ imdb, season, episode, languages }) {
-  if (!subtitlesEnabled() || !imdb) return [];
-  const id = String(imdb).replace(/^tt/i, "");
+// Parametros da pesquisa: por IMDB (filmes/series) ou por titulo+ano (anime
+// sem IMDB). A pesquisa por titulo leva `year` para nao cair no live-action
+// homonimo (One Piece 2023 em vez do anime de 1999). Exportada para o teste
+// poder provar os parametros sem tocar na rede.
+export function parametrosBusca({ imdb, query, year, season, episode, languages } = {}) {
   const params = new URLSearchParams({ languages: languages || "pt,pt-br,en" });
-  if (season && episode) {
-    params.set("parent_imdb_id", id);
-    params.set("season_number", String(season));
-    params.set("episode_number", String(episode));
-  } else {
-    params.set("imdb_id", id);
+  if (imdb) {
+    const id = String(imdb).replace(/^tt/i, "");
+    if (season && episode) {
+      params.set("parent_imdb_id", id);
+      params.set("season_number", String(season));
+      params.set("episode_number", String(episode));
+    } else {
+      params.set("imdb_id", id);
+    }
+    return params;
   }
+  if (query) {
+    params.set("query", String(query));
+    if (year) params.set("year", String(year));
+    if (season && episode) {
+      params.set("season_number", String(season));
+      params.set("episode_number", String(episode));
+    }
+  }
+  return params;
+}
 
-  const res = await fetch(`${OS}/subtitles?${params}`, { headers: headers() });
+export async function searchSubtitles(opts = {}) {
+  const { imdb, query, timeoutMs } = opts;
+  if (!subtitlesEnabled() || (!imdb && !query)) return [];
+  const params = parametrosBusca(opts);
+
+  const res = await fetch(`${OS}/subtitles?${params}`, {
+    headers: headers(),
+    // No player o prazo e' curto: a legenda nao pode atrasar o video.
+    signal: AbortSignal.timeout(timeoutMs || 15000),
+  });
   if (!res.ok) throw new Error(`OpenSubtitles ${res.status}`);
   const data = await res.json();
 

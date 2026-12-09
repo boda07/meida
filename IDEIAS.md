@@ -71,7 +71,6 @@ O servidor partilhado (FadeHost) e o Render **hibernam**. Acordam ao primeiro pe
 
 ## Providers de anime / player nativo
 
-- [ ] **Legendas de anime em português** — o `settings.subtitleLang` vale para filmes e séries (OpenSubtitles, `subtitles.js`), mas o anime só traz o "English" do MegaPlay. O caminho limpo é procurar por **MAL id** (o `malToAnilist()` já existe, o inverso também deve dar), **não** traduzir legendas.
 - [ ] **Marcar visto / dar nota a partir do player nativo** — o `AnimeExtract` já tem o botão; o `Player` não. Como a posição já entra no "Continua a ver", falta o resto: pôr na biblioteca e dar nota sem sair do vídeo.
 
 ## UX / fluxos rápidos
@@ -343,6 +342,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 
 ### Providers de anime
 
+- **Legendas de anime em português** (1.9.1) — o URL do MegaPlay (`/stream/ani/{anilist}/{ep}` ou `/stream/mal/{mal}/{ep}`) dá o id e o episódio; a AniList dá `idMal`, título, ano e formato; o TMDB/IMDb e o OpenSubtitles dão as faixas pt/pt-BR. Sem IMDb, procura por título+ano (o `year` evita o live-action homónimo). Cache de 30 dias nos metadados; prazo de 6 s no OpenSubtitles. A temporada vem do nome da temporada no TMDB (AoT S2, Demon Slayer Entertainment District) ou do título (`Season 2`/`2nd Season`/`Second Season`); sem match, 1 (One Piece/longas, com episódio absoluto). **Partes 2+** são saltadas para não dar a legenda da parte 1.
 - **Health-check do nativo separado do iframe** — o `probeNativo()` segue o mesmo caminho do player (página → `data-id` → `getSources` → desencriptar o `enc` e confirmar que sai JSON). As duas entradas do MegaPlay têm estado próprio, apesar de partilharem o URL; sem isto, a página responder 200 dava "ok" às duas.
 
 ### UX / fluxos rápidos

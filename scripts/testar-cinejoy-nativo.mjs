@@ -13,7 +13,17 @@ import {
 import {
   temPortugues,
   entradasOpenSubtitles,
+  parametrosBusca,
+  subtitlesEnabled,
 } from "../server/src/services/subtitles.js";
+import {
+  escolherTemporada,
+  imdbValido,
+  legendasPtAnime,
+  parseEmbedMegaplay,
+  parteDoTitulo,
+  temporadaDoTitulo,
+} from "../server/src/services/animeLegendas.js";
 import { buildEmbedSources } from "../server/src/services/providers.js";
 
 let falhas = 0;
@@ -169,11 +179,124 @@ function ok(cond, nome, extra) {
   );
 }
 
+// 9) Legendas de anime: o URL do MegaPlay da' o id do AniList e o episodio.
+{
+  const a = parseEmbedMegaplay("https://megaplay.buzz/stream/ani/21/1/sub");
+  ok(a?.tipo === "ani" && a.id === 21 && a.episode === 1, "ani: id/episodio", JSON.stringify(a));
+  const m = parseEmbedMegaplay("https://megaplay.buzz/stream/mal/52299/12/dub");
+  ok(m?.tipo === "mal" && m.id === 52299 && m.episode === 12, "mal: id/episodio", JSON.stringify(m));
+  const s2 = parseEmbedMegaplay("https://megaplay.buzz/stream/s-2/123/1/sub");
+  ok(s2?.tipo === "s-2" && s2.id === 123, "s-2 tambem e' reconhecido", JSON.stringify(s2));
+  ok(parseEmbedMegaplay("https://exemplo.com/stream/ani/21/1/sub") === null, "dominio errado da null");
+  ok(parseEmbedMegaplay("https://megaplay.buzz/stream/ani/21/sub") === null, "sem episodio da null");
+  ok(imdbValido("tt0388629") === true, "imdb valido");
+  ok(imdbValido("TT0388629") === true, "imdb valido em maiusculas");
+  ok(imdbValido("0388629") === false, "sem tt nao e' imdb");
+  ok(imdbValido("tt12") === false, "imdb curto nao passa");
+  ok(imdbValido(null) === false, "null nao e' imdb");
+  ok(temporadaDoTitulo("Attack on Titan Season 2") === 2, "Season 2 no titulo");
+  ok(temporadaDoTitulo("Jujutsu Kaisen 2nd Season") === 2, "2nd Season no titulo");
+  ok(temporadaDoTitulo("Haikyu!! Second Season") === 2, "Second Season no titulo");
+  ok(temporadaDoTitulo("Frieren: Beyond Journey's End") === null, "sem temporada no titulo");
+  ok(parteDoTitulo("Attack on Titan Season 3 Part 2") === 2, "Part 2 reconhecida");
+  ok(parteDoTitulo("Final Season") === null, "Final Season nao e' parte");
+  const aotSeasons = [
+    { season_number: 1, name: "Season 1" },
+    { season_number: 2, name: "Season 2" },
+    { season_number: 3, name: "Season 3" },
+    { season_number: 4, name: "The Final Season" },
+  ];
+  ok(escolherTemporada(aotSeasons, "Attack on Titan Season 2") === 2, "TMDB escolhe a S2");
+  ok(
+    escolherTemporada(
+      [
+        { season_number: 1, name: "Unwavering Resolve Arc" },
+        { season_number: 2, name: "Mugen Train Arc" },
+        { season_number: 3, name: "Entertainment District Arc" },
+      ],
+      "Demon Slayer: Kimetsu no Yaiba Entertainment District Arc"
+    ) === 3,
+    "TMDB escolhe o arco certo"
+  );
+  ok(escolherTemporada(aotSeasons, "One Piece") === null, "sem match cai na S1");
+  ok(
+    escolherTemporada([{ season_number: 1, name: "Season 1" }], "Anime Season 10") === null,
+    "Season 1 nao casa com Season 10"
+  );
+}
+
+// 10) Parametros do OpenSubtitles: IMDb ou titulo+ano, com temporada/episodio.
+{
+  const p1 = parametrosBusca({ imdb: "tt0137523", languages: "pt,pt-br" });
+  ok(p1.get("imdb_id") === "0137523", "filme usa imdb_id", p1.toString());
+  ok(!p1.has("season_number"), "filme sem season");
+
+  const p2 = parametrosBusca({ imdb: "tt2560140", season: 1, episode: 3, languages: "pt" });
+  ok(p2.get("parent_imdb_id") === "2560140", "serie usa parent_imdb_id", p2.toString());
+  ok(p2.get("season_number") === "1" && p2.get("episode_number") === "3", "serie com season/episode");
+
+  const p3 = parametrosBusca({ query: "One Piece", year: 1999, season: 1, episode: 1, languages: "pt" });
+  ok(p3.get("query") === "One Piece", "titulo na pesquisa", p3.toString());
+  ok(p3.get("year") === "1999", "ano na pesquisa (evita o live-action)");
+  ok(p3.get("season_number") === "1" && p3.get("episode_number") === "1", "titulo com season/episode");
+  ok(!p3.has("imdb_id") && !p3.has("parent_imdb_id"), "titulo nao inventa imdb");
+}
+
+// 11) Ao vivo (best-effort): One Piece ep 1 tem de trazer pt do OpenSubtitles.
+// Se a rede ou a cota falharem, avisa mas nao falha o teste — a regra pura ja'
+// foi provada acima; este grupo e' a prova de que a cadeia real funciona.
+{
+  if (!subtitlesEnabled()) {
+    console.log("  AVISO  OpenSubtitles nao configurado; salto a prova ao vivo.");
+  } else {
+    let veio = false;
+    try {
+      const extras = await legendasPtAnime({
+        embedUrl: "https://megaplay.buzz/stream/ani/21/1/sub",
+      });
+      if (extras.length) {
+        veio = true;
+        ok(
+          extras.some((e) => /^(pt|pob|pb)/i.test(String(e.lang || ""))),
+          "One Piece ep 1 traz legenda pt",
+          extras.map((e) => e.lang).join(",")
+        );
+        ok(
+          extras.every((e) => e.source === "opensubtitles" && e.url.startsWith("/api/subtitles/download/")),
+          "entradas trazem origem e URL de download"
+        );
+      }
+    } catch (e) {
+      console.log("  AVISO  prova ao vivo falhou: " + e.message);
+    }
+    if (!veio) console.log("  AVISO  sem legendas ao vivo (rede/cota); a regra pura esta' testada.");
+
+    // A 2.a temporada e' o caso que a S1 estragava: o URL tem episodio 1, mas o
+    // OpenSubtitles tem de receber season=2. A release prova-o no label.
+    try {
+      const aot = await legendasPtAnime({
+        embedUrl: "https://megaplay.buzz/stream/ani/20958/1/sub",
+      });
+      if (aot.length) {
+        ok(
+          aot.some((e) => /S02E01|S2E01/i.test(String(e.label || ""))),
+          "AoT S2 traz a legenda da temporada 2",
+          aot.map((e) => e.label).join(" | ")
+        );
+      } else {
+        console.log("  AVISO  AoT S2 sem legendas ao vivo (rede/cota).");
+      }
+    } catch (e) {
+      console.log("  AVISO  prova de AoT S2 falhou: " + e.message);
+    }
+  }
+}
+
 if (falhas) {
   console.error(`\ncinejoy nativo: ${falhas} problema(s).`);
   process.exitCode = 1;
 } else {
   console.log(
-    "  cinejoy nativo ok: 8 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor)."
+    "  cinejoy nativo ok: 11 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, ao vivo)."
   );
 }

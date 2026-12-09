@@ -13,6 +13,7 @@ import {
 } from "../services/megaplayNativo.js";
 import { extrairVidlinkNativo } from "../services/vidlinkNativo.js";
 import { extrairCinejoyNativo } from "../services/cinejoyNativo.js";
+import { legendasPtAnime } from "../services/animeLegendas.js";
 import { buildProxyUrl, buildSubtitleVttUrl, assinaturaValida, alvoSeguro } from "../services/proxy.js";
 import {
   searchSubtitles,
@@ -43,7 +44,7 @@ export function extractAtivo() {
 // consegue: quem chama mostra o iframe como estava, que continua a funcionar, e
 // pode dizer o que falhou em vez de cair no iframe em silencio (N1). O `codigo`
 // e' traduzido no cliente; o `detalhe` tecnico vai so' para a consola (B2).
-export async function megaplay({ url, audio }) {
+export async function megaplay({ url, audio, imdb }) {
   if (!url) return { erro: "falta o parametro url", status: 400 };
 
   // O URL vem do cliente e esta rota e' publica: sem esta porta, `lerDataId`
@@ -57,7 +58,16 @@ export async function megaplay({ url, audio }) {
   // um dia lancar, a rota `async` nao pode deixar o pedido pendurado. No
   // Express 4 o valor devolvido e' ignorado e a rejeicao fica sem dono.
   try {
-    const r = await extrairMegaPlayNativo({ embedUrl: String(url), audio });
+    // As legendas pt sao procuradas em paralelo com a extracao: a AniList e o
+    // TMDB nao dependem do `getSources`, e assim o pedido nao soma os dois
+    // tempos. Falhar aqui devolve [] e o video fica com as faixas do MegaPlay.
+    const [r, extras] = await Promise.all([
+      extrairMegaPlayNativo({ embedUrl: String(url), audio }),
+      legendasPtAnime({ embedUrl: String(url), imdb }).catch((e) => {
+        log.warn("megaplay", `legendas pt falharam: ${e.message}`);
+        return [];
+      }),
+    ]);
     if (!r?.ok) {
       return {
         native: false,
@@ -74,10 +84,13 @@ export async function megaplay({ url, audio }) {
       // O m3u8 vai pelo nosso proxy: e' ele que poem o `Referer` que o MegaPlay
       // exige e que reescreve os segmentos da playlist tambem por aqui.
       sources: [{ isM3U8: true, url: buildProxyUrl(r.m3u8, "https://megaplay.buzz/") }],
-      subtitles: tracksParaSubtitulos(r.tracks).map((s) => ({
-        ...s,
-        url: buildProxyUrl(s.url, "https://megaplay.buzz/"),
-      })),
+      subtitles: [
+        ...tracksParaSubtitulos(r.tracks).map((s) => ({
+          ...s,
+          url: buildProxyUrl(s.url, "https://megaplay.buzz/"),
+        })),
+        ...extras,
+      ],
     };
   } catch (e) {
     log.warn("megaplay", `rota /anime/megaplay rebentou: ${e.message}`);
