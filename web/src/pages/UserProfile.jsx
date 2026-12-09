@@ -159,6 +159,19 @@ export default function UserProfile() {
   const [openListItems, setOpenListItems] = useState(null);
   const [people, setPeople] = useState(null);
   const [busy, setBusy] = useState(false);
+  // O bloqueio corta follows e avisos nos dois sentidos e nao ha volta atras
+  // para eles. O aviso tem de vir ANTES do pedido; desbloquear fica imediato.
+  const [confirmarBloqueio, setConfirmarBloqueio] = useState(false);
+
+  // Esc fecha o aviso, como nos outros modais.
+  useEffect(() => {
+    if (!confirmarBloqueio) return undefined;
+    function onKey(e) {
+      if (e.key === "Escape") setConfirmarBloqueio(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmarBloqueio]);
 
   useEffect(() => {
     let alive = true;
@@ -171,6 +184,7 @@ export default function UserProfile() {
     setOpenList(null);
     setOpenListItems(null);
     setTab("activity");
+    setConfirmarBloqueio(false);
     api
       .userProfile(username)
       .then((d) => alive && setProfile(d))
@@ -275,6 +289,23 @@ export default function UserProfile() {
     }
   }
 
+  // Bloquear pede confirmacao; desbloquear nao. O aviso existe porque o
+  // servidor apaga os follows e as notificacoes dos dois lados e o desbloqueio
+  // nao os repoe.
+  function pedirBloqueio() {
+    if (!user || !profile) return;
+    if (profile.blockedByMe) {
+      toggleBlock();
+      return;
+    }
+    setConfirmarBloqueio(true);
+  }
+
+  function confirmarEBloquear() {
+    setConfirmarBloqueio(false);
+    toggleBlock();
+  }
+
   function switchTab(id) {
     setTab(id);
     if (id === "followers" || id === "following") setPeople(null);
@@ -345,7 +376,7 @@ export default function UserProfile() {
                 )}
                 <button
                   className={`modal-btn ${bloqueado ? "" : "ghost"}`}
-                  onClick={toggleBlock}
+                  onClick={pedirBloqueio}
                   disabled={busy}
                 >
                   {bloqueado ? t("Desbloquear") : t("Bloquear")}
@@ -487,6 +518,49 @@ export default function UserProfile() {
               ))}
             </ul>
           )}
+        </div>
+      )}
+
+      {confirmarBloqueio && (
+        <div className="modal-overlay" onClick={() => setConfirmarBloqueio(false)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bloquear-confirmar-titulo"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h3 id="bloquear-confirmar-titulo">
+                {t("Bloquear {nome}?", { nome: u.username })}
+              </h3>
+              <button
+                className="modal-close"
+                aria-label={t("Fechar")}
+                onClick={() => setConfirmarBloqueio(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              <p className="muted">
+                {t(
+                  "As ligações de seguir e as notificações entre vocês são apagadas. Desbloquear não as restaura."
+                )}
+              </p>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="modal-btn ghost"
+                onClick={() => setConfirmarBloqueio(false)}
+              >
+                {t("Cancelar")}
+              </button>
+              <button className="modal-btn" onClick={confirmarEBloquear}>
+                {t("Bloquear")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -234,6 +234,9 @@ export const DICIONARIO = {
       "Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.",
     "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
       "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.",
+    "Bloquear {nome}?": "Bloquear {nome}?",
+    "As ligações de seguir e as notificações entre vocês são apagadas. Desbloquear não as restaura.":
+      "As ligações de seguir e as notificações entre vocês são apagadas. Desbloquear não as restaura.",
     // --- apagar conta (Settings.jsx, Login.jsx, Comments.jsx) ---
     "Apagar conta": "Apagar conta",
     "Apagar a minha conta": "Apagar a minha conta",
@@ -1381,6 +1384,9 @@ export const DICIONARIO = {
       "You blocked this user. They cannot see your profile, your comments or your notifications.",
     "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
       "Blocked users cannot follow you, mention you or send you notifications.",
+    "Bloquear {nome}?": "Block {nome}?",
+    "As ligações de seguir e as notificações entre vocês são apagadas. Desbloquear não as restaura.":
+      "The follow links and notifications between you are deleted now. Unblocking does not bring them back.",
     // --- account deletion (Settings.jsx, Login.jsx, Comments.jsx) ---
     "Apagar conta": "Delete account",
     "Apagar a minha conta": "Delete my account",
