@@ -51,8 +51,8 @@ export function entradasOpenSubtitles(lista) {
 }
 
 // Pesquisa legendas no OpenSubtitles por IMDB id (+ temporada/episodio).
-// Ordena a dar prioridade a portugues de Portugal (pt/por) acima de PT-BR,
-// para o europeu nao ficar enterrado nos resultados (PT-BR tem mais downloads).
+// Ordena a dar prioridade a PT-PT acima de PT-BR. E' uma segunda defesa: quem
+// pede portugues usa `pesquisarPortugues`, que ja' separa os dois codigos.
 function langRank(lang) {
   const l = String(lang || "").toLowerCase();
   return l === "pt" || l === "por" || l === "pt-pt" || l === "por-pt" ? 0 : 1;
@@ -63,7 +63,7 @@ function langRank(lang) {
 // homonimo (One Piece 2023 em vez do anime de 1999). Exportada para o teste
 // poder provar os parametros sem tocar na rede.
 export function parametrosBusca({ imdb, query, year, season, episode, languages } = {}) {
-  const params = new URLSearchParams({ languages: languages || "pt,pt-br,en" });
+  const params = new URLSearchParams({ languages: languages || "pt-pt,pt-br,en" });
   if (imdb) {
     const id = String(imdb).replace(/^tt/i, "");
     if (season && episode) {
@@ -117,6 +117,23 @@ export async function searchSubtitles(opts = {}) {
         langRank(x.lang) - langRank(y.lang) || y.downloads - x.downloads
     )
     .slice(0, 12);
+}
+
+// O OpenSubtitles NAO conhece o codigo `pt`: pedi-lo devolve zero resultados
+// (medido a 2026-12-09). Os codigos reais sao `pt-pt` (Portugal) e `pt-br`
+// (Brasil). Por isso o portugues pede-se em dois passos: primeiro `pt-pt`; o
+// Brasil so' entra quando nao existe nenhuma faixa europeia, e vai rotulado
+// como PT-BR para o utilizador saber o que esta' a ver. O `procurar` e'
+// injectavel para o teste provar a ordem sem tocar na rede.
+export async function pesquisarPortugues(opts = {}, procurar = searchSubtitles) {
+  let pt = [];
+  try {
+    pt = await procurar({ ...opts, languages: "pt-pt" });
+  } catch {
+    // Falha de rede/cota no europeu: ainda vale a pena tentar o Brasil.
+  }
+  if (pt.length) return pt;
+  return procurar({ ...opts, languages: "pt-br" });
 }
 
 // Obtem o ficheiro da legenda (pede link ao OpenSubtitles) e devolve em VTT.

@@ -14,6 +14,7 @@ import {
   temPortugues,
   entradasOpenSubtitles,
   parametrosBusca,
+  pesquisarPortugues,
   subtitlesEnabled,
 } from "../server/src/services/subtitles.js";
 import {
@@ -227,7 +228,14 @@ function ok(cond, nome, extra) {
 
 // 10) Parametros do OpenSubtitles: IMDb ou titulo+ano, com temporada/episodio.
 {
-  const p1 = parametrosBusca({ imdb: "tt0137523", languages: "pt,pt-br" });
+  const padrao = parametrosBusca({ imdb: "tt2560140" });
+  ok(
+    padrao.get("languages") === "pt-pt,pt-br,en",
+    "omissao pede PT-PT antes do PT-BR",
+    padrao.toString()
+  );
+
+  const p1 = parametrosBusca({ imdb: "tt0137523", languages: "pt-pt,pt-br" });
   ok(p1.get("imdb_id") === "0137523", "filme usa imdb_id", p1.toString());
   ok(!p1.has("season_number"), "filme sem season");
 
@@ -242,7 +250,36 @@ function ok(cond, nome, extra) {
   ok(!p3.has("imdb_id") && !p3.has("parent_imdb_id"), "titulo nao inventa imdb");
 }
 
-// 11) Ao vivo (best-effort): One Piece ep 1 tem de trazer pt do OpenSubtitles.
+// 11) Portugues: o codigo `pt` nao existe no OpenSubtitles (devolve zero).
+// `pt-pt` e' o primeiro pedido; o PT-BR so' entra quando o europeu falta.
+{
+  const vistos = [];
+  const europeu = await pesquisarPortugues({ imdb: "tt2560140" }, async (o) => {
+    vistos.push(o.languages);
+    return [{ lang: "pt-PT" }];
+  });
+  ok(vistos.join(",") === "pt-pt", "pede pt-pt primeiro", vistos.join(","));
+  ok(europeu.length === 1 && europeu[0].lang === "pt-PT", "fica com o europeu");
+
+  const tentativas = [];
+  const brasileiro = await pesquisarPortugues({ imdb: "tt0388629" }, async (o) => {
+    tentativas.push(o.languages);
+    return o.languages === "pt-br" ? [{ lang: "pt-BR" }] : [];
+  });
+  ok(tentativas.join(",") === "pt-pt,pt-br", "sem PT-PT cai para PT-BR", tentativas.join(","));
+  ok(brasileiro.length === 1 && brasileiro[0].lang === "pt-BR", "o recurso brasileiro serve");
+
+  const depoisDeErro = [];
+  const recuperado = await pesquisarPortugues({ imdb: "tt1" }, async (o) => {
+    depoisDeErro.push(o.languages);
+    if (o.languages === "pt-pt") throw new Error("429");
+    return [{ lang: "pt-BR" }];
+  });
+  ok(depoisDeErro.join(",") === "pt-pt,pt-br", "erro no PT-PT ainda tenta PT-BR", depoisDeErro.join(","));
+  ok(recuperado.length === 1, "a falha do europeu nao deixa a lista vazia");
+}
+
+// 12) Ao vivo (best-effort): One Piece ep 1 tem de trazer pt do OpenSubtitles.
 // Se a rede ou a cota falharem, avisa mas nao falha o teste — a regra pura ja'
 // foi provada acima; este grupo e' a prova de que a cadeia real funciona.
 {
@@ -283,6 +320,11 @@ function ok(cond, nome, extra) {
           "AoT S2 traz a legenda da temporada 2",
           aot.map((e) => e.label).join(" | ")
         );
+        ok(
+          aot.some((e) => /^pt-pt$/i.test(String(e.lang || ""))),
+          "AoT S2 traz PT-PT, nao so' PT-BR",
+          aot.map((e) => e.lang).join(",")
+        );
       } else {
         console.log("  AVISO  AoT S2 sem legendas ao vivo (rede/cota).");
       }
@@ -297,6 +339,6 @@ if (falhas) {
   process.exitCode = 1;
 } else {
   console.log(
-    "  cinejoy nativo ok: 11 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, ao vivo)."
+    "  cinejoy nativo ok: 12 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, portugues, ao vivo)."
   );
 }

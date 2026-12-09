@@ -4,7 +4,8 @@
 //   1. o URL `/stream/ani/{anilist}/{ep}/{audio}` da' o id do AniList e o episodio;
 //   2. a AniList da' o idMal, o titulo, o ano e o formato;
 //   3. o TMDB (match por titulo/ano) da' o IMDb;
-//   4. o OpenSubtitles da' as faixas pt/pt-BR.
+//   4. o OpenSubtitles da' as faixas PT-PT (o PT-BR so' entra quando nao ha'
+//      nenhuma faixa europeia).
 //
 // Sem IMDb, procura-se por titulo+ano; o `year` e' o que evita o live-action
 // homonimo. Falhar aqui nunca impede o video de tocar: o handler fica com as
@@ -18,7 +19,7 @@ import { findTmdbMatch, getExternalImdb } from "./tmdb.js";
 import { tmdbFetch } from "./tmdb/base.js";
 import {
   entradasOpenSubtitles,
-  searchSubtitles,
+  pesquisarPortugues,
   subtitlesEnabled,
 } from "./subtitles.js";
 import { log } from "./log.js";
@@ -210,33 +211,31 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
   const episode = ehFilme ? undefined : meta.episode;
   let lista = [];
 
+  // PT-PT primeiro; o PT-BR so' aparece quando nao ha' faixa europeia.
   try {
     if (info?.imdb) {
-      lista = await searchSubtitles({
+      lista = await pesquisarPortugues({
         imdb: info.imdb,
         season,
         episode,
-        languages: "pt,pt-br",
         timeoutMs: 6000,
       });
     }
     if (!lista.length && info?.titulo) {
-      lista = await searchSubtitles({
+      lista = await pesquisarPortugues({
         query: info.titulo,
         year: info.ano,
         season,
         episode,
-        languages: "pt,pt-br",
         timeoutMs: 6000,
       });
     }
     if (!lista.length && !info?.imdb && imdbValido(imdb)) {
       // Sem metadados da AniList, mas o cliente deu o IMDb: assume serie.
-      lista = await searchSubtitles({
+      lista = await pesquisarPortugues({
         imdb,
         season: 1,
         episode: meta.episode,
-        languages: "pt,pt-br",
         timeoutMs: 6000,
       });
     }

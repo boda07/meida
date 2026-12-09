@@ -131,9 +131,11 @@ export function titleLangEfetivo(valor) {
 }
 
 // Lista de idiomas (OpenSubtitles) a partir da preferência de legendas.
+// O código `pt` sozinho devolve zero no OpenSubtitles: os códigos reais são
+// `pt-pt` e `pt-br`. Portugal vem sempre primeiro.
 function subtitleLangs() {
-  const map = { pt: "pt,pt-br,en", en: "en,pt", off: "pt,pt-br,en" };
-  return map[settingsStore.get().subtitleLang] || "pt,pt-br,en";
+  const map = { pt: "pt-pt,pt-br,en", en: "en,pt-pt,pt-br", off: "pt-pt,pt-br,en" };
+  return map[settingsStore.get().subtitleLang] || "pt-pt,pt-br,en";
 }
 
 function authHeaders() {

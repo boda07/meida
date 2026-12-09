@@ -22,6 +22,7 @@ import {
   getSubtitleVttCached,
   temPortugues,
   entradasOpenSubtitles,
+  pesquisarPortugues,
 } from "../services/subtitles.js";
 
 // O extrator de anime (player proprio) esta configurado?
@@ -131,12 +132,13 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
     }
 
     // A Cinejoy nem sempre traz portugues. Quando nao traz, completa-se com o
-    // OpenSubtitles — a mesma integracao do botao de legendas. Falhar aqui nao
-    // pode estragar o video: fica com as faixas que a fonte deu.
+    // OpenSubtitles — a mesma integracao do botao de legendas. PT-PT primeiro;
+    // o PT-BR so' entra quando nao ha' europeu. Falhar aqui nao pode estragar o
+    // video: fica com as faixas que a fonte deu.
     const extras = [];
     if (provider === "cinejoy" && !temPortugues(r.subtitles) && imdb && subtitlesEnabled()) {
       try {
-        const lista = await searchSubtitles({ imdb, season, episode, languages: "pt,pt-br" });
+        const lista = await pesquisarPortugues({ imdb, season, episode });
         extras.push(...entradasOpenSubtitles(lista).slice(0, 3));
       } catch (e) {
         log.warn("cinejoy", `OpenSubtitles falhou: ${e.message}`);

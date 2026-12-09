@@ -10,12 +10,12 @@ export const CHANGELOG = [
       items: [
         "Novo: o leitor próprio de filmes e séries já funciona na versão web. Escolhe a fonte «Nativo» e o vídeo abre no nosso leitor, com legendas à escolha, retoma onde ficaste e sincroniza o play/pausa na Watch Party.",
         "O vídeo da versão web passa pelo mesmo servidor dos dados. O primeiro arranque pode demorar alguns segundos; se o leitor próprio falhar, a página da fonte abre como antes.",
-        "Novo: quando a fonte de anime só traz legendas em inglês, a app procura legendas em português no OpenSubtitles e escolhe-as automaticamente.",
+        "Novo: quando a fonte de anime só traz legendas em inglês, a app procura legendas em português de Portugal no OpenSubtitles e escolhe-as automaticamente. Se não houver nenhuma, usa as do Brasil.",
       ],
       items_en: [
         "New: our own film and series player now works on the web version. Choose the «Nativo» source and the video opens in our player, with subtitle choice, resume where you stopped, and play/pause synced in Watch Party.",
         "Web video goes through the same server as your data. The first start can take a few seconds; if our player fails, the source page opens as before.",
-        "New: when an anime source only has English subtitles, the app looks for Portuguese subtitles on OpenSubtitles and selects them automatically.",
+        "New: when an anime source only has English subtitles, the app looks for European Portuguese subtitles on OpenSubtitles and selects them automatically. If there are none, it uses the Brazilian ones.",
       ],
     },
   {
