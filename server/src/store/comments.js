@@ -16,6 +16,42 @@ function commentLikes(id) {
   return db.prepare("SELECT COUNT(*) c FROM comment_likes WHERE comment_id = ?").get(id).c;
 }
 
+// O comentario guarda um retrato do titulo/cartaz (migracao 13) para o feed o
+// poder desenhar sem pedir o TMDB. O cliente manda o que ja' tem na ficha; se
+// faltar, procura-se no que a pessoa tem guardado. Tudo entra cortado: sao
+// campos de apresentacao, nao dados de confianca.
+function textoDoRetrato(v, max) {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  return s ? s.slice(0, max) : null;
+}
+
+function retratoDoMedia(userId, type, tmdbId, title, poster) {
+  const titulo = textoDoRetrato(title, 300);
+  const cartaz = textoDoRetrato(poster, 500);
+  const lib = db
+    .prepare(
+      "SELECT title, poster FROM library WHERE user_id = ? AND media_type = ? AND external_id = ?"
+    )
+    .get(userId, type, tmdbId);
+  const act = db
+    .prepare(
+      `SELECT title, poster FROM activity
+       WHERE user_id = ? AND media_type = ? AND external_id = ?
+       ORDER BY watched_at DESC LIMIT 1`
+    )
+    .get(userId, type, tmdbId);
+  const prog = db
+    .prepare(
+      "SELECT title, poster FROM progress WHERE user_id = ? AND media_type = ? AND external_id = ?"
+    )
+    .get(userId, type, tmdbId);
+  return {
+    title: titulo ?? lib?.title ?? act?.title ?? prog?.title ?? null,
+    poster: cartaz ?? lib?.poster ?? act?.poster ?? prog?.poster ?? null,
+  };
+}
+
 export function toApiComment(r, viewerId) {
   return {
     id: r.id,
@@ -27,6 +63,8 @@ export function toApiComment(r, viewerId) {
     body: r.deleted_at ? null : r.body,
     atSeconds: r.at_seconds ?? null,
     deleted: Boolean(r.deleted_at),
+    title: r.title ?? null,
+    poster: r.poster ?? null,
     createdAt: r.created_at,
     updatedAt: r.updated_at ?? null,
     // `deleted` no autor (e nao so' no comentario) e' o que a UI usa para
@@ -55,6 +93,8 @@ export function addComment(entry) {
   if (!body) return { error: "empty" };
   if (body.length > 2000) return { error: "long" };
 
+  const retrato = retratoDoMedia(entry.userId, entry.type, entry.tmdbId, entry.title, entry.poster);
+
   let parentId = null;
   if (entry.parentId != null) {
     const p = db
@@ -82,8 +122,9 @@ export function addComment(entry) {
   const r = db
     .prepare(
       `INSERT INTO comments
-         (user_id, media_type, external_id, season, episode, parent_id, body, at_seconds, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         (user_id, media_type, external_id, season, episode, parent_id, body,
+          at_seconds, created_at, title, poster)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       entry.userId,
@@ -94,7 +135,9 @@ export function addComment(entry) {
       parentId,
       body,
       entry.atSeconds != null ? Math.max(0, Math.floor(entry.atSeconds)) : null,
-      now()
+      now(),
+      retrato.title,
+      retrato.poster
     );
 
   const novoId = Number(r.lastInsertRowid);

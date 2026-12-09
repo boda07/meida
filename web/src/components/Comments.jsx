@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import Avatar from "./Avatar.jsx";
@@ -195,7 +195,15 @@ function whenTitle(seg, t) {
 
 // `posAtual` e' a posicao do player em segundos, quando ha player nosso a dar
 // progresso. Nos providers (iframe) nao ha — dai o botao so aparecer com valor.
-export default function Comments({ type, tmdbId, season = null, episode = null, posAtual = null }) {
+export default function Comments({
+  type,
+  tmdbId,
+  season = null,
+  episode = null,
+  posAtual = null,
+  title = null,
+  poster = null,
+}) {
   const t = useT();
   const { user } = useAuth();
 
@@ -210,7 +218,7 @@ export default function Comments({ type, tmdbId, season = null, episode = null, 
     submitReply,
     toggleLike,
     remove,
-  } = useComments({ type, tmdbId, season, episode });
+  } = useComments({ type, tmdbId, season, episode, title, poster });
 
   // Estado do formulario (so UI).
   const [body, setBody] = useState("");
@@ -219,6 +227,25 @@ export default function Comments({ type, tmdbId, season = null, episode = null, 
   const atErrado = atTime.trim() !== "" && atSegundos === null;
   const [replyTo, setReplyTo] = useState(null);
   const [replyBody, setReplyBody] = useState("");
+  const hashFeito = useRef("");
+
+  // O feed liga a `#comentario-<id>`. O comentario so' existe depois do
+  // pedido, por isso o browser nao consegue saltar para ele sozinho.
+  useEffect(() => {
+    if (loading || !comments.length) return undefined;
+    const hash = window.location.hash;
+    if (!hash.startsWith("#comentario-") || hashFeito.current === hash) return undefined;
+    const el = document.getElementById(hash.slice(1));
+    if (!el) return undefined;
+    hashFeito.current = hash;
+    const ir = () => el.scrollIntoView({ block: "center" });
+    ir();
+    // A ficha ainda esta' a carregar imagens e seccoes acima; se a pagina
+    // crescer depois do primeiro salto, o comentario sai do ecra outra vez.
+    // Uma segunda tentativa curta e' mais previsivel do que um observer eterno.
+    const t = setTimeout(ir, 800);
+    return () => clearTimeout(t);
+  }, [loading, comments]);
 
   // Envio de comentario de topo.
   async function handleSubmit(e) {

@@ -36,6 +36,8 @@ export function toApi(r) {
     score: r.score, // nota pessoal (0-100)
     rating: r.rating ?? null, // media da comunidade (MAL/TMDB)
     updatedAt: r.updated_at,
+    // Quando a nota foi dada (NULL = nunca, ou veio de importacao/sincronizacao).
+    ratedAt: r.rated_at ?? null,
       // A data em que a pessoa MARCOU o titulo como visto. NULL para tudo o que
       // ja estava visto antes da migracao 9: nao se sabe, e a interface diz
       // isso em vez de fingir que sim (ver db/schema.js, migracao 9).
@@ -181,6 +183,9 @@ export function upsertLibrarySafe(entry) {
   // import nao traz a flag, escreve-se o valor que ja estava em vez de null
   // (num item novo e 0). O mesmo vale para o updated_at de um item que ja
   // existe: fica o antigo, para a ordem do import nao se desfazer.
+  //
+  // `rated_at` so' entra se o export a trouxer (ou se a linha ja a tinha).
+  // Importar uma lista NAO pode criar uma nota "dada agora" no feed.
   const ex = db
     .prepare("SELECT watched, watchlist, updated_at FROM library WHERE user_id = ? AND media_type = ? AND external_id = ?")
     .get(entry.userId, entry.type, entry.tmdbId);
@@ -190,8 +195,8 @@ export function upsertLibrarySafe(entry) {
   db.prepare(
     `INSERT INTO library
        (user_id, media_type, external_id, title, title_en, title_romaji, poster,
-        genres, watched, watchlist, score, rating, updated_at, watched_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        genres, watched, watchlist, score, rating, rated_at, updated_at, watched_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id, media_type, external_id) DO UPDATE SET
        title        = COALESCE(excluded.title, library.title),
        title_en     = COALESCE(excluded.title_en, library.title_en),
@@ -202,6 +207,7 @@ export function upsertLibrarySafe(entry) {
        watchlist    = excluded.watchlist,
        score        = COALESCE(excluded.score, library.score),
        rating       = COALESCE(excluded.rating, library.rating),
+       rated_at     = COALESCE(excluded.rated_at, library.rated_at),
        updated_at   = excluded.updated_at,
        -- O import nao marca "visto agora": restaura o que o ficheiro tem.
        -- Um COALESCE simples e' o que se quer aqui, ao contrario do
@@ -224,6 +230,7 @@ export function upsertLibrarySafe(entry) {
     flag(entry.watchlist, ex?.watchlist),
     entry.score != null ? Number(entry.score) : null,
     entry.rating != null ? Number(entry.rating) : null,
+    entry.ratedAt ?? entry.rated_at ?? null,
     updatedAt,
     // O ultimo: a data de visionamento. Sem o fallback de propósito — um import
     // que nao a traz NAO pode fabricar uma, e o COALESCE de cima preserva a que
@@ -239,6 +246,19 @@ export function setLibraryRating(userId, tmdbId, type, rating) {
   db.prepare(
     "UPDATE library SET rating = ? WHERE user_id = ? AND external_id = ? AND media_type = ?"
   ).run(rating ?? null, userId, tmdbId, type);
+}
+
+/**
+ * Marca quando a pessoa deu a nota. Fica separado do `upsertLibrary` de
+ * proposito: as importacoes e as sincronizacoes (MAL/AniList/Letterboxd) tambem
+ * escrevem `score`, mas nao sao uma nota dada agora e nao devem encher o feed.
+ *
+ * `when` vazio -> agora; `null` -> apaga a data (a nota foi tirada).
+ */
+export function setLibraryRatedAt(userId, tmdbId, type, when = now()) {
+  db.prepare(
+    "UPDATE library SET rated_at = ? WHERE user_id = ? AND external_id = ? AND media_type = ?"
+  ).run(when, userId, tmdbId, type);
 }
 
 // Atualiza so os generos, sem mexer no updated_at. Usado no backfill de itens

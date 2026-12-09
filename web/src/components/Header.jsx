@@ -45,6 +45,15 @@ function StarIcon() {
   );
 }
 
+function FeedIcon() {
+  // Linha de atividade: diz "o que se passa" sem ser mais um coracao.
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+      <polyline points="3 12 7 12 10 5 14 19 17 12 21 12" />
+    </svg>
+  );
+}
+
 function DiceIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -150,6 +159,14 @@ export default function Header() {
           <NavLink to="/anime" title={t("Anime")}>
             <StarIcon />
             <span>{t("Anime")}</span>
+          </NavLink>
+          <NavLink
+            to="/feed"
+            title={t("Feed")}
+            className="nav-feed"
+            aria-label={t("Feed")}
+          >
+            <FeedIcon />
           </NavLink>
           <NavLink to="/pick" title={t("Escolhe algo para mim")} className="nav-dice" aria-label={t("Escolhe algo para mim")}>
             <DiceIcon />

@@ -16,16 +16,16 @@ import ActivityList from "./ActivityList.jsx";
  * @param {object} p
  * @param {string|null} [p.username]  perfil a mostrar (null = feed da Home)
  * @param {boolean} [p.showHeader]  cabecalho grande + lista curta (Home)
- * @param {string} [p.perfil]  username de quem esta' a ver, para o "Ver toda a
- *   atividade" levar ao proprio perfil
+ *
+ * O "Ver toda a atividade" da Home leva a `/feed`, a pagina que junta visto,
+ * nota e comentario. O perfil continua a mostrar o feed so' de visionamentos.
  */
-export default function FeedSection({ username = null, showHeader = false, perfil = "" }) {
+export default function FeedSection({ username = null, showHeader = false }) {
   const t = useT();
   const { items, loading, loadingMore, error, hasMore, carregarMais } = useAtividade({
     username,
   });
   const visiveis = cortarParaHome(items, showHeader);
-  const haMais = (items || []).length > visiveis.length || hasMore;
 
   const empty = username ? (
     <p className="muted">
@@ -66,11 +66,11 @@ export default function FeedSection({ username = null, showHeader = false, perfi
         tamanhoAvatar={showHeader ? 32 : 40}
       />
 
-      {/* Na Home a lista e' curta (4): quem quer o historico vai ao perfil, que
-          tem a lista toda e o "Carregar mais". */}
-      {showHeader && haMais && perfil ? (
+      {/* Na Home a lista e' curta (4). O link aparece sempre — mesmo sem
+          visionamentos, pode haver notas e comentarios no feed completo. */}
+      {showHeader ? (
         <div className="feed-more">
-          <Link className="feed-ver-tudo" to={`/u/${encodeURIComponent(perfil)}`}>
+          <Link className="feed-ver-tudo" to="/feed">
             {t("Ver toda a atividade")}
           </Link>
         </div>

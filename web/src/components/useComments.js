@@ -9,7 +9,7 @@ import { api } from "../api/client.js";
 //
 // Devolve: { comments, loading, error, busy, load, submit, submitReply,
 //           toggleLike, remove }
-export function useComments({ type, tmdbId, season, episode }) {
+export function useComments({ type, tmdbId, season, episode, title = null, poster = null }) {
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -39,6 +39,8 @@ export function useComments({ type, tmdbId, season, episode }) {
         tmdbId,
         season,
         episode,
+        title,
+        poster,
         body: body.trim(),
         atSeconds,
       });
@@ -54,7 +56,16 @@ export function useComments({ type, tmdbId, season, episode }) {
     setBusy(true);
     setError(null);
     try {
-      await api.addComment({ type, tmdbId, season, episode, parentId, body: body.trim() });
+      await api.addComment({
+        type,
+        tmdbId,
+        season,
+        episode,
+        parentId,
+        title,
+        poster,
+        body: body.trim(),
+      });
     } catch (err) {
       setError(err.message);
     } finally {

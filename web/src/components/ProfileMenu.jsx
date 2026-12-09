@@ -59,6 +59,9 @@ export default function ProfileMenu() {
           {user ? (
             <>
               <span className="profile-name">{user.username}</span>
+              <Link to="/feed" onClick={() => setOpen(false)}>
+                {t("Feed")}
+              </Link>
               <Link to="/library" onClick={() => setOpen(false)}>
                 {t("A minha lista")}
               </Link>

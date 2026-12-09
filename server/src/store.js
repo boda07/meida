@@ -11,6 +11,7 @@ export * from "./store/users.js";
 export * from "./store/tokens.js";
 export * from "./store/library.js";
 export * from "./store/progress.js";
+export * from "./store/feed.js";
 export * from "./store/lists.js";
 export * from "./store/social.js";
 export * from "./store/blocks.js";

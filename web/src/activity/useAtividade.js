@@ -1,7 +1,8 @@
 // O estado do feed de atividade, num gancho so.
 //
-// Duas variantes usam a mesma forma:
-//   * `username` vazio -> `/api/feed` (quem segues + tu);
+// Tres variantes usam a mesma forma:
+//   * `social` -> `/api/feed/social` (quem segues: visto, nota e comentario);
+//   * `username` vazio -> `/api/feed` (quem segues: so' o que viram);
 //   * `username` -> `/api/users/:username/activity` (um perfil).
 //
 // A paginacao e' por offset (nao por "antes de X") porque as duas rotas
@@ -16,7 +17,7 @@ import { juntarPagina } from "./itensAtividade.js";
 
 const POR_PAGINA = 20;
 
-export function useAtividade({ username = null, enabled = true, limit = POR_PAGINA } = {}) {
+export function useAtividade({ username = null, social = false, enabled = true, limit = POR_PAGINA } = {}) {
   const { idioma } = useT();
   const { settings } = useSettings();
   const [items, setItems] = useState(null);
@@ -33,10 +34,12 @@ export function useAtividade({ username = null, enabled = true, limit = POR_PAGI
 
   const buscar = useCallback(
     (offset) =>
-      username
-        ? api.userActivity(username, { limit, offset })
-        : api.feed({ limit, offset }),
-    [username, limit]
+      social
+        ? api.socialFeed({ limit, offset })
+        : username
+          ? api.userActivity(username, { limit, offset })
+          : api.feed({ limit, offset }),
+    [social, username, limit]
   );
 
   useEffect(() => {

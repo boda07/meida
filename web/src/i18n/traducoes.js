@@ -1180,6 +1180,26 @@ export const DICIONARIO = {
     "Ainda não há atividade por aqui.": "Ainda não há atividade por aqui.",
     "Segue pessoas para veres o que andam a ver.":
       "Segue pessoas para veres o que andam a ver.",
+    // --- pagina /feed: visto, nota e comentario ---
+    "Feed": "Feed",
+    "O que andam a fazer": "O que andam a fazer",
+    "O que as pessoas que segues viram, avaliaram e comentaram.":
+      "O que as pessoas que segues viram, avaliaram e comentaram.",
+    "A carregar o feed": "A carregar o feed",
+    "Não foi possível carregar o feed: {erro}":
+      "Não foi possível carregar o feed: {erro}",
+    "Ainda não há atividade de quem segues.": "Ainda não há atividade de quem segues.",
+    "Segue pessoas para veres o que andam a ver, avaliar e comentar.":
+      "Segue pessoas para veres o que andam a ver, avaliar e comentar.",
+    "Entra para ver o que as pessoas que segues andam a ver.":
+      "Entra para ver o que as pessoas que segues andam a ver.",
+    "{user} deu {score}/100 a {title}": "{user} deu {score}/100 a {title}",
+    "{user} comentou {title}": "{user} comentou {title}",
+    "{user} comentou o episódio {ep} da temporada {season} de {title}":
+      "{user} comentou o episódio {ep} da temporada {season} de {title}",
+    "{user} comentou o episódio {ep} de {title}":
+      "{user} comentou o episódio {ep} de {title}",
+    "Título desconhecido": "Título desconhecido",
     // --- nomes proprios: iguais nos dois idiomas ---
     "Romaji": "Romaji",
     "Igual à interface": "Igual à interface",
@@ -2321,6 +2341,26 @@ export const DICIONARIO = {
     "Ainda não há atividade por aqui.": "No activity around here yet.",
     "Segue pessoas para veres o que andam a ver.":
       "Follow people to see what they're watching.",
+    "Feed": "Feed",
+    "O que andam a fazer": "What everyone's up to",
+    "O que as pessoas que segues viram, avaliaram e comentaram.":
+      "What the people you follow watched, rated and commented on.",
+    "A carregar o feed": "Loading the feed",
+    "Não foi possível carregar o feed: {erro}":
+      "Couldn't load the feed: {erro}",
+    "Ainda não há atividade de quem segues.":
+      "No activity from the people you follow yet.",
+    "Segue pessoas para veres o que andam a ver, avaliar e comentar.":
+      "Follow people to see what they watch, rate and comment on.",
+    "Entra para ver o que as pessoas que segues andam a ver.":
+      "Sign in to see what the people you follow are up to.",
+    "{user} deu {score}/100 a {title}": "{user} rated {title} {score}/100",
+    "{user} comentou {title}": "{user} commented on {title}",
+    "{user} comentou o episódio {ep} da temporada {season} de {title}":
+      "{user} commented on season {season}, episode {ep} of {title}",
+    "{user} comentou o episódio {ep} de {title}":
+      "{user} commented on episode {ep} of {title}",
+    "Título desconhecido": "Unknown title",
     "Romaji": "Romaji",
     "Igual à interface": "Same as the interface",
   },

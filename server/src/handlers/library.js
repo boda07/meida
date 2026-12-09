@@ -11,6 +11,7 @@ import {
   getLibraryItem,
   upsertLibrary,
   setLibraryRating,
+  setLibraryRatedAt,
   setLibraryGenres,
   setLibraryYear,
   clearWatchlist,
@@ -270,6 +271,11 @@ export function guardarItem({ userId, body }) {
   }
 
   const existing = getLibraryItem(userId, Number(tmdbId), type);
+  // A nota antes/depois. `undefined` = o pedido nao mexeu na nota; `null` = a
+  // pessoa tirou-a. So' uma mudanca real ganha uma data no feed: carregar na
+  // mesma nota outra vez nao e' uma nota nova.
+  const notaAntes = existing?.score == null ? null : Number(existing.score);
+  const notaNova = score === undefined ? notaAntes : score === null ? null : Number(score);
 
   // Um item "em pausa" ou "abandonado" nao pode continuar a contar como "para
   // ver" — era isso que fazia o perfil dizer 389 quando a pessoa via 2. Por isso
@@ -296,6 +302,10 @@ export function guardarItem({ userId, body }) {
     status: estadoNovo,
     score: score !== undefined ? score : existing?.score ?? null,
   });
+  if (notaNova !== notaAntes) {
+    if (notaNova == null) setLibraryRatedAt(userId, Number(tmdbId), type, null);
+    else setLibraryRatedAt(userId, Number(tmdbId), type);
+  }
   const item = normalizeRow(getLibraryItem(userId, Number(tmdbId), type));
   // O feed regista o filme marcado como visto pela biblioteca. So filmes: uma
   // serie marcada como vista nao diz QUAL episodio, e o feed existe para dizer

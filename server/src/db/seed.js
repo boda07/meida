@@ -92,8 +92,8 @@ export function seedFromJson(raw, { force = false } = {}) {
     const insLib = db.prepare(
       `INSERT OR REPLACE INTO library
          (user_id, media_type, external_id, title, title_en, title_romaji, poster,
-          genres, watched, watchlist, score, rating, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          genres, watched, watchlist, score, rating, rated_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const r of raw.library || []) {
       const uid = idMap.get(r.user_id);
@@ -111,6 +111,9 @@ export function seedFromJson(raw, { force = false } = {}) {
         r.watchlist ? 1 : 0,
         bumpScore(r.score),
         r.rating ?? null,
+        // Export novo traz `rated_at`; um export antigo nao. Nesse caso, a
+        // ultima alteracao e' a data historica que existe para a nota.
+        r.rated_at ?? r.ratedAt ?? (bumpScore(r.score) != null ? r.updated_at || now() : null),
         r.updated_at || now()
       );
       counts.library++;
@@ -210,8 +213,8 @@ export function seedFromJson(raw, { force = false } = {}) {
     const insComment = db.prepare(
       `INSERT INTO comments
          (id, user_id, media_type, external_id, season, episode, parent_id, body,
-          at_seconds, created_at, updated_at, deleted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          at_seconds, created_at, updated_at, deleted_at, title, poster)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const c of comments) {
       const uid = idMap.get(c.user_id);
@@ -229,7 +232,9 @@ export function seedFromJson(raw, { force = false } = {}) {
         c.at_seconds ?? null,
         c.created_at || now(),
         c.updated_at ?? null,
-        c.deleted_at ?? null
+        c.deleted_at ?? null,
+        c.title ?? null,
+        c.poster ?? null
       );
       commentIdMap.set(c.id, c.id);
       counts.comments++;

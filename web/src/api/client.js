@@ -277,6 +277,7 @@ export const api = {
   userFollowing: (username) => get(`/api/users/${encodeURIComponent(username)}/following`),
   // Feed de atividade: quem segues + tu. `opts` tem limit/offset.
   feed: (opts = {}) => get("/api/feed", { ...opts, ...langParams() }),
+  socialFeed: (opts = {}) => get("/api/feed/social", { ...opts, ...langParams() }),
   // Historico de um perfil (so se o perfil for publico ou for o teu).
   userActivity: (username, opts = {}) =>
     get(`/api/users/${encodeURIComponent(username)}/activity`, { ...opts, ...langParams() }),

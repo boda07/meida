@@ -35,7 +35,7 @@ export default function Home({ generos = "" }) {
           o catalogo. Quem nao tem conta ve o catalogo de sempre.
           Desligado nas Definicoes (`mostrarFeedHome`), a Home e' so' catalogo. */}
       {user && settings.mostrarFeedHome !== false ? (
-        <FeedSection showHeader perfil={user.username} />
+        <FeedSection showHeader />
       ) : null}
 
       <div className="rows">

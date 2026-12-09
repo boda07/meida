@@ -523,6 +523,8 @@ export default function Details() {
         season={details.type === "tv" ? season : null}
         episode={details.type === "anime" || details.type === "tv" ? episode : null}
         posAtual={posAtual}
+        title={details.title}
+        poster={details.poster}
       />
 
       {compareOpen && (

@@ -14,6 +14,7 @@ import { onboardingStore } from "./storage/onboarding.js";
 import { generosParaDiscover } from "./components/onboarding.js";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
+const Feed = lazy(() => import("./pages/Feed.jsx"));
 const Category = lazy(() => import("./pages/Category.jsx"));
 const Search = lazy(() => import("./pages/Search.jsx"));
 const Details = lazy(() => import("./pages/Details.jsx"));
@@ -117,6 +118,7 @@ export default function App() {
           <Suspense fallback={<LoadingStatus>{t("A carregar")}</LoadingStatus>}>
             <Routes>
               <Route path="/" element={<Home generos={generosEscolhidos()} />} />
+              <Route path="/feed" element={<Feed />} />
               <Route path="/movies" element={<Category key="movies" category="movies" title={t("Filmes")} />} />
               <Route path="/series" element={<Category key="tv" category="tv" title={t("Séries")} />} />
               <Route path="/anime" element={<Category key="anime" category="anime" title={t("Anime")} />} />

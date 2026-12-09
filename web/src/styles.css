@@ -337,6 +337,11 @@ h2 {
   padding: 9px 11px;
 }
 
+/* O feed tambem e' um atalho de icone: a pagina e' social, nao uma categoria. */
+.nav-links a.nav-feed {
+  padding: 9px 11px;
+}
+
 /* "Descarregar a app": so aparece no site (ver `lib/web.js`). Nao e' um
    `NavLink` — nao muda de pagina, abre a release no GitHub. Por isso leva
    `target="_blank"`, e por isso o ecra nao "pisca" como nos outros links. */
@@ -653,6 +658,17 @@ h2 {
   padding-top: 104px;
 }
 
+/* A pagina /feed: a mesma largura de leitura do perfil, sem o hero. */
+.feed-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 104px clamp(20px, 4vw, 60px) 90px;
+}
+
+.feed-page .feed-head {
+  margin-bottom: 10px;
+}
+
 .feed-home {
   max-width: 860px;
   margin: 0 auto;
@@ -779,6 +795,33 @@ h2 {
   margin-top: 3px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+/* Um comentario tem duas linhas de texto; o avatar e o cartaz alinham pelo
+   topo, senao ficam a flutuar ao lado da citacao. */
+.activity-item-comment {
+  align-items: start;
+  padding-top: 14px;
+}
+
+.activity-comment {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 5px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.activity-comment:hover {
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 .activity-poster {

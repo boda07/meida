@@ -515,4 +515,35 @@ export const MIGRATIONS = [
       `);
     },
   },
+
+  {
+    version: 13,
+    name: "feed-social",
+    up(db) {
+      // O feed da Home so' mostrava titulos vistos. A pagina do feed junta
+      // tambem notas e comentarios, e para isso faltavam duas datas/instantaneos:
+      //
+      // `library.rated_at` — QUANDO a nota foi dada. Nao se usa `updated_at`:
+      // marcar um titulo como visto, mudar a watchlist ou importar uma lista
+      // tambem mexe nessa coluna, e o feed diria "deu nota agora" a tudo isso.
+      // A migracao preenche as notas antigas com a ultima alteracao; e' a unica
+      // data que existe e e' melhor do que as esconder. As notas novas passam a
+      // ser marcadas por `setLibraryRatedAt` (so' na accao da pessoa).
+      //
+      // `comments.title`/`poster` — o comentario guarda o titulo e o cartaz do
+      // momento. Sem isto o feed teria de pedir o TMDB por cada comentario. Os
+      // comentarios antigos ficam a NULL; a consulta do feed tenta o titulo da
+      // biblioteca/atividade de alguem para o mesmo titulo.
+      db.exec(`
+        ALTER TABLE library ADD COLUMN rated_at TEXT;
+        UPDATE library SET rated_at = updated_at WHERE score IS NOT NULL;
+        CREATE INDEX idx_library_rated ON library(rated_at DESC) WHERE score IS NOT NULL;
+
+        ALTER TABLE comments ADD COLUMN title TEXT;
+        ALTER TABLE comments ADD COLUMN poster TEXT;
+        CREATE INDEX idx_comments_recent ON comments(created_at DESC)
+          WHERE deleted_at IS NULL AND parent_id IS NULL;
+      `);
+    },
+  },
 ];

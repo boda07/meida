@@ -1,7 +1,8 @@
 // Feed de atividade: "X viu o episodio 3 da temporada 2 de Y".
 //
-// Duas leituras, a mesma fonte (`activity`, migracao 10):
-//   * `/feed` — so' quem o utilizador segue (precisa de sessao);
+// Tres leituras, a mesma ideia de rede:
+//   * `/feed` — o que quem o utilizador segue VIU (precisa de sessao);
+//   * `/feed/social` — o que quem segue viu, avaliou OU comentou (a pagina /feed);
 //   * `/users/:username/activity` — o historico de um perfil (publico ou dono).
 //
 // A privacidade e' a mesma da biblioteca: perfil publico -> todos veem; privado
@@ -14,6 +15,7 @@ import {
   blockedEitherWay,
   getProfileByUsername,
   listFeedActivity,
+  listSocialFeed,
   listUserActivity,
 } from "../store.js";
 
@@ -43,6 +45,13 @@ function responderPagina(req, res, listar) {
 
 activityRouter.get("/feed", requireAuth, (req, res) => {
   responderPagina(req, res, (p) => listFeedActivity(req.user.id, p));
+});
+
+// A pagina /feed. A rota e' separada de `/feed` para a Home continuar com a
+// leitura curta de "o que andam a ver" e os testes antigos nao mudarem de
+// significado.
+activityRouter.get("/feed/social", requireAuth, (req, res) => {
+  responderPagina(req, res, (p) => listSocialFeed(req.user.id, p));
 });
 
 activityRouter.get("/users/:username/activity", optionalAuth, (req, res) => {

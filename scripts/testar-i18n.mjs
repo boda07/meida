@@ -149,6 +149,7 @@ const IGUAIS_ESPERADOS = new Set([
   "Real-Debrid",        // marca
   "Discord",            // marca
   "Watch Party",        // nome da funcionalidade, igual nos dois (como "Live Chat")
+  "Feed",               // anglicismo usado em portugues, como "Watchlist"
   "Bio",               // mesma palavra nos dois
   "Avatar",            // mesma palavra nos dois (o termo e' universal)
   "Torrents",          // termo tecnico, igual nos dois

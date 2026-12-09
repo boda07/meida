@@ -178,6 +178,8 @@ Para a MEIDA: *gostar* de um título (público) é distinto de o pôr na watchli
 
 ### Feed dos seguidos
 
+> **Feito em 2026-12-09.** Página `/feed` (`web/src/pages/Feed.jsx`) e `/api/feed/social`, com um `UNION ALL` de `activity` (visto), `library.rated_at` (nota) e comentários de topo. A migração 13 acrescenta `rated_at` e o retrato (`title`/`poster`) do comentário. Só entram perfis públicos que se seguem; a própria atividade e os bloqueios ficam de fora nos dois sentidos. A nota só ganha data quando a pessoa a muda (`setLibraryRatedAt`); importações e sincronizações não enchem o feed. Os comentários ligam a `#comentario-<id>` e a ficha faz scroll depois de carregar. 7 testes novos no servidor e verificação no browser com dois utilizadores. O feed da Home continua só com visionamentos.
+
 Com `follows` já populado, falta a página: o que as pessoas que sigo viram, avaliaram ou comentaram ultimamente. O ProdSound faz isto com um `UNION ALL` entre o original de quem segues e as partilhas (`explorar.php:145-180`), que é o mesmo mecanismo.
 
 **Atenção ao aspeto feio:** um feed destes é um convite a seguir bots. Vira-se contra eles com o bloqueio e com o `remove_follower` acima.

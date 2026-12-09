@@ -25,7 +25,7 @@ commentsRouter.get("/comments", optionalAuth, (req, res) => {
 });
 
 commentsRouter.post("/comments", requireAuth, (req, res) => {
-  const { parentId, body, atSeconds } = req.body || {};
+  const { parentId, body, atSeconds, title, poster } = req.body || {};
   const ep = episodeFrom(req.body || {});
   if (ep.error) return res.status(400).json({ error: ep.error });
   const c = addComment({
@@ -34,6 +34,8 @@ commentsRouter.post("/comments", requireAuth, (req, res) => {
     parentId: parentId ?? null,
     body,
     atSeconds,
+    title,
+    poster,
   });
   if (c?.error === "empty") return res.status(400).json({ error: "Escreve alguma coisa." });
   if (c?.error === "long") return res.status(400).json({ error: "O comentario e' demasiado longo." });
