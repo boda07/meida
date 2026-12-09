@@ -73,6 +73,13 @@ export default function Login({ mode = "login" }) {
             </>
           )}
         </p>
+        {!isRegister && (
+          <p className="auth-switch">
+            {t(
+              "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor."
+            )}
+          </p>
+        )}
       </form>
     </div>
   );

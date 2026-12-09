@@ -13,6 +13,8 @@ export const CHANGELOG = [
         "Novo: quando a fonte de anime só traz legendas em inglês, a app procura legendas em português de Portugal no OpenSubtitles e escolhe-as automaticamente. Se não houver, fica sem legenda.",
         "Novo: podes bloquear um utilizador. O bloqueio corta os follows nos dois sentidos, apaga as notificações entre vocês e esconde o perfil e os comentários um do outro.",
         "Corrigido: deixar de seguir ou tirar o gosto a um comentário apaga também a notificação que tinha sido criada.",
+        "Novo: podes apagar a tua conta em Definições → Contas. A biblioteca, as listas, os seguidores e as notificações desaparecem; os comentários ficam como apagados para não quebrar as conversas dos outros.",
+        "Novo: o administrador do servidor pode repor a password de uma conta. Repor a password termina as sessões antigas dessa conta.",
       ],
       items_en: [
         "New: our own film and series player now works on the web version. Choose the «Nativo» source and the video opens in our player, with subtitle choice, resume where you stopped, and play/pause synced in Watch Party.",
@@ -20,6 +22,8 @@ export const CHANGELOG = [
         "New: when an anime source only has English subtitles, the app looks for European Portuguese subtitles on OpenSubtitles and selects them automatically. If there are none, the video has no subtitles.",
         "New: you can block a user. A block cuts follows both ways, deletes the notifications between you, and hides your profile and comments from each other.",
         "Fixed: unfollowing or removing a like now also removes the notification it created.",
+        "New: you can delete your account in Settings → Accounts. Your library, lists, followers and notifications are removed; your comments stay as deleted so other people's conversations do not break.",
+        "New: the server administrator can reset an account's password. A reset ends that account's old sessions.",
       ],
     },
   {

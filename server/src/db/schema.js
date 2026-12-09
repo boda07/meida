@@ -492,4 +492,27 @@ export const MIGRATIONS = [
       `);
     },
   },
+
+  {
+    version: 12,
+    name: "sessoes-e-contas-apagadas",
+    up(db) {
+      // Duas colunas com a mesma origem: uma conta que sai tem de deixar de
+      // poder entrar, e uma password reposta tem de fechar as sessoes antigas.
+      //
+      // `deleted_at` nao apaga a linha. Os comentarios tem `user_id`
+      // obrigatorio e `parent_id`; apagar a linha levaria por CASCADE as
+      // respostas de OUTRAS pessoas no mesmo fio. A conta fica como tumulo
+      // (sem password, sem dados, nome `apagado:<id>`) e os comentarios ficam
+      // com o corpo vazio. Ver `store/account.js`.
+      //
+      // `token_version` e' o `v` do JWT. Repor a password incrementa-o; um token
+      // com a versao antiga deixa de valer. 0 por omissao = os tokens emitidos
+      // antes desta migracao (sem `v`) continuam validos.
+      db.exec(`
+        ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN deleted_at TEXT;
+      `);
+    },
+  },
 ];

@@ -74,7 +74,7 @@ export function listFollowers(userId) {
   return db
     .prepare(
       `SELECT u.id, u.username, u.avatar FROM follows f
-       JOIN users u ON u.id = f.follower_id
+       JOIN users u ON u.id = f.follower_id AND u.deleted_at IS NULL
        WHERE f.followee_id = ? ORDER BY f.created_at DESC`
     )
     .all(userId)
@@ -85,7 +85,7 @@ export function listFollowing(userId) {
   return db
     .prepare(
       `SELECT u.id, u.username, u.avatar FROM follows f
-       JOIN users u ON u.id = f.followee_id
+       JOIN users u ON u.id = f.followee_id AND u.deleted_at IS NULL
        WHERE f.follower_id = ? ORDER BY f.created_at DESC`
     )
     .all(userId)
@@ -98,13 +98,15 @@ export function searchUsers(query, limit = 20, viewerId = null) {
   const ver = Number(viewerId) || 0;
   // Quem bloqueou ou foi bloqueado nao aparece na pesquisa nem nas sugestoes
   // de "@". Uma lista que oferece alguem que nos bloqueou e' uma armadilha.
+  // Contas apagadas ficam como tumulo (`apagado:<id>`) e nao entram na
+  // pesquisa nem nas sugestoes de "@".
   const filtro = ver
-    ? ` AND id NOT IN (
+    ? ` AND deleted_at IS NULL AND id NOT IN (
          SELECT blocked_id FROM blocks WHERE blocker_id = ?
          UNION
          SELECT blocker_id FROM blocks WHERE blocked_id = ?
        )`
-    : "";
+    : ` AND deleted_at IS NULL`;
   const params = [`%${q}%`];
   if (ver) params.push(ver, ver);
   params.push(Math.max(1, Math.min(50, Number(limit) || 20)));
@@ -136,9 +138,9 @@ export function sugerirUsers(query, viewerId, limit = 20) {
     ? searchUsers(q, limite, ver)
     : db
         .prepare(
-          `SELECT id, username, avatar FROM users${
+          `SELECT id, username, avatar FROM users WHERE deleted_at IS NULL${
             ver
-              ? ` WHERE id NOT IN (
+              ? ` AND id NOT IN (
                     SELECT blocked_id FROM blocks WHERE blocker_id = ?
                     UNION
                     SELECT blocker_id FROM blocks WHERE blocked_id = ?

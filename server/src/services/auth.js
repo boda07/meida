@@ -1,19 +1,35 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {
+  anonymizeUserAccount,
   createUser,
+  getUserAuthById,
   getUserByUsername,
   getUserById,
+  getUserSession,
   ensureUserStub,
   setUserAvatar,
+  setUserPassword,
   setUserProfile,
 } from "../store.js";
 import { config } from "../config.js";
 
 function signToken(user) {
-  return jwt.sign({ id: user.id, username: user.username }, config.jwtSecret, {
-    expiresIn: "30d",
-  });
+  // `v` e' a versao da password (users.token_version). Repor a password
+  // incrementa-a e os tokens antigos deixam de valer em `userFromToken`.
+  return jwt.sign(
+    { id: user.id, username: user.username, v: Number(user.tokenVersion) || 0 },
+    config.jwtSecret,
+    { expiresIn: "30d" }
+  );
+}
+
+function validarPassword(password) {
+  const p = String(password || "");
+  if (p.length < 8 || p.length > 72) {
+    throw httpError(400, "Password tem de ter 8-72 caracteres.");
+  }
+  return p;
 }
 
 export async function register(username, password) {
@@ -22,12 +38,10 @@ export async function register(username, password) {
   if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
     throw httpError(400, "Utilizador tem de ter 3-20 caracteres (letras, numeros e sublinhado).");
   }
-  if (password.length < 8 || password.length > 72) {
-    throw httpError(400, "Password tem de ter 8-72 caracteres.");
-  }
+  const senha = validarPassword(password);
   if (getUserByUsername(username)) throw httpError(409, "Esse utilizador ja existe.");
 
-  const hash = await bcrypt.hash(password, 10);
+  const hash = await bcrypt.hash(senha, 10);
   const user = createUser(username, hash);
   return { token: signToken(user), user };
 }
@@ -62,7 +76,35 @@ export async function login(username, password) {
     bio: row.bio || null,
     isPublic: Boolean(row.is_public),
   };
-  return { token: signToken(user), user };
+  return {
+    token: signToken({ ...user, tokenVersion: row.token_version }),
+    user,
+  };
+}
+
+// Apagar a propria conta. A password atual e' obrigatoria: um token roubado,
+// sozinho, nao chega para destruir a conta. O resto do trabalho (anonimizar,
+// limpar dados e fechar sessoes) esta' em `anonymizeUserAccount`.
+export async function deleteAccount(userId, password) {
+  const row = getUserAuthById(userId);
+  if (!row) throw httpError(401, "Nao autenticado.");
+  const correta = await bcrypt.compare(String(password || ""), row.password_hash);
+  if (!correta) throw httpError(401, "Password invalida.");
+  if (!anonymizeUserAccount(userId)) throw httpError(404, "Utilizador nao encontrado.");
+  return { ok: true };
+}
+
+// Repor a password de outra conta. So' o admin autenticado chama isto. A nova
+// password tem de cumprir a mesma regra do registo; o `setUserPassword`
+// incrementa a versao e fecha as sessoes antigas dessa conta.
+export async function resetPassword(username, password) {
+  const nome = String(username || "").trim();
+  const row = getUserByUsername(nome);
+  if (!row) throw httpError(404, "Utilizador nao encontrado.");
+  const nova = validarPassword(password);
+  const hash = await bcrypt.hash(nova, 10);
+  setUserPassword(row.id, hash);
+  return { ok: true, user: getUserById(row.id) };
 }
 
 // Valida e normaliza um avatar. Aceita: emoji predefinido ("emoji:🦊"), URL
@@ -117,7 +159,12 @@ export function updateProfile(userId, patch) {
 export function userFromToken(token) {
   try {
     const payload = jwt.verify(token, config.jwtSecret);
-    return getUserById(payload.id) || null;
+    const sessao = getUserSession(payload.id);
+    if (!sessao) return null;
+    // Tokens emitidos antes da migracao 12 nao tem `v`; valem 0. Depois de uma
+    // reposicao, a versao sobe e o token antigo deixa de bater certo.
+    if ((Number(payload.v) || 0) !== sessao.tokenVersion) return null;
+    return sessao.user;
   } catch {
     return null;
   }

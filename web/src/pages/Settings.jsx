@@ -20,6 +20,7 @@ import MalSection from "../settings/contas/MalSection.jsx";
 import AniListSection from "../settings/contas/AniListSection.jsx";
 import LetterboxdSection from "../settings/contas/LetterboxdSection.jsx";
 import DebridSection from "../settings/contas/DebridSection.jsx";
+import ApagarConta from "../settings/ApagarConta.jsx";
 import { usePerfil } from "../settings/usePerfil.js";
 import { useServidor } from "../settings/useServidor.js";
 import { useDados } from "../settings/useDados.js";
@@ -719,6 +720,12 @@ export default function Settings() {
       <section className="set-section" data-tab="contas">
         <h3>{t("Real-Debrid")}</h3>
         <DebridSection user={user} />
+      </section>
+
+      {/* ===== Apagar conta ===== */}
+      <section className="set-section" data-tab="contas">
+        <h3>{t("Apagar conta")}</h3>
+        <ApagarConta />
       </section>
 
       {/* ===== Perfil público ===== */}

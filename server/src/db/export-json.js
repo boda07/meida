@@ -25,7 +25,11 @@ function parseJson(s, fallback) {
 }
 
 const users = db
-  .prepare("SELECT id, username, password_hash, avatar, created_at, bio, is_public FROM users")
+  .prepare(
+    `SELECT id, username, password_hash, avatar, created_at, bio, is_public,
+            deleted_at, token_version
+       FROM users`
+  )
   .all()
   .map((u) => {
     const out = {
@@ -36,6 +40,10 @@ const users = db
       created_at: u.created_at,
       bio: u.bio,
       is_public: u.is_public,
+      // Contas apagadas ficam como tumulo; a migracao tem de as manter
+      // apagadas, senao o nome `apagado:<id>` aparecia como conta viva.
+      deleted_at: u.deleted_at ?? null,
+      token_version: u.token_version ?? 0,
     };
     for (const t of db
       .prepare("SELECT provider, payload FROM user_tokens WHERE user_id = ?")

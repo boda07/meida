@@ -234,6 +234,21 @@ export const DICIONARIO = {
       "Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.",
     "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
       "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.",
+    // --- apagar conta (Settings.jsx, Login.jsx, Comments.jsx) ---
+    "Apagar conta": "Apagar conta",
+    "Apagar a minha conta": "Apagar a minha conta",
+    "A apagar...": "A apagar...",
+    "Password atual": "Password atual",
+    "Escreve DELETE para confirmar.": "Escreve DELETE para confirmar.",
+    "para apagares a conta.": "para apagares a conta.",
+    "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.":
+      "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.",
+    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.":
+      "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.",
+    "Password invalida.": "Password invalida.",
+    "Conta apagada": "Conta apagada",
+    "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.":
+      "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.",
     "em pausa": "em pausa",
     "média": "média",
     "Segue o utilizador, mas a biblioteca só ele a vê.":
@@ -1366,6 +1381,21 @@ export const DICIONARIO = {
       "You blocked this user. They cannot see your profile, your comments or your notifications.",
     "Os utilizadores bloqueados não podem seguir-te, mencionar-te nem enviar-te notificações.":
       "Blocked users cannot follow you, mention you or send you notifications.",
+    // --- account deletion (Settings.jsx, Login.jsx, Comments.jsx) ---
+    "Apagar conta": "Delete account",
+    "Apagar a minha conta": "Delete my account",
+    "A apagar...": "Deleting...",
+    "Password atual": "Current password",
+    "Escreve DELETE para confirmar.": "Type DELETE to confirm.",
+    "para apagares a conta.": "to delete the account.",
+    "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.":
+      "Deleting the account is permanent. You lose your library, lists, history, comments, followers and notifications.",
+    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.":
+      "Your comments stay as deleted, so other people's conversations do not break. There is no recovery email; if you forget your password, only the administrator can reset it.",
+    "Password invalida.": "Invalid password.",
+    "Conta apagada": "Deleted account",
+    "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.":
+      "Forgot your password? With no email, ask the server administrator to reset it.",
     "em pausa": "on pause",
     "média": "average",
     "Segue o utilizador, mas a biblioteca só ele a vê.":

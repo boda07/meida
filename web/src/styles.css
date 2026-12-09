@@ -5560,6 +5560,13 @@ h2 {
   border-color: rgba(255, 255, 255, 0.4);
 }
 
+/* Um botao desativado nao pode parecer que esta' a pedir um clique. */
+.set-clear:disabled,
+.set-clear.danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Pre-visualizacao da imagem de fundo escolhida (URL ou ficheiro do PC). */
 .set-bg-preview-row {
   display: flex;

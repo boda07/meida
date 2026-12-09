@@ -169,6 +169,20 @@ Exemplo de resposta:
 > - Se já tiveres dados lá e quiseres substituir, junta `?force=1` ao URL.
 > - Apaga o `remote-seed.json` no fim (tem hashes de password e tokens).
 
+### Repor a password ou apagar uma conta
+
+A MEIDA não tem email: a reposição é manual. Na pasta do projeto:
+
+```powershell
+$env:ADMIN_TOKEN = "O-TOKEN"
+node scripts/admin-conta.mjs --server https://O-TEU-ENDERECO --user NOME --password NOVA
+node scripts/admin-conta.mjs --server https://O-TEU-ENDERECO --user NOME --delete
+```
+
+- A reposição fecha as sessões antigas dessa conta (`token_version`); quem estiver ligado noutro dispositivo tem de entrar outra vez.
+- Apagar anonimiza a conta: o texto e os dados pessoais saem; os comentários ficam vazios, para as respostas dos outros não desaparecerem. O nome antigo fica livre.
+- O `x-admin-token` errado responde **404**. O script também aceita `ADMIN_TOKEN` e `NOVA_PASSWORD` no ambiente.
+
 ---
 
 ## Passo 5 — Ligar a app a este servidor

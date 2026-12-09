@@ -143,20 +143,20 @@ Para a MEIDA basta o essencial: `reports` (com estado), um caminho para o admin 
 
 ### Eliminar a conta
 
-A MEIDA **não tem** rota para isto, e tem uma vantagem que o ProdSound não tem: o avatar é um `data:` URL ou `emoji:` guardado **na base de dados** (`Avatar.jsx`), não um ficheiro em disco. Não há ficheiros para limpar depois do `commit()` — é tudo `ON DELETE CASCADE`, que a MEIDA já tem em todo o lado.
+A MEIDA **já tem** rota para isto (1.9.1), e tem uma vantagem que o ProdSound não tem: o avatar é um `data:` URL ou `emoji:` guardado **na base de dados** (`Avatar.jsx`), não um ficheiro em disco. Não há ficheiros para limpar. A conta não é apagada a sério: fica um túmulo com `deleted_at` e os comentários vazios, para as respostas dos outros não caírem por `ON DELETE CASCADE`.
 
 Duas coisas que valem copiar:
 
 - **Escrever `DELETE` para confirmar** (literalmente a palavra), com o botão desativado até bater certo.
 - **Apagar na base primeiro, ficheiros só depois.** Nele é obrigatório (áudio e fotos), mas o hábito de separar as duas coisas evita apagar ficheiros de alguém e depois a escrita falhar.
 
-O que **não** copiar: ele faz *hard delete* e deixa umas dez tabelas com linhas órfãs. A MEIDA, se tiver contas reais no servidor partilhado, tem de decidir o que se anonimiza em vez de apagar.
+O que **não** copiar: ele faz *hard delete* e deixa umas dez tabelas com linhas órfãs. A MEIDA decidiu anonimizar (1.9.1): o texto e os dados pessoais saem, a linha mínima fica para a integridade referencial.
 
 ### Recuperar a senha — sem email, se não houver
 
-A MEIDA **não tem campo de email nenhum**. Não há verificação de conta nem recuperação de senha.
+A MEIDA **não tem campo de email nenhum**. Não há verificação de conta nem recuperação de senha. **Desde a 1.9.1**, o admin repõe a password com `scripts/admin-conta.mjs`; a reposição incrementa `token_version` e fecha as sessões antigas dessa conta.
 
-O ProdSound tem as duas coisas (código de 6 dígitos, expira em 15 min, 5 tentativas), mas isso exige SMTP — e a regra da MEIDA é não usar nada pago. O caminho grátis é o admin repor a senha a quem perdeu o acesso, com o mesmo registo de auditoria. A decisão fica para o utilizador; o que **não** se faz é inventar um email falso no registo só para ter o campo.
+O ProdSound tem as duas coisas (código de 6 dígitos, expira em 15 min, 5 tentativas), mas isso exige SMTP — e a regra da MEIDA é não usar nada pago. O caminho grátis é o admin repor a password a quem perdeu o acesso (feito na 1.9.1; sem registo de auditoria por agora). O que **não** se faz é inventar um email falso no registo só para ter o campo.
 
 ### Elenco e realizadores de anime — hoje está vazio
 
@@ -272,7 +272,7 @@ Regra geral: **copiar a decisão, nunca o código.** O ProdSound é PHP com SQL 
 | **Ações destrutivas em `?action=` de GET sem CSRF** | Um `<img src="perfil?action=bloquear">` num site terceiro bloqueia outra pessoa. Em React o CSRF está resolvido por defeito, mas o padrão de origem importa. |
 | **Preferências que não fazem nada** | Ver a secção de cima. É o contra-exemplo mais útil de lá. |
 | **Enumeração de emails** | ("esse email não está registado") — a MEIDA tem servidor público. |
-| **Hard delete sem anonimizar** | Se houver contas reais, é preciso decidir o que se guarda. |
+| **Hard delete sem anonimizar** | A MEIDA anonimiza: o texto e os dados pessoais saem, mas a linha do utilizador e os comentários vazios ficam para não quebrar as conversas dos outros (1.9.1). |
 
 ## Feitas
 
@@ -393,6 +393,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 
 ### Segurança
 
+- **Apagar a conta e repor a password (1.9.1)** — o utilizador apaga a própria conta em Definições → Contas, com a password atual e a palavra `DELETE`; o admin repõe a password ou apaga a conta com `scripts/admin-conta.mjs` (`x-admin-token`). A conta é anonimizada (nome `apagado:<id>`, sem password, avatar, bio, metas, biblioteca, listas, progresso, follows, avisos, bloqueios, atividade e tokens); os comentários ficam com o corpo vazio para as respostas dos outros sobreviverem. Repor a password incrementa `users.token_version` e fecha as sessões antigas. Sem email, a reposição é manual.
 - **`/api/proxy` e `/api/subtitles/vtt` fechados** — URLs assinadas com HMAC-SHA256 válidas **12 h** (uma sessão de vídeo), bloqueio de IPs privados/loopback/link-local com resolução DNS, e redirects seguidos um a um com validação do destino em cada salto. O `.vtt` corta acima de 2 MB.
 - **Autenticação** — bcrypt assíncrono, password 8-72, username `^[A-Za-z0-9_]{3,20}$`, rate limit no login/registo, `TRUST_PROXY` por ambiente (0 por omissão) e limite de falhas por (IP, utilizador).
 - **Watch Party** — código `^[A-Z0-9]{6,12}$` gerado com `crypto`, limites de salas/membros, payload medido em bytes, `kind` fechado, login obrigatório, verificação de membro em `/wp/send` e caminho validado nos dois lados.

@@ -29,7 +29,13 @@ export function toApiComment(r, viewerId) {
     deleted: Boolean(r.deleted_at),
     createdAt: r.created_at,
     updatedAt: r.updated_at ?? null,
-    author: { id: r.user_id, username: r.username },
+    // `deleted` no autor (e nao so' no comentario) e' o que a UI usa para
+    // mostrar "Conta apagada" em vez de ligar ao perfil do tumulo.
+    author: {
+      id: r.user_id,
+      username: r.username,
+      deleted: Boolean(r.author_deleted_at),
+    },
     likes: commentLikes(r.id),
     likedByMe: Boolean(
       viewerId &&
@@ -136,7 +142,7 @@ export function addComment(entry) {
 
   const row = db
     .prepare(
-      `SELECT c.*, u.username FROM comments c
+      `SELECT c.*, u.username, u.deleted_at AS author_deleted_at FROM comments c
        JOIN users u ON u.id = c.user_id WHERE c.id = ?`
     )
     .get(novoId);
@@ -148,7 +154,7 @@ export function addComment(entry) {
 export function listComments({ type, tmdbId, season, episode, viewerId }) {
   const rows = db
     .prepare(
-      `SELECT c.*, u.username FROM comments c
+      `SELECT c.*, u.username, u.deleted_at AS author_deleted_at FROM comments c
        JOIN users u ON u.id = c.user_id
        WHERE c.media_type = ? AND c.external_id = ? AND c.season IS ? AND c.episode IS ?
          AND NOT EXISTS (
@@ -178,7 +184,7 @@ export function listComments({ type, tmdbId, season, episode, viewerId }) {
 export function getComment(id, viewerId) {
   const r = db
     .prepare(
-      `SELECT c.*, u.username FROM comments c
+      `SELECT c.*, u.username, u.deleted_at AS author_deleted_at FROM comments c
        JOIN users u ON u.id = c.user_id WHERE c.id = ?`
     )
     .get(id);

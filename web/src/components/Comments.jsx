@@ -67,9 +67,13 @@ export function CommentItem({
       <Avatar avatar={c.author.avatar} name={c.author.username} size={34} userId={c.author.id} />
       <div className="comment-body">
         <div className="comment-head">
-          <Link className="comment-author" to={`/u/${encodeURIComponent(c.author.username)}`}>
-            {c.author.username}
-          </Link>
+          {c.author.deleted ? (
+            <span className="comment-author muted">{t("Conta apagada")}</span>
+          ) : (
+            <Link className="comment-author" to={`/u/${encodeURIComponent(c.author.username)}`}>
+              {c.author.username}
+            </Link>
+          )}
           {clock && (
             <span className="comment-clock" title={whenTitle(c.atSeconds, t)}>
               ⏱ {clock}
@@ -84,7 +88,9 @@ export function CommentItem({
             <span className="comment-cita-seta" aria-hidden="true">
               ↩
             </span>
-            <span className="comment-cita-quem">{parent.author.username}</span>
+            <span className="comment-cita-quem">
+              {parent.author.deleted ? t("Conta apagada") : parent.author.username}
+            </span>
             {citacao && <span className="comment-cita-texto">{citacao}</span>}
           </a>
         )}

@@ -47,7 +47,9 @@ export function seedFromJson(raw, { force = false } = {}) {
     // Mapeia o id antigo -> id novo (o AUTOINCREMENT pode dar ids diferentes).
     const idMap = new Map();
     const insUser = db.prepare(
-      "INSERT INTO users (username, password_hash, avatar, created_at, bio, is_public) VALUES (?, ?, ?, ?, ?, ?)"
+      `INSERT INTO users
+         (username, password_hash, avatar, created_at, bio, is_public, deleted_at, token_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
     for (const u of raw.users || []) {
       // username tem UNIQUE COLLATE NOCASE: se o JSON tiver "Boda" e "boda"
@@ -63,7 +65,11 @@ export function seedFromJson(raw, { force = false } = {}) {
         u.avatar ?? null,
         u.created_at || now(),
         u.bio ?? null,
-        u.is_public ?? 1
+        u.is_public ?? 1,
+        // Export antigo (sem estes campos) entra como conta viva, que e' o que
+        // era. Export novo de um tumulo mantem-no apagado.
+        u.deleted_at ?? null,
+        u.token_version ?? 0
       );
       idMap.set(u.id, Number(r.lastInsertRowid));
       counts.users++;

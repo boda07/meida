@@ -1,5 +1,11 @@
 import { Router, json } from "express";
-import { register, login, requireAuth, updateProfile } from "../services/auth.js";
+import {
+  deleteAccount,
+  register,
+  login,
+  requireAuth,
+  updateProfile,
+} from "../services/auth.js";
 import { rateLimiter, estaBloqueadoLogin, registarFalhaLogin } from "../services/rateLimit.js";
 
 export const authRouter = Router();
@@ -47,6 +53,22 @@ rateLimiter(100, 15 * 60 * 1000), // 100 por 15 min por IP: so' anti-abuso
 authRouter.get("/auth/me", requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
+
+// Apagar a propria conta. POST (e nao DELETE) porque o corpo com a password
+// atravessa melhor proxies; a rota nao e' idempotente e exige a password atual.
+// O limite e' por IP: 20 tentativas por hora chega para enganos e trava abuso.
+authRouter.post(
+  "/auth/account/delete",
+  requireAuth,
+  rateLimiter(20, 60 * 60 * 1000),
+  async (req, res) => {
+    try {
+      res.json(await deleteAccount(req.user.id, req.body?.password));
+    } catch (err) {
+      res.status(err.status || 500).json({ error: err.message });
+    }
+  }
+);
 
 // Atualiza o perfil: avatar, bio e privacidade da biblioteca (isPublic).
 authRouter.patch(

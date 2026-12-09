@@ -24,8 +24,44 @@ export function createUser(username, passwordHash) {
 // Devolve a linha crua (com password_hash) — e' o que o login usa para
 // comparar o bcrypt. Nao usar fora do auth.
 export function getUserByUsername(username) {
-  const r = db.prepare("SELECT * FROM users WHERE username = ?").get(username);
+  const r = db
+    .prepare("SELECT * FROM users WHERE username = ? AND deleted_at IS NULL")
+    .get(username);
   return r ? { ...r } : null;
+}
+
+// Linha crua por id (com password_hash) para o pedido de apagar a conta. Nao
+// devolver isto fora do auth.
+export function getUserAuthById(id) {
+  const r = db
+    .prepare("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL")
+    .get(id);
+  return r ? { ...r } : null;
+}
+
+// Perfil + versao da sessao. O `userFromToken` compara o `v` do JWT com isto:
+// repor a password incrementa a versao e fecha as sessoes antigas. Uma conta
+// apagada nao tem sessao nenhuma.
+export function getUserSession(id) {
+  const r = db
+    .prepare(
+      `SELECT id, username, avatar, bio, is_public, created_at, token_version
+         FROM users WHERE id = ? AND deleted_at IS NULL`
+    )
+    .get(id);
+  if (!r) return null;
+  return { user: toProfile(r), tokenVersion: Number(r.token_version) || 0 };
+}
+
+// Troca a hash e incrementa a versao. Todos os tokens emitidos antes desta
+// chamada deixam de valer, sem tocar nas outras contas.
+export function setUserPassword(id, passwordHash) {
+  const r = db
+    .prepare(
+      "UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ? AND deleted_at IS NULL"
+    )
+    .run(passwordHash, id);
+  return r.changes > 0;
 }
 
 // Perfil publico (sem password_hash): vai para o token, para /auth/me e para a
@@ -57,7 +93,9 @@ function toProfile(r) {
 
 export function getUserById(id) {
   const r = db
-    .prepare("SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ?")
+    .prepare(
+      "SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ? AND deleted_at IS NULL"
+    )
     .get(id);
   return r ? toProfile(r) : null;
 }
@@ -67,14 +105,16 @@ export function getUserById(id) {
 // e' uma pagina individual, nao uma lista.
 export function getUserAvatar(userId) {
   const r = db
-    .prepare("SELECT avatar FROM users WHERE id = ?")
+    .prepare("SELECT avatar FROM users WHERE id = ? AND deleted_at IS NULL")
     .get(userId);
   return r ? r.avatar ?? null : null;
 }
 
 export function getProfileByUsername(username) {
   const r = db
-    .prepare("SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE username = ?")
+    .prepare(
+      "SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE username = ? AND deleted_at IS NULL"
+    )
     .get(username);
   return r ? toProfile(r) : null;
 }
@@ -85,14 +125,18 @@ export function getProfileByUsername(username) {
 // esse id (sem password — nunca faz login por aqui).
 export function ensureUserStub(id) {
   const existing = db
-    .prepare("SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ?")
+    .prepare(
+      "SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ? AND deleted_at IS NULL"
+    )
     .get(id);
   if (existing) return toProfile(existing);
   db.prepare(
     "INSERT OR IGNORE INTO users (id, username, password_hash, created_at) VALUES (?, ?, '!', ?)"
   ).run(id, `local:${id}`, now());
   const r = db
-    .prepare("SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ?")
+    .prepare(
+      "SELECT id, username, avatar, bio, is_public, created_at FROM users WHERE id = ? AND deleted_at IS NULL"
+    )
     .get(id);
   return r ? toProfile(r) : null;
 }

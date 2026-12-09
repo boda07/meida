@@ -263,6 +263,8 @@ export const api = {
   login: (username, password) => post("/api/auth/login", { username, password }),
   me: () => get("/api/auth/me"),
   updateProfile: (patch) => patch_("/api/auth/profile", patch),
+  // Apagar a propria conta exige a password atual; o servidor confirma-a.
+  deleteAccount: (password) => post("/api/auth/account/delete", { password }),
 
   // Perfis e seguir utilizadores
   userProfile: (username) => get(`/api/users/${encodeURIComponent(username)}`),
