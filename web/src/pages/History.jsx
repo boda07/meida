@@ -25,6 +25,19 @@ function duracao(segundos) {
   return `${m || s} min`;
 }
 
+// Versao curta para cima da barra: 10350 s -> "2h52". O numero tem de caber
+// nos 34 px do mes; o valor completo fica no `title`.
+function duracaoCurta(segundos) {
+  const s = Math.max(0, Math.floor(segundos || 0));
+  if (!s) return null;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h && m) return `${h}h${m}`; // i18n: "h" e "min" sao iguais
+  if (h) return `${h}h`;
+  if (s < 60) return `${s}s`;
+  return `${m}min`;
+}
+
 function locale() {
   return idiomaAtual() === "en" ? "en-GB" : "pt-PT";
 }
@@ -86,7 +99,9 @@ export default function History() {
   if (!data) return <LoadingStatus />;
 
   const tempo = duracao(data.totalSegundos);
-  const maximo = Math.max(1, ...(data.meses || []).map((m) => m.episodios));
+  // A barra e' TEMPO, nao numero de episodios. Um mes com episodios mas sem
+  // duracao medida fica com a barra minima e "—" por cima; nao se inventa.
+  const maximo = Math.max(1, ...(data.meses || []).map((m) => m.segundos));
   const maxTitulo = Math.max(1, ...(data.titulos || []).map((s) => s.segundos));
   const meses = [...(data.meses || [])].reverse();
 
@@ -117,18 +132,24 @@ export default function History() {
       </dl>
 
       {meses.length > 0 && (
-        <section className="hist-meses" aria-label={t("Episódios por mês")}>
-          {meses.map((m) => (
-            <div
-              className="hist-mes"
-              key={m.mes}
-              title={`${nomeMes(m.mes)}: ${m.episodios} · ${duracao(m.segundos) ?? "—"}`}
-            >
-              <span className="hist-mes-n">{m.episodios}</span>
-              <div className="hist-mes-barra" style={{ height: `${Math.max(4, (m.episodios / maximo) * 100)}%` }} />
-              <span className="hist-mes-rot">{nomeMes(m.mes).split(" ")[0].slice(0, 3)}</span>
-            </div>
-          ))}
+        <section className="hist-meses-bloco" aria-label={t("Tempo por mês")}>
+          <h2 className="hist-grupo-titulo">{t("Tempo por mês")}</h2>
+          <div className="hist-meses">
+            {meses.map((m) => (
+              <div
+                className="hist-mes"
+                key={m.mes}
+                title={`${nomeMes(m.mes)}: ${duracao(m.segundos) ?? "—"} · ${m.episodios} ${m.episodios === 1 ? t("episódio") : t("episódios")}`}
+              >
+                <span className="hist-mes-n">{duracaoCurta(m.segundos) ?? "—"}</span>
+                <div
+                  className="hist-mes-barra"
+                  style={{ height: `${Math.max(4, (m.segundos / maximo) * 100)}%` }}
+                />
+                <span className="hist-mes-rot">{nomeMes(m.mes).split(" ")[0].slice(0, 3)}</span>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 

@@ -68,6 +68,7 @@ test("historico: agrupa pelo mes LOCAL, nao pelo mes de UTC", () => {
       ["2026-01", 1],
     ]
   );
+  assert.deepEqual(r.meses.map((m) => m.segundos), [1200, 1200]);
   assert.equal(r.totalEpisodios, 2);
   assert.equal(r.totalSegundos, 2400);
   assert.equal(r.comDuracao, 2);
