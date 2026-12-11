@@ -222,6 +222,32 @@ test("genero favorito: desempate alfabetico, para nao saltar entre carregamentos
   assert.equal(s.generoFavorito.n, 2);
 });
 
+test("historico mensal: o tempo dos episodios entra no /stats", () => {
+  const u = novoUtilizador("stats-hist");
+  const base = { userId: u, type: "tv", tmdbId: 1500, title: "Serie", season: 1 };
+  store.recordEpisodeHistory({
+    ...base, episode: 1, watchedAt: "2026-01-20T12:00:00.000Z", duration: 1200,
+  });
+  store.recordEpisodeHistory({
+    ...base, episode: 2, watchedAt: "2026-02-05T12:00:00.000Z", duration: 1800,
+  });
+  store.recordEpisodeHistory({
+    ...base, episode: 3, watchedAt: "2026-02-20T12:00:00.000Z", duration: 600,
+  });
+
+  const s = statsFor(u, "UTC");
+  assert.deepEqual(
+    s.historico.meses.map((m) => [m.mes, m.episodios, m.segundos]),
+    [
+      ["2026-02", 2, 2400],
+      ["2026-01", 1, 1200],
+    ]
+  );
+  assert.equal(s.historico.episodios, 3);
+  assert.equal(s.historico.comDuracao, 3);
+  assert.equal(s.historico.segundos, 3600);
+});
+
 test("uma biblioteca vazia nao rebenta e diz zero em tudo", () => {
   const u = novoUtilizador("vazia1");
   const s = statsFor(u);

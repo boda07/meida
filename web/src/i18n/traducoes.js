@@ -125,8 +125,12 @@ export const DICIONARIO = {
     "nota mais alta": "nota mais alta",
     "década favorita": "década favorita",
     "tempo visto": "tempo visto",
-    "Só tu vês isto. Os números saem da tua biblioteca.":
-      "Só tu vês isto. Os números saem da tua biblioteca.",
+    "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.":
+      "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.":
+      "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.",
+    "Ainda não há durações medidas no histórico. Vê um episódio no player e o tempo aparece aqui.":
+      "Ainda não há durações medidas no histórico. Vê um episódio no player e o tempo aparece aqui.",
     "O resto": "O resto",
     "Como distribuis as notas": "Como distribuis as notas",
     "Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.":
@@ -1364,8 +1368,12 @@ export const DICIONARIO = {
     "nota mais alta": "highest rating",
     "década favorita": "favourite decade",
     "tempo visto": "time watched",
-    "Só tu vês isto. Os números saem da tua biblioteca.":
-      "Only you can see this. The numbers come from your library.",
+    "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.":
+      "Only you can see this. The numbers come from your library and your history.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.":
+      "This comes from episode history. Duration is measured for {n} of {total} episodes; the rest do not count.",
+    "Ainda não há durações medidas no histórico. Vê um episódio no player e o tempo aparece aqui.":
+      "No episode durations are measured yet. Watch an episode in the player and the time appears here.",
     "O resto": "The rest",
     "Como distribuis as notas": "How your ratings are spread",
     "Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.":

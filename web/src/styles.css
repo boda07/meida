@@ -7257,6 +7257,54 @@ h2 {
   margin-top: 34px;
 }
 
+/* Tempo por mes do historico: uma linha por mes, com o tempo e uma barra
+   relativa ao mes com mais tempo. E' horizontal para 12 rotulos caberem sem
+   um eixo de meses espremido no telemovel. */
+.st-tempo-meses {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-tempo-mes {
+  display: grid;
+  grid-template-columns: minmax(86px, 128px) minmax(0, 1fr) minmax(72px, max-content);
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.st-tempo-mes-rot {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-tempo-mes-trilho {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.st-tempo-mes-trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.st-tempo-mes-val {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .profile-locked {
   padding: 24px 0;
 }

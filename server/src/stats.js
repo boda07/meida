@@ -17,7 +17,7 @@
 // "zero" de "nao medido": `tempoVisto: 0` e' a verdade quando a app ainda nao
 // media, e a pagina tem de dizer isso em vez de esconder a figura sem explicacao.
 import { db } from "./db/index.js";
-import { toApi } from "./store.js";
+import { historySummary, toApi } from "./store.js";
 import { sourceHealth } from "./store/play.js";
 import { contaFilmesPorAno, melhoresDoAno } from "./metas.js";
 import { dayOf } from "./services/dias.js";
@@ -45,6 +45,8 @@ const parseGenres = (json) => {
  *   histogram:{de:number,a:number,largura:number,barras:{de:number,a:number,n:number}[]},
  *   decadas:{decada:number,n:number}[],
  *   dias:{dia:string,n:number}[],
+ *   historico:{meses:{mes:string,episodios:number,segundos:number}[],
+ *              episodios:number,comDuracao:number,segundos:number},
  * }}
  */
 /**
@@ -145,6 +147,11 @@ export function statsFor(userId, tz) {
          FROM progress WHERE user_id = ?`
     )
     .get(userId);
+
+  // Tempo por mes do historico privado. E' outra pergunta: `tempoVisto` mede o
+  // que o player viu; isto soma a duracao dos episodios que acabaram em cada mes.
+  // A UI separa os dois para nao os apresentar como o mesmo numero.
+  const historico = historySummary(userId, tz);
 
   // ---- o histograma das notas ---------------------------------------------
   // Dez barras de 10 pontos. E' a leitura que um "nota mais alta: 94" nao da: o
@@ -291,6 +298,17 @@ export function statsFor(userId, tz) {
     // medido desde ontem" em vez de presenting um total parcial como se fosse
     // completo — o mesmo cuidado que a legenda do grafico de meses.
     temposComMedida: Number(tempos?.medidos || 0),
+
+    // O historico por episodio, ja' agrupado pelo mes local. `meses` so' tem os
+    // meses com episodios (os ultimos 12); a UI mostra-os por ordem. `comDuracao`
+    // diz quantos episodios tinham duracao, para a nota nao vender o tempo como
+    // completo quando metade das linhas antigas nao tem esse dado.
+    historico: {
+      meses: historico.meses,
+      episodios: historico.totalEpisodios,
+      comDuracao: historico.comDuracao,
+      segundos: historico.totalSegundos,
+    },
 
     generoFavorito: gen,
     // `comAno` diz quantos titulos entraram na contagem. Se for muito menos que a

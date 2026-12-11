@@ -33,9 +33,20 @@ function duracao(segundos) {
   if (!s) return null;
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (h && m) return `${h} h ${m} min`; // i18n: "h" e "min" sao iguais em portugues e em ingles
-  if (h) return `${h} h`;
-  return `${m || s} min`;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`; // i18n: "h", "min" e "s" sao iguais
+  if (s < 60) return `${s} s`;
+  return `${m} min`;
+}
+
+/** "2026-02" -> "fev. de 2026" (ou "Feb 2026" em ingles). */
+function rotuloMes(chave, locale) {
+  const d = new Date(`${chave}-01T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return chave;
+  // Com `month` e `year` juntos, o pt-PT devolve "01/2026"; o nome do mes so'
+  // sai pedindo-o sozinho. O ano vem do UTC para o dia nao mudar de mes.
+  const mes = d.toLocaleDateString(locale, { month: "short" });
+  const texto = `${mes} ${d.getUTCFullYear()}`;
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function decadaTexto(dec) {
@@ -44,6 +55,7 @@ function decadaTexto(dec) {
 
 export default function Stats() {
   const t = useT();
+  const locale = t.idioma === "en" ? "en-GB" : "pt-PT";
   const { user, ready } = useAuth();
   const [data, setData] = useState(null);
   const [erro, setErro] = useState(null);
@@ -69,7 +81,10 @@ export default function Stats() {
   }
   if (erro) return <p className="auth-error">{erro}</p>;
   if (!data) return <LoadingStatus />;
-  if (!data.titulos) {
+  // O historico pode ter episodios sem biblioteca (o player grava antes de a
+  // pessoa marcar o titulo). Nesse caso a pagina ainda tem o grafico do tempo.
+  const historico = data.historico;
+  if (!data.titulos && !(historico?.meses || []).length) {
     return (
       <div className="sub-page">
         <h1 className="page-title">{t("Estatísticas")}</h1>
@@ -82,11 +97,12 @@ export default function Stats() {
 
   const tempo = duracao(data.tempoVisto);
   const semAno = data.titulos - (data.decadaFavorita?.comAno ?? 0);
+  const maxHistorico = Math.max(1, ...(historico?.meses || []).map((m) => m.segundos));
 
   return (
     <div className="sub-page stats-page">
       <h1 className="page-title">{t("Estatísticas")}</h1>
-      <p className="stats-sub">{t("Só tu vês isto. Os números saem da tua biblioteca.")}</p>
+      <p className="stats-sub">{t("Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.")}</p>
 
       {/* As três medidas que respondem "quanto". */}
       <dl className="st-cabecalho">
@@ -114,6 +130,47 @@ export default function Stats() {
             um filme do principio ao fim. */}
         <HeatmapAtividade dias={data.dias || []} />
       </section>
+
+      {historico && historico.meses.length > 0 && (
+        <section className="st-bloco">
+          <div className="st-bloco-topo">
+            <h2 className="st-titulo">{t("Tempo por mês")}</h2>
+          </div>
+          {historico.comDuracao > 0 ? (
+            <ul className="st-tempo-meses">
+              {[...historico.meses].reverse().map((m) => {
+                const valor = duracao(m.segundos);
+                return (
+                  <li className="st-tempo-mes" key={m.mes}>
+                    <span className="st-tempo-mes-rot">{rotuloMes(m.mes, locale)}</span>
+                    <span className="st-tempo-mes-trilho" aria-hidden="true">
+                      <span
+                        style={{
+                          width:
+                            m.segundos > 0
+                              ? `${Math.max(2, (m.segundos / maxHistorico) * 100)}%`
+                              : "0%",
+                        }}
+                      />
+                    </span>
+                    <span className="st-tempo-mes-val">{valor ?? "—"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="muted">
+              {t("Ainda não há durações medidas no histórico. Vê um episódio no player e o tempo aparece aqui.")}
+            </p>
+          )}
+          <p className="stats-nota">
+            {t("Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.", {
+              n: historico.comDuracao,
+              total: historico.episodios,
+            })}
+          </p>
+        </section>
+      )}
 
       <section className="st-bloco">
         <div className="st-bloco-topo">
