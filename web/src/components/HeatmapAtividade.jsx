@@ -167,7 +167,11 @@ export default function HeatmapAtividade({ dias = [], semanas = undefined }) {
       )}
 
       <figcaption className="heatmap-legenda">
-        <span>{t("{n} dias com atividade", { n: totalDias })}</span>
+        <span>
+          {totalDias === 1
+            ? t("1 dia com atividade")
+            : t("{n} dias com atividade", { n: totalDias })}
+        </span>
         <span className="heatmap-escala" aria-hidden="true">
           <span>{t("menos")}</span>
           {[0, 1, 2, 3, 4].map((n) => (
