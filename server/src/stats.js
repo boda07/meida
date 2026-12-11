@@ -45,8 +45,8 @@ const parseGenres = (json) => {
  *   histogram:{de:number,a:number,largura:number,barras:{de:number,a:number,n:number}[]},
  *   decadas:{decada:number,n:number}[],
  *   dias:{dia:string,n:number}[],
- *   historico:{meses:{mes:string,episodios:number,segundos:number}[],
- *              episodios:number,comDuracao:number,segundos:number},
+ *   historico:{meses:{mes:string,segundos:number}[],
+ *              episodios:number,comDuracao:number},
  * }}
  */
 /**
@@ -304,10 +304,11 @@ export function statsFor(userId, tz) {
     // diz quantos episodios tinham duracao, para a nota nao vender o tempo como
     // completo quando metade das linhas antigas nao tem esse dado.
     historico: {
-      meses: historico.meses,
+      // O /stats so' precisa do tempo por mes; o numero de episodios por mes e'
+      // do /history, e o total nao e' usado aqui.
+      meses: historico.meses.map(({ mes, segundos }) => ({ mes, segundos })),
       episodios: historico.totalEpisodios,
       comDuracao: historico.comDuracao,
-      segundos: historico.totalSegundos,
     },
 
     generoFavorito: gen,

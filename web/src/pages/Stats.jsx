@@ -137,38 +137,40 @@ export default function Stats() {
             <h2 className="st-titulo">{t("Tempo por mês")}</h2>
           </div>
           {historico.comDuracao > 0 ? (
-            <ul className="st-tempo-meses">
-              {[...historico.meses].reverse().map((m) => {
-                const valor = duracao(m.segundos);
-                return (
-                  <li className="st-tempo-mes" key={m.mes}>
-                    <span className="st-tempo-mes-rot">{rotuloMes(m.mes, locale)}</span>
-                    <span className="st-tempo-mes-trilho" aria-hidden="true">
-                      <span
-                        style={{
-                          width:
-                            m.segundos > 0
-                              ? `${Math.max(2, (m.segundos / maxHistorico) * 100)}%`
-                              : "0%",
-                        }}
-                      />
-                    </span>
-                    <span className="st-tempo-mes-val">{valor ?? "—"}</span>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <ul className="st-tempo-meses">
+                {[...historico.meses].reverse().map((m) => {
+                  const valor = duracao(m.segundos);
+                  return (
+                    <li className="st-tempo-mes" key={m.mes}>
+                      <span className="st-tempo-mes-rot">{rotuloMes(m.mes, locale)}</span>
+                      <span className="st-tempo-mes-trilho" aria-hidden="true">
+                        <span
+                          style={{
+                            width:
+                              m.segundos > 0
+                                ? `${Math.max(2, (m.segundos / maxHistorico) * 100)}%`
+                                : "0%",
+                          }}
+                        />
+                      </span>
+                      <span className="st-tempo-mes-val">{valor ?? "—"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="stats-nota">
+                {t("Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.", {
+                  n: historico.comDuracao,
+                  total: historico.episodios,
+                })}
+              </p>
+            </>
           ) : (
             <p className="muted">
-              {t("Ainda não há durações medidas no histórico. Vê um episódio no player e o tempo aparece aqui.")}
+              {t("Ainda não há durações medidas no histórico. Acaba um episódio no player e o tempo aparece aqui.")}
             </p>
           )}
-          <p className="stats-nota">
-            {t("Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.", {
-              n: historico.comDuracao,
-              total: historico.episodios,
-            })}
-          </p>
         </section>
       )}
 

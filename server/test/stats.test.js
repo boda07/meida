@@ -236,16 +236,17 @@ test("historico mensal: o tempo dos episodios entra no /stats", () => {
   });
 
   const s = statsFor(u, "UTC");
+  // 2400 s e' 1800 + 600, e nao os 2 episodios de fevereiro. Se a API usasse
+  // a contagem, este teste dava 2 e 1 e falhava.
   assert.deepEqual(
-    s.historico.meses.map((m) => [m.mes, m.episodios, m.segundos]),
+    s.historico.meses.map((m) => [m.mes, m.segundos]),
     [
-      ["2026-02", 2, 2400],
-      ["2026-01", 1, 1200],
+      ["2026-02", 2400],
+      ["2026-01", 1200],
     ]
   );
   assert.equal(s.historico.episodios, 3);
   assert.equal(s.historico.comDuracao, 3);
-  assert.equal(s.historico.segundos, 3600);
 });
 
 test("uma biblioteca vazia nao rebenta e diz zero em tudo", () => {
