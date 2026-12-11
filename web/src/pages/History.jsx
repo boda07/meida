@@ -1,0 +1,180 @@
+// Historico por episodio: o que acabou, quando, e quanto tempo durou.
+//
+// A tabela `episode_history` existe desde a migracao 14; esta pagina e' a
+// primeira coisa que a mostra. Sem ela, o trabalho de guardar uma linha por
+// episodio nao tinha consumidor nenhum.
+//
+// O mes dos grupos e' o mes LOCAL (o servidor manda o resumo com o `tz` do
+// cliente), e nao o de UTC: um episodio visto as 23:30 do dia 31 tem de ficar
+// no mes em que foi visto.
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { api, imageUrl } from "../api/client.js";
+import { useAuth } from "../auth/AuthContext.jsx";
+import LoadingStatus from "../components/LoadingStatus.jsx";
+import { useT } from "../i18n/I18nContext.jsx";
+import { idiomaAtual } from "../i18n/traduzir.js";
+
+function duracao(segundos) {
+  const s = Math.max(0, Math.floor(segundos || 0));
+  if (!s) return null;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h && m) return `${h} h ${m} min`; // i18n: "h" e "min" sao iguais
+  if (h) return `${h} h`;
+  return `${m || s} min`;
+}
+
+function locale() {
+  return idiomaAtual() === "en" ? "en-GB" : "pt-PT";
+}
+
+function nomeMes(chave) {
+  const d = new Date(`${chave}-01T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return chave;
+  const texto = d.toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function diaCurto(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(locale(), { day: "2-digit", month: "short" });
+}
+
+export default function History() {
+  const t = useT();
+  const { user, ready } = useAuth();
+  const [data, setData] = useState(null);
+  const [erro, setErro] = useState(null);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let vivo = true;
+    api
+      .history()
+      .then((d) => vivo && setData(d))
+      .catch((e) => vivo && setErro(e.message));
+    return () => {
+      vivo = false;
+    };
+  }, [user]);
+
+  // Agrupa as linhas pelo mes LOCAL. O `slice(0,7)` da data ISO daria o mes de
+  // UTC e punha o episodio das 23:30 no mes seguinte.
+  const grupos = useMemo(() => {
+    const mapa = new Map();
+    for (const it of data?.items || []) {
+      const d = new Date(it.watchedAt);
+      if (Number.isNaN(d.getTime())) continue;
+      const chave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const lista = mapa.get(chave) || [];
+      lista.push(it);
+      mapa.set(chave, lista);
+    }
+    return [...mapa.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  }, [data]);
+
+  if (ready && !user) {
+    return (
+      <p className="status muted">
+        <Link to="/login">{t("Entra")}</Link> {t("para veres o teu histórico. Só tu o vês.")}
+      </p>
+    );
+  }
+  if (erro) return <p className="auth-error">{erro}</p>;
+  if (!data) return <LoadingStatus />;
+
+  const tempo = duracao(data.totalSegundos);
+  const maximo = Math.max(1, ...(data.meses || []).map((m) => m.episodios));
+  const meses = [...(data.meses || [])].reverse();
+
+  return (
+    <div className="sub-page hist-page">
+      <div className="hist-topo">
+        <h1 className="page-title">{t("Histórico")}</h1>
+        <Link className="hist-voltar" to="/library">
+          {t("A minha lista")}
+        </Link>
+      </div>
+      <p className="stats-sub">
+        {t("Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.")}
+      </p>
+
+      <dl className="st-cabecalho hist-cabecalho">
+        <div className="st-cifra">
+          <dt>{t("episódios")}</dt>
+          <dd>{data.totalEpisodios}</dd>
+        </div>
+        <div className="st-cifra">
+          <dt>{t("tempo")}</dt>
+          <dd>{tempo ?? "—"}</dd>
+        </div>
+      </dl>
+
+      {meses.length > 0 && (
+        <section className="hist-meses" aria-label={t("Episódios por mês")}>
+          {meses.map((m) => (
+            <div className="hist-mes" key={m.mes} title={`${nomeMes(m.mes)}: ${m.episodios}`}>
+              <span className="hist-mes-n">{m.episodios}</span>
+              <div className="hist-mes-barra" style={{ height: `${Math.max(4, (m.episodios / maximo) * 100)}%` }} />
+              <span className="hist-mes-rot">{nomeMes(m.mes).split(" ")[0].slice(0, 3)}</span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {data.comDuracao < data.totalEpisodios && data.totalEpisodios > 0 && (
+        <p className="stats-nota">
+          {t("A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.", {
+            n: data.comDuracao,
+            total: data.totalEpisodios,
+          })}
+        </p>
+      )}
+
+      {!grupos.length ? (
+        <p className="muted hist-vazio">
+          {t("Ainda não há episódios no histórico. Acaba um episódio e ele aparece aqui.")}
+        </p>
+      ) : (
+        grupos.map(([mes, itens]) => (
+          <section className="hist-grupo" key={mes}>
+            <h2 className="hist-grupo-titulo">{nomeMes(mes)}</h2>
+            <ul className="hist-lista">
+              {itens.map((it) => {
+                const cartaz = imageUrl(it.poster, "w92");
+                const episodio =
+                  it.season != null
+                    ? `T${it.season}E${it.episode}`
+                    : t("Episódio {n}", { n: it.episode });
+                const dur = duracao(it.duration);
+                const para = `/details/${it.type}/${it.tmdbId}?s=${it.season ?? 1}&e=${it.episode}`;
+                return (
+                  <li key={it.id} className="hist-item">
+                    <Link to={para} className="hist-link">
+                      {cartaz ? (
+                        <img className="hist-poster" src={cartaz} alt="" loading="lazy" />
+                      ) : (
+                        <span className="hist-poster hist-sem-cartaz" aria-hidden="true" />
+                      )}
+                      <span className="hist-info">
+                        <span className="hist-titulo">{it.title || t("Sem título")}</span>
+                        <span className="hist-meta">
+                          {episodio}
+                          {" · "}
+                          {diaCurto(it.watchedAt)}
+                          {dur ? ` · ${dur}` : ""}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
+  );
+}

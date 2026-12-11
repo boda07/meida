@@ -189,6 +189,51 @@ export default function Stats() {
         </section>
       )}
 
+      {(data.fontes || []).length > 0 && (
+        <section className="st-bloco">
+          <div className="st-bloco-topo">
+            <h2 className="st-titulo">{t("Fontes")}</h2>
+          </div>
+          {/* So' o player nativo da' eventos; um iframe nao. A tabela nao pode
+              fingir que mede todos os providers. */}
+          <table className="st-fontes">
+            <thead>
+              <tr>
+                <th>{t("Fontes")}</th>
+                <th>{t("Sessões")}</th>
+                <th>{t("Arranque")}</th>
+                <th>{t("Travagens")}</th>
+                <th>{t("Conclusão")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.fontes.map((f) => (
+                <tr key={f.fonte}>
+                  <td>{f.fonte}</td>
+                  <td>{f.sessoes}</td>
+                  <td>
+                    {f.arranqueP50 == null
+                      ? "—"
+                      : `${(f.arranqueP50 / 1000).toLocaleString("pt-PT", {
+                          maximumFractionDigits: 1,
+                        })} s`}
+                  </td>
+                  <td>
+                    {f.travagensPorSessao.toLocaleString("pt-PT", {
+                      maximumFractionDigits: 1,
+                    })}
+                  </td>
+                  <td>{f.conclusao}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="stats-nota">
+            {t("Só conta o player nativo dos últimos 90 dias. As fontes em iframe não deixam medir o arranque nem as travagens.")}
+          </p>
+        </section>
+      )}
+
       <section className="st-bloco">
         <div className="st-bloco-topo">
           <h2 className="st-titulo">{t("O resto")}</h2>

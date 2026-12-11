@@ -54,6 +54,22 @@ function FeedIcon() {
   );
 }
 
+function CalendarIcon() {
+  // Grelha de calendario: a pagina semanal, sem mais um coracao.
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4.5" width="18" height="16" rx="2" />
+      <path d="M3 9h18M8 2.5v4M16 2.5v4" />
+      <circle cx="8" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="8" cy="17" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="17" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function DiceIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -167,6 +183,14 @@ export default function Header() {
             aria-label={t("Feed")}
           >
             <FeedIcon />
+          </NavLink>
+          <NavLink
+            to="/calendar"
+            title={t("Calendário")}
+            className="nav-calendar"
+            aria-label={t("Calendário")}
+          >
+            <CalendarIcon />
           </NavLink>
           <NavLink to="/pick" title={t("Escolhe algo para mim")} className="nav-dice" aria-label={t("Escolhe algo para mim")}>
             <DiceIcon />

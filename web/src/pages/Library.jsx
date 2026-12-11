@@ -344,6 +344,12 @@ export default function Library() {
             {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
           </button>
 
+          {/* O historico por episodio vive numa pagina propria: e' uma lista
+              longa e paginada, nao um filtro da biblioteca. */}
+          <Link className="lib-vista" to="/history">
+            {t("Histórico")}
+          </Link>
+
         <div className="lib-filters">
           {FILTERS.map((f) => (
             <button

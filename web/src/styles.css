@@ -342,6 +342,11 @@ h2 {
   padding: 9px 11px;
 }
 
+/* O calendario e' o outro atalho de icone da barra. */
+.nav-links a.nav-calendar {
+  padding: 9px 11px;
+}
+
 /* "Descarregar a app": so aparece no site (ver `lib/web.js`). Nao e' um
    `NavLink` — nao muda de pagina, abre a release no GitHub. Por isso leva
    `target="_blank"`, e por isso o ecra nao "pisca" como nos outros links. */
@@ -967,6 +972,221 @@ h2 {
 
   .activity-time {
     font-size: 11.5px;
+  }
+}
+
+/* ===== Calendario de estreias =====
+   A pagina usa a largura e o cabecalho do feed. As semanas sao uma lista de
+   dias; o dia que importa (hoje/amanha) fica a' vista na primeira linha. */
+.cal-refresh {
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cal-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cal-weekbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 6px;
+  padding: 10px 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cal-seta {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-seta:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cal-seta:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cal-week-nome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.cal-week-nome strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cal-week-nome span {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.cal-aviso {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cal-semanas {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.cal-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-dia-cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cal-dia-nome {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: "Archivo", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.cal-dia-data {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  text-transform: capitalize;
+}
+
+.cal-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-item {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.cal-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cal-poster {
+  display: block;
+  width: 54px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: var(--bg-surface2);
+}
+
+.cal-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cal-poster-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-family: "Archivo", sans-serif;
+  font-size: 21px;
+}
+
+.cal-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cal-titulo {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-ep {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-hora {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-erro {
+  color: var(--accent-text);
+  margin: 0 0 14px;
+}
+
+@media (max-width: 560px) {
+  .cal-item {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 4px;
+  }
+
+  .cal-poster {
+    width: 44px;
+    height: 66px;
+  }
+
+  .cal-titulo {
+    font-size: 14px;
+  }
+
+  .cal-ep {
+    font-size: 12.5px;
   }
 }
 
@@ -5184,6 +5404,8 @@ h2 {
 }
 
 .ep-name {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   overflow: hidden;
@@ -8125,4 +8347,262 @@ h2 {
     width: 100vw;
     z-index: 66;
   }
+}
+
+/* ===== Histórico por episódio (/history) =====
+   A pagina e' uma lista longa, agrupada por mes. Os meses no topo sao o mesmo
+   dado em barras: mostram a forma antes de a pessoa ler 300 linhas. */
+.hist-page .hist-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hist-voltar {
+  color: var(--accent-text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.hist-cabecalho {
+  margin-top: 8px;
+}
+
+.hist-meses {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 118px;
+  padding: 10px 0 0;
+  overflow-x: auto;
+}
+
+.hist-mes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 34px;
+  height: 100%;
+}
+
+.hist-mes-barra {
+  width: 18px;
+  min-height: 4px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.hist-mes-n,
+.hist-mes-rot {
+  font-size: 10px;
+  color: var(--muted, #9a9a9a);
+}
+
+.hist-mes-rot {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hist-grupo {
+  margin-top: 22px;
+}
+
+.hist-grupo-titulo {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #9a9a9a);
+}
+
+.hist-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hist-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hist-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  color: inherit;
+}
+
+.hist-poster {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hist-sem-cartaz {
+  display: block;
+}
+
+.hist-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hist-titulo {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-meta {
+  font-size: 12px;
+  color: var(--muted, #9a9a9a);
+}
+
+.hist-vazio {
+  margin-top: 18px;
+}
+
+/* ===== Legendas próprias e presets (popup do player) ===== */
+.sub-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-pop .sub-preset {
+  width: auto;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+}
+
+.pc-pop .sub-preset:hover {
+  border-color: var(--accent);
+}
+
+.pc-pop .sub-preset::after {
+  content: none;
+}
+
+.sub-preset-guardar {
+  border-style: dashed;
+}
+
+.sub-cc-ficheiro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sub-cc-ficheiro input {
+  display: none;
+}
+
+.sub-cc-ficheiro.on {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sub-cc-dica {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted, #9a9a9a);
+}
+
+.sub-cc-erro {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #ff8a8a;
+}
+
+.sub-cc-linha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pc-pop .sub-cc-linha > button:first-child {
+  flex: 1;
+}
+
+.sub-cc-apagar {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted, #9a9a9a);
+  cursor: pointer;
+}
+
+.sub-cc-apagar:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Etiqueta de audio por episodio (SUB / DUB). Vem do catalogo do Anikoto e
+   fica no fim da linha, discreta: e' informacao, nao um botao. */
+.ep-audio {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: var(--muted, #9a9a9a);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ===== Saúde das fontes (tabela em /stats) ===== */
+.st-fontes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.st-fontes th {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted, #9a9a9a);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.st-fontes td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.st-fontes td:nth-child(n + 2),
+.st-fontes th:nth-child(n + 2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

@@ -20,6 +20,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { nomeEpisodio, nomeTemporada } from "../details/nomes.js";
 import { useRetoma } from "../details/useRetoma.js";
 import { useDetalhes } from "../details/useDetalhes.js";
+import { useAudiosAnime } from "../details/useAudiosAnime.js";
 import { useAudioTitulo } from "../details/useAudioTitulo.js";
 import { useAbasPlayer } from "../details/useAbasPlayer.js";
 import { useFontes } from "../details/useFontes.js";
@@ -62,6 +63,10 @@ export default function Details() {
     t,
     retoma,
   });
+  // Sub/dub por episodio, do catalogo do Anikoto. Uma chamada por serie; sem
+  // resposta, a lista fica sem etiquetas e continua a funcionar.
+  const audiosAnime = useAudiosAnime(details);
+
   const { animeAudio, escolherAudio } = useAudioTitulo({
     details,
     animeAudioDefault: settings.animeAudio,
@@ -129,6 +134,7 @@ export default function Details() {
   });
 
   const { epStart, setEpStart, manyEps, epRanges, visibleEpisodes } = useBlocos(episodes, episode);
+  const audioDe = (n) => audiosAnime?.get(Number(n)) || null;
 
   // Comparar avaliacao (botao proprio, com a sessao iniciada).
   const [compareOpen, setCompareOpen] = useState(false);
@@ -241,18 +247,32 @@ export default function Details() {
             </div>
           )}
           <div className="episode-list">
-            {visibleEpisodes.map((ep) => (
-              <button
-                key={ep.episodeNumber}
-                className={`episode-btn ${
-                  ep.episodeNumber === episode ? "active" : ""
-                }`}
-                onClick={() => setEpisode(ep.episodeNumber)}
-              >
-                <span className="ep-num">{ep.episodeNumber}</span>
-                <span className="ep-name">{nomeEpisodio(ep.name, t)}</span>
-              </button>
-            ))}
+            {visibleEpisodes.map((ep) => {
+              // A etiqueta so' aparece quando o catalogo diz que o audio existe.
+              // Uma lista por descobrir (null) nao mostra nada — e' melhor do
+              // que mostrar "SUB" a todos e estar errado.
+              const audio = audioDe(ep.episodeNumber);
+              const etiqueta = audio
+                ? [audio.sub ? "SUB" : null, audio.dub ? "DUB" : null].filter(Boolean).join(" · ")
+                : "";
+              return (
+                <button
+                  key={ep.episodeNumber}
+                  className={`episode-btn ${
+                    ep.episodeNumber === episode ? "active" : ""
+                  }`}
+                  onClick={() => setEpisode(ep.episodeNumber)}
+                >
+                  <span className="ep-num">{ep.episodeNumber}</span>
+                  <span className="ep-name">{nomeEpisodio(ep.name, t)}</span>
+                  {etiqueta ? (
+                    <span className="ep-audio" title={etiqueta}>
+                      {etiqueta}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -351,6 +371,8 @@ export default function Details() {
                 onProgress={reportPos}
                 audio={animeAudio}
                 imdb={details.imdbId}
+                season={details.type === "tv" ? season : null}
+                episode={details.type === "anime" || details.type === "tv" ? episode : null}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
@@ -419,6 +441,8 @@ export default function Details() {
                 onProgress={reportPos}
                 audio={animeAudio}
                 imdb={details.imdbId}
+                season={details.type === "tv" ? season : null}
+                episode={details.type === "anime" || details.type === "tv" ? episode : null}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>

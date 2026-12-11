@@ -17,6 +17,8 @@ import { mangaRouter } from "./routes/manga.js";
 import { letterboxdRouter } from "./routes/letterboxd.js";
 import { debridRouter } from "./routes/debrid.js";
 import { progressRouter } from "./routes/progress.js";
+import { historyRouter } from "./routes/history.js";
+import { calendarRouter } from "./routes/calendar.js";
 import { exportRouter } from "./routes/export.js";
 import { achievementsRouter } from "./routes/achievements.js";
 import { goalsRouter } from "./routes/goals.js";
@@ -39,6 +41,20 @@ if (!proteccaoActiva()) {
 }
 
 const app = express();
+
+// Dois cabecalhos baratos que valem em qualquer rota:
+//   - `nosniff` impede o browser de adivinhar um tipo diferente do declarado
+//     (um ficheiro enviado como texto nao passa a ser executado como script);
+//   - `Referrer-Policy` nao manda o caminho completo para sites externos (as
+//     imagens do TMDB e os iframes das fontes recebem so' a origem).
+// O CSP fica para depois: a app embute dezenas de dominios de video e uma
+// politica fechada partia os iframes todos.
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 // Quantos saltos de proxy ha a frente: `config.trustProxy`, que vem do ambiente
 // (`TRUST_PROXY`) e e' **0 por omissao**.
 //
@@ -102,6 +118,8 @@ app.use("/api", mangaRouter);
 app.use("/api", letterboxdRouter);
 app.use("/api", debridRouter);
 app.use("/api", progressRouter);
+app.use("/api", historyRouter);
+app.use("/api", calendarRouter);
 app.use("/api", exportRouter);
 app.use("/api", achievementsRouter);
 app.use("/api", goalsRouter);

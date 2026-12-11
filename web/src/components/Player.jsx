@@ -44,6 +44,8 @@ export default function Player({
   imdb = "", // anime: IMDb do titulo, para o OpenSubtitles completar pt
   tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
   id = "", //   para o atraso das legendas ser guardado por (fonte, titulo)
+  season = null, // episodio atual (para a retoma e a saude da fonte)
+  episode = null,
 }) {
   const t = useT();
   const iframeRef = useRef(null);
@@ -165,6 +167,8 @@ export default function Player({
           onErro={onErroNativo}
           intro={nativoPronto.intro}
           outro={nativoPronto.outro}
+          season={season}
+          episode={episode}
         />
       ) : (
         <div className="player">

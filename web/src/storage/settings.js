@@ -36,6 +36,10 @@ export const DEFAULT_SETTINGS = {
   subContorno: "sombra", // "" (nenhum) | "sombra" | "contorno" | "realcado"
   subFonte: "", // "" (a do sistema) | "sistema" | "serifada" | "monoespacada"
   subDelay: 0, // -10 a +10 segundos
+  // Um preset de legendas guardado com "Guardar atual". Guarda os SEIS valores,
+  // e nao uma referencia: mudar a lista de presets nao muda o que a pessoa
+  // escolheu.
+  subPresetGuardado: null,
   defaultTab: "providers", // separador inicial: providers | extract | torrents
   animeAudio: "sub", // anime: "sub" (legendado) ou "dub" (dobrado)
   showAdult: false, // mostrar conteudo adulto (anime NSFW/hentai) na pesquisa/filtros

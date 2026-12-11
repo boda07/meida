@@ -24,6 +24,9 @@ export function useProgresso({
   // Retomar a meio: posicao guardada no servidor para este titulo (com o
   // episodio a que pertence, para so retomar no mesmo episodio).
   const [saved, setSaved] = useState(null); // { position, duration, season, episode }
+  // Posicao do EPISODIO (tabela `episode_progress`). O `saved` so' sabe do
+  // episodio atual; este sobrevive quando o progresso avanca para o 13.
+  const [salvoEp, setSalvoEp] = useState(null);
   const [startAt, setStartAt] = useState(null); // passado aos players (seg.)
 
   // Restaura o provider guardado apenas na 1a entrada do titulo (nao volta a
@@ -40,13 +43,22 @@ export function useProgresso({
     resumeAtRef.current = null; // so vale na primeira abertura
     const curSeason = details?.type === "tv" ? season : null;
     const curEpisode = details?.type === "anime" || details?.type === "tv" ? episode : null;
-    const match =
+    const matchTitulo =
       saved && (details?.type === "movie" || (saved.season === curSeason && saved.episode === curEpisode));
+    // A posicao do episodio ganha a' do titulo: e' a unica que sobrevive quando
+    // se passa ao episodio seguinte. A comparacao com `paraEpisodio` evita usar
+    // a posicao antiga durante o render em que o episodio ja' mudou.
+    const matchEpisodio =
+      salvoEp &&
+      salvoEp.paraEpisodio === curEpisode &&
+      salvoEp.paraTemporada === curSeason &&
+      salvoEp.position != null;
+    const posicao = matchEpisodio ? salvoEp.position : matchTitulo ? saved.position : null;
+    const dur = matchEpisodio ? salvoEp.duration ?? null : matchTitulo ? saved.duration : null;
     // Retoma a meio so se vale a pena (nao logo no inicio nem quase no fim).
-    const worth =
-      match && saved.position > 20 && (saved.duration == null || saved.duration - saved.position > 30);
-    setStartAt(fromUrl || (worth ? saved.position : null));
-  }, [details, season, episode, saved, resumeAtRef]);
+    const worth = posicao != null && posicao > 20 && (dur == null || dur - posicao > 30);
+    setStartAt(fromUrl || (worth ? posicao : null));
+  }, [details, season, episode, saved, salvoEp, resumeAtRef]);
 
   // Le o progresso guardado (posicao + provider). Tem de correr depois de
   // `embeds`/`wantedSourceRef` estarem declarados (usam-nos no corpo e nas deps).
@@ -84,6 +96,36 @@ export function useProgresso({
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, details, embeds]);
+
+  // Posicao do episodio escolhido. Corre quando o episodio muda, e nao a cada
+  // render: o player so' precisa dela ao abrir o video.
+  useEffect(() => {
+    if (!user || !details) {
+      setSalvoEp(null);
+      return undefined;
+    }
+    const curSeason = details.type === "tv" ? season : null;
+    const curEpisode = details.type === "anime" || details.type === "tv" ? episode : null;
+    if (curEpisode == null) {
+      setSalvoEp(null);
+      return undefined;
+    }
+    let vivo = true;
+    api
+      .episodeProgress(details.type, details.id, curSeason, curEpisode)
+      .then((d) => {
+        if (!vivo) return;
+        setSalvoEp(
+          d.item
+            ? { ...d.item, paraEpisodio: curEpisode, paraTemporada: curSeason }
+            : null
+        );
+      })
+      .catch(() => vivo && setSalvoEp(null));
+    return () => {
+      vivo = false;
+    };
+  }, [user, details, season, episode]);
 
   // Diario: so considera que estas a ver depois de 5 MINUTOS com uma fonte
   // aberta (assim abrir e fechar logo nao conta). 1x por episodio/sessao. O

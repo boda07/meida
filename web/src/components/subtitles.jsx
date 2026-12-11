@@ -21,6 +21,7 @@ import {
   DELAY_MAX,
 } from "./legendas.js";
 import { useSubtitlePreferences } from "./useSubtitlePreferences.js";
+import { PRESETS_SUB } from "./subPresets.js";
 import { useClickOutside } from "./useClickOutside.js";
 import { useTeclaEsc } from "./useTeclaEsc.js";
 
@@ -76,7 +77,10 @@ export function SubtitleTracks({ subtitles = [], delay = 0 }) {
         <track
           key={`${s.url}-${delay}-${i}`}
           kind="subtitles"
-          src={urlComAtraso(s.url, delay)}
+          // O atraso e' aplicado pelo servidor no URL. Uma legenda propria e' um
+          // `blob:` local: meter-lhe `?atraso=` dava um URL invalido e a faixa
+          // desaparecia. O atraso nao se aplica a estas (o ficheiro e' local).
+          src={s.propria ? s.url : urlComAtraso(s.url, delay)}
           srcLang={s.lang}
           label={t(s.label)}
         />
@@ -128,6 +132,12 @@ export function SubtitleMenu({
   onDelay = () => {},
   selecionada = -1,
   onSelecionar = () => {},
+  // Legendas trazidas pelo utilizador. `onCarregar` e' o que mantem o menu
+  // visivel mesmo quando o servidor nao devolveu nenhuma faixa.
+  onCarregar = null,
+  onRemover = null,
+  carregando = false,
+  erroFicheiro = null,
 }) {
   const t = useT();
   const [aberto, setAberto] = useState(false);
@@ -146,6 +156,9 @@ export function SubtitleMenu({
     subCorTexto,
     subCorFundo,
     updateSubtitles,
+    aplicarPreset,
+    presetGuardado,
+    guardarPresetAtual,
   } = useSubtitlePreferences();
 
   // A escolha da faixa vive no player (`useSubtitleSelection`): quando o
@@ -186,7 +199,7 @@ export function SubtitleMenu({
 
   const ligada = selecionada >= 0;
 
-  if (!subtitles.length) return null;
+  if (!subtitles.length && !onCarregar) return null;
 
   const classeBotao = `sub-cc-btn ${ligada ? "on" : ""}`;
 
@@ -251,17 +264,86 @@ export function SubtitleMenu({
               {t("Desligadas")}
             </button>
             {subtitles.map((s, i) => (
-              <button
-                key={`${s.url}-${i}`}
-                type="button"
-                role="menuitemradio"
-                aria-checked={selecionada === i}
-                className={selecionada === i ? "on" : ""}
-                onClick={() => onSelecionar(i)}
-              >
-                {t(s.label)}
-              </button>
+              <div key={`${s.url}-${i}`} className="sub-cc-linha">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={selecionada === i}
+                  className={selecionada === i ? "on" : ""}
+                  onClick={() => onSelecionar(i)}
+                >
+                  {t(s.label)}
+                </button>
+                {s.propria && onRemover ? (
+                  <button
+                    type="button"
+                    className="sub-cc-apagar"
+                    title={t("Remover legenda")}
+                    aria-label={t("Remover legenda")}
+                    onClick={() => onRemover(s.id)}
+                  >
+                    ✕
+                  </button>
+                ) : null}
+              </div>
             ))}
+          </div>
+
+          {/* Legenda do utilizador. Fica ao lado da lista porque e' uma
+              legenda como as outras; o que muda e' de onde vem. */}
+          {onCarregar && (
+            <div className="pc-pop-sec">
+              <p className="pc-pop-titulo">{t("As minhas legendas")}</p>
+              <label className={`sub-cc-ficheiro${carregando ? " on" : ""}`}>
+                <input
+                  type="file"
+                  accept=".srt,.vtt,.ass,.ssa"
+                  disabled={carregando}
+                  onChange={(e) => {
+                    const f = e.target.files && e.target.files[0];
+                    e.target.value = "";
+                    if (f) onCarregar(f);
+                  }}
+                />
+                {carregando ? t("A ler...") : t("Carregar ficheiro")}
+              </label>
+              <p className="sub-cc-dica">
+                {t("SRT, VTT ou ASS, até 2 MB. Fica guardado neste dispositivo.")}
+              </p>
+              {erroFicheiro ? <p className="sub-cc-erro">{t(erroFicheiro)}</p> : null}
+            </div>
+          )}
+
+          <div className="pc-pop-sec">
+            <p className="pc-pop-titulo">{t("Predefinições")}</p>
+            <div className="sub-presets">
+              {PRESETS_SUB.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="sub-preset"
+                  onClick={() => aplicarPreset(p.valores)}
+                >
+                  {t(p.label)}
+                </button>
+              ))}
+              {presetGuardado ? (
+                <button
+                  type="button"
+                  className="sub-preset"
+                  onClick={() => aplicarPreset(presetGuardado)}
+                >
+                  {t("O meu")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="sub-preset sub-preset-guardar"
+                onClick={guardarPresetAtual}
+              >
+                {t("Guardar atual")}
+              </button>
+            </div>
           </div>
 
           <div className="pc-pop-sec">

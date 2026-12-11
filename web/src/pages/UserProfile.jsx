@@ -15,6 +15,7 @@ import ProfileStats from "../components/ProfileStats.jsx";
 import FeedSection from "../components/FeedSection.jsx";
 import { statsFrom } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useTeclaEsc } from "../components/useTeclaEsc.js";
 
 // Título a mostrar: para anime respeita a opção ingles/romaji guardada no servidor.
 function displayTitle(it, romaji) {
@@ -164,14 +165,7 @@ export default function UserProfile() {
   const [confirmarBloqueio, setConfirmarBloqueio] = useState(false);
 
   // Esc fecha o aviso, como nos outros modais.
-  useEffect(() => {
-    if (!confirmarBloqueio) return undefined;
-    function onKey(e) {
-      if (e.key === "Escape") setConfirmarBloqueio(false);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirmarBloqueio]);
+  useTeclaEsc(() => setConfirmarBloqueio(false), { active: confirmarBloqueio });
 
   useEffect(() => {
     let alive = true;

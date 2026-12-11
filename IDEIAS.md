@@ -42,11 +42,8 @@ O servidor partilhado (FadeHost) e o Render **hibernam**. Acordam ao primeiro pe
 
 - [ ] **Barra de nota visual** nos cartões (gradiente colorido por nota).
 - [ ] **Marcar como visto ao dar nota** (uma ação única).
-- [ ] **Histórico de visionamento por episódio** — a `watched_at` resolve "quando marquei este filme como visto", mas **não** "quando acabei o episódio 12". O `progress` tem **uma linha por título, não por episódio** (o `patchProgress` reescreve), por isso `finishedAt` é a data de agora sempre que se avança, e o histórico some. A correção é uma tabela nova de progresso por episódio, não mexer na atual — e é o que falta para "quantos episódios por mês" ou "a que horas vejo séries" valer.
-
 ## Recomendações / descoberta
 
-- [ ] **Calendário de estreias ("esta semana")** — a **metade visual** de "notifica quando sai o próximo episódio", e que se faz sem depender de notificações: é um ecrã, não um aviso. Vem do `next_episode_to_air` do TMDB e do `nextAiringEpisode` do AniList, com contagem decrescente.
 - [ ] **Plano de maratona** — dizes "acabar até dia X" e a app calcula episódios por dia a partir da duração média **real** dessa série (que se sabe do progresso), não de uma média genérica. É isso que o ajusta ao teu ritmo.
 - [ ] **"Onde ver"** — o `watch/providers` do TMDB. Nota: **não é plano B para quando as fontes falham**; as fontes da MEIDA são o próprio conteúdo, o TMDB diz onde comprar/alugar. Duas coisas diferentes, com expectativas diferentes.
 - [ ] **Notifica quando sai o próximo episódio** dos teus em seguimento. **Bloqueado pelo "servidor adormece"**: sem trigger externo, o aviso só sai com a app aberta.
@@ -287,12 +284,26 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 
 ### Library / notas
 
+- **Histórico por episódio** (2026-12-09, migração 14, `episode_history`) — o `progress` tem uma linha por título: acabar o episódio 12 avança a linha para o 13 e a data do 12 desaparece. A tabela nova guarda **uma linha por episódio** com `watched_at` e `duration` (segundos do episódio), e não se mistura com o `activity`, que é o feed social.
+  - **A data é a do fim.** No player, o episódio entra pelo mesmo evento que já alimenta o feed (`recordActivity`); no diário, guardar uma entrada como terminada grava o `finishedAt` que a pessoa escolheu no formulário. O episódio 12 fica com a data dele quando o progresso passa ao 13. Rever o mesmo episódio atualiza a data, em vez de duplicar.
+  - **Gravar o diário no mesmo dia não toca no histórico.** O formulário só tem o dia e envia-o ao meio-dia; se a pessoa já marcou a entrada como terminada e o dia não mudou, a hora exata que o player gravou fica. Só se cria ou move a linha quando o estado passa a terminado ou o dia de fim muda.
+  - **A duração vem do progresso**, mas só quando a linha ainda aponta para o episódio que acabou. Avançar limpa `position` e `duration`; sem isto, o 13 herdava a duração do 12.
+  - **O backfill vem do `activity`** (migração 14): quem já tinha episódios no feed não começa vazio. A duração antiga fica NULL — não foi medida. O export/import JSON leva a tabela, e apagar a conta limpa-a.
+  - É a base para "episódios por mês", "a que horas vejo séries" e o plano de maratona. A **página `/history`** (2026-12-11) já os mostra: agrupados pelo mês **local** (o `tz` do cliente, não o de UTC), com data e duração por episódio, e barras dos últimos 12 meses. O resumo soma todas as linhas; a lista mostra as 1000 mais recentes. A duração em falta fica "—" e o resumo diz em quantos episódios foi medida. Ligada na Library e no menu do perfil. Os gráficos do `/stats` ainda não leem estes dados.
+- **Retoma por episódio** (2026-12-11, migração 15, `episode_progress`) — o `progress` tem **uma** posição por título: largar o 12 a meio e passar ao 13 perdia a do 12. A tabela nova guarda uma linha por episódio, escrita no mesmo `/api/progress/position` que o player já chamava. O `/api/progress/episode` devolve-a e o Details retoma nela; a posição do título fica como segundo recurso (e para quem já tinha lá uma posição antiga). Acabar o episódio, marcar como terminado no diário, apagar o título ou apagar a conta limpam a linha. Vai no export/import JSON e o seed de testes também a leva.
 - **Nota rápida no cartão** — a tua nota (0-100) num badge no canto inferior-direito, com SVG de estrela, a partir do cache da library (sem pedidos extra).
 - **Vista timeline** (2026-10-14, botão "Ver por data") — não havia histórico nenhum: a `library` só tinha `updated_at` e o `progress` tem uma linha por título.
   - **Migração 9: `watched_at`**, gravada quando `watched` passa a 1. **Não se preenche com `updated_at`** — seria dar a data do último toque a tudo o que já estava visto. NULL significa "não se sabe" e a interface diz isso.
   - **A regra de escrita tem três casos:** marcar como não visto apaga a data; marcar como visto pela **primeira** vez grava a de agora; **já estar visto mantém a data antiga mesmo que venha NULL**. O terceiro é o erro fácil — um `COALESCE` simples apagaria a data ao dar nota a um filme já visto.
   - A timeline **nunca** usa o `updatedAt` como data de visionamento; quem não tem `watchedAt` vai para um grupo "sem data" no fim, sem ponto na linha. O import/export leva a data (JSON `watchedAt`, CSV `visto_em`) e o import **não fabrica datas**.
   - Testes: `testar-timeline.mjs` (75 verificações) e `testar-timeline-fim.mjs` (com servidor a sério — os três casos só existem quando o SQL corre).
+
+### Recomendações / descoberta
+
+- **Calendário de estreias** (2026-12-09, `/calendar`) — o ecrã semanal com o próximo episódio das séries e animes que a pessoa vê ou tem na lista. Vem do `next_episode_to_air` do TMDB (só data, sem hora) e do `nextAiringEpisode` do AniList (com hora); por isso o TMDB fica marcado `dateOnly` e o AniList leva o instante. A lista monta-se no pedido, sem tabela nem cron: o servidor adormecido não perde nada.
+  - **Cache de 6 h nos dois lados** — por título no servidor (para não repetir o TMDB/AniList a cada abertura) e por pessoa/idioma no cliente, que mostra a lista antiga antes de o backend acordar. Um pedido falhado mantém a lista guardada, em vez de deixar o ecrã vazio.
+  - **Só entra quem importa:** títulos com progresso "a ver" e a watchlist; um título abandonado fica de fora mesmo que o progresso ainda diga "watching". O progresso ganha à watchlist e há um teto de 40 candidatos para a primeira abertura não fazer centenas de pedidos ao TMDB.
+  - **As setas andam até 8 semanas.** A contagem decrescente é o cabeçalho do dia ("Hoje", "Amanhã", "Em N dias"); a hora só aparece no AniList, porque o TMDB não a dá. `scripts/testar-calendario.mjs` prova as contas de dias locais — a data sem hora não pode mudar de dia por causa do fuso.
 
 ### Visual / interface
 
@@ -303,6 +314,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 
 ### Estatísticas / perfil
 
+- **Saúde das fontes** (2026-12-11, migração 16, `play_sessions` + `POST /api/stats/session`) — uma linha por sessão do player **nativo**, não por evento: `start_ms` até ao primeiro `playing`, `stalls` (esperas > 1,5 s, sem contar a primeira), `watched_s`, `episode_duration_s` e `finished`. A tabela em `/stats` mostra a mediana do arranque, as travagens por sessão e a taxa de conclusão dos últimos **90 dias**, com no máximo 2000 linhas. **As fontes em iframe não entram**: não há eventos para medir, e uma linha sem dados seria pior do que nenhuma. Não sai no export e é apagada com a conta.
 - **Mapa de calor de atividade por dia** (o `heatmap` do GitHub) — as datas já existiam na `library` e na `progress`. SVG à mão, abaixo de 4 KB. Feito em 2026-10-13.
 - **Décadas** — a API já devolvia `decadas` desde sempre e nada o desenhava (só o número da "década favorita").
 - **Hora do dia** — sai do `updated_at`, mas o servidor pode estar em UTC. Por isso devolve `horasUtc` (24 baldes) e **o cliente roda o histograma**: um histograma rodado é exato e custa 24 números em vez de milhares de datas.
@@ -327,6 +339,9 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 
 ### Player / visual
 
+- **Legendas do utilizador e presets** (2026-12-11) — o menu das legendas aceita **SRT, VTT e ASS até 2 MB**, até **4 por episódio**. A conversão para VTT é pura (`web/src/lib/legendasProprias.js`; o SRT é reescrito com a linha do tempo, o ASS tira o estilo do `Dialogue` e converte cores BGR). O ficheiro fica no **IndexedDB do browser**, não no servidor: o PT-PT não está no OpenSubtitles e o servidor não tem por onde o adivinhar. O atraso do servidor não se aplica a uma legenda local (o URL é um `blob:`; pôr-lhe `?atraso=` dava um URL inválido). O balde do IndexedDB tem 2 MB e o `useLegendasProprias` revoga os URLs ao mudar de episódio.
+- **Presets de legendas** (2026-12-11) — "Filme", "Anime", "Fundo claro" e o que a pessoa guardar ("Guardar como", nome até 24 caracteres, até 8 presets). Um preset guarda os seis valores de uma vez (`subPresetGuardado`), em vez de um patch por campo; aplicar é um `update` só. Ficam nas definições locais.
+- **Sub/dub por episódio** (2026-12-11) — o catálogo do Anikoto **já guarda `{ sub, dub }` por episódio** no `embed_ids` (uma chamada por série, depois cache no SQLite). O `/api/anime/audios` lê-o e a lista de episódios mostra uma etiqueta SUB/DUB. Não se sonda episódio a episódio: seriam 24 pedidos por temporada contra um limite de 60 por 2 minutos. Se o título não estiver no catálogo, não aparece etiqueta — "não se sabe" não é "não tem".
 - **Lembrar a fonte escolhida** — `settings.lastSource` por tipo (filme / série / anime). Ao mudar de episódio, o `Player` arranca nessa fonte se ainda existir e não estiver morta; senão cai na primeira viva.
 - **Mostrar o estado das fontes** — as mortas ficam riscadas com a etiqueta "em baixo" e o `Player` salta-as na escolha automática.
 - **Avisar no Watch Party quando a fonte não sincroniza** — nas fontes em iframe aparece um aviso na barra da sala e na página do título: o `postMessage` não atravessa o cross-origin. O aviso diz que Torrents e "Sem anúncios" sincronizam, em vez de parecer que a app está partida.
@@ -396,7 +411,9 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 ### Segurança
 
 - **Apagar a conta e repor a password (1.9.1)** — o utilizador apaga a própria conta em Definições → Contas, com a password atual e a palavra `DELETE`; o admin repõe a password ou apaga a conta com `scripts/admin-conta.mjs` (`x-admin-token`). A conta é anonimizada (nome `apagado:<id>`, sem password, avatar, bio, metas, biblioteca, listas, progresso, follows, avisos, bloqueios, atividade e tokens); os comentários ficam com o corpo vazio para as respostas dos outros sobreviverem. Repor a password incrementa `users.token_version` e fecha as sessões antigas. Sem email, a reposição é manual.
-- **`/api/proxy` e `/api/subtitles/vtt` fechados** — URLs assinadas com HMAC-SHA256 válidas **12 h** (uma sessão de vídeo), bloqueio de IPs privados/loopback/link-local com resolução DNS, e redirects seguidos um a um com validação do destino em cada salto. O `.vtt` corta acima de 2 MB.
+- **`/api/proxy` e `/api/subtitles/vtt` fechados** — URLs assinadas com HMAC-SHA256 válidas **6 h** (2026-12-11: eram 12 h; 6 h ainda cobrem um filme de 3 h com pausa e uma URL copiada deixa de valer em meio dia), bloqueio de IPs privados/loopback/link-local com resolução DNS, e redirects seguidos um a um com validação do destino em cada salto. O `.vtt` corta acima de 2 MB.
+- **Códigos de erro estáveis e cabeçalhos** (2026-12-11) — as rotas novas (progresso, histórico, sessões, fontes) e as fontes de vídeo respondem `{ error, code }`; o cliente guarda `err.code` para reagir sem comparar texto (`sem-fontes`, `fonte-em-baixo`, `parametros-em-falta`, etc.). A mensagem em português mantém-se para não partir os testes que a leem. O Express passa a mandar `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`; o CSP fica para depois por causa dos iframes de terceiros. As rotas antigas ainda respondem só `{ error }` — migram quando forem tocadas.
+- **Testes desta ronda:** `server/test/anime-audios.test.js` (sub/dub da cache), `scripts/testar-legendas-proprias.mjs` (13 verificações, sem servidor), e o e2e manual de 15 passos (cabeçalhos, posição do 12→13, fim limpa a retoma, histórico, sessão, mediana e código de erro).
 - **Autenticação** — bcrypt assíncrono, password 8-72, username `^[A-Za-z0-9_]{3,20}$`, rate limit no login/registo, `TRUST_PROXY` por ambiente (0 por omissão) e limite de falhas por (IP, utilizador).
 - **Watch Party** — código `^[A-Z0-9]{6,12}$` gerado com `crypto`, limites de salas/membros, payload medido em bytes, `kind` fechado, login obrigatório, verificação de membro em `/wp/send` e caminho validado nos dois lados.
 - **Avatares** — limite de ~200 KB, rota própria `/api/users/:id/avatar` com ETag (SHA-1) e `must-revalidate`, nunca inline nas listas.

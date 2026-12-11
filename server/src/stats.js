@@ -18,6 +18,7 @@
 // media, e a pagina tem de dizer isso em vez de esconder a figura sem explicacao.
 import { db } from "./db/index.js";
 import { toApi } from "./store.js";
+import { sourceHealth } from "./store/play.js";
 import { contaFilmesPorAno, melhoresDoAno } from "./metas.js";
 import { dayOf } from "./services/dias.js";
 
@@ -197,12 +198,13 @@ export function statsFor(userId, tz) {
   // A reparticao que o rato mostra: quantos titulos marcados e em quantas SERIES
   // se mexeu nesse dia.
   //
-  // **Series, nao episodios, e nao por escolha.** O `progress` tem UMA linha por
-  // serie — a chave e' `(user_id, media_type, external_id)` — e avancar um
-  // episodio reescreve essa linha: o episodio anterior deixa de existir. Nao ha
-  // historico de episodios para contar, so' a ultima posicao de cada serie. Contar
-  // "1 serie" como se fosse "1 episodio" seria escrever no ecra um numero que
-  // ninguem pode confirmar; por isso a palavra no texto do rato e' "serie".
+  // **Series, nao episodios, para bater com a racha.** O `progress` tem UMA
+  // linha por serie — a chave e' `(user_id, media_type, external_id)` — e
+  // avancar um episodio reescreve essa linha. A `episode_history` (migracao 14)
+  // ja' tem uma linha por episodio, mas o heatmap e a racha das Conquistas
+  // continuam a contar as datas do `progress` e da biblioteca. Trocar so' uma das
+  // pontas fazia os dois numeros discordarem; os graficos por episodio leem a
+  // tabela nova quando existirem. Por isso a palavra no texto do rato e' "serie".
   //
   // E' uma contagem SEPARADA, que nao entra em `n`: `n` e' a mesma coisa que a
   // racha conta e nao pode mudar (ver o aviso acima).
@@ -332,5 +334,9 @@ export function statsFor(userId, tz) {
         return { dia, n: porDia.get(dia), filmes: d ? d.filmes : 0, series: d ? d.series : 0 };
       })
       .sort((a, b) => (a.dia < b.dia ? -1 : 1)),
+
+    // Sessoes do player NATIVO dos ultimos 90 dias. Vazio quando nunca houve
+    // uma — e' a verdade, nao um zero. A UI esconde a tabela nesse caso.
+    fontes: sourceHealth(userId),
   };
 }

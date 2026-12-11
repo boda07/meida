@@ -54,7 +54,7 @@ console.log("  1) a assinatura dura uma sessao inteira, nao um pedido");
 // As fronteiras medem-se a partir do `ts` que a playlist estampou, e nao a
 // partir de um `Date.now()` tirado a parte. A primeira versao tirava `agora`
 // ANTES de `buildProxyUrl`, de modo que `ts` ficava alguns ms no futuro e o
-// limite de "12 h + 1 ms" ficava a prova do tempo que o import demorava: a
+// limite de "6 h + 1 ms" ficava a prova do tempo que o import demorava: a
 // verificacao falhava em 3 de 8 corridas, sem o bug nenhum.
 const base = Number(ts);
 for (const [rotulo, minutos] of [
@@ -63,7 +63,7 @@ for (const [rotulo, minutos] of [
   ["+11 min  (o caso que partia)", 11],
   ["+59 min  (quase a hora de falha)", 59],
   ["+3 h    (um filme)", 180],
-  ["+11 h   (com pausas)", 660],
+  ["+5 h    (com pausas)", 300],
 ]) {
   const t = base + minutos * MIN;
   ok_(rotulo + " ainda vale", comRelogio(t, () => assinaturaValida(ALVO, ts, sig)) === true);
@@ -71,10 +71,10 @@ for (const [rotulo, minutos] of [
 
 // ---------------------------------------------------------------------------
 console.log("");
-console.log("  2) mas ainda expira (12 h)");
-ok_("+11 h 59 min ainda vale", comRelogio(base + 12 * HORA - MIN, () => assinaturaValida(ALVO, ts, sig)) === true);
-ok_("+12 h + 1 min ja expirou", comRelogio(base + 12 * HORA + MIN, () => assinaturaValida(ALVO, ts, sig)) === false);
-ok_("+13 h ja expirou", comRelogio(base + 13 * HORA, () => assinaturaValida(ALVO, ts, sig)) === false);
+console.log("  2) mas ainda expira (6 h)");
+ok_("+5 h 59 min ainda vale", comRelogio(base + 6 * HORA - MIN, () => assinaturaValida(ALVO, ts, sig)) === true);
+ok_("+6 h + 1 min ja expirou", comRelogio(base + 6 * HORA + MIN, () => assinaturaValida(ALVO, ts, sig)) === false);
+ok_("+7 h ja expirou", comRelogio(base + 7 * HORA, () => assinaturaValida(ALVO, ts, sig)) === false);
 
 // ---------------------------------------------------------------------------
 console.log("");

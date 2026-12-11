@@ -15,10 +15,12 @@ import { generosParaDiscover } from "./components/onboarding.js";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const Feed = lazy(() => import("./pages/Feed.jsx"));
+const Calendar = lazy(() => import("./pages/Calendar.jsx"));
 const Category = lazy(() => import("./pages/Category.jsx"));
 const Search = lazy(() => import("./pages/Search.jsx"));
 const Details = lazy(() => import("./pages/Details.jsx"));
 const Library = lazy(() => import("./pages/Library.jsx"));
+const History = lazy(() => import("./pages/History.jsx"));
 const Diary = lazy(() => import("./pages/Diary.jsx"));
 const Achievements = lazy(() => import("./pages/Achievements.jsx"));
   const Stats = lazy(() => import("./pages/Stats.jsx"));
@@ -119,6 +121,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home generos={generosEscolhidos()} />} />
               <Route path="/feed" element={<Feed />} />
+              <Route path="/calendar" element={<Calendar />} />
               <Route path="/movies" element={<Category key="movies" category="movies" title={t("Filmes")} />} />
               <Route path="/series" element={<Category key="tv" category="tv" title={t("Séries")} />} />
               <Route path="/anime" element={<Category key="anime" category="anime" title={t("Anime")} />} />
@@ -126,6 +129,7 @@ export default function App() {
               <Route path="/all/:rowId" element={<AllRow />} />
               <Route path="/details/:type/:id" element={<Details />} />
               <Route path="/library" element={<Library />} />
+              <Route path="/history" element={<History />} />
               <Route path="/diary" element={<Diary />} />
               <Route path="/achievements" element={<Achievements />} />
               <Route path="/stats" element={<Stats />} />

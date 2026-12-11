@@ -12,7 +12,9 @@ import {
   updateProgress,
   deleteProgress,
   setProgressPosition,
+  getEpisodePosition,
 } from "../store.js";
+import { erro } from "../services/erros.js";
 
 export const progressRouter = Router();
 progressRouter.use(requireAuth);
@@ -35,14 +37,30 @@ progressRouter.get("/progress", (req, res) => {
 // Posicao atual de um titulo (a pagina de detalhe usa para retomar).
 progressRouter.get("/progress/item", (req, res) => {
   const { type, tmdb } = req.query;
-  if (!type || !tmdb) return res.status(400).json({ error: "faltam type e tmdb" });
+  if (!type || !tmdb) return erro(res, 400, "parametros-em-falta", "faltam type e tmdb");
   res.json({ item: getProgress(req.user.id, type, Number(tmdb)) });
+});
+
+// Posicao guardada de UM episodio. E' o que permite voltar ao 12 depois de
+// passar ao 13: o `/progress/item` so' sabe do episodio atual.
+progressRouter.get("/progress/episode", (req, res) => {
+  const { type, tmdb, season, episode } = req.query;
+  if (!type || !tmdb || episode == null) {
+    return erro(res, 400, "parametros-em-falta", "faltam type, tmdb e episode");
+  }
+  const s = season == null || season === "" ? 0 : Number(season);
+  if (!Number.isFinite(s) || !Number.isFinite(Number(episode))) {
+    return erro(res, 400, "parametros-invalidos", "season e episode tem de ser numeros");
+  }
+  res.json({
+    item: getEpisodePosition(req.user.id, type, Number(tmdb), s, Number(episode)),
+  });
 });
 
 // Comecou a ver (arranque + posicao atual).
 progressRouter.post("/progress/start", (req, res) => {
   const { type, tmdbId, title, poster, season, episode, provider } = req.body || {};
-  if (!type || !tmdbId) return res.status(400).json({ error: "faltam type e tmdbId" });
+  if (!type || !tmdbId) return erro(res, 400, "parametros-em-falta", "faltam type e tmdbId");
   res.json({
     item: startProgress({
       userId: req.user.id,
@@ -61,7 +79,7 @@ progressRouter.post("/progress/start", (req, res) => {
 progressRouter.post("/progress/finish", (req, res) => {
   const { type, tmdbId, title, poster, season, episode, nextSeason, nextEpisode } =
     req.body || {};
-  if (!type || !tmdbId) return res.status(400).json({ error: "faltam type e tmdbId" });
+  if (!type || !tmdbId) return erro(res, 400, "parametros-em-falta", "faltam type e tmdbId");
   res.json({
     item: finishProgress({
       userId: req.user.id,
@@ -80,9 +98,9 @@ progressRouter.post("/progress/finish", (req, res) => {
 // Edicao manual de uma entrada do diario.
 progressRouter.patch("/progress/item", (req, res) => {
   const { type, tmdbId } = req.body || {};
-  if (!type || !tmdbId) return res.status(400).json({ error: "faltam type e tmdbId" });
+  if (!type || !tmdbId) return erro(res, 400, "parametros-em-falta", "faltam type e tmdbId");
   const item = updateProgress(req.user.id, type, Number(tmdbId), req.body);
-  if (!item) return res.status(404).json({ error: "entrada nao encontrada" });
+  if (!item) return erro(res, 404, "entrada-nao-encontrada", "entrada nao encontrada");
   res.json({ item });
 });
 
@@ -91,7 +109,7 @@ progressRouter.patch("/progress/item", (req, res) => {
 progressRouter.post("/progress/position", (req, res) => {
   const { type, tmdbId, position, duration, season, episode, provider } = req.body || {};
   if (!type || !tmdbId || position == null) {
-    return res.status(400).json({ error: "faltam type, tmdbId e position" });
+    return erro(res, 400, "parametros-em-falta", "faltam type, tmdbId e position");
   }
   res.json({
     item: setProgressPosition(req.user.id, type, Number(tmdbId), {
@@ -107,7 +125,7 @@ progressRouter.post("/progress/position", (req, res) => {
 // Remover do "continua a ver" / diario.
 progressRouter.delete("/progress/item", (req, res) => {
   const { type, tmdb } = req.query;
-  if (!type || !tmdb) return res.status(400).json({ error: "faltam type e tmdb" });
+  if (!type || !tmdb) return erro(res, 400, "parametros-em-falta", "faltam type e tmdb");
   deleteProgress(req.user.id, type, Number(tmdb));
   res.json({ ok: true });
 });

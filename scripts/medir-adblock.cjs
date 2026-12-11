@@ -80,7 +80,7 @@ app.whenReady().then(async () => {
     if (h) {
       contar(passaram, h);
       if (!deQuem.has(h)) deQuem.set(h, host(d.referrer || d.initiator || "") || "-");
-      if (VER.has(h)) console.log(`   [url] ${d.url}`);
+      if (VER.has(h) || process.env.MEDIR_TODOS === "1") console.log(`   [url] ${d.url}`);
     }
     cb({ requestHeaders: d.requestHeaders });
   });
@@ -92,7 +92,6 @@ app.whenReady().then(async () => {
     webPreferences: { sandbox: true, nodeIntegration: false, contextIsolation: true },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-
   win.loadURL(ALVO).catch((e) => console.log("[medir] loadURL falhou:", e.message));
 
   if (CLICAR) {

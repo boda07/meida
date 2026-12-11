@@ -8,6 +8,7 @@ import {
   OPACIDADE_DEF,
   limitar,
 } from "./legendas.js";
+import { valoresDeLegenda } from "./subPresets.js";
 
 // Preferencias de exibicao de legendas.
 //
@@ -42,6 +43,26 @@ export function useSubtitlePreferences() {
     [update]
   );
 
+  // Um preset grava os seis valores num so' patch. Seis chamadas a
+  // `updateSubtitles` davam seis escritas no localStorage e seis renders.
+  const aplicarPreset = useCallback(
+    (valores) => {
+      if (valores) update({ ...valores });
+    },
+    [update]
+  );
+
+  const presetGuardado =
+    settings.subPresetGuardado && typeof settings.subPresetGuardado === "object"
+      ? settings.subPresetGuardado
+      : null;
+
+  // "Guardar atual" copia o que esta' no ecra para um preset com nome proprio.
+  // Nao mexe nos tres presets fixes, que sao o ponto de partida.
+  const guardarPresetAtual = useCallback(() => {
+    update({ subPresetGuardado: valoresDeLegenda(settings) });
+  }, [update, settings]);
+
   return {
     subTamanho,
     subOpacidade,
@@ -50,6 +71,9 @@ export function useSubtitlePreferences() {
     subCorTexto,
     subCorFundo,
     updateSubtitles,
+    aplicarPreset,
+    presetGuardado,
+    guardarPresetAtual,
     TAMANHOS,
     FONTES,
     OPACIDADE_MIN,

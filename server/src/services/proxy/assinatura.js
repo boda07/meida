@@ -29,10 +29,13 @@ const SEGREDO_PROXY = createHmac(
 // momento em que a playlist e' lida, e um leitor de VOD nao volta a le-la. Com
 // 10 minutos, um filme de 3 horas partia a meio e uma pausa de 10 minutos
 // estragava o mesmo. Medido: um segmento dava 200 aos 10 min e 403 aos 11.
-// 12 horas cobrem um filme longo com pausas, sem deixar a assinatura util para
-// sempre. O custo de ser generoso e' pequeno: a assinatura so' vale para aquele
-// URL especifico (e' HMAC de `alvo|ts`), nao da para assinar o que se quiser.
-const VALIDADE_ASSINATURA_MS = 12 * 60 * 60 * 1000; // 12 horas
+//
+// **6 horas, e nao 12.** Os 12 horas cobriam um filme longo com uma pausa muito
+// grande, mas deixavam uma URL copiada util durante meio dia. 6 horas ainda
+// cobrem o filme mais longo (3 h) com o dobro da folga para uma pausa; o custo
+// de falhar e' um 403 no segmento, e o player volta a pedir a fonte. Quem pausar
+// mais de 6 horas tem de recarregar o video — um caso raro, aceite de proposito.
+const VALIDADE_ASSINATURA_MS = 6 * 60 * 60 * 1000; // 6 horas
 
 // Um `ts` no futuro era aceite sem limite nenhum (`agora - ts` dava negativo).
 // Tolera-se algum desvio de relogio entre o servidor que assina e o que

@@ -34,6 +34,8 @@ export function seedFromJson(raw, { force = false } = {}) {
     library: 0,
     progress: 0,
     activity: 0,
+    episodeHistory: 0,
+    episodeProgress: 0,
     lists: 0,
     listItems: 0,
     tokens: 0,
@@ -173,6 +175,84 @@ export function seedFromJson(raw, { force = false } = {}) {
         a.created_at || a.watched_at || now()
       );
       counts.activity++;
+    }
+
+    /* --- Historico por episodio (opcional) --- */
+    // As exports novas trazem `episodeHistory`. As antigas so' tinham o feed,
+    // que ja' e' um registo por episodio: deriva-se daqui para o historico nao
+    // nascer vazio. O `INSERT OR IGNORE` no segundo passo preserva a duracao e
+    // a data do primeiro, que sao mais completas.
+    const insEpisode = db.prepare(
+      `INSERT OR REPLACE INTO episode_history
+         (user_id, media_type, external_id, title, poster, season, episode,
+          watched_at, duration, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const h of raw.episodeHistory || []) {
+      const uid = idMap.get(h.user_id);
+      if (uid == null || h.tmdb_id == null || h.episode == null) continue;
+      insEpisode.run(
+        uid,
+        h.media_type,
+        h.tmdb_id,
+        h.title ?? null,
+        h.poster ?? null,
+        h.season ?? 0,
+        h.episode,
+        h.watched_at || now(),
+        h.duration ?? null,
+        h.created_at || h.watched_at || now()
+      );
+      counts.episodeHistory++;
+    }
+    const insEpisodeFromFeed = db.prepare(
+      `INSERT OR IGNORE INTO episode_history
+         (user_id, media_type, external_id, title, poster, season, episode,
+          watched_at, duration, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`
+    );
+    for (const a of raw.activity || []) {
+      if (a.kind !== "episode" || a.episode == null) continue;
+      const uid = idMap.get(a.user_id);
+      if (uid == null || a.tmdb_id == null) continue;
+      insEpisodeFromFeed.run(
+        uid,
+        a.media_type,
+        a.tmdb_id,
+        a.title ?? null,
+        a.poster ?? null,
+        a.season ?? 0,
+        a.episode,
+        a.watched_at || now(),
+        a.created_at || a.watched_at || now()
+      );
+      counts.episodeHistory++;
+    }
+
+    /* --- Posicoes a meio de episodios (opcional) --- */
+    // As exports novas trazem `episodeProgress`. As antigas nao: a posicao
+    // vivia numa linha so' por titulo no `progress` e nao ha' como saber a que
+    // episodio pertencia. Nao se inventa nada.
+    const insEpisodeProgress = db.prepare(
+      `INSERT OR REPLACE INTO episode_progress
+         (user_id, media_type, external_id, season, episode, position,
+          duration, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    );
+    for (const p of raw.episodeProgress || []) {
+      const uid = idMap.get(p.user_id);
+      if (uid == null || p.tmdb_id == null || p.episode == null) continue;
+      insEpisodeProgress.run(
+        uid,
+        p.media_type,
+        p.tmdb_id,
+        p.season ?? 0,
+        p.episode,
+        p.position,
+        p.duration ?? null,
+        p.updated_at || now()
+      );
+      counts.episodeProgress++;
     }
 
     /* --- Listas --- */

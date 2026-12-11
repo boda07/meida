@@ -112,6 +112,40 @@ const activity = db
     created_at: r.created_at,
   }));
 
+// Historico privado por episodio. Vai no export para uma mudanca de servidor
+// nao perder as datas dos episodios ja vistos (o `progress` so' tem a ultima).
+const episodeHistory = db
+  .prepare("SELECT * FROM episode_history")
+  .all()
+  .map((r) => ({
+    user_id: r.user_id,
+    media_type: r.media_type,
+    tmdb_id: r.external_id,
+    title: r.title,
+    poster: r.poster,
+    season: r.season,
+    episode: r.episode,
+    watched_at: r.watched_at,
+    duration: r.duration,
+    created_at: r.created_at,
+  }));
+
+// Posicoes a meio de episodios (migracao 15). Sem isto, uma mudanca de
+// servidor perdia a retoma de tudo o que ficou a meio.
+const episodeProgress = db
+  .prepare("SELECT * FROM episode_progress")
+  .all()
+  .map((r) => ({
+    user_id: r.user_id,
+    media_type: r.media_type,
+    tmdb_id: r.external_id,
+    season: r.season,
+    episode: r.episode,
+    position: r.position,
+    duration: r.duration,
+    updated_at: r.updated_at,
+  }));
+
 const lists = db
   .prepare("SELECT id, user_id, name, created_at FROM lists")
   .all()
@@ -146,6 +180,8 @@ const out = {
   library,
   progress,
   activity,
+  episodeHistory,
+  episodeProgress,
   lists,
   follows,
   comments,
@@ -158,7 +194,9 @@ if (outArg) {
   writeFileSync(dest, json, "utf8");
   console.error(
     `Exportado para ${dest}: ${users.length} utilizadores, ${library.length} biblioteca, ` +
-      `${progress.length} diario, ${activity.length} atividade, ${comments.length} comentarios, ` +
+      `${progress.length} diario, ${activity.length} atividade, ` +
+      `${episodeHistory.length} historico, ${episodeProgress.length} retomas, ` +
+      `${comments.length} comentarios, ` +
       `${follows.length} seguir.`
   );
 } else {

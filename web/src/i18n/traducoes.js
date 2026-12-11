@@ -33,6 +33,41 @@ export const NOMES_IDIOMA = {
  */
 export const DICIONARIO = {
   pt: {
+    // --- historico por episodio, presets e saude das fontes (2026-12-11) ---
+    "Histórico": "Histórico",
+    "para veres o teu histórico. Só tu o vês.":
+      "para veres o teu histórico. Só tu o vês.",
+    "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.":
+      "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.",
+    "Episódios por mês": "Episódios por mês",
+    "episódios": "episódios",
+    "tempo": "tempo",
+    "A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.":
+      "A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.",
+    "Ainda não há episódios no histórico. Acaba um episódio e ele aparece aqui.":
+      "Ainda não há episódios no histórico. Acaba um episódio e ele aparece aqui.",
+    "Sessões": "Sessões",
+    "Arranque": "Arranque",
+    "Travagens": "Travagens",
+    "Conclusão": "Conclusão",
+    "Só conta o player nativo dos últimos 90 dias. As fontes em iframe não deixam medir o arranque nem as travagens.":
+      "Só conta o player nativo dos últimos 90 dias. As fontes em iframe não deixam medir o arranque nem as travagens.",
+    "Predefinições": "Predefinições",
+    "O meu": "O meu",
+    "Guardar atual": "Guardar atual",
+    "Fundo claro": "Fundo claro",
+    "Filme": "Filme",
+    "As minhas legendas": "As minhas legendas",
+    "Carregar ficheiro": "Carregar ficheiro",
+    "A ler...": "A ler...",
+    "Remover legenda": "Remover legenda",
+    "SRT, VTT ou ASS, até 2 MB. Fica guardado neste dispositivo.":
+      "SRT, VTT ou ASS, até 2 MB. Fica guardado neste dispositivo.",
+    "Ficheiro demasiado grande (máx. 2 MB).": "Ficheiro demasiado grande (máx. 2 MB).",
+    "Não encontrei legendas neste ficheiro.": "Não encontrei legendas neste ficheiro.",
+    "Já tens 4 legendas neste episódio.": "Já tens 4 legendas neste episódio.",
+    "Não consegui ler o ficheiro.": "Não consegui ler o ficheiro.",
+
     // --- navegacao (Header.jsx) ---
     "Início": "Início",
     "Filmes": "Filmes",
@@ -1200,12 +1235,74 @@ export const DICIONARIO = {
     "{user} comentou o episódio {ep} de {title}":
       "{user} comentou o episódio {ep} de {title}",
     "Título desconhecido": "Título desconhecido",
+    // --- calendario de estreias (Calendar.jsx, Header.jsx, menu) ---
+    "Calendário": "Calendário",
+    "A tua semana": "A tua semana",
+    "As próximas estreias das séries e animes que vês ou tens na lista.":
+      "As próximas estreias das séries e animes que vês ou tens na lista.",
+    "Entra para ver o calendário das tuas séries e animes.":
+      "Entra para ver o calendário das tuas séries e animes.",
+    "A carregar o calendário": "A carregar o calendário",
+    "Não foi possível carregar o calendário: {erro}":
+      "Não foi possível carregar o calendário: {erro}",
+    "Ainda não há estreias para as tuas séries e animes.":
+      "Ainda não há estreias para as tuas séries e animes.",
+    "Junta séries ou animes à lista para os veres aqui.":
+      "Junta séries ou animes à lista para os veres aqui.",
+    "Não há episódios nesta semana.": "Não há episódios nesta semana.",
+    "Ver a próxima semana": "Ver a próxima semana",
+    "Hoje": "Hoje",
+    "Amanhã": "Amanhã",
+    "Em {n} dias": "Em {n} dias",
+    "Já saiu": "Já saiu",
+    "Esta semana": "Esta semana",
+    "Semana de {a} a {b}": "Semana de {a} a {b}",
+    "Semana anterior": "Semana anterior",
+    "Semana seguinte": "Semana seguinte",
+    "Atualizar": "Atualizar",
+    "A atualizar...": "A atualizar...",
+    "A mostrar dados guardados; não foi possível atualizar.":
+      "A mostrar dados guardados; não foi possível atualizar.",
     // --- nomes proprios: iguais nos dois idiomas ---
     "Romaji": "Romaji",
     "Igual à interface": "Igual à interface",
   },
 
   en: {
+    // --- episode history, presets and source health (2026-12-11) ---
+    "Histórico": "History",
+    "para veres o teu histórico. Só tu o vês.": "to see your history. Only you see it.",
+    "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.":
+      "Every episode you finish lands here, with its date and length. Only you see this.",
+    "Episódios por mês": "Episodes per month",
+    "episódios": "episodes",
+    "tempo": "time",
+    "A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.":
+      "Length is only measured for {n} of {total} episodes. Older ones do not have that data.",
+    "Ainda não há episódios no histórico. Acaba um episódio e ele aparece aqui.":
+      "No episodes in the history yet. Finish one and it shows up here.",
+    "Sessões": "Sessions",
+    "Arranque": "Startup",
+    "Travagens": "Stalls",
+    "Conclusão": "Completion",
+    "Só conta o player nativo dos últimos 90 dias. As fontes em iframe não deixam medir o arranque nem as travagens.":
+      "Only the native player counts, for the last 90 days. Iframe sources do not expose startup or stalls.",
+    "Predefinições": "Presets",
+    "O meu": "Mine",
+    "Guardar atual": "Save current",
+    "Fundo claro": "Light background",
+    "Filme": "Movie",
+    "As minhas legendas": "My subtitles",
+    "Carregar ficheiro": "Load file",
+    "A ler...": "Reading...",
+    "Remover legenda": "Remove subtitle",
+    "SRT, VTT ou ASS, até 2 MB. Fica guardado neste dispositivo.":
+      "SRT, VTT or ASS, up to 2 MB. It stays on this device.",
+    "Ficheiro demasiado grande (máx. 2 MB).": "File too large (2 MB max).",
+    "Não encontrei legendas neste ficheiro.": "I found no subtitles in this file.",
+    "Já tens 4 legendas neste episódio.": "You already have 4 subtitles for this episode.",
+    "Não consegui ler o ficheiro.": "I could not read the file.",
+
     // --- navegacao (Header.jsx) ---
     "Início": "Home",
     "Filmes": "Movies",
@@ -2361,6 +2458,34 @@ export const DICIONARIO = {
     "{user} comentou o episódio {ep} de {title}":
       "{user} commented on episode {ep} of {title}",
     "Título desconhecido": "Unknown title",
+    // --- release calendar (Calendar.jsx, Header.jsx, menu) ---
+    "Calendário": "Calendar",
+    "A tua semana": "Your week",
+    "As próximas estreias das séries e animes que vês ou tens na lista.":
+      "Upcoming episodes of the shows and anime you watch or have on your list.",
+    "Entra para ver o calendário das tuas séries e animes.":
+      "Sign in to see the calendar for your shows and anime.",
+    "A carregar o calendário": "Loading the calendar",
+    "Não foi possível carregar o calendário: {erro}":
+      "Couldn't load the calendar: {erro}",
+    "Ainda não há estreias para as tuas séries e animes.":
+      "No upcoming episodes for your shows and anime yet.",
+    "Junta séries ou animes à lista para os veres aqui.":
+      "Add shows or anime to your list to see them here.",
+    "Não há episódios nesta semana.": "No episodes this week.",
+    "Ver a próxima semana": "See next week",
+    "Hoje": "Today",
+    "Amanhã": "Tomorrow",
+    "Em {n} dias": "In {n} days",
+    "Já saiu": "Already out",
+    "Esta semana": "This week",
+    "Semana de {a} a {b}": "Week of {a} to {b}",
+    "Semana anterior": "Previous week",
+    "Semana seguinte": "Next week",
+    "Atualizar": "Refresh",
+    "A atualizar...": "Refreshing...",
+    "A mostrar dados guardados; não foi possível atualizar.":
+      "Showing saved data; couldn't refresh.",
     "Romaji": "Romaji",
     "Igual à interface": "Same as the interface",
   },

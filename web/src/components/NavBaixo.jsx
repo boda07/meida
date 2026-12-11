@@ -105,6 +105,7 @@ export default function NavBaixo() {
     series: t("Séries"),
     anime: t("Anime"),
     feed: t("Feed"),
+    calendario: t("Calendário"),
     diario: t("Diário"),
     conquistas: t("Conquistas"),
     estatisticas: t("Estatísticas"),

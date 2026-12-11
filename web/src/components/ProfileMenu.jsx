@@ -62,11 +62,17 @@ export default function ProfileMenu() {
               <Link to="/feed" onClick={() => setOpen(false)}>
                 {t("Feed")}
               </Link>
+              <Link to="/calendar" onClick={() => setOpen(false)}>
+                {t("Calendário")}
+              </Link>
               <Link to="/library" onClick={() => setOpen(false)}>
                 {t("A minha lista")}
               </Link>
               <Link to="/diary" onClick={() => setOpen(false)}>
                 {t("Diário")}
+              </Link>
+              <Link to="/history" onClick={() => setOpen(false)}>
+                {t("Histórico")}
               </Link>
               <Link to="/achievements" onClick={() => setOpen(false)}>
                 {t("Conquistas")}

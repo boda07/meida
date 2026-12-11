@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SubtitleTracks, SubtitleMenu, AtrasoLegendaAviso } from "./subtitles.jsx";
 import PlayerControls from "./PlayerControls.jsx";
 import QualityMenu from "./QualityMenu.jsx";
@@ -13,6 +13,8 @@ import { useAtrasoLegenda } from "./useAtrasoLegenda.js";
 import { useValorAdiado } from "./useValorAdiado.js";
 import { useSubtitleSelection } from "./useSubtitleSelection.js";
 import { useAvisoRapido } from "./useAvisoRapido.js";
+import { useLegendasProprias } from "./useLegendasProprias.js";
+import { api } from "../api/client.js";
 
 // Player HLS próprio (sem anúncios) com legendas.
 //
@@ -32,6 +34,8 @@ export default function HlsPlayer({
   fonte = "", // quem serve este video (o atraso das legendas e' por fonte)
   tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
   id = "",
+  season = null,
+  episode = null,
 }) {
   const t = useT();
   const videoRef = useRef(null);
@@ -40,15 +44,57 @@ export default function HlsPlayer({
   // A resolucao do atraso vive aqui e nao no menu porque as <track> tambem
   // precisam dele (e' o URL delas que leva o `atraso`).
   const { atraso, definir: definirAtraso, ajustar } = useAtrasoLegenda({ fonte, tipo, id });
+  // Legendas do utilizador: vivem no IndexedDB e entram na mesma lista das do
+  // servidor. Sem isto, o PT-PT que falta no OpenSubtitles nao tinha solucao.
+  const {
+    extras: legendasProprias,
+    carregar: carregarPropria,
+    remover: removerPropria,
+    erro: erroPropria,
+    carregando: aCarregarPropria,
+  } = useLegendasProprias({ tipo, id, season, episode });
+  const todasAsLegendas = useMemo(
+    () => [...subtitles, ...legendasProprias],
+    [subtitles, legendasProprias]
+  );
   // As <track> levam o atraso no URL: sem este adiamento, cada passo do teclado
   // (ou do slider) recarregava o .vtt. O menu e o aviso mostram `atraso` (o
   // imediato); so' o URL espera pelo fim do gesto.
   const atrasoAplicado = useValorAdiado(atraso, 250);
   const { selecionada, selecionar } = useSubtitleSelection({
     videoRef,
-    subtitles,
+    subtitles: todasAsLegendas,
     delay: atrasoAplicado,
   });
+
+  // Escolher a legenda recem-carregada. O `useSubtitleSelection` limpa a escolha
+  // quando a lista muda (e' o que evita herdar a legenda de outro episodio), por
+  // isso a escolha tem de ser pedida DEPOIS de a faixa existir.
+  const pendenteRef = useRef(null);
+  useEffect(() => {
+    if (!pendenteRef.current) return;
+    const idx = todasAsLegendas.findIndex((s) => s.id === pendenteRef.current);
+    if (idx >= 0) {
+      selecionar(idx);
+      pendenteRef.current = null;
+    }
+  }, [todasAsLegendas, selecionar]);
+
+  const carregarLegenda = useCallback(
+    async (ficheiro) => {
+      const novo = await carregarPropria(ficheiro);
+      if (novo) pendenteRef.current = novo;
+    },
+    [carregarPropria]
+  );
+
+  const removerLegenda = useCallback(
+    (idLegenda) => {
+      if (todasAsLegendas[selecionada]?.id === idLegenda) selecionar(-1);
+      removerPropria(idLegenda);
+    },
+    [todasAsLegendas, selecionada, selecionar, removerPropria]
+  );
   const [avisoAtraso, mostrarAvisoAtraso] = useAvisoRapido();
   const src = sources[0]?.url;
   // `src` e' string: o `isM3U8` tem de ir a parte, senao o hook nunca o ve'.
@@ -69,6 +115,52 @@ export default function HlsPlayer({
 
   // ── Reportar progresso ──
   useVideoProgress({ videoRef, onProgress });
+
+  // ── Saude da fonte ──
+  // Uma sessao por fonte: tempo ate' ao primeiro frame, travagens e se chegou
+  // ao fim. E' enviada ao sair ou ao trocar de fonte, nao a cada segundo. So'
+  // existe no player nativo — num iframe nao ha' eventos para medir.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !src || !fonte || !tipo || !id) return undefined;
+    const sessao = {
+      inicio: performance.now(),
+      primeiro: null,
+      travagens: 0,
+      terminou: false,
+    };
+    const aoDar = () => {
+      if (sessao.primeiro == null) sessao.primeiro = performance.now() - sessao.inicio;
+    };
+    const aoEsperar = () => {
+      sessao.travagens++;
+    };
+    const aoTerminar = () => {
+      sessao.terminou = true;
+    };
+    video.addEventListener("playing", aoDar);
+    video.addEventListener("waiting", aoEsperar);
+    video.addEventListener("ended", aoTerminar);
+    return () => {
+      video.removeEventListener("playing", aoDar);
+      video.removeEventListener("waiting", aoEsperar);
+      video.removeEventListener("ended", aoTerminar);
+      // Sem primeiro frame nao houve sessao: abrir a fonte e sair nao conta.
+      if (sessao.primeiro == null) return;
+      api
+        .playSession({
+          type: tipo,
+          tmdbId: id,
+          season,
+          episode,
+          source: fonte,
+          startMs: Math.round(sessao.primeiro),
+          stalls: sessao.travagens,
+          completed: sessao.terminou,
+        })
+        .catch(() => {});
+    };
+  }, [src, fonte, tipo, id, season, episode]);
 
   // ── Pular a abertura e o fim ──
   // `tempo` e' o `currentTime`, mas NAO o metemos num `setState` a cada
@@ -173,7 +265,7 @@ export default function HlsPlayer({
       >
         {/* SEM `controls`: a barra e' nossa (ver `PlayerControls.jsx`). */}
         <video ref={videoRef} autoPlay={settings.autoplay} crossOrigin="anonymous" playsInline>
-          <SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} />
+          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} />
         </video>
         {pulando && (
           <button
@@ -197,11 +289,15 @@ export default function HlsPlayer({
           />
           <SubtitleMenu
             videoRef={videoRef}
-            subtitles={subtitles}
+            subtitles={todasAsLegendas}
             delay={atraso}
             onDelay={definirAtraso}
             selecionada={selecionada}
             onSelecionar={selecionar}
+            onCarregar={carregarLegenda}
+            onRemover={removerLegenda}
+            carregando={aCarregarPropria}
+            erroFicheiro={erroPropria}
           />
         </PlayerControls>
       </div>

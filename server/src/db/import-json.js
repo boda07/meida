@@ -48,6 +48,8 @@ console.log(`  utilizadores: ${counts.users}`);
 console.log(`  biblioteca:   ${counts.library}`);
 console.log(`  diario:       ${counts.progress}`);
 console.log(`  atividade:    ${counts.activity}`);
+console.log(`  historico:    ${counts.episodeHistory}`);
+console.log(`  retomas:      ${counts.episodeProgress}`);
 console.log(`  listas:       ${counts.lists} (${counts.listItems} titulos)`);
 console.log(`  tokens:       ${counts.tokens}`);
 console.log("Fim.");

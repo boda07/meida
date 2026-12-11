@@ -261,7 +261,12 @@ console.log("  11) As teclas, o adiamento e o aviso estao ligados");
     ok_(f + ": pede as teclas do atraso", src.includes("onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),"));
     ok_(f + ": adia o atraso que vai no URL", src.includes("useValorAdiado(atraso, 250)"));
     ok_(f + ": reaplica a legenda escolhida", src.includes("useSubtitleSelection({"));
-    ok_(f + ": as <track> levam o atraso adiado", src.includes("<SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} />"));
+    // A lista pode ser a do servidor ou a que junta as legendas proprias; o que
+    // este teste garante e' que o atraso ADIADO chega as <track>.
+    ok_(
+      f + ": as <track> levam o atraso adiado",
+      /<SubtitleTracks subtitles=\{[^}]+\} delay=\{atrasoAplicado\} \/>/.test(src)
+    );
     ok_(f + ": mostra o valor no ecra", src.includes("<AtrasoLegendaAviso segundos={avisoAtraso} />"));
   }
 }

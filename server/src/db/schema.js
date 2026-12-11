@@ -546,4 +546,119 @@ export const MIGRATIONS = [
       `);
     },
   },
+
+  {
+    version: 14,
+    name: "historico-por-episodio",
+    up(db) {
+      // O `progress` guarda o estado ATUAL de um titulo: quando se acaba o
+      // episodio 12, a linha avanca para o 13 e a data do 12 desaparece. O
+      // `activity` tambem tem uma linha por episodio, mas existe para o feed
+      // social; este historico e' privado, guarda a duracao do episodio e e' a
+      // fonte para as estatisticas (episodios por mes, hora do dia e plano de
+      // maratona).
+      //
+      // Uma linha por (pessoa, titulo, temporada, episodio): rever o mesmo
+      // episodio atualiza a data, em vez de contar duas vezes. A temporada 0
+      // significa "nao se aplica" (anime sem temporada), como no `activity`.
+      //
+      // O backfill vem do feed: quem ja tinha atividade nao comeca com o
+      // historico vazio. A duracao antiga nao existe em lado nenhum, por isso
+      // fica NULL — e' honesto, nao inventado.
+      db.exec(`
+        CREATE TABLE episode_history (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          media_type  TEXT    NOT NULL,
+          external_id INTEGER NOT NULL,
+          title       TEXT,
+          poster      TEXT,
+          season      INTEGER NOT NULL DEFAULT 0,
+          episode     INTEGER NOT NULL,
+          watched_at  TEXT    NOT NULL,
+          duration    INTEGER,
+          created_at  TEXT    NOT NULL
+        );
+
+        CREATE UNIQUE INDEX idx_episode_history_unique
+          ON episode_history(user_id, media_type, external_id, season, episode);
+        CREATE INDEX idx_episode_history_user
+          ON episode_history(user_id, watched_at DESC);
+
+        INSERT OR IGNORE INTO episode_history
+          (user_id, media_type, external_id, title, poster, season, episode,
+           watched_at, duration, created_at)
+        SELECT user_id, media_type, external_id, title, poster,
+               COALESCE(season, 0), episode, watched_at, NULL, created_at
+        FROM activity
+        WHERE kind = 'episode' AND episode IS NOT NULL;
+      `);
+    },
+  },
+
+  {
+    version: 15,
+    name: "retoma-por-episodio",
+    up(db) {
+      // O `progress` guarda UMA posicao por titulo. Se a pessoa larga o
+      // episodio 12 a meio e passa ao 13, a posicao do 12 perde-se para sempre.
+      // Esta tabela guarda a posicao de CADA episodio, para voltar ao 12 e
+      // continuar de onde parou.
+      //
+      // Nao se usa o `episode_history`: esse so' tem os episodios que ACABARAM,
+      // e um episodio a meio nao esta' la'. Sao perguntas diferentes.
+      //
+      // A temporada 0 significa "nao se aplica" (anime sem temporada), como no
+      // `activity` e no `episode_history`. O indice e' a chave: gravar outra vez
+      // o mesmo episodio atualiza a posicao, em vez de duplicar.
+      db.exec(`
+        CREATE TABLE episode_progress (
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          media_type  TEXT    NOT NULL,
+          external_id INTEGER NOT NULL,
+          season      INTEGER NOT NULL DEFAULT 0,
+          episode     INTEGER NOT NULL,
+          position    INTEGER NOT NULL,
+          duration    INTEGER,
+          updated_at  TEXT    NOT NULL,
+          PRIMARY KEY (user_id, media_type, external_id, season, episode)
+        );
+
+        CREATE INDEX idx_episode_progress_user
+          ON episode_progress(user_id, updated_at DESC);
+      `);
+    },
+  },
+
+  {
+    version: 16,
+    name: "saude-das-fontes",
+    up(db) {
+      // Uma linha por sessao de reproducao NATIVA (as fontes em iframe nao
+      // deixam medir nada). Guarda o tempo ate' ao primeiro frame, as travagens
+      // e se chegou ao fim. Agrega-se por fonte para responder a pergunta que
+      // interessa: "qual e' o provider lento?".
+      //
+      // E' telemetria privada: nao entra no feed, nao sai no export e e' apagada
+      // com a conta. O `created_at` fica em ISO (UTC), como o resto das datas.
+      db.exec(`
+        CREATE TABLE play_sessions (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          media_type  TEXT    NOT NULL,
+          external_id INTEGER NOT NULL,
+          season      INTEGER NOT NULL DEFAULT 0,
+          episode     INTEGER NOT NULL DEFAULT 0,
+          source      TEXT    NOT NULL,
+          start_ms    INTEGER,
+          stalls      INTEGER NOT NULL DEFAULT 0,
+          completed   INTEGER NOT NULL DEFAULT 0,
+          created_at  TEXT    NOT NULL
+        );
+
+        CREATE INDEX idx_play_sessions_user
+          ON play_sessions(user_id, created_at DESC);
+      `);
+    },
+  },
 ];

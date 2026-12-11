@@ -154,8 +154,12 @@ import { idiomaAtual, traduzir, t as tt } from "../i18n/traduzir.js";
 async function handle(res) {
   if (!res.ok) {
     let msg = tt("Erro {n}", { n: res.status });
+    // O `code` e' a parte estavel do erro: a mensagem pode mudar de lingua ou
+    // de texto, o codigo nao. Quem precisa de reagir a um erro compara o codigo.
+    let code = null;
     try {
       const body = await res.json();
+      if (body.code) code = String(body.code);
       if (body.error) {
         // O servidor responde em portugues; traduz-se aqui pela mesma chave.
         // Se a chave nao existir no ingles, o proprio `traduzir` devolve o
@@ -171,6 +175,7 @@ async function handle(res) {
     }
     const err = new Error(msg);
     err.status = res.status;
+    err.code = code;
     throw err;
   }
   return res.json();
@@ -225,6 +230,8 @@ export const api = {
   recommendations: (type, id) => get("/api/recommendations", { type, id, ...langParams() }),
   season: (id, season) => get("/api/season", { id, season, ...langParams() }),
   animeEpisodes: (mal) => get("/api/anime/episodes", { mal }),
+  // Sub/dub por episódio, do catálogo do Anikoto (uma chamada por série).
+  animeAudios: (mal, anilist) => get("/api/anime/audios", { mal, anilist }),
   genres: (type) => get("/api/genres", { type, ...langParams() }),
   pick: (opts) => get("/api/pick", { ...opts, ...langParams() }),
   sources: (opts) => get("/api/sources", opts),
@@ -278,6 +285,8 @@ export const api = {
   // Feed de atividade: quem segues + tu. `opts` tem limit/offset.
   feed: (opts = {}) => get("/api/feed", { ...opts, ...langParams() }),
   socialFeed: (opts = {}) => get("/api/feed/social", { ...opts, ...langParams() }),
+  // Calendario de estreias das series/animes da pessoa (precisa de sessao).
+  calendar: () => get("/api/calendar", langParams()),
   // Historico de um perfil (so se o perfil for publico ou for o teu).
   userActivity: (username, opts = {}) =>
     get(`/api/users/${encodeURIComponent(username)}/activity`, { ...opts, ...langParams() }),
@@ -353,12 +362,18 @@ export const api = {
   anilistScrobble: (malId, episode) => post("/api/anilist/scrobble", { malId, episode }),
   anilistSync: () => post("/api/anilist/sync", {}),
 
+  // Histórico por episódio (data e duração de cada um que acabou).
+  history: () => get("/api/history", fusoParams()),
+
   // Diário / continua a ver
   progress: () => get("/api/progress", langParams()),
   progressItem: (type, tmdb) => get("/api/progress/item", { type, tmdb }),
   progressStart: (entry) => post("/api/progress/start", entry),
   progressFinish: (entry) => post("/api/progress/finish", entry),
   progressPosition: (entry) => post("/api/progress/position", entry),
+  // Posição guardada de UM episódio (para voltar ao 12 depois do 13).
+  episodeProgress: (type, tmdb, season, episode) =>
+    get("/api/progress/episode", { type, tmdb, season, episode }),
   progressUpdate: (patch) => patch_("/api/progress/item", patch),
   progressRemove: (type, tmdb) => del("/api/progress/item", { type, tmdb }),
 
@@ -383,6 +398,8 @@ export const api = {
   // Gamificação (badges + streak)
   achievements: () => get("/api/achievements", fusoParams()),
   stats: () => get("/api/stats", fusoParams()),
+  // Uma sessão do player nativo (saúde das fontes).
+  playSession: (entry) => post("/api/stats/session", entry),
 
   // Metas e desafios. `setGoal` devolve o alvo gravado (o servidor e' a
   // autoridade sobre a lista de alvos validos e devolve os dois se recusar).

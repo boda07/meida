@@ -379,6 +379,93 @@ export function unmarkAutoSyncCross(userId) {
   cacheDel(`anilistcrosssync:${userId}`);
 }
 
+/* ===== Proximo episodio (calendario) ===== */
+
+// A consulta publica nao leva token: o calendario so' precisa do idMal, que a
+// pessoa ja' tem na lista, e o AniList responde a qualquer cliente.
+const NEXT_AIR_TTL = 6 * 60 * 60 * 1000;
+
+async function gqlPublic(query, variables = {}) {
+  const res = await netFetch(GRAPHQL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    throw new Error(`AniList GraphQL ${res.status}: ${t.slice(0, 200)}`);
+  }
+  const json = await res.json();
+  if (json.errors && json.errors.length) {
+    log.warn("anilist", "graphql errors", { errors: json.errors });
+  }
+  return json.data || null;
+}
+
+/** Converte um `media` do AniList no formato do calendario. Puro. */
+export function proximoDoAniList(media) {
+  const n = media?.nextAiringEpisode;
+  const ts = Number(n?.airingAt);
+  if (!n || !Number.isFinite(ts) || ts <= 0) return null;
+  const episode = Number(n.episode);
+  return {
+    episode: Number.isInteger(episode) && episode > 0 ? episode : null,
+    at: new Date(ts * 1000).toISOString(),
+    dateOnly: false,
+  };
+}
+
+/**
+ * Proximos episodios de varios animes, por idMal. Devolve Map idMal -> proximo.
+ *
+ * Em lote (50 por pedido), com cache individual em disco. Um anime que nao esta'
+ * a passar fica com `null` em cache: sem isso, cada abertura da pagina voltava
+ * a perguntar por ele. Uma falha de rede NAO fica em cache, para poder ser
+ * tentada de novo.
+ */
+export async function getNextAiringEpisodes(malIds) {
+  const ids = [...new Set((malIds || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+  const out = new Map();
+  const missing = [];
+
+  for (const id of ids) {
+    const hit = cacheGetTtl(`nextair:anime:${id}`, NEXT_AIR_TTL);
+    if (!hit.found) missing.push(id);
+    else if (hit.value) out.set(id, hit.value);
+  }
+
+  for (let i = 0; i < missing.length; i += 50) {
+    const chunk = missing.slice(i, i + 50);
+    try {
+      const data = await gqlPublic(
+        `query($ids:[Int]){Page(page:1,perPage:50){media(idMal_in:$ids,type:ANIME){idMal nextAiringEpisode{airingAt episode}}}}`,
+        { ids: chunk }
+      );
+      const vistos = new Set();
+      for (const media of data?.Page?.media || []) {
+        const id = Number(media?.idMal);
+        if (!Number.isInteger(id) || id <= 0) continue;
+        vistos.add(id);
+        const p = proximoDoAniList(media);
+        if (p) out.set(id, p);
+        cacheSet(`nextair:anime:${id}`, p);
+      }
+      // Um idMal que o AniList nao devolve nao pode ser pedido outra vez em cada
+      // abertura. Fica null ate' a cache expirar.
+      for (const id of chunk) {
+        if (!vistos.has(id)) cacheSet(`nextair:anime:${id}`, null);
+      }
+    } catch (e) {
+      log.warn("anilist", "next airing query failed", { err: e.message });
+    }
+  }
+
+  return out;
+}
+
 function httpError(s, m) {
   const e = new Error(m);
   e.status = s;

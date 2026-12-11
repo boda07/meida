@@ -167,6 +167,7 @@ export function itensDoMais({ ehSite = false } = {}) {
     { id: "series", para: "/series" },
     { id: "anime", para: "/anime" },
     { id: "feed", para: "/feed" },
+    { id: "calendario", para: "/calendar" },
     { id: "diario", para: "/diary" },
     { id: "conquistas", para: "/achievements" },
     { id: "estatisticas", para: "/stats" },

@@ -295,6 +295,39 @@ export async function fontesAnikoto({ mal, anilist, episode = 1, audio }) {
 }
 
 /**
+ * Quais audios existem por episodio (sub, dub), a partir do catalogo.
+ *
+ * O `/series/{id}` do Anikoto ja' devolve `embed_url: { sub, dub }` por
+ * episodio, e o `buscarEmbeds` guarda-o inteiro no `embed_ids`. Ou seja: uma
+ * unica chamada por serie da' a lista toda, e depois fica em cache no SQLite.
+ * Nao se sonda episodio a episodio — isso seriam 24 pedidos por temporada e o
+ * limite e' 60 por 2 minutos.
+ *
+ * Devolve `[]` quando o titulo nao esta' no catalogo ou a rede falhou. Quem
+ * mostra as etiquetas trata a ausencia como "nao se sabe" e nao mostra nada.
+ */
+export async function audiosAnikoto({ mal, anilist }) {
+  let anikotoId = mal ? seriePorMalId(mal) : null;
+  if (!anikotoId && anilist) anikotoId = seriePorAniId(anilist);
+  if (!anikotoId) return [];
+
+  let mapa = embedsDe(anikotoId);
+  if (!mapa) {
+    try {
+      mapa = await buscarEmbeds(anikotoId);
+    } catch (e) {
+      log.warn("anikoto", `audios ${anikotoId}: ${e.message}`);
+      return [];
+    }
+  }
+
+  return Object.entries(mapa || {})
+    .map(([ep, v]) => ({ episode: Number(ep), sub: Boolean(v?.sub), dub: Boolean(v?.dub) }))
+    .filter((e) => Number.isFinite(e.episode) && (e.sub || e.dub))
+    .sort((a, b) => a.episode - b.episode);
+}
+
+/**
  * Arranca o rasteio em segundo plano. Chamado uma vez ao arrancar o servidor.
  *
  * TEM de devolver a promessa: quem chama faz `aquecerCatalogo().catch(...)`, e

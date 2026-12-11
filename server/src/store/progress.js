@@ -1,10 +1,12 @@
 // Progresso / diário e o feed de atividade.
 //
 // O progresso guarda o estado ACTUAL de um título; a `activity` guarda o que
-// ACABOU (ver a nota em `recordActivity`). São duas perguntas diferentes, e é
-// por isso que o feed não lê a `progress`.
+// ACABOU (ver a nota em `recordActivity`) e o `episode_history` guarda o mesmo
+// episódio para as estatísticas. São perguntas diferentes, e é por isso que o
+// feed e os gráficos não leem a `progress`.
 import { db, tx } from "../db/index.js";
 import { now } from "./util.js";
+import { dayOf } from "../services/dias.js";
 
 function toApiProgress(r) {
   return {
@@ -81,15 +83,198 @@ function toApiActivity(r) {
 }
 
 /**
+ * Guarda um episodio no historico privado.
+ *
+ * O `progress` so' tem uma linha por titulo, por isso a data do episodio 12
+ * desaparece quando ele avanca para o 13. Esta tabela fica com uma linha por
+ * episodio (rever o mesmo episodio atualiza a data) e com a duracao, que e' o
+ * que permite calcular episodios por mes, hora do dia e o plano de maratona.
+ *
+ * `season = 0` e' "nao se aplica" (anime sem temporada), como no `activity`.
+ */
+export function recordEpisodeHistory(e) {
+  if (e.episode == null) return false;
+  const episodio = Number(e.episode);
+  const temporada = e.season == null ? 0 : Number(e.season);
+  if (!Number.isFinite(episodio) || !Number.isFinite(temporada)) return false;
+  const quando = e.watchedAt || now();
+  const duracao =
+    e.duration == null || !Number.isFinite(Number(e.duration))
+      ? null
+      : Math.max(0, Math.floor(Number(e.duration)));
+  db.prepare(
+    `INSERT INTO episode_history
+       (user_id, media_type, external_id, title, poster, season, episode,
+        watched_at, duration, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, media_type, external_id, season, episode) DO UPDATE SET
+       title      = COALESCE(excluded.title, episode_history.title),
+       poster     = COALESCE(excluded.poster, episode_history.poster),
+       watched_at = excluded.watched_at,
+       duration   = COALESCE(excluded.duration, episode_history.duration)`
+  ).run(
+    e.userId,
+    e.type,
+    Number(e.tmdbId),
+    e.title ?? null,
+    e.poster ?? null,
+    temporada,
+    episodio,
+    quando,
+    duracao,
+    quando
+  );
+  return true;
+}
+
+function toApiEpisodeHistory(r) {
+  return {
+    id: r.id,
+    type: r.media_type,
+    tmdbId: r.external_id,
+    title: r.title ?? null,
+    poster: r.poster ?? null,
+    // 0 e' o "nao se aplica" da temporada; a interface ve null, como no feed.
+    season: r.season || null,
+    episode: r.episode,
+    watchedAt: r.watched_at,
+    duration: r.duration ?? null,
+  };
+}
+
+/** Historico privado de episodios, do mais recente para o mais antigo. */
+export function listEpisodeHistory(userId, { limit = 1000 } = {}) {
+  const n = Math.min(5000, Math.max(1, Math.trunc(Number(limit)) || 1000));
+  return db
+    .prepare(
+      `SELECT * FROM episode_history
+       WHERE user_id = ?
+       ORDER BY watched_at DESC, id DESC
+       LIMIT ?`
+    )
+    .all(userId, n)
+    .map(toApiEpisodeHistory);
+}
+
+/**
+ * Resumo do historico: totais e os ultimos meses.
+ *
+ * O mes e' o do CALENDARIO LOCAL de quem pede, e nao o de UTC. Um episodio
+ * visto as 22:00 do dia 31 em Portugal cai em UTC no dia 1 do mes seguinte; o
+ * resumo diria "dezembro: 0, janeiro: 1" a quem o viu em dezembro. `dayOf` ja'
+ * resolve isso para o heatmap e recebe o fuso do pedido.
+ *
+ * `comDuracao` diz quantas linhas tem duracao. A duracao so' passou a ser
+ * gravada com o player novo; as antigas ficam NULL e o total e' menor do que a
+ * verdade. A interface tem de dizer isso em vez de apresentar o numero como
+ * completo.
+ */
+export function historySummary(userId, tz, { meses = 12 } = {}) {
+  const linhas = db
+    .prepare("SELECT watched_at, duration FROM episode_history WHERE user_id = ?")
+    .all(userId);
+  const porMes = new Map();
+  let totalSegundos = 0;
+  let comDuracao = 0;
+  for (const r of linhas) {
+    const dia = dayOf(r.watched_at, tz);
+    if (!dia) continue;
+    const mes = String(dia).slice(0, 7);
+    const atual = porMes.get(mes) || { mes, episodios: 0, segundos: 0 };
+    atual.episodios++;
+    if (r.duration != null && Number.isFinite(Number(r.duration))) {
+      atual.segundos += Number(r.duration);
+      totalSegundos += Number(r.duration);
+      comDuracao++;
+    }
+    porMes.set(mes, atual);
+  }
+  const todos = [...porMes.values()].sort((a, b) => (a.mes < b.mes ? 1 : -1));
+  return {
+    meses: todos.slice(0, Math.max(1, Number(meses) || 12)),
+    totalEpisodios: linhas.length,
+    totalSegundos,
+    comDuracao,
+  };
+}
+
+/**
+ * Posicao de um episodio (segundos), para retomar a meio.
+ *
+ * Vive numa tabela propria porque o `progress` so' guarda o episodio ATUAL.
+ * Um episodio que ficou a meio e foi ultrapassado continua aqui.
+ */
+export function getEpisodePosition(userId, type, tmdbId, season, episode) {
+  if (episode == null) return null;
+  const r = db
+    .prepare(
+      `SELECT position, duration, updated_at FROM episode_progress
+        WHERE user_id = ? AND media_type = ? AND external_id = ?
+          AND season = ? AND episode = ?`
+    )
+    .get(userId, type, Number(tmdbId), season == null ? 0 : Number(season), Number(episode));
+  if (!r) return null;
+  return { position: r.position, duration: r.duration ?? null, updatedAt: r.updated_at };
+}
+
+/** Grava/atualiza a posicao de um episodio. Devolve false se os dados nao servem. */
+export function saveEpisodePosition(e) {
+  if (e.episode == null) return false;
+  const episode = Number(e.episode);
+  const season = e.season == null ? 0 : Number(e.season);
+  const position = Number(e.position);
+  if (!Number.isFinite(episode) || !Number.isFinite(season) || !Number.isFinite(position)) {
+    return false;
+  }
+  const duration =
+    e.duration == null || !Number.isFinite(Number(e.duration))
+      ? null
+      : Math.max(0, Math.floor(Number(e.duration)));
+  db.prepare(
+    `INSERT INTO episode_progress
+       (user_id, media_type, external_id, season, episode, position, duration, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, media_type, external_id, season, episode) DO UPDATE SET
+       position   = excluded.position,
+       duration   = COALESCE(excluded.duration, episode_progress.duration),
+       updated_at = excluded.updated_at`
+  ).run(
+    e.userId,
+    e.type,
+    Number(e.tmdbId),
+    season,
+    episode,
+    Math.max(0, Math.floor(position)),
+    duration,
+    now()
+  );
+  return true;
+}
+
+/** Esquece a posicao de um episodio. Usado no fim e ao apagar o titulo. */
+export function clearEpisodePosition(userId, type, tmdbId, season, episode) {
+  db.prepare(
+    `DELETE FROM episode_progress
+      WHERE user_id = ? AND media_type = ? AND external_id = ?
+        AND season = ? AND episode = ?`
+  ).run(userId, type, Number(tmdbId), season == null ? 0 : Number(season), Number(episode));
+}
+
+/**
  * Regista um episodio/filme concluido. Chamado no fim, ANTES de o progresso
  * avancar para o episodio seguinte.
  *
  * O `ON CONFLICT` e' o que impede o feed de encher com o mesmo episodio quando
  * a pessoa carrega duas vezes em "terminei": a segunda vez sobe a data, em vez
  * de criar outra linha.
+ *
+ * O historico privado nasce do mesmo evento. Se ficasse so' no feed, os
+ * graficos dependeriam da parte social; assim os dois ficam sempre iguais.
  */
 export function recordActivity(e) {
   const quando = e.watchedAt || now();
+  const kind =
+    e.kind === "episode" ? "episode" : e.kind === "series" ? "series" : "movie";
   db.prepare(
     `INSERT INTO activity
        (user_id, media_type, external_id, title, poster, season, episode,
@@ -108,10 +293,23 @@ export function recordActivity(e) {
     e.poster ?? null,
     e.season ?? 0,
     e.episode ?? 0,
-    e.kind === "episode" ? "episode" : e.kind === "series" ? "series" : "movie",
+    kind,
     quando,
     quando
   );
+  if (kind === "episode") {
+    recordEpisodeHistory({
+      userId: e.userId,
+      type: e.type,
+      tmdbId: e.tmdbId,
+      title: e.title,
+      poster: e.poster,
+      season: e.season,
+      episode: e.episode,
+      duration: e.duration,
+      watchedAt: quando,
+    });
+  }
 }
 
 // Feed de quem o utilizador segue.
@@ -242,8 +440,9 @@ export function startProgress(e) {
       provider: e.provider,
       season: e.season,
       episode: e.episode,
-      // A posicao so se mantem se continuamos no mesmo episodio.
+      // A posicao e a duracao so se mantem se continuamos no mesmo episodio.
       position: sameEpisode ? cur.position : null,
+      duration: sameEpisode ? cur.duration : null,
       startedAt,
       finishedAt: null,
       status: "watching",
@@ -269,6 +468,11 @@ export function finishProgress(e) {
     // ver), mas manter isto antes do `patchProgress` deixa a ordem do codigo a
     // contar a mesma historia que a ordem dos factos: primeiro o que se viu,
     // depois o que fica por ver.
+    // A duracao so' pertence a este episodio se a linha ainda aponta para ele.
+    // Sem esta guarda, acabar o 13 sem o player ter gravado a duracao nova
+    // levava a duracao do 12 para o historico do 13.
+    const mesmaPosicao =
+      cur.season === (e.season ?? null) && cur.episode === (e.episode ?? null);
     recordActivity({
       userId: e.userId,
       type: e.type,
@@ -278,6 +482,7 @@ export function finishProgress(e) {
       season: e.season ?? null,
       episode: e.episode ?? null,
       kind: tipoDeAtividade(e.type, e.season, e.episode),
+      duration: mesmaPosicao ? cur.duration : null,
     });
     patchProgress(e.userId, e.type, e.tmdbId, {
       title: e.title,
@@ -287,10 +492,19 @@ export function finishProgress(e) {
       // `position: null` apaga a posicao a meio: o proximo episodio comeca do
       // principio, e o "continua a ver" deixa de mostrar uma barra quase cheia.
       position: null,
+      // A duracao tambem e' do episodio que acabou. Se o progresso avancar, o
+      // proximo episodio ainda nao tem duracao conhecida (a do 12 nao serve);
+      // e se a linha nem apontava para ele, nao se sabe quanto durava.
+      duration: hasNext ? null : mesmaPosicao ? cur.duration : null,
       season: hasNext ? e.nextSeason ?? cur.season ?? null : e.season,
       episode: hasNext ? e.nextEpisode : e.episode,
       status: hasNext ? "watching" : "finished",
     });
+    // O episodio acabou: nao ha' nada para retomar nele. Sem isto, voltar ao 12
+    // depois de o acabar abria a barra quase no fim.
+    if (e.episode != null) {
+      clearEpisodePosition(e.userId, e.type, e.tmdbId, e.season, e.episode);
+    }
     return readProgress(e.userId, e.type, e.tmdbId);
   });
 }
@@ -320,12 +534,54 @@ export function importProgress(e) {
   });
 }
 
+// O dia de uma data ISO, sem hora. O diario envia a data ao meio-dia e o player
+// grava a hora exata; para decidir se a data mudou, so' o dia interessa.
+function diaDaData(iso) {
+  return iso ? String(iso).slice(0, 10) : "";
+}
+
 // Edicao manual de uma entrada do diario (estado, datas, posicao).
+//
+// Uma entrada marcada como "terminada" tambem entra no historico privado. A
+// data vem da PROPRIA entrada (`finishedAt`), nao do relogio: o formulario do
+// diario pode gravar um dia antigo. Sem numero de episodio nao ha o que guardar
+// (um filme ou uma serie marcada sem episodio fica de fora).
+//
+// **Se a entrada ja estava terminada e o dia nao mudou, nao se toca no
+// historico.** O player pode ter gravado a hora exata; o formulario do diario
+// so' tem o dia e gravaria o meio-dia por cima dela. So' se cria ou move a
+// linha quando o estado passa a terminado ou o dia de fim muda.
 export function updateProgress(userId, type, tmdbId, patch) {
   return tx(() => {
     ensureProgressRow(userId, type, tmdbId);
+    const antes = readProgress(userId, type, tmdbId);
     patchProgress(userId, type, tmdbId, patch);
-    return readProgress(userId, type, tmdbId);
+    const item = readProgress(userId, type, tmdbId);
+    const ficouTerminado = antes.status !== "finished" && item.status === "finished";
+    const mudouDia = diaDaData(item.finishedAt) !== diaDaData(antes.finishedAt);
+    if (item.status === "finished" && item.episode != null && (ficouTerminado || mudouDia)) {
+      const mesmaPosicao =
+        antes.season === item.season && antes.episode === item.episode;
+      recordEpisodeHistory({
+        userId,
+        type,
+        tmdbId,
+        title: item.title,
+        poster: item.poster,
+        season: item.season,
+        episode: item.episode,
+        watchedAt: item.finishedAt || now(),
+        // Se o diario mudou o episodio, a duracao que estava na linha e' do
+        // episodio anterior. Nao se copia para o novo.
+        duration: mesmaPosicao ? item.duration : null,
+      });
+    }
+    // Marcar como terminado no diario tambem fecha a retoma daquele episodio:
+    // quem diz "acabei" nao quer voltar a meio por causa de um save antigo.
+    if (item.status === "finished" && item.episode != null) {
+      clearEpisodePosition(userId, type, tmdbId, item.season, item.episode);
+    }
+    return item;
   });
 }
 
@@ -350,6 +606,19 @@ export function setProgressPosition(userId, type, tmdbId, { position, duration, 
       // cada 10-20 s e o utilizador recuou.
       secondsWatched: avancoVisto(cur, position),
     });
+    // A posicao por episodio e' o que permite voltar ao 12 depois de passar ao
+    // 13. E' gravada no mesmo pedido, sem trabalho extra para o player.
+    if (episode != null) {
+      saveEpisodePosition({
+        userId,
+        type,
+        tmdbId,
+        season,
+        episode,
+        position,
+        duration,
+      });
+    }
     return readProgress(userId, type, tmdbId);
   });
 }
@@ -391,5 +660,10 @@ function avancoVisto(cur, position) {
 export function deleteProgress(userId, type, tmdbId) {
   db.prepare(
     "DELETE FROM progress WHERE user_id = ? AND media_type = ? AND external_id = ?"
+  ).run(userId, type, tmdbId);
+  // As posicoes dos episodios morrem com o titulo. Sem isto, "remover do
+  // continua a ver" deixava dezenas de linhas invisiveis para sempre.
+  db.prepare(
+    "DELETE FROM episode_progress WHERE user_id = ? AND media_type = ? AND external_id = ?"
   ).run(userId, type, tmdbId);
 }
