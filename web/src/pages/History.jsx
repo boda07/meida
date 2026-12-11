@@ -91,12 +91,15 @@ export default function History() {
 
   return (
     <div className="sub-page hist-page">
-      <div className="hist-topo">
-        <h1 className="page-title">{t("Histórico")}</h1>
-        <Link className="hist-voltar" to="/library">
+      <nav className="lib-abas">
+        <Link className="lib-aba" to="/library">
           {t("A minha lista")}
         </Link>
-      </div>
+        <span className="lib-aba on" aria-current="page">
+          {t("Histórico")}
+        </span>
+      </nav>
+      <h1 className="page-title">{t("Histórico")}</h1>
       <p className="stats-sub">
         {t("Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.")}
       </p>

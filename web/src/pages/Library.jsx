@@ -302,13 +302,22 @@ export default function Library() {
 
   return (
     <div className="sub-page">
+      {/* A lista e o historico sao duas seccoes da mesma biblioteca. As abas
+          ficam no topo, como separadores, e nao um botao perdido na barra. */}
+      <nav className="lib-abas">
+        <span className="lib-aba on" aria-current="page">
+          {t("A minha lista")}
+        </span>
+        <Link className="lib-aba" to="/history">
+          {t("Histórico")}
+        </Link>
+      </nav>
       {offline && (
         <p className="lib-offline" role="status">
           {t("Sem internet — a mostrar os dados guardados.")}
         </p>
       )}
       <div className="lib-header">
-        <h2 className="row-title">{t("A minha lista")}</h2>
         <div className="lib-toolbar">
         <div className="lib-sort">
           <label htmlFor="lib-sort-sel">{t("Ordenar por")}</label>
@@ -343,12 +352,6 @@ export default function Library() {
           >
             {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
           </button>
-
-          {/* O historico por episodio vive numa pagina propria: e' uma lista
-              longa e paginada, nao um filtro da biblioteca. */}
-          <Link className="lib-vista" to="/history">
-            {t("Histórico")}
-          </Link>
 
         <div className="lib-filters">
           {FILTERS.map((f) => (

@@ -955,8 +955,10 @@ export const DICIONARIO = {
     "Tu: {n}": "Tu: {n}",
     // --- Library/Stats: Guardar/Criar e a frase do tempo visto ---
     "Criar": "Criar",
-    "{n} medido{nome} até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
-      "{n} medido{nome} até agora. Avançar no vídeo não conta; recuar para ver de novo também não.",
+    "{n} título medido até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
+      "{n} título medido até agora. Avançar no vídeo não conta; recuar para ver de novo também não.",
+    "{n} títulos medidos até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
+      "{n} títulos medidos até agora. Avançar no vídeo não conta; recuar para ver de novo também não.",
     // --- SourceSelector: o que distingue a fonte nativa do iframe ---
     "{nome} — reproduz aqui, sem iframe (legendas escolhíveis, sincroniza no Watch Party)":
       "{nome} — reproduz aqui, sem iframe (legendas escolhíveis, sincroniza no Watch Party)",
@@ -2182,8 +2184,10 @@ export const DICIONARIO = {
     "Tu: {n}": "You: {n}",
     // --- Library/Stats: Guardar/Criar e a frase do tempo visto ---
     "Criar": "Create",
-    "{n} medido{nome} até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
-      "",
+    "{n} título medido até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
+      "{n} title measured so far. Skipping ahead does not count; rewinding to watch it again does not either.",
+    "{n} títulos medidos até agora. Avançar no vídeo não conta; recuar para ver de novo também não.":
+      "{n} titles measured so far. Skipping ahead does not count; rewinding to watch them again does not either.",
     // --- SourceSelector: o que distingue a fonte nativa do iframe ---
     "{nome} — reproduz aqui, sem iframe (legendas escolhíveis, sincroniza no Watch Party)":
       "{nome} — plays here, no iframe (selectable subtitles, syncs in Watch Party)",

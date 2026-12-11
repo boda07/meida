@@ -288,10 +288,12 @@ export default function Stats() {
         )}
         {tempo && data.temposComMedida > 0 && (
           <p className="stats-nota">
-            {t("{n} medido{nome} até agora. Avançar no vídeo não conta; recuar para ver de novo também não.", {
-              nome: t(data.temposComMedida === 1 ? " título" : " títulos"),
-              n: data.temposComMedida,
-            })}
+            {t(
+              data.temposComMedida === 1
+                ? "{n} título medido até agora. Avançar no vídeo não conta; recuar para ver de novo também não."
+                : "{n} títulos medidos até agora. Avançar no vídeo não conta; recuar para ver de novo também não.",
+              { n: data.temposComMedida }
+            )}
           </p>
         )}
       </section>

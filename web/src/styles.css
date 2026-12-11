@@ -4035,6 +4035,18 @@ h2 {
   pointer-events: none;
 }
 
+/* O menu das legendas vive DENTRO da barra. Se o temporizador a esconder
+   correr com o menu aberto, o menu desaparecia a meio da leitura. Enquanto
+   houver um `.pc-pop` aberto, a barra fica a' vista. */
+.player:has(.pc-pop) .pc-barra.escondida {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.player:has(.pc-pop) {
+  cursor: default;
+}
+
 /* Sem a barra a' vista, o cursor tambem sai. Os elementos que continuam
    clicaveis (ex.: "Saltar a abertura") tem o seu proprio `cursor: pointer`,
    por isso nao ficam sem cursor. */
@@ -4383,7 +4395,9 @@ h2 {
   width: 268px;
   /* Num player estreito o popup nao pode sair do ecra pela esquerda. */
   max-width: calc(100vw - 28px);
-  max-height: 62vh;
+  /* 480 px e' o tecto que cabe acima da barra num player de 16:9 a 1000 px
+     de largura. Com 62vh o topo saia do ecra no laboratorio (558 px). */
+  max-height: min(62vh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -7963,6 +7977,38 @@ h2 {
 
 .lib-vista:hover {
   border-color: var(--accent);
+}
+
+/* Separadores da biblioteca: a lista e o historico. Um controlo unico, no
+   topo, em vez de um botao na barra de ferramentas que parecia um filtro. */
+.lib-abas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  border: 1px solid #2e2e36;
+  border-radius: 999px;
+  background: #121216;
+}
+
+.lib-aba {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lib-aba:hover {
+  color: var(--text);
+}
+
+.lib-aba.on {
+  background: var(--accent);
+  color: #fff;
 }
 
 /* ===== Barra de baixo (telefone) =====
