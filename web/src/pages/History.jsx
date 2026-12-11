@@ -20,9 +20,9 @@ function duracao(segundos) {
   if (!s) return null;
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (h && m) return `${h} h ${m} min`; // i18n: "h" e "min" sao iguais
-  if (h) return `${h} h`;
-  return `${m || s} min`;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`; // i18n: "h", "min" e "s" sao iguais
+  if (s < 60) return `${s} s`;
+  return `${m} min`;
 }
 
 // Versao curta para cima da barra: 10350 s -> "2h52". O numero tem de caber
@@ -32,8 +32,7 @@ function duracaoCurta(segundos) {
   if (!s) return null;
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (h && m) return `${h}h${m}`; // i18n: "h" e "min" sao iguais
-  if (h) return `${h}h`;
+  if (h) return m ? `${h}h${m}` : `${h}h`; // i18n: "h" e "min" sao iguais
   if (s < 60) return `${s}s`;
   return `${m}min`;
 }
@@ -132,7 +131,7 @@ export default function History() {
       </dl>
 
       {meses.length > 0 && (
-        <section className="hist-meses-bloco" aria-label={t("Tempo por mês")}>
+        <section className="hist-grupo">
           <h2 className="hist-grupo-titulo">{t("Tempo por mês")}</h2>
           <div className="hist-meses">
             {meses.map((m) => (

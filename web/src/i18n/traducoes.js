@@ -39,7 +39,6 @@ export const DICIONARIO = {
       "para veres o teu histórico. Só tu o vês.",
     "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.":
       "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.",
-    "Episódios por mês": "Episódios por mês",
     "Tempo por mês": "Tempo por mês",
     "Tempo por título": "Tempo por título",
     "episódio": "episódio",
@@ -1279,7 +1278,6 @@ export const DICIONARIO = {
     "para veres o teu histórico. Só tu o vês.": "to see your history. Only you see it.",
     "Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.":
       "Every episode you finish lands here, with its date and length. Only you see this.",
-    "Episódios por mês": "Episodes per month",
     "Tempo por mês": "Time per month",
     "Tempo por título": "Time per title",
     "episódio": "episode",

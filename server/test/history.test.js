@@ -57,21 +57,32 @@ test("historico: agrupa pelo mes LOCAL, nao pelo mes de UTC", () => {
     season: 1,
     episode: 2,
     watchedAt: "2026-02-01T03:30:00.000Z",
-    duration: 1200,
+    duration: 1800,
+  });
+  // Segundo episodio de fevereiro: o mes soma 1800 + 600, e nao so' um deles.
+  store.recordEpisodeHistory({
+    userId: u,
+    type: "tv",
+    tmdbId: 10,
+    title: "Serie",
+    season: 1,
+    episode: 3,
+    watchedAt: "2026-02-20T12:00:00.000Z",
+    duration: 600,
   });
 
   const r = store.historySummary(u, "America/Sao_Paulo");
   assert.deepEqual(
     r.meses.map((m) => [m.mes, m.episodios]),
     [
-      ["2026-02", 1],
+      ["2026-02", 2],
       ["2026-01", 1],
     ]
   );
-  assert.deepEqual(r.meses.map((m) => m.segundos), [1200, 1200]);
-  assert.equal(r.totalEpisodios, 2);
-  assert.equal(r.totalSegundos, 2400);
-  assert.equal(r.comDuracao, 2);
+  assert.deepEqual(r.meses.map((m) => m.segundos), [2400, 1200]);
+  assert.equal(r.totalEpisodios, 3);
+  assert.equal(r.totalSegundos, 3600);
+  assert.equal(r.comDuracao, 3);
 });
 
 test("historico: a duracao que falta nao inventa segundos", () => {
@@ -86,6 +97,10 @@ test("historico: a duracao que falta nao inventa segundos", () => {
     duration: null,
   });
   const r = store.historySummary(u, "UTC");
+  assert.deepEqual(
+    r.meses.map((m) => [m.mes, m.episodios, m.segundos]),
+    [["2026-03", 1, 0]]
+  );
   assert.equal(r.totalEpisodios, 1);
   assert.equal(r.totalSegundos, 0);
   assert.equal(r.comDuracao, 0);
