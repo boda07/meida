@@ -87,6 +87,7 @@ export default function History() {
 
   const tempo = duracao(data.totalSegundos);
   const maximo = Math.max(1, ...(data.meses || []).map((m) => m.episodios));
+  const maxTitulo = Math.max(1, ...(data.titulos || []).map((s) => s.segundos));
   const meses = [...(data.meses || [])].reverse();
 
   return (
@@ -118,7 +119,11 @@ export default function History() {
       {meses.length > 0 && (
         <section className="hist-meses" aria-label={t("Episódios por mês")}>
           {meses.map((m) => (
-            <div className="hist-mes" key={m.mes} title={`${nomeMes(m.mes)}: ${m.episodios}`}>
+            <div
+              className="hist-mes"
+              key={m.mes}
+              title={`${nomeMes(m.mes)}: ${m.episodios} · ${duracao(m.segundos) ?? "—"}`}
+            >
               <span className="hist-mes-n">{m.episodios}</span>
               <div className="hist-mes-barra" style={{ height: `${Math.max(4, (m.episodios / maximo) * 100)}%` }} />
               <span className="hist-mes-rot">{nomeMes(m.mes).split(" ")[0].slice(0, 3)}</span>
@@ -134,6 +139,48 @@ export default function History() {
             total: data.totalEpisodios,
           })}
         </p>
+      )}
+
+      {(data.titulos || []).length > 0 && (
+        <section className="hist-por-titulo">
+          <h2 className="hist-grupo-titulo">{t("Tempo por título")}</h2>
+          <ul className="hist-por-titulo-lista">
+            {data.titulos.map((s) => {
+              const cartaz = imageUrl(s.poster, "w92");
+              const total = duracao(s.segundos);
+              const eps = s.episodios === 1 ? "1 ep" : `${s.episodios} eps`;
+              return (
+                <li key={`${s.type}-${s.tmdbId}`} className="hist-por-titulo-item">
+                  <Link
+                    to={`/details/${s.type}/${s.tmdbId}`}
+                    className="hist-por-titulo-cab"
+                  >
+                    {cartaz ? (
+                      <img
+                        className="hist-por-titulo-poster"
+                        src={cartaz}
+                        alt=""
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="hist-por-titulo-poster" aria-hidden="true" />
+                    )}
+                    <span className="hist-por-titulo-nome">{s.title || t("Sem título")}</span>
+                    <span className="hist-por-titulo-eps">{eps}</span>
+                    <span className="hist-por-titulo-tempo">{total ?? "—"}</span>
+                  </Link>
+                  <div className="hist-por-titulo-trilho" aria-hidden="true">
+                    <span
+                      style={{
+                        width: s.segundos > 0 ? `${Math.max(2, (s.segundos / maxTitulo) * 100)}%` : "0%",
+                      }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {!grupos.length ? (

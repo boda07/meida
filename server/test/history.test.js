@@ -90,6 +90,33 @@ test("historico: a duracao que falta nao inventa segundos", () => {
   assert.equal(r.comDuracao, 0);
 });
 
+test("historico: soma o tempo por titulo e ordena do maior para o menor", () => {
+  const u = novoUtilizador("hist-titulos");
+  const registos = [
+    { type: "tv", tmdbId: 40, title: "Serie A", season: 1, episode: 1, duration: 1200 },
+    { type: "tv", tmdbId: 40, title: "Serie A", season: 1, episode: 2, duration: 1800 },
+    { type: "anime", tmdbId: 41, title: "Anime B", season: 0, episode: 1, duration: 600 },
+    { type: "tv", tmdbId: 42, title: "Serie sem tempo", season: 1, episode: 1, duration: null },
+  ];
+  for (const [i, r] of registos.entries()) {
+    store.recordEpisodeHistory({
+      userId: u,
+      ...r,
+      watchedAt: `2026-05-0${i + 1}T12:00:00.000Z`,
+    });
+  }
+
+  const r = store.historySummary(u, "UTC");
+  assert.deepEqual(
+    r.titulos.map((t) => [t.title, t.episodios, t.segundos, t.comDuracao]),
+    [
+      ["Serie A", 2, 3000, 2],
+      ["Anime B", 1, 600, 1],
+      ["Serie sem tempo", 1, 0, 0],
+    ]
+  );
+});
+
 test("historico: rever o mesmo episodio atualiza a data em vez de duplicar", () => {
   const u = novoUtilizador("hist-rever");
   const base = {

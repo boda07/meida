@@ -171,9 +171,15 @@ export function listEpisodeHistory(userId, { limit = 1000 } = {}) {
  */
 export function historySummary(userId, tz, { meses = 12 } = {}) {
   const linhas = db
-    .prepare("SELECT watched_at, duration FROM episode_history WHERE user_id = ?")
+    .prepare(
+      `SELECT media_type, external_id, title, poster, watched_at, duration
+         FROM episode_history WHERE user_id = ?`
+    )
     .all(userId);
   const porMes = new Map();
+  // Uma linha por titulo, para responder "quanto tempo foi para esta serie?"
+  // sem o cliente ter de somar 1000 episodios outra vez.
+  const porTitulo = new Map();
   let totalSegundos = 0;
   let comDuracao = 0;
   for (const r of linhas) {
@@ -182,16 +188,41 @@ export function historySummary(userId, tz, { meses = 12 } = {}) {
     const mes = String(dia).slice(0, 7);
     const atual = porMes.get(mes) || { mes, episodios: 0, segundos: 0 };
     atual.episodios++;
+
+    const chave = `${r.media_type}:${r.external_id}`;
+    const titulo = porTitulo.get(chave) || {
+      type: r.media_type,
+      tmdbId: r.external_id,
+      title: null,
+      poster: null,
+      episodios: 0,
+      segundos: 0,
+      comDuracao: 0,
+    };
+    titulo.episodios++;
+    titulo.title ??= r.title ?? null;
+    titulo.poster ??= r.poster ?? null;
+
     if (r.duration != null && Number.isFinite(Number(r.duration))) {
-      atual.segundos += Number(r.duration);
-      totalSegundos += Number(r.duration);
+      const seg = Number(r.duration);
+      atual.segundos += seg;
+      titulo.segundos += seg;
+      titulo.comDuracao++;
+      totalSegundos += seg;
       comDuracao++;
     }
     porMes.set(mes, atual);
+    porTitulo.set(chave, titulo);
   }
   const todos = [...porMes.values()].sort((a, b) => (a.mes < b.mes ? 1 : -1));
+  const titulos = [...porTitulo.values()].sort(
+    (a, b) =>
+      b.segundos - a.segundos ||
+      String(a.title || "").localeCompare(String(b.title || ""))
+  );
   return {
     meses: todos.slice(0, Math.max(1, Number(meses) || 12)),
+    titulos,
     totalEpisodios: linhas.length,
     totalSegundos,
     comDuracao,

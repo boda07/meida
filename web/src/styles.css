@@ -8457,6 +8457,80 @@ h2 {
   margin-top: 22px;
 }
 
+/* Tempo por titulo: a mesma pergunta das barras por mes, mas por serie. Uma
+   linha por titulo, com o tempo e uma barra relativa ao maior. */
+.hist-por-titulo {
+  margin-top: 26px;
+}
+
+.hist-por-titulo-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist-por-titulo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hist-por-titulo-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+}
+
+.hist-por-titulo-poster {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hist-por-titulo-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-por-titulo-eps {
+  color: var(--muted, #9a9a9a);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hist-por-titulo-tempo {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hist-por-titulo-trilho {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hist-por-titulo-trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
 .hist-grupo-titulo {
   margin: 0 0 8px;
   font-size: 13px;
