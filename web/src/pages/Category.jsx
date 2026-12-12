@@ -4,7 +4,7 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import MediaCard from "../components/MediaCard.jsx";
 import Hero from "../components/Hero.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
+import { GridSkeleton, HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useTeclaEsc } from "../components/useTeclaEsc.js";
 
@@ -104,6 +104,12 @@ export default function Category({ category, title }) {
       return;
     }
     let cancel = false;
+    // Filtro/ordenacao novos = resultados novos. Limpar no inicio do pedido
+    // troca a grelha antiga pelo esqueleto; o "Carregar mais" nao passa aqui e
+    // por isso continua a juntar a pagina seguinte por baixo dos resultados.
+    setItems([]);
+    setPage(1);
+    setHasMore(false);
     setDiscLoading(true);
     const sortApi = sort === "featured" ? "popularity" : sort;
     api
@@ -142,9 +148,15 @@ export default function Category({ category, title }) {
 
   if (error) return <p className="status error">{error}</p>;
 
+  // Enquanto o hero carrega mostramos o esqueleto e mantemos o espaco de hero.
+  // Sem isto, a pagina abria com `no-hero` e as filas subiam 104 px; quando os
+  // dados chegassem, voltavam a descer.
+  const temHero = !discoverActive && (loading || heroes.length > 0);
+
   return (
-    <div className={`catalog-page ${!discoverActive && heroes.length ? "" : "no-hero"}`}>
-      {!discoverActive && heroes.length > 0 && <Hero items={heroes} />}
+    <div className={`catalog-page ${temHero ? "" : "no-hero"}`}>
+      {!discoverActive &&
+        (loading ? <HeroSkeleton /> : heroes.length > 0 ? <Hero items={heroes} /> : null)}
 
       <div className="cat-controls">
         <div className="lib-sort">
@@ -184,7 +196,7 @@ export default function Category({ category, title }) {
               ))}
             </div>
           )}
-          {discLoading && <LoadingStatus>{t("A carregar")}</LoadingStatus>}
+          {discLoading && <GridSkeleton count={items.length ? 6 : 12} />}
           {!discLoading && !items.length && (
             <p className="muted">{t("Nada encontrado com estes filtros.")}</p>
           )}
@@ -197,7 +209,12 @@ export default function Category({ category, title }) {
           )}
         </>
       ) : loading ? (
-        <LoadingStatus>{t("A carregar {titulo}", { titulo: title })}</LoadingStatus>
+        <div className="rows">
+          <RowsSkeleton
+            count={2}
+            label={t("A carregar {titulo}", { titulo: title })}
+          />
+        </div>
       ) : (
         <div className="rows">
           {rows.map((row) => (

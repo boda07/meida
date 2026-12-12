@@ -62,7 +62,7 @@ export default class ErrorBoundary extends Component {
           {detalhe && <pre className="error-boundary-detail">{detalhe}</pre>}
           <div className="error-boundary-actions">
             <button
-              className="btn"
+              className="btn ghost"
               onClick={() => {
                 // Volta para a página anterior (ou para o início se nao houver).
                 if (

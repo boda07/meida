@@ -121,7 +121,7 @@ export default function History() {
 
       <dl className="st-cabecalho hist-cabecalho">
         <div className="st-cifra">
-          <dt>{t("episódios")}</dt>
+          <dt>{data.totalEpisodios === 1 ? t("episódio") : t("episódios")}</dt>
           <dd>{data.totalEpisodios}</dd>
         </div>
         <div className="st-cifra">
@@ -154,10 +154,15 @@ export default function History() {
 
       {data.comDuracao < data.totalEpisodios && data.totalEpisodios > 0 && (
         <p className="stats-nota">
-          {t("A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.", {
-            n: data.comDuracao,
-            total: data.totalEpisodios,
-          })}
+          {t(
+            data.totalEpisodios === 1
+              ? "A duração só está medida em {n} de {total} episódio."
+              : "A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.",
+            {
+              n: data.comDuracao,
+              total: data.totalEpisodios,
+            }
+          )}
         </p>
       )}
 

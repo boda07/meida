@@ -45,7 +45,7 @@ export default function MalSection({ user }) {
     setMsg(null);
     try {
       const d = await api.malImport();
-      setMsg(t("Importados {n} animes para a tua lista.", { n: d.imported }));
+      setMsg(t(d.imported === 1 ? "Importado 1 anime para a tua lista." : "Importados {n} animes para a tua lista.", { n: d.imported })); // i18n
     } catch (e) {
       setMsg(e.message);
     } finally {

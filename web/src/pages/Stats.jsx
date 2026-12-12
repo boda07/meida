@@ -107,11 +107,11 @@ export default function Stats() {
       {/* As três medidas que respondem "quanto". */}
       <dl className="st-cabecalho">
         <div className="st-cifra">
-          <dt>{t("títulos")}</dt>
+          <dt>{data.titulos === 1 ? t("título") : t("títulos")}</dt>
           <dd>{data.titulos}</dd>
         </div>
         <div className="st-cifra">
-          <dt>{t("vistos")}</dt>
+          <dt>{data.vistos === 1 ? t("visto") : t("vistos")}</dt>
           <dd>{data.vistos}</dd>
         </div>
         <div className="st-cifra">
@@ -160,10 +160,15 @@ export default function Stats() {
                 })}
               </ul>
               <p className="stats-nota">
-                {t("Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.", {
-                  n: historico.comDuracao,
-                  total: historico.episodios,
-                })}
+                {t(
+                  historico.episodios === 1
+                    ? "Vem do histórico por episódio. A duração está medida em {n} de {total} episódio."
+                    : "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios.",
+                  {
+                    n: historico.comDuracao,
+                    total: historico.episodios,
+                  }
+                )}
               </p>
             </>
           ) : (
@@ -190,11 +195,16 @@ export default function Stats() {
           <>
             <HistogramaNotas barras={data.histogram.barras} />
             <p className="st-frase">
-              {t("Notas entre {a} e {b}, em {n} títulos.", {
-                a: data.notaMaisBaixa,
-                b: data.notaMaisAlta,
-                n: data.comNota,
-              })}{" "}
+              {t(
+                data.comNota === 1
+                  ? "Notas entre {a} e {b}, em 1 título."
+                  : "Notas entre {a} e {b}, em {n} títulos.",
+                {
+                  a: data.notaMaisBaixa,
+                  b: data.notaMaisAlta,
+                  n: data.comNota,
+                }
+              )}{" "}
               {data.media === data.mediana
                 ? t("A média bate certo com a mediana, por isso as notas estão todas pela mesma banda.")
                 : data.media > data.mediana
@@ -228,7 +238,12 @@ export default function Stats() {
           />
           {semAno > 0 && (
             <p className="st-pe">
-              {t("{n} dos teus títulos não têm ano, por isso não entram aqui.", { n: semAno })}
+              {t(
+                semAno === 1
+                  ? "1 dos teus títulos não tem ano, por isso não entra aqui." // i18n
+                  : "{n} dos teus títulos não têm ano, por isso não entram aqui.", // i18n
+                { n: semAno }
+              )}
             </p>
           )}
         </section>
@@ -241,9 +256,12 @@ export default function Stats() {
           </div>
           <GraficoMensal
             serie={giraPorFuso(data.horasUtc, fusoEmHoras())}
-            legenda={t("{n} mexidas pela tua hora local. Conta a última vez que tocaste em cada título.", {
-              n: (data.horasUtc || []).reduce((a, h) => a + h.n, 0),
-            })}
+            legenda={t(
+              (data.horasUtc || []).reduce((a, h) => a + h.n, 0) === 1
+                ? "1 mexida pela tua hora local. Conta a última vez que tocaste num título." // i18n
+                : "{n} mexidas pela tua hora local. Conta a última vez que tocaste em cada título.", // i18n
+              { n: (data.horasUtc || []).reduce((a, h) => a + h.n, 0) }
+            )}
           />
         </section>
       )}

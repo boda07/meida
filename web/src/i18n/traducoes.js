@@ -33,6 +33,174 @@ export const NOMES_IDIOMA = {
  */
 export const DICIONARIO = {
   pt: {
+    // --- guia de estilo (pagina /styleguide) ---
+    "Demasiadas variantes": "Demasiadas variantes",
+    "7 classes de botão com paddings, raios e cores diferentes.":
+      "7 classes de botão com paddings, raios e cores diferentes.",
+    "O mesmo gesto parece outra coisa em cada ecrã.":
+      "O mesmo gesto parece outra coisa em cada ecrã.",
+    "Migrar as 7 classes antigas para a base.":
+      "Migrar as 7 classes antigas para a base.",
+    "Cores fora dos tokens": "Cores fora dos tokens",
+    "231 brancos `rgba`, 191 valores hex e 42 tokens.":
+      "231 brancos `rgba`, 191 valores hex e 42 tokens.",
+    "Mudar uma borda é procurar em dezenas de sítios.":
+      "Mudar uma borda é procurar em dezenas de sítios.",
+    "Substituir os valores crus pelos tokens.":
+      "Substituir os valores crus pelos tokens.",
+    "Sem escala de letra": "Sem escala de letra",
+    "24 tamanhos entre 9 px e 34 px.": "24 tamanhos entre 9 px e 34 px.",
+    "Cada ecrã inventa o seu tamanho de texto.":
+      "Cada ecrã inventa o seu tamanho de texto.",
+    "Aplicar os 6 passos de `--text-*`.":
+      "Aplicar os 6 passos de `--text-*`.",
+    "Raios e espaço ad hoc": "Raios e espaço ad hoc",
+    "27 valores de raio e 30 valores de espaço até 48 px; 6 raios são tokens.":
+      "27 valores de raio e 30 valores de espaço até 48 px; 6 raios são tokens.",
+    "Ajustar o aspeto exige editar regras uma a uma.":
+      "Ajustar o aspeto exige editar regras uma a uma.",
+    "Usar `--radius-sm/md/lg` e a escala de espaço.":
+      "Usar `--radius-sm/md/lg` e a escala de espaço.",
+    "Estados sem token": "Estados sem token",
+    "Verde e vermelho crus; sem `--success`/`--danger`.":
+      "Verde e vermelho crus; sem `--success`/`--danger`.",
+    "O contraste e o significado mudam sem aviso.":
+      "O contraste e o significado mudam sem aviso.",
+    "Tokens semânticos + teste de contraste.":
+      "Tokens semânticos + teste de contraste.",
+    "Foco inconsistente": "Foco inconsistente",
+    "`.set-input` tira o outline e só muda a borda.":
+      "`.set-input` tira o outline e só muda a borda.",
+    "O teclado perde a pista do sítio onde está.":
+      "O teclado perde a pista do sítio onde está.",
+    "Um só anel de foco em todos os controlos.":
+      "Um só anel de foco em todos os controlos.",
+    "Sistema visual": "Sistema visual",
+    "Guia de estilo": "Guia de estilo",
+    "Ferramenta interna com os componentes e as medidas da interface.":
+      "Ferramenta interna com os componentes e as medidas da interface.",
+    "Abrir o guia de estilo": "Abrir o guia de estilo",
+    "Os exemplos são componentes reais da app. A auditoria no fim mostra o que está inconsistente e o que falta.":
+      "Os exemplos são componentes reais da app. A auditoria no fim mostra o que está inconsistente e o que falta.",
+    "Resumo": "Resumo",
+    "tokens com nome": "tokens com nome",
+    "brancos rgba à mão": "brancos rgba à mão",
+    "tamanhos de letra": "tamanhos de letra",
+    "pontos de quebra": "pontos de quebra",
+    "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.",
+    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.":
+      "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.",
+    "O que está bem": "O que está bem",
+    "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.":
+      "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.",
+    "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca.":
+      "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca.",
+    "Os três raios principais e as superfícies escuras já estão em tokens.":
+      "Os três raios principais e as superfícies escuras já estão em tokens.",
+    "Foco visível e `prefers-reduced-motion` já existem.":
+      "Foco visível e `prefers-reduced-motion` já existem.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.":
+      "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.",
+    "O perigo, o sucesso e o aviso já são tokens.":
+      "O perigo, o sucesso e o aviso já são tokens.",
+    "O que falta": "O que falta",
+    "Sem `--danger`, `--success` e `--warning`; o verde e o vermelho são valores crus.":
+      "Sem `--danger`, `--success` e `--warning`; o verde e o vermelho são valores crus.",
+    "Escala de espaço e de texto por aplicar.":
+      "Escala de espaço e de texto por aplicar.",
+    "Sem componente de campo: cada formulário tem o seu input.":
+      "Sem componente de campo: cada formulário tem o seu input.",
+    "Sem estados documentados para vazio, erro e carregamento.":
+      "Sem estados documentados para vazio, erro e carregamento.",
+    "Cores da app": "Cores da app",
+    "Fundo": "Fundo",
+    "Superfície": "Superfície",
+    "Superfície 2": "Superfície 2",
+    "Superfície 3": "Superfície 3",
+    "Acento": "Acento",
+    "Acento como texto": "Acento como texto",
+    "Texto": "Texto",
+    "Texto secundário": "Texto secundário",
+    "Texto muted": "Texto muted",
+    "Cores de estado": "Cores de estado",
+    "O verde, o vermelho e o aviso já são tokens. Falta usá-los em todos os sítios.":
+      "O verde, o vermelho e o aviso já são tokens. Falta usá-los em todos os sítios.",
+    "Sucesso": "Sucesso",
+    "sem token": "sem token",
+    "Perigo": "Perigo",
+    "Aviso": "Aviso",
+    "não existe": "não existe",
+    "Tipografia da app": "Tipografia da app",
+    "Título de secção": "Título de secção",
+    "Subtítulo": "Subtítulo",
+    "Um texto de corpo para mostrar a leitura normal da app, com a largura e o ritmo que já usamos.":
+      "Um texto de corpo para mostrar a leitura normal da app, com a largura e o ritmo que já usamos.",
+    "12 episódios · 2026": "12 episódios · 2026",
+    "Forma e espaço": "Forma e espaço",
+    "Raio de pílula": "Raio de pílula",
+    "Raio de cartão": "Raio de cartão",
+    "Raio de modal": "Raio de modal",
+    "Raio de campo": "Raio de campo",
+    "Escala proposta": "Escala proposta",
+    "Hoje o CSS usa 30 valores de espaço até 48 px e 27 valores de raio. Estes 7 passos e 3 raios chegavam para quase tudo.":
+      "Hoje o CSS usa 30 valores de espaço até 48 px e 27 valores de raio. Estes 7 passos e 3 raios chegavam para quase tudo.",
+    "Botões e controlos": "Botões e controlos",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. O onboarding e a página de erro usam a base e o `ghost`.":
+      "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. O onboarding e a página de erro usam a base e o `ghost`.",
+    "Formulários e estados": "Formulários e estados",
+    "Erro": "Erro",
+    "Vazio": "Vazio",
+    "Auditoria": "Auditoria",
+    "O que está mal": "O que está mal",
+    "Prova": "Prova",
+    "Porque importa": "Porque importa",
+    "Próximo passo": "Próximo passo",
+    "não redesenhar. Primeiro criar os tokens em falta e a escala de texto. O aspeto fica igual; as exceções desaparecem.":
+      "não redesenhar. Primeiro criar os tokens em falta e a escala de texto. O aspeto fica igual; as exceções desaparecem.",
+    "cores fora dos tokens": "cores fora dos tokens",
+    "As cores da app já são todas tokens: 0 valores crus fora do `:root`.":
+      "As cores da app já são todas tokens: 0 valores crus fora do `:root`.",
+    "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`.":
+      "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`.",
+    "A escala de texto (6 passos) e a de espaço (7 passos) já está aplicada.":
+      "A escala de texto (6 passos) e a de espaço (7 passos) já está aplicada.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.":
+      "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.",
+    "As cores de estado já são tokens e não há valores crus no CSS.":
+      "As cores de estado já são tokens e não há valores crus no CSS.",
+    "As cores de estado já são tokens.":
+      "As cores de estado já são tokens.",
+    "Escala em uso": "Escala em uso",
+    "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.":
+      "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.":
+      "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.",
+    "Paddings de botão diferentes": "Paddings de botão diferentes",
+    "As classes antigas já partilham a base, mas cada uma tem o seu padding.":
+      "As classes antigas já partilham a base, mas cada uma tem o seu padding.",
+    "O mesmo gesto ainda parece outra coisa em cada ecrã.":
+      "O mesmo gesto ainda parece outra coisa em cada ecrã.",
+    "Unificar o padding e a cor com os tokens.":
+      "Unificar o padding e a cor com os tokens.",
+    "Raios ad hoc": "Raios ad hoc",
+    "27 valores de raio; 6 raios são tokens.":
+      "27 valores de raio; 6 raios são tokens.",
+    "Usar `--radius-sm/md/lg`.": "Usar `--radius-sm/md/lg`.",
+    "Campos sem componente": "Campos sem componente",
+    "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias.":
+      "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias.",
+    "O mesmo campo parece diferente em cada formulário.":
+      "O mesmo campo parece diferente em cada formulário.",
+    "Um `.field` com label, ajuda e erro.":
+      "Um `.field` com label, ajuda e erro.",
+    "Sem componentes de estado: erro, vazio e carregamento repetem marcação.":
+      "Sem componentes de estado: erro, vazio e carregamento repetem marcação.",
+    "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.":
+      "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.",
+    "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.",
+
     // --- historico por episodio, presets e saude das fontes (2026-12-11) ---
     "Histórico": "Histórico",
     "para veres o teu histórico. Só tu o vês.":
@@ -127,8 +295,6 @@ export const DICIONARIO = {
     "tempo visto": "tempo visto",
     "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.":
       "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.",
-    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.":
-      "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.",
     "Ainda não há durações medidas no histórico. Acaba um episódio no player e o tempo aparece aqui.":
       "Ainda não há durações medidas no histórico. Acaba um episódio no player e o tempo aparece aqui.",
     "O resto": "O resto",
@@ -579,8 +745,6 @@ export const DICIONARIO = {
     "Importados {n} filmes vistos.": "Importados {n} filmes vistos.",
     "Importados {n} vistos + {w} da watchlist.":
       "Importados {n} vistos + {w} da watchlist.",
-    "Importados {n} títulos e {d} entradas do diário.":
-      "Importados {n} títulos e {d} entradas do diário.",
     "Guardar perfil": "Guardar perfil",
     "A média está acima da mediana: poucos títulos com nota muito alta estão a puxar a média para cima.":
       "A média está acima da mediana: poucos títulos com nota muito alta estão a puxar a média para cima.",
@@ -1275,9 +1439,222 @@ export const DICIONARIO = {
     // --- nomes proprios: iguais nos dois idiomas ---
     "Romaji": "Romaji",
     "Igual à interface": "Igual à interface",
+
+    // --- plurais com 1 (frases que antes diziam "1 títulos") ---
+    "1 seguidor": "1 seguidor",
+    "({n} título analisado)": "({n} título analisado)",
+    "1 legenda": "1 legenda",
+    "Fonte: {fonte} · {audio} · 1 legenda (liga/desliga no player)":
+      "Fonte: {fonte} · {audio} · 1 legenda (liga/desliga no player)",
+    "Notas entre {a} e {b}, em 1 título.": "Notas entre {a} e {b}, em 1 título.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios.":
+      "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódio.":
+      "Vem do histórico por episódio. A duração está medida em {n} de {total} episódio.",
+    "A duração só está medida em {n} de {total} episódio.":
+      "A duração só está medida em {n} de {total} episódio.",
+    "1 dos teus títulos não tem ano, por isso não entra aqui.":
+      "1 dos teus títulos não tem ano, por isso não entra aqui.",
+    "1 mexida pela tua hora local. Conta a última vez que tocaste num título.":
+      "1 mexida pela tua hora local. Conta a última vez que tocaste num título.",
+    "1 dos teus títulos vistos não tem data de visionamento: foi marcado antes de a app a guardar. Fica no fim, sem mês.":
+      "1 dos teus títulos vistos não tem data de visionamento: foi marcado antes de a app a guardar. Fica no fim, sem mês.",
+    "1 dos teus filmes vistos não tem ano guardado, por isso não conta para nenhuma década.":
+      "1 dos teus filmes vistos não tem ano guardado, por isso não conta para nenhuma década.",
+    "Marcaste {n} de 1 filme como visto em {ano}.":
+      "Marcaste {n} de 1 filme como visto em {ano}.",
+    "Importado 1 título do Letterboxd.": "Importado 1 título do Letterboxd.",
+    "Importado 1 título do ficheiro.": "Importado 1 título do ficheiro.",
+    "Importado 1 título.": "Importado 1 título.",
+    "A tua biblioteca tem 1 título.": "A tua biblioteca tem 1 título.",
+    "Importado 1 filme visto.": "Importado 1 filme visto.",
+    "Importado 1 da watchlist.": "Importado 1 da watchlist.",
+    "Importado 1 filme visto + {w} da watchlist.":
+      "Importado 1 filme visto + {w} da watchlist.",
+    "Importado 1 anime para a tua lista.": "Importado 1 anime para a tua lista.",
+    "Importação: {titulos} e {entradas} do diário.":
+      "Importação: {titulos} e {entradas} do diário.",
+    "1 título": "1 título",
+    "{n} títulos": "{n} títulos",
+    "visto": "visto",
+    "abandonado": "abandonado",
+    "1 entrada": "1 entrada",
+    "{n} entradas": "{n} entradas",
+    "Página {p} de {n} · 1 título": "Página {p} de {n} · 1 título",
+    "1 com a data em que o marcaste como visto.":
+      "1 com a data em que o marcaste como visto.",
+    "Falta {n}.": "Falta {n}.",
+    "{n} de {a}. Falta {f}.": "{n} de {a}. Falta {f}.",
   },
 
   en: {
+    // --- style guide (/styleguide) ---
+    "Demasiadas variantes": "Too many variants",
+    "7 classes de botão com paddings, raios e cores diferentes.":
+      "7 button classes with different paddings, radii and colours.",
+    "O mesmo gesto parece outra coisa em cada ecrã.":
+      "The same action looks different on each screen.",
+    "Migrar as 7 classes antigas para a base.":
+      "Migrate the 7 old classes to the base.",
+    "Cores fora dos tokens": "Colours outside the tokens",
+    "231 brancos `rgba`, 191 valores hex e 42 tokens.":
+      "231 `rgba` whites, 191 hex values and 42 tokens.",
+    "Mudar uma borda é procurar em dezenas de sítios.":
+      "Changing a border means searching dozens of places.",
+    "Substituir os valores crus pelos tokens.":
+      "Replace the raw values with tokens.",
+    "Sem escala de letra": "No type scale",
+    "24 tamanhos entre 9 px e 34 px.": "24 sizes between 9 px and 34 px.",
+    "Cada ecrã inventa o seu tamanho de texto.":
+      "Each screen invents its own text size.",
+    "Aplicar os 6 passos de `--text-*`.": "Apply the 6 steps from `--text-*`.",
+    "Raios e espaço ad hoc": "Ad-hoc radii and spacing",
+    "27 valores de raio e 30 valores de espaço até 48 px; 6 raios são tokens.":
+      "27 radii and 30 spacing values up to 48 px; 6 radii are tokens.",
+    "Ajustar o aspeto exige editar regras uma a uma.":
+      "Tweaking the look means editing rules one by one.",
+    "Usar `--radius-sm/md/lg` e a escala de espaço.":
+      "Use `--radius-sm/md/lg` and the spacing scale.",
+    "Estados sem token": "States without tokens",
+    "Verde e vermelho crus; sem `--success`/`--danger`.":
+      "Raw green and red; no `--success`/`--danger`.",
+    "O contraste e o significado mudam sem aviso.":
+      "Contrast and meaning change without warning.",
+    "Tokens semânticos + teste de contraste.":
+      "Semantic tokens + a contrast test.",
+    "Foco inconsistente": "Inconsistent focus",
+    "`.set-input` tira o outline e só muda a borda.":
+      "`.set-input` removes the outline and only changes the border.",
+    "O teclado perde a pista do sítio onde está.":
+      "Keyboard users lose track of where they are.",
+    "Um só anel de foco em todos os controlos.":
+      "One focus ring on every control.",
+    "Sistema visual": "Visual system",
+    "Guia de estilo": "Style guide",
+    "Ferramenta interna com os componentes e as medidas da interface.":
+      "An internal tool with the interface components and measurements.",
+    "Abrir o guia de estilo": "Open the style guide",
+    "Os exemplos são componentes reais da app. A auditoria no fim mostra o que está inconsistente e o que falta.":
+      "The examples are real app components. The audit at the end shows what is inconsistent and what is missing.",
+    "Resumo": "Summary",
+    "tokens com nome": "named tokens",
+    "brancos rgba à mão": "hand-written rgba whites",
+    "tamanhos de letra": "font sizes",
+    "pontos de quebra": "breakpoints",
+    "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 8,920 lines in the app's `styles.css`.",
+    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.":
+      "The counts cover only `styles.css` (the app). This page's CSS is in `Styleguide.css` and is not counted. Measured on 2026-12-12.",
+    "O que está bem": "What works",
+    "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.":
+      "Two families with clear roles: Archivo for titles, Manrope for text.",
+    "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca.":
+      "The text accent (`--accent-text`) fixes contrast without changing the brand colour.",
+    "Os três raios principais e as superfícies escuras já estão em tokens.":
+      "The three main radii and the dark surfaces are already tokens.",
+    "Foco visível e `prefers-reduced-motion` já existem.":
+      "Visible focus and `prefers-reduced-motion` already exist.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.":
+      "The base `.btn` and the `ghost`, `danger` and `icon` variants already exist.",
+    "O perigo, o sucesso e o aviso já são tokens.":
+      "Danger, success and warning are already tokens.",
+    "O que falta": "What is missing",
+    "Sem `--danger`, `--success` e `--warning`; o verde e o vermelho são valores crus.":
+      "No `--danger`, `--success` or `--warning`; green and red are raw values.",
+    "Escala de espaço e de texto por aplicar.":
+      "Spacing and type scale still to apply.",
+    "Sem componente de campo: cada formulário tem o seu input.":
+      "No field component: each form has its own input.",
+    "Sem estados documentados para vazio, erro e carregamento.":
+      "No documented states for empty, error and loading.",
+    "Cores da app": "App colours",
+    "Fundo": "Background",
+    "Superfície": "Surface",
+    "Superfície 2": "Surface 2",
+    "Superfície 3": "Surface 3",
+    "Acento": "Accent",
+    "Acento como texto": "Accent as text",
+    "Texto": "Text",
+    "Texto secundário": "Secondary text",
+    "Texto muted": "Muted text",
+    "Cores de estado": "State colours",
+    "O verde, o vermelho e o aviso já são tokens. Falta usá-los em todos os sítios.":
+      "Green, red and warning are already tokens. They still need to be used everywhere.",
+    "Sucesso": "Success",
+    "sem token": "no token",
+    "Perigo": "Danger",
+    "Aviso": "Warning",
+    "não existe": "does not exist",
+    "Tipografia da app": "App typography",
+    "Título de secção": "Section title",
+    "Subtítulo": "Subtitle",
+    "Um texto de corpo para mostrar a leitura normal da app, com a largura e o ritmo que já usamos.":
+      "A body text to show the app's normal reading, with the width and rhythm we already use.",
+    "12 episódios · 2026": "12 episodes · 2026",
+    "Forma e espaço": "Shape and space",
+    "Raio de pílula": "Pill radius",
+    "Raio de cartão": "Card radius",
+    "Raio de modal": "Modal radius",
+    "Raio de campo": "Field radius",
+    "Escala proposta": "Proposed scale",
+    "Hoje o CSS usa 30 valores de espaço até 48 px e 27 valores de raio. Estes 7 passos e 3 raios chegavam para quase tudo.":
+      "Today the CSS uses 30 spacing values up to 48 px and 27 radii. These 7 steps and 3 radii would cover almost everything.",
+    "Botões e controlos": "Buttons and controls",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. O onboarding e a página de erro usam a base e o `ghost`.":
+      "The last four buttons are the base and the `ghost`, `danger` and `icon` variants. Onboarding and the error page use the base and `ghost`.",
+    "Formulários e estados": "Forms and states",
+    "Erro": "Error",
+    "Vazio": "Empty",
+    "Auditoria": "Audit",
+    "O que está mal": "What is wrong",
+    "Prova": "Evidence",
+    "Porque importa": "Why it matters",
+    "Próximo passo": "Next step",
+    "não redesenhar. Primeiro criar os tokens em falta e a escala de texto. O aspeto fica igual; as exceções desaparecem.":
+      "do not redesign. First create the missing tokens and the type scale. The look stays the same; the exceptions disappear.",
+    "cores fora dos tokens": "colours outside the tokens",
+    "As cores da app já são todas tokens: 0 valores crus fora do `:root`.":
+      "Every app colour is now a token: 0 raw values outside `:root`.",
+    "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`.":
+      "The app's rgba whites and hex values are now tokens: 0 raw values outside `:root`.",
+    "A escala de texto (6 passos) e a de espaço (7 passos) já está aplicada.":
+      "The type scale (6 steps) and spacing scale (7 steps) are applied.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.":
+      "The base `.btn` and the `ghost`, `danger` and `icon` variants exist; the old classes now share the same shape.",
+    "As cores de estado já são tokens e não há valores crus no CSS.":
+      "State colours are tokens and there are no raw values in the CSS.",
+    "As cores de estado já são tokens.":
+      "State colours are already tokens.",
+    "Escala em uso": "Scale in use",
+    "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.":
+      "The CSS already uses the 7 spacing steps. 27 radius values remain; these 3 radii would cover almost everything.",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.":
+      "The last four buttons are the base and the `ghost`, `danger` and `icon` variants. The old classes now share the same shape; their padding still differs.",
+    "Paddings de botão diferentes": "Different button paddings",
+    "As classes antigas já partilham a base, mas cada uma tem o seu padding.":
+      "The old classes share the base, but each one has its own padding.",
+    "O mesmo gesto ainda parece outra coisa em cada ecrã.":
+      "The same action still looks different on each screen.",
+    "Unificar o padding e a cor com os tokens.":
+      "Unify padding and colour with tokens.",
+    "Raios ad hoc": "Ad-hoc radii",
+    "27 valores de raio; 6 raios são tokens.":
+      "27 radius values; 6 radii are tokens.",
+    "Usar `--radius-sm/md/lg`.": "Use `--radius-sm/md/lg`.",
+    "Campos sem componente": "Fields without a component",
+    "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias.":
+      "`.set-input`, `.auth-card input` and search have their own rules.",
+    "O mesmo campo parece diferente em cada formulário.":
+      "The same field looks different in each form.",
+    "Um `.field` com label, ajuda e erro.":
+      "One `.field` with label, help and error.",
+    "Sem componentes de estado: erro, vazio e carregamento repetem marcação.":
+      "No state components: error, empty and loading repeat markup.",
+    "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.":
+      "do not redesign. Unify radii, button padding and the focus ring; then create the field component. The look stays the same; the exceptions disappear.",
+    "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 9,194 lines in the app's `styles.css`.",
+
     // --- episode history, presets and source health (2026-12-11) ---
     "Histórico": "History",
     "para veres o teu histórico. Só tu o vês.": "to see your history. Only you see it.",
@@ -1371,8 +1748,6 @@ export const DICIONARIO = {
     "tempo visto": "time watched",
     "Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.":
       "Only you can see this. The numbers come from your library and your history.",
-    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios; os restantes não entram.":
-      "This comes from episode history. Duration is measured for {n} of {total} episodes; the rest do not count.",
     "Ainda não há durações medidas no histórico. Acaba um episódio no player e o tempo aparece aqui.":
       "No episode durations are measured yet. Finish an episode in the player and the time appears here.",
     "O resto": "The rest",
@@ -1820,8 +2195,6 @@ export const DICIONARIO = {
     "Importados {n} filmes vistos.": "Imported {n} watched films.",
     "Importados {n} vistos + {w} da watchlist.":
       "Imported {n} watched + {w} from the watchlist.",
-    "Importados {n} títulos e {d} entradas do diário.":
-      "Imported {n} titles and {d} diary entries.",
     "Guardar perfil": "Save profile",
     "A média está acima da mediana: poucos títulos com nota muito alta estão a puxar a média para cima.":
       "The average is above the median: a few very highly rated titles are pulling the average up.",
@@ -2506,6 +2879,52 @@ export const DICIONARIO = {
       "Showing saved data; couldn't refresh.",
     "Romaji": "Romaji",
     "Igual à interface": "Same as the interface",
+
+    // --- plurais com 1 (frases que antes diziam "1 títulos") ---
+    "1 seguidor": "1 follower",
+    "({n} título analisado)": "({n} title analysed)",
+    "1 legenda": "1 subtitle",
+    "Fonte: {fonte} · {audio} · 1 legenda (liga/desliga no player)":
+      "Source: {fonte} · {audio} · 1 subtitle (toggle in the player)",
+    "Notas entre {a} e {b}, em 1 título.": "Ratings between {a} and {b}, in 1 title.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódios.":
+      "This comes from episode history. Duration is measured for {n} of {total} episodes.",
+    "Vem do histórico por episódio. A duração está medida em {n} de {total} episódio.":
+      "This comes from episode history. Duration is measured for {n} of {total} episode.",
+    "A duração só está medida em {n} de {total} episódio.":
+      "Length is only measured for {n} of {total} episode.",
+    "1 dos teus títulos não tem ano, por isso não entra aqui.":
+      "1 of your titles has no year, so it does not count here.",
+    "1 mexida pela tua hora local. Conta a última vez que tocaste num título.":
+      "1 action at your local time. It counts the last time you touched a title.",
+    "1 dos teus títulos vistos não tem data de visionamento: foi marcado antes de a app a guardar. Fica no fim, sem mês.":
+      "1 of your watched titles has no watch date: it was marked before the app saved it. It stays at the end, with no month.",
+    "1 dos teus filmes vistos não tem ano guardado, por isso não conta para nenhuma década.":
+      "1 of your watched films has no saved year, so it does not count for any decade.",
+    "Marcaste {n} de 1 filme como visto em {ano}.":
+      "You marked {n} of 1 film as watched in {ano}.",
+    "Importado 1 título do Letterboxd.": "Imported 1 title from Letterboxd.",
+    "Importado 1 título do ficheiro.": "Imported 1 title from the file.",
+    "Importado 1 título.": "Imported 1 title.",
+    "A tua biblioteca tem 1 título.": "Your library has 1 title.",
+    "Importado 1 filme visto.": "Imported 1 watched film.",
+    "Importado 1 da watchlist.": "Imported 1 from the watchlist.",
+    "Importado 1 filme visto + {w} da watchlist.":
+      "Imported 1 watched film + {w} from the watchlist.",
+    "Importado 1 anime para a tua lista.": "Imported 1 anime to your list.",
+    "Importação: {titulos} e {entradas} do diário.":
+      "Import: {titulos} and {entradas} from the diary.",
+    "1 título": "1 title",
+    "{n} títulos": "{n} titles",
+    "visto": "watched",
+    "abandonado": "abandoned",
+    "1 entrada": "1 entry",
+    "{n} entradas": "{n} entries",
+    "Página {p} de {n} · 1 título": "Page {p} of {n} · 1 title",
+    "1 com a data em que o marcaste como visto.":
+      "1 with the date you marked it as watched.",
+    "Falta {n}.": "{n} to go.",
+    "{n} de {a}. Falta {f}.": "{n} of {a}. {f} to go.",
   },
 };
 
@@ -2519,9 +2938,9 @@ export const DICIONARIO = {
  */
 export const PLURAIS = {
   pt: {
-    titulos: (n) => `${n} títulos`,
-    dias: (n) => `${n} dias`,
-    horas: (n) => `${n} horas`,
+    titulos: (n) => (n === 1 ? "1 título" : `${n} títulos`),
+    dias: (n) => (n === 1 ? "1 dia" : `${n} dias`),
+    horas: (n) => (n === 1 ? "1 hora" : `${n} horas`),
     horasMin: (h, m) => `${h} h ${m} min`,
   },
   en: {

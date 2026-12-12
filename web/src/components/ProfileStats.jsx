@@ -110,7 +110,7 @@ export default function ProfileStats({ items }) {
         )}
         {s.abandonados > 0 && (
           <div className="st-cifra">
-            <dt>{t("abandonados")}</dt>
+            <dt>{s.abandonados === 1 ? t("abandonado") : t("abandonados")}</dt>
             <dd>{s.abandonados}</dd>
           </div>
         )}

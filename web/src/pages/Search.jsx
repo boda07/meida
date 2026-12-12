@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import MediaRow from "../components/MediaRow.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
+import { RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 
 const TYPE_FILTERS = [
@@ -19,7 +19,9 @@ export default function Search() {
   const { settings } = useSettings();
   const q = params.get("q") || "";
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Com uma pesquisa no URL, o primeiro desenho ja' e' o esqueleto: evita o
+  // instante de "Sem resultados" antes de o efeito marcar o carregamento.
+  const [loading, setLoading] = useState(Boolean(q));
   const [error, setError] = useState(null);
   const [typeFilter, setTypeFilter] = useState("all");
 
@@ -41,9 +43,8 @@ export default function Search() {
   }, [q, settings.titleLang, settings.overviewLang, t.idioma]);
 
   if (!q) return <p className="status muted">{t("Escreve algo na pesquisa.")}</p>;
-  if (loading) return <LoadingStatus>{t('A procurar "{q}"', { q })}</LoadingStatus>;
   if (error) return <p className="status error">{error}</p>;
-  if (!results.length)
+  if (!loading && !results.length)
     return <p className="status muted">{t('Sem resultados para "{q}".', { q })}</p>;
 
   // Agrupa por tipo (estilo Stremio): Filmes / Séries / Anime.
@@ -70,15 +71,21 @@ export default function Search() {
           </button>
         ))}
       </div>
-      <div className="rows">
-        {groups.map((g) => (
-          <MediaRow
-            key={g.type}
-            title={t("{r} ({n})", { r: t(g.label), n: g.items.length })}
-            items={g.items}
-          />
-        ))}
-      </div>
+      {loading ? (
+        <div className="rows">
+          <RowsSkeleton count={3} label={t('A procurar "{q}"', { q })} />
+        </div>
+      ) : (
+        <div className="rows">
+          {groups.map((g) => (
+            <MediaRow
+              key={g.type}
+              title={t("{r} ({n})", { r: t(g.label), n: g.items.length })}
+              items={g.items}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

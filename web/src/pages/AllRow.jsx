@@ -5,7 +5,7 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import MediaCard from "../components/MediaCard.jsx";
 import Pagination from "../components/Pagination.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
+import { GridSkeleton } from "../components/Skeletons.jsx";
 
 /**
  * A lista completa de uma row do catalogo — o destino do "Ver todos".
@@ -107,7 +107,7 @@ export default function AllRow() {
           <p>{t("Não consegui carregar esta lista.")}</p>
         </div>
       ) : loading && !itens.length ? (
-        <LoadingStatus>{t("A carregar")}</LoadingStatus>
+        <GridSkeleton count={12} label={t("A carregar")} />
       ) : (
         <>
           {itens.length ? (

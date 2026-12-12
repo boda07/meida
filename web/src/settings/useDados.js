@@ -119,12 +119,11 @@ export function useDados() {
         payload = { format: "json", library: parsed.library || [], diary: parsed.diary || [] };
       }
       const d = await api.importData(payload);
-      setImportMsg(
-        t("Importados {n} títulos e {d} entradas do diário.", {
-          n: d.imported.library,
-          d: d.imported.diary,
-        })
-      );
+      const titulos =
+        d.imported.library === 1 ? t("1 título") : t("{n} títulos", { n: d.imported.library });
+      const entradas =
+        d.imported.diary === 1 ? t("1 entrada") : t("{n} entradas", { n: d.imported.diary });
+      setImportMsg(t("Importação: {titulos} e {entradas} do diário.", { titulos, entradas }));
       setImportFile(null);
     } catch (e) {
       setImportMsg(e.message || t("Não foi possível importar."));

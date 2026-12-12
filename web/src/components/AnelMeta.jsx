@@ -41,7 +41,12 @@ export default function AnelMeta({ percent, atingidos, alvo, tam = 96 }) {
 
   const descricao = cumprida
     ? t("Meta cumprida: {n} de {a}.", { n, a })
-    : t("{n} de {a}. Faltam {f}.", { n, a, f: a - n });
+    : t(
+        a - n === 1 // i18n
+          ? "{n} de {a}. Falta {f}."
+          : "{n} de {a}. Faltam {f}.",
+        { n, a, f: a - n }
+      );
 
   return (
     <svg

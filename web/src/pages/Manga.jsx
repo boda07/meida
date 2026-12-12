@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import MangaCard from "../components/MangaCard.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
+import { GridSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 
 // Filtros client-side (a lista "Para ler" ja vem toda — filtra/ordena no browser).
@@ -202,7 +202,8 @@ function ForYou() {
     });
   }
 
-  if (loading && !items.length) return <LoadingStatus>{t("A ver o que andas a ler")}</LoadingStatus>;
+  if (loading && !items.length)
+    return <GridSkeleton count={12} label={t("A ver o que andas a ler")} />;
   if (error) return <p className="status error">{error}</p>;
 
   if (!linked) {
@@ -222,7 +223,9 @@ function ForYou() {
     <>
       <p className="muted" style={{ marginTop: 14 }}>
         {t("Recomendações com base nas tags que mais lês na tua lista do MAL{analisados}. Nunca te recomendo nada que já tenhas na lista.", {
-          analisados: read ? t("({n} títulos analisados)", { n: read }) : "",
+          analisados: read
+            ? t(read === 1 ? "({n} título analisado)" : "({n} títulos analisados)", { n: read })
+            : "",
         })}
       </p>
 
@@ -243,7 +246,7 @@ function ForYou() {
       ) : null}
 
       {loading ? (
-        <LoadingStatus compact>{t("A escolher recomendações")}</LoadingStatus>
+        <GridSkeleton count={12} label={t("A escolher recomendações")} />
       ) : items.length ? (
         <>
           <div className="grid" style={{ marginTop: 18 }}>
@@ -251,10 +254,13 @@ function ForYou() {
               <MangaCard key={it.id} item={it} />
             ))}
           </div>
-          {hasMore && (
+          {loadingMore && (
+            <GridSkeleton count={6} label={t("A procura mais...")} />
+          )}
+          {hasMore && !loadingMore && (
             <div className="load-more-wrap">
-              <button className="load-more" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore ? t("A procura mais...") : t("Mais recomendações")}
+              <button className="load-more" onClick={loadMore}>
+                {t("Mais recomendações")}
               </button>
             </div>
           )}
@@ -332,7 +338,8 @@ function ToRead() {
   const toggleStatus = toggleInSet(setStatuses);
   const toggleGenre = toggleInSet(setGenreSel);
 
-  if (loading) return <LoadingStatus>{t("A carregar a tua lista")}</LoadingStatus>;
+  if (loading)
+    return <GridSkeleton count={12} label={t("A carregar a tua lista")} />;
   if (error) return <p className="status error">{error}</p>;
 
   if (data && !data.linked) {
@@ -596,6 +603,13 @@ function Filters() {
             <MangaCard key={it.id} item={it} />
           ))}
         </div>
+      )}
+
+      {loading && (
+        <GridSkeleton
+          count={items.length ? 6 : 12}
+          label={t("A procurar...")}
+        />
       )}
 
       {hasMore && !loading && (

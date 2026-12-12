@@ -81,7 +81,7 @@ export default function Extract({ details, season, episode, startAt, onProgress 
       <p className="muted" style={{ fontSize: 12 }}>
         Fonte: {data.provider}
         {allSubs.length
-            ? " · " + t("{n} legendas", { n: allSubs.length })
+            ? " · " + t(allSubs.length === 1 ? "1 legenda" : "{n} legendas", { n: allSubs.length }) // i18n: as duas formas estao no dicionario
             : " · " + t("sem legendas")}
       </p>
     </>

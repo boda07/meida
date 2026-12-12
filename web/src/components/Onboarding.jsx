@@ -189,9 +189,10 @@ export default function Onboarding({ forcar = false, onFechar }) {
     try {
       await api.letterboxdLink(nome);
       const d = await api.letterboxdImport("all");
-      registarFonte("letterboxd", (d.imported || 0) + (d.watchlist || 0));
+      const n = (d.imported || 0) + (d.watchlist || 0);
+      registarFonte("letterboxd", n);
       await refresh();
-      setMsg(t("Importados {n} títulos do Letterboxd.", { n: (d.imported || 0) + (d.watchlist || 0) }));
+      setMsg(t(n === 1 ? "Importado 1 título do Letterboxd." : "Importados {n} títulos do Letterboxd.", { n })); // i18n
       setEstado((v) => ({ ...v, ligacoes: { ...v.ligacoes, letterboxd: true } }));
     } catch (e) {
       setErro(e.message || t("Não foi possível importar do Letterboxd."));
@@ -211,7 +212,7 @@ export default function Onboarding({ forcar = false, onFechar }) {
       const n = (d.imported && d.imported.library) || 0;
       registarFonte("ficheiro", n);
       await refresh();
-      setMsg(t("Importados {n} títulos do ficheiro.", { n }));
+      setMsg(t(n === 1 ? "Importado 1 título do ficheiro." : "Importados {n} títulos do ficheiro.", { n })); // i18n
     } catch (e) {
       setErro(e.message || t("Não foi possível importar o ficheiro."));
     } finally {
@@ -229,7 +230,7 @@ export default function Onboarding({ forcar = false, onFechar }) {
       const n = d.imported || 0;
       registarFonte(id, n);
       await refresh();
-      setMsg(t("Importados {n} títulos.", { n }));
+      setMsg(t(n === 1 ? "Importado 1 título." : "Importados {n} títulos.", { n }));
     } catch (e) {
       setErro(e.message || t("Não foi possível importar."));
     } finally {
@@ -377,7 +378,14 @@ export default function Onboarding({ forcar = false, onFechar }) {
   const passoPronto = () => (
     <div className="ob-painel">
       {fecho.mostrarNumeros ? (
-        <p className="ob-texto">{t("A tua biblioteca tem {n} títulos.", { n: fecho.n })}</p>
+        <p className="ob-texto">
+          {t(
+            fecho.n === 1
+              ? "A tua biblioteca tem 1 título." // i18n
+              : "A tua biblioteca tem {n} títulos.", // i18n
+            { n: fecho.n }
+          )}
+        </p>
       ) : (
         <p className="ob-texto">{t("Pronto! A tua biblioteca está vazia — começa por guardar alguma coisa, ou procura no catálogo.")}</p>
       )}

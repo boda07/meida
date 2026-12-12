@@ -48,6 +48,7 @@ export default function AnimeExtract({ details, episode, startAt, onProgress, au
       </div>
     );
 
+  const nLegendas = (data.subtitles || []).length;
   return (
     <>
       <HlsPlayer
@@ -60,11 +61,16 @@ export default function AnimeExtract({ details, episode, startAt, onProgress, au
         onProgress={onProgress}
       />
       <p className="muted" style={{ fontSize: 12 }}>
-        {t("Fonte: {fonte} · {audio} · {n} legendas (liga/desliga no player)", {
-          fonte: data.provider,
-          audio: t(animeAudio === "dub" ? "Dobrado" : "Legendado"),
-          n: (data.subtitles || []).length,
-        })}
+        {t(
+          nLegendas === 1
+            ? "Fonte: {fonte} · {audio} · 1 legenda (liga/desliga no player)"
+            : "Fonte: {fonte} · {audio} · {n} legendas (liga/desliga no player)",
+          {
+            fonte: data.provider,
+            audio: t(animeAudio === "dub" ? "Dobrado" : "Legendado"),
+            n: nLegendas,
+          }
+        )}
       </p>
     </>
   );

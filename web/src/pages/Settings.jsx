@@ -922,6 +922,17 @@ export default function Settings() {
         </div>
       </section>
 
+      {/* ===== Guia de estilo (ferramenta interna) ===== */}
+      <section className="set-section" data-tab="avancado">
+        <h3>{t("Guia de estilo")}</h3>
+        <p className="muted">
+          {t("Ferramenta interna com os componentes e as medidas da interface.")}
+        </p>
+        <p className="set-guia">
+          <Link to="/styleguide">{t("Abrir o guia de estilo")}</Link>
+        </p>
+      </section>
+
       {/* ===== App (só na app instalada) ===== */}
       {typeof window !== "undefined" && window.electronAPI?.uninstall && (
         <section className="set-section" data-tab="avancado">

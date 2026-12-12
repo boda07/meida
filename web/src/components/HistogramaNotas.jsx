@@ -43,7 +43,7 @@ export default function HistogramaNotas({ barras }) {
         width="100%"
         height={A}
         role="img"
-        aria-label={`Distribuicao de ${total} notas. ${dados
+        aria-label={`Distribuicao de ${total} ${total === 1 ? "nota" : "notas"}. ${dados
           .filter((b) => b.n)
           .map((b) => `${b.de} a ${b.a}: ${b.n}`)
           .join(", ")}.`}

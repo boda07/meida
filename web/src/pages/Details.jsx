@@ -512,7 +512,7 @@ export default function Details() {
 
       {user && (
         <div className="scrobble-bar">
-          <button className="btn scrobble-btn" onClick={markFinished} disabled={finishing}>
+          <button className="scrobble-btn" onClick={markFinished} disabled={finishing}>
             {finishing
               ? t("A guardar...")
               : isMovieLike

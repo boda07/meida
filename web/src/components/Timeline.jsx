@@ -46,14 +46,22 @@ export default function Timeline({ itens, tituloDe }) {
       */}
       {semData > 0 && (
         <p className="tl-nota">
-          {t("{n} dos teus títulos vistos não têm data de visionamento: foram marcados antes de a app a guardar. Ficam no fim, sem mês.", {
-            n: semData,
-          })}
+          {t(
+            semData === 1
+              ? "1 dos teus títulos vistos não tem data de visionamento: foi marcado antes de a app a guardar. Fica no fim, sem mês." // i18n
+              : "{n} dos teus títulos vistos não têm data de visionamento: foram marcados antes de a app a guardar. Ficam no fim, sem mês.", // i18n
+            { n: semData }
+          )}
         </p>
       )}
       {comData > 0 && (
         <p className="tl-nota tl-nota-fraca">
-          {t("{n} com a data em que os marcaste como vistos.", { n: comData })}
+          {t(
+            comData === 1
+              ? "1 com a data em que o marcaste como visto." // i18n
+              : "{n} com a data em que os marcaste como vistos.", // i18n
+            { n: comData }
+          )}
         </p>
       )}
 

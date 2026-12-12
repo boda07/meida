@@ -2,8 +2,8 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import ContinueWatching from "../components/ContinueWatching.jsx";
 import FeedSection from "../components/FeedSection.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
 import MediaRow from "../components/MediaRow.jsx";
+import { RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useCatalogo } from "../home/useCatalogo.js";
 
@@ -50,7 +50,7 @@ export default function Home({ generos = "" }) {
             </p>
           </div>
         ) : loading ? (
-          <LoadingStatus>{t("A carregar")}</LoadingStatus>
+          <RowsSkeleton count={3} />
         ) : (
           <>
             {porGenero ? (

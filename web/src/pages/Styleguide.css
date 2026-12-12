@@ -1,0 +1,491 @@
+/* ===== Guia de estilo (/styleguide) =====
+   Uma pagina de leitura, nao uma app dentro da app. A moldura usa os tokens
+   que existem; os exemplos usam as classes reais. As unicas cores cruas sao
+   as de estado (verde/vermelho), porque e' precisamente isso que a auditoria
+   aponta. */
+.sg-page {
+  max-width: 1120px;
+}
+
+.sg-head {
+  max-width: 760px;
+  margin-bottom: 34px;
+}
+
+.sg-head h1 {
+  margin: 8px 0 12px;
+}
+
+.sg-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.sg-section {
+  margin: 42px 0;
+}
+
+.sg-section-head {
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.sg-section-head h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.sg-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.sg-metric {
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--bg-surface);
+}
+
+.sg-metric strong {
+  display: block;
+  font-family: "Archivo", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.sg-metric span {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.sg-callout {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sg-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.sg-panel {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.sg-subtitle {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.sg-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-list li {
+  position: relative;
+  padding-left: 15px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sg-list li::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.sg-note {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sg-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.sg-swatch-card {
+  min-width: 0;
+}
+
+.sg-swatch {
+  height: 64px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 8px;
+}
+
+.sg-swatch-empty {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 18px;
+}
+
+.sg-swatch-name {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sg-swatch-note {
+  margin-left: 6px;
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.sg-code {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sg-type {
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.sg-type-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 220px;
+  gap: 18px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.sg-type-label {
+  margin: 0;
+  color: var(--accent-text);
+}
+
+.sg-type-sample {
+  min-width: 0;
+}
+
+.sg-type-sample .st-cifra {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sg-type-display {
+  display: block;
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(42px, 6vw, 64px);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -2px;
+}
+
+.sg-h2 {
+  margin: 0;
+}
+
+.sg-h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sg-body {
+  display: block;
+  max-width: 52ch;
+  margin: 0;
+  -webkit-line-clamp: unset;
+}
+
+.sg-shape-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sg-shape-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.sg-shape-card > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sg-shape {
+  height: 72px;
+  margin-bottom: 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  background: var(--bg-surface2);
+}
+
+.sg-radius-pill {
+  border-radius: var(--radius-pill);
+}
+
+.sg-radius-card {
+  border-radius: var(--radius-card);
+}
+
+.sg-radius-modal {
+  border-radius: var(--radius-modal);
+}
+
+.sg-radius-field {
+  border-radius: 4px;
+}
+
+.sg-space {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 90px;
+  padding: 12px 0;
+}
+
+.sg-space-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.sg-space-bar {
+  width: 24px;
+  min-height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.sg-demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.sg-demo {
+  min-width: 0;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--bg-surface) 65%, transparent);
+}
+
+.sg-demo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
+.sg-demo .mode-tabs {
+  margin: 0;
+}
+
+.sg-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sg-form-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.sg-form-card .set-input {
+  max-width: none;
+  margin-top: 10px;
+}
+
+.sg-auth-card {
+  width: 100%;
+  max-width: none;
+  margin-top: 10px;
+  padding: 12px;
+  background: var(--bg-surface2);
+}
+
+.sg-auth-card input {
+  width: 100%;
+}
+
+.sg-states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sg-state {
+  min-width: 0;
+  min-height: 104px;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: var(--radius-card);
+}
+
+.sg-state .auth-error,
+.sg-state .loading-status {
+  margin: 12px 0 0;
+}
+
+.sg-state .loading-status {
+  min-height: 0;
+  gap: 10px;
+  padding: 0;
+}
+
+.sg-state .feed-empty {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.sg-table-wrap {
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+}
+
+.sg-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sg-table th,
+.sg-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sg-table th {
+  background: var(--bg-surface2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sg-table td {
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.sg-table td:first-child {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.sg-table tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .sg-type-row {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .sg-type-row > .sg-code {
+    grid-column: 2;
+  }
+
+  .sg-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .sg-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sg-columns,
+  .sg-shape-grid,
+  .sg-states,
+  .sg-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sg-type-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .sg-type-row > .sg-code {
+    grid-column: auto;
+  }
+
+  .sg-demos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .sg-demos {
+    grid-template-columns: 1fr;
+  }
+
+  .sg-space {
+    gap: 9px;
+  }
+}

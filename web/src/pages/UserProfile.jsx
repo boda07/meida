@@ -10,6 +10,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import Avatar from "../components/Avatar.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
+import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
 import ProfileStats from "../components/ProfileStats.jsx";
 import FeedSection from "../components/FeedSection.jsx";
@@ -66,7 +67,7 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
     grelhaRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
   }
 
-  if (!items) return <p className="muted">{t("A carregar...")}</p>;
+  if (!items) return <GridSkeleton count={12} label={t("A carregar...")} />;
   if (!items.length) return <p className="muted">{empty}</p>;
   return (
     <>
@@ -119,11 +120,12 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
             {t("← Anterior")}
           </button>
           <span className="lib-pager-info">
-            {t("Página {p} de {n} · {t} títulos", {
-                p: safePage,
-                n: pageCount,
-                t: lista.length,
-              })}
+            {t(
+              lista.length === 1 // i18n
+                ? "Página {p} de {n} · 1 título"
+                : "Página {p} de {n} · {t} títulos",
+              { p: safePage, n: pageCount, t: lista.length }
+            )}
           </span>
           <button
             className="lib-pager-btn"
@@ -343,7 +345,10 @@ export default function UserProfile() {
           {u.bio && <p className="profile-bio">{u.bio}</p>}
           <div className="profile-social">
             <button className="profile-social-link" onClick={() => switchTab("followers")}>
-              {t("{n} seguidores", { n: profile.followers })}
+              {t(
+                profile.followers === 1 ? "1 seguidor" : "{n} seguidores",
+                { n: profile.followers }
+              )}
             </button>
             <button className="profile-social-link" onClick={() => switchTab("following")}>
               {t("{n} a seguir", { n: profile.following })}
@@ -387,11 +392,11 @@ export default function UserProfile() {
       {stats && temDados && (
         <dl className="profile-stats">
           <div className="profile-stat">
-            <dt>{t("títulos")}</dt>
+            <dt>{stats.total === 1 ? t("título") : t("títulos")}</dt>
             <dd>{stats.total}</dd>
           </div>
           <div className="profile-stat">
-            <dt>{t("vistos")}</dt>
+            <dt>{stats.vistos === 1 ? t("visto") : t("vistos")}</dt>
             <dd>{stats.vistos}</dd>
           </div>
           {/* {t("A ver agora")} e' outra coisa que "para ver", e e' o que o
@@ -420,7 +425,7 @@ export default function UserProfile() {
           )}
           {stats.abandonados > 0 && (
             <div className="profile-stat">
-              <dt>{t("abandonados")}</dt>
+              <dt>{stats.abandonados === 1 ? t("abandonado") : t("abandonados")}</dt>
               <dd>{stats.abandonados}</dd>
             </div>
           )}

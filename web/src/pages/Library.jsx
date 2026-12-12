@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { api, imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
+import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
 import { estadoDe } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
@@ -297,7 +297,12 @@ export default function Library() {
         <Link to="/login">{t("Entra")}</Link> {t("para veres a tua lista.")}
       </p>
     );
-  if (loading) return <LoadingStatus>{t("A carregar a tua lista")}</LoadingStatus>;
+  if (loading)
+    return (
+      <div className="sub-page">
+        <GridSkeleton count={12} label={t("A carregar a tua lista")} />
+      </div>
+    );
   if (error) return <p className="status error">{error}</p>;
 
   return (
@@ -667,11 +672,12 @@ export default function Library() {
               {t("← Anterior")}
             </button>
             <span className="lib-pager-info">
-              {t("Página {p} de {n} · {t} títulos", {
-                p: safePage,
-                n: pageCount,
-                t: shown.length,
-              })}
+              {t(
+                shown.length === 1 // i18n
+                  ? "Página {p} de {n} · 1 título"
+                  : "Página {p} de {n} · {t} títulos",
+                { p: safePage, n: pageCount, t: shown.length }
+              )}
             </span>
             <button
               className="lib-pager-btn"

@@ -42,9 +42,29 @@ export default function LetterboxdSection({ user }) {
     setMsg(null);
     try {
       const d = await api.letterboxdImport(what);
-      if (what === "films") setMsg(t("Importados {n} filmes vistos.", { n: d.imported }));
-      else if (what === "watchlist") setMsg(t("Importados {n} da watchlist.", { n: d.watchlist }));
-      else setMsg(t("Importados {n} vistos + {w} da watchlist.", { n: d.imported, w: d.watchlist }));
+      if (what === "films")
+        setMsg(
+          t(
+            d.imported === 1 ? "Importado 1 filme visto." : "Importados {n} filmes vistos.", // i18n
+            { n: d.imported }
+          )
+        );
+      else if (what === "watchlist")
+        setMsg(
+          t(
+            d.watchlist === 1 ? "Importado 1 da watchlist." : "Importados {n} da watchlist.", // i18n
+            { n: d.watchlist }
+          )
+        );
+      else
+        setMsg(
+          t(
+            d.imported === 1
+              ? "Importado 1 filme visto + {w} da watchlist."
+              : "Importados {n} vistos + {w} da watchlist.",
+            { n: d.imported, w: d.watchlist }
+          )
+        );
     } catch (e) {
       setMsg(e.message);
     } finally {

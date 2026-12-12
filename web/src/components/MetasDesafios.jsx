@@ -86,15 +86,20 @@ export default function MetasDesafios() {
         <AnelMeta percent={percent} atingidos={marcados} alvo={alvo} />
         <div className="metas-alvo-texto">
           <p className="metas-alvo-titulo">
-            {t("Marcaste {n} de {a} filmes como vistos em {ano}.", {
-              n: marcados,
-              a: alvo,
-              ano,
-            })}
+            {t(
+              alvo === 1
+                ? "Marcaste {n} de 1 filme como visto em {ano}."
+                : "Marcaste {n} de {a} filmes como vistos em {ano}.",
+              {
+                n: marcados,
+                a: alvo,
+                ano,
+              }
+            )}
           </p>
           <p className="metas-alvo-nota muted">
             {falta > 0
-              ? t("Faltam {n}.", { n: falta })
+              ? t(falta === 1 ? "Falta {n}." : "Faltam {n}.", { n: falta }) // i18n
               : t("Cumpreste. Já marcaste mais do que a meta.")}
           </p>
           <p className="metas-alvo-nota muted">
@@ -150,9 +155,12 @@ export default function MetasDesafios() {
         </ul>
         {dec.semAno > 0 && (
           <p className="desafio-nota muted">
-            {t("{n} dos teus filmes vistos não têm ano guardado, por isso não contam para nenhuma década.", {
-              n: dec.semAno,
-            })}
+            {t(
+              dec.semAno === 1
+                ? "1 dos teus filmes vistos não tem ano guardado, por isso não conta para nenhuma década." // i18n
+                : "{n} dos teus filmes vistos não têm ano guardado, por isso não contam para nenhuma década.", // i18n
+              { n: dec.semAno }
+            )}
           </p>
         )}
       </div>
