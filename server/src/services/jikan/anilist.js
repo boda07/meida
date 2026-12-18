@@ -17,7 +17,134 @@ import { dedupe, isRomaji, normalizeAnilistAnime } from "./normalizar.js";
 
 const ANILIST_URL = "https://graphql.anilist.co";
 
-async function anilistQuery(query, variables) {
+const LIMITE_VOZES = 10;
+const LIMITE_REALIZADORES = 4;
+const LIMITE_ARGUMENTISTAS = 6;
+const LIMITE_ESTUDIOS = 4;
+
+function nomeDe(node) {
+  return String(
+    node?.name?.full ||
+      [node?.name?.first, node?.name?.last].filter(Boolean).join(" ") ||
+      ""
+  ).trim();
+}
+
+function imagemDe(node) {
+  return node?.image?.large || node?.image?.medium || null;
+}
+
+// Realizador de verdade: Director, Episode Director, Assistant Director, etc.
+// Ficam de fora cargos tecnicos que tambem tem "Director" no nome.
+export function eRealizadorAnilist(role) {
+  const r = String(role || "").trim();
+  if (!/\bdirector\b/i.test(r)) return false;
+  if (/\bart\s+director\b/i.test(r)) return false;
+  if (/\b(director\s+of\s+photography|photography\s+director)\b/i.test(r)) return false;
+  if (/\banimation\s+director\b/i.test(r)) return false;
+  return true;
+}
+
+// A cache antiga pode ter realizadores filtrados pela regra anterior; ao ler
+// como recurso, volta a aplicar a regra nova.
+function limparRealizadoresCache(lista) {
+  return Array.isArray(lista)
+    ? lista.filter((p) => p?.name && eRealizadorAnilist(p?.role))
+    : [];
+}
+
+/**
+ * Converte o `staff`, `studios` e `characters`/`voiceActors` do AniList no que
+ * a ficha mostra.
+ *
+ * `crew` e' a equipa tecnica completa (staff), com a primeira ocupacao de cada
+ * pessoa. `cast` e' o elenco de vozes real: um cartao por personagem, com o
+ * voice actor principal (japones quando existe; senao o primeiro que a AniList
+ * devolver). `directors`, `writers` e `studios` continuam separados. Puro, para
+ * poder ser testado sem rede.
+ */
+export function normalizarCreditosAnilist(media) {
+  const crew = [];
+  const directors = [];
+  const writers = [];
+  const vistosEquipa = new Set();
+  const vistosRealizadores = new Set();
+  const vistosArgumentistas = new Set();
+
+  for (const edge of media?.staff?.edges || []) {
+    const node = edge?.node;
+    const nome = nomeDe(node);
+    if (!nome) continue;
+    const chave = node?.id ?? nome;
+    const role = String(edge?.role || "").trim();
+    const profile = imagemDe(node);
+
+    if (!vistosEquipa.has(chave)) {
+      vistosEquipa.add(chave);
+      crew.push({ id: node?.id ?? null, name: nome, role: role || null, profile });
+    }
+    if (
+      eRealizadorAnilist(role) &&
+      !vistosRealizadores.has(chave) &&
+      directors.length < LIMITE_REALIZADORES
+    ) {
+      vistosRealizadores.add(chave);
+      directors.push({ id: node?.id ?? null, name: nome, role, profile });
+    }
+    if (
+      /\b(original creator|original story|series composition|screenplay|script|writer|story)\b/i.test(role) &&
+      !/supervisor/i.test(role) &&
+      !vistosArgumentistas.has(chave) &&
+      writers.length < LIMITE_ARGUMENTISTAS
+    ) {
+      vistosArgumentistas.add(chave);
+      writers.push({ id: node?.id ?? null, name: nome, role, profile });
+    }
+  }
+
+  const cast = [];
+  const vistosPersonagens = new Set();
+  for (const edge of media?.characters?.edges || []) {
+    const node = edge?.node;
+    const personagem = nomeDe(node);
+    if (!personagem) continue;
+    const chave = node?.id ?? personagem;
+    if (vistosPersonagens.has(chave)) continue;
+    const vozes = Array.isArray(edge?.voiceActors) ? edge.voiceActors : [];
+    const voz =
+      vozes.find((v) => v?.languageV2 === "Japanese" && nomeDe(v)) ||
+      vozes.find((v) => nomeDe(v));
+    if (!voz) continue;
+    const nomeVoz = nomeDe(voz);
+    if (!nomeVoz) continue;
+    vistosPersonagens.add(chave);
+    cast.push({
+      character: personagem,
+      characterImage: imagemDe(node),
+      voiceActor: nomeVoz,
+      voiceActorId: voz?.id ?? null,
+      voiceActorImage: imagemDe(voz),
+      language: voz?.languageV2 || null,
+    });
+    if (cast.length >= LIMITE_VOZES) break;
+  }
+
+  const studios = [];
+  const vistosEstudios = new Set();
+  const edges = media?.studios?.edges || [];
+  const principais = edges.filter((e) => e?.isMain);
+  for (const edge of principais.length ? principais : edges) {
+    const nome = String(edge?.node?.name || "").trim();
+    if (!nome || vistosEstudios.has(nome)) continue;
+    vistosEstudios.add(nome);
+    studios.push(nome);
+    if (studios.length >= LIMITE_ESTUDIOS) break;
+  }
+
+  return { cast, crew, directors, writers, studios };
+}
+
+export async function anilistQuery(query, variables) {
   const res = await netFetch(ANILIST_URL, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
@@ -52,11 +179,12 @@ export async function searchAnimeAnilist(query, opts = {}) {
 
 export async function getAnimeDetailsFromAnilist(malId, opts = {}) {
   const id = Number(malId);
-  const query = `query($id:Int){Media(idMal:$id,type:ANIME){id idMal title{romaji english native} description(asHtml:false) coverImage{extraLarge large} bannerImage startDate{year} averageScore meanScore genres episodes duration format}}`;
+  const query = `query($id:Int){Media(idMal:$id,type:ANIME){id idMal title{romaji english native} description(asHtml:false) coverImage{extraLarge large} bannerImage startDate{year} averageScore meanScore genres episodes duration format staff(perPage:25,sort:[RELEVANCE,ID]){edges{role node{id name{full} image{large medium}}}} characters(perPage:10,sort:[ROLE,RELEVANCE,ID]){edges{role node{id name{full} image{large medium}} voiceActors(sort:[RELEVANCE,ID]){id name{full} image{large medium} languageV2}}} studios{edges{isMain node{id name}}}}}`;
   const data = await anilistQuery(query, { id });
   const full = data?.data?.Media;
   const base = normalizeAnilistAnime(full, isRomaji(opts));
   if (!base) throw new Error("Anime nao encontrado no AniList");
+  const creditos = normalizarCreditosAnilist(full);
 
   const isMovie = full?.format === "MOVIE";
   let genres = full?.genres || [];
@@ -83,7 +211,11 @@ export async function getAnimeDetailsFromAnilist(malId, opts = {}) {
     year: base.year,
     rating: base.rating,
     genres,
-    cast: [],
+    cast: creditos.cast,
+    crew: creditos.crew,
+    directors: creditos.directors,
+    writers: creditos.writers,
+    studios: creditos.studios,
     runtime: full?.duration ? `${full.duration} min` : null,
     episodeCount: isMovie ? 1 : full?.episodes || 24,
   };
@@ -173,43 +305,118 @@ export async function getAnimeRatingsBatch(malIds) {
 // O banner pode mudar, por isso esse tem prazo; o id, nao.
 const anilistMetaCache = new Map();
 const ANILIST_META_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// v5: os realizadores excluem Art Director, Director of Photography e
+// Animation Director. A v4 ainda pode te-los guardado; ao ler como recurso, os
+// realizadores sao filtrados outra vez.
+// v4: a equipa traz todos os nomes da primeira pagina (25) e os argumentistas.
+// A v3 tinha o elenco de vozes e a equipa limitada a 10; a v2 guardava o staff
+// em `cast`.
+const ANILIST_META_CACHE = "anilistmeta:v5:";
+const ANILIST_META_V4 = "anilistmeta:v4:";
+const ANILIST_META_V3 = "anilistmeta:v3:";
+const ANILIST_META_V2 = "anilistmeta:v2:";
+const ANILIST_META_ANTIGA = "anilistmeta:";
 export async function getAnilistMeta(malId) {
   const key = Number(malId);
   if (anilistMetaCache.has(key)) return anilistMetaCache.get(key);
-  let out = { id: null, banner: null };
+  let out = { id: null, banner: null, cast: [], crew: [], directors: [], writers: [], studios: [] };
+  let fresco = false;
   try {
     const res = await netFetch(ANILIST_URL, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        query: "query($m:Int){Media(idMal:$m,type:ANIME){id bannerImage}}",
+        query:
+          "query($m:Int){Media(idMal:$m,type:ANIME){id bannerImage staff(perPage:25,sort:[RELEVANCE,ID]){edges{role node{id name{full} image{large medium}}}} characters(perPage:10,sort:[ROLE,RELEVANCE,ID]){edges{role node{id name{full} image{large medium}} voiceActors(sort:[RELEVANCE,ID]){id name{full} image{large medium} languageV2}}} studios{edges{isMain node{id name}}}}}",
         variables: { m: key },
       }),
     });
+    if (!res.ok) throw new Error(`AniList ${res.status}`);
     const j = await res.json();
-    out = {
-      id: j?.data?.Media?.id || null,
-      banner: j?.data?.Media?.bannerImage || null,
-    };
+    const media = j?.data?.Media;
+    if (media) {
+      out = {
+        id: media.id || null,
+        banner: media.bannerImage || null,
+        ...normalizarCreditosAnilist(media),
+      };
+      fresco = Boolean(out.id);
+    }
   } catch {
-    /* sem AniList -> sem banner */
+    /* sem AniList -> sem banner nem creditos */
   }
-  if (out.id) {
-    // O id: para sempre. O banner: 30 dias.
+  if (fresco) {
+    // O id: para sempre. O banner e os creditos: 30 dias.
     cacheSet("anilistid:" + key, out.id);
-    cacheSet("anilistmeta:" + key, out);
+    cacheSet(ANILIST_META_CACHE + key, out);
+    anilistMetaCache.set(key, out);
+    return out;
+  }
+  // A AniList nao respondeu (ou nao devolveu um id). O id do disco serve na
+  // mesma (e' imutavel); o banner e os creditos podem vir da cache nova ou, em
+  // ultimo caso, so' o id. Este resultado de recurso NAO fica em memoria nem
+  // no disco: o pedido seguinte volta a tentar a AniList.
+  const emDisco = cacheGetTtl(ANILIST_META_CACHE + key, ANILIST_META_TTL_MS);
+  if (emDisco.found && emDisco.value?.id) {
+    out = {
+      ...out,
+      ...emDisco.value,
+      directors: limparRealizadoresCache(emDisco.value.directors),
+    };
   } else {
-    // A AniList nao respondeu. O id do disco serve na mesma (e' imutavel); o
-    // banner e' uma decoracao e pode perder-se.
-    const emDisco = cacheGetTtl("anilistmeta:" + key, ANILIST_META_TTL_MS);
-    if (emDisco.found && emDisco.value?.id) {
-      out = emDisco.value;
+    // v4: equipa completa, mas os realizadores podem vir com cargos de arte,
+    // fotografia ou animacao; aplica-se o filtro novo.
+    const v4 = cacheGetTtl(ANILIST_META_V4 + key, ANILIST_META_TTL_MS);
+    if (v4.found && v4.value?.id) {
+      out = {
+        ...out,
+        ...v4.value,
+        directors: limparRealizadoresCache(v4.value.directors),
+      };
     } else {
-      const soId = cacheGet("anilistid:" + key);
-      if (soId) out = { id: soId, banner: null };
+      // v3: ainda tem elenco de vozes e equipa, mas so' 10 nomes e sem escritores.
+      const v3 = cacheGetTtl(ANILIST_META_V3 + key, ANILIST_META_TTL_MS);
+      if (v3.found && v3.value?.id) {
+        out = {
+          ...out,
+          ...v3.value,
+          writers: Array.isArray(v3.value.writers) ? v3.value.writers : [],
+          directors: limparRealizadoresCache(v3.value.directors),
+        };
+      } else {
+        // v2: o staff estava em `cast`; passa para `crew` e o elenco de vozes
+        // fica vazio (a v2 nao o tinha).
+        const v2 = cacheGetTtl(ANILIST_META_V2 + key, ANILIST_META_TTL_MS);
+        if (v2.found && v2.value?.id) {
+          out = {
+            ...out,
+            id: v2.value.id,
+            banner: v2.value.banner || null,
+            crew: Array.isArray(v2.value.cast)
+              ? v2.value.cast
+                  .map((p) => ({
+                    id: p?.id ?? null,
+                    name: p?.name || "",
+                    role: p?.character ?? p?.role ?? null,
+                    profile: p?.profile ?? null,
+                  }))
+                  .filter((p) => p.name)
+              : [],
+            directors: limparRealizadoresCache(v2.value.directors),
+            studios: Array.isArray(v2.value.studios) ? v2.value.studios : [],
+          };
+        } else {
+          const antiga = cacheGetTtl(ANILIST_META_ANTIGA + key, ANILIST_META_TTL_MS);
+          if (antiga.found && antiga.value?.id) {
+            out = { ...out, id: antiga.value.id, banner: antiga.value.banner || null };
+          } else {
+            const soId = cacheGet("anilistid:" + key);
+            if (soId) out = { ...out, id: soId };
+          }
+        }
+      }
     }
   }
-  anilistMetaCache.set(key, out);
   return out;
 }
 

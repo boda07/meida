@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { imageUrl } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
@@ -16,6 +16,8 @@ import AnimeExtract from "../components/AnimeExtract.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import Comments from "../components/Comments.jsx";
+import CreditosAnime from "../components/CreditosAnime.jsx";
+import CreditosFilme from "../components/CreditosFilme.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { nomeEpisodio, nomeTemporada } from "../details/nomes.js";
 import { useRetoma } from "../details/useRetoma.js";
@@ -29,6 +31,12 @@ import { useProgresso } from "../details/useProgresso.js";
 import { useDiario } from "../details/useDiario.js";
 import { useWatchPartySync } from "../details/useWatchPartySync.js";
 import { useBlocos, EP_BLOCK } from "../details/useBlocos.js";
+import { useMiniPlayer } from "../miniplayer/MiniPlayerContext.jsx";
+import { protocoloDoEmbed } from "../lib/embedSync.js";
+
+// Aviso "Ainda estás a ver?": depois de N episodios abertos sozinhos em
+// sequencia, o fim do episodio pergunta antes de abrir o seguinte.
+const LIMITE_AUTOPLAY = 3;
 
 // A ordem dos ganchos nao e' livre: cada um precisa do que o de cima devolve.
 //   useRetoma -> useDetalhes -> useAudioTitulo -> useAbasPlayer -> useFontes
@@ -40,6 +48,15 @@ export default function Details() {
   const { settings, update } = useSettings();
   const { user } = useAuth();
   const party = useWatchParty();
+  const { abrir: abrirMini, fechar: fecharMini } = useMiniPlayer();
+  const abrirMiniRef = useRef(abrirMini);
+  useEffect(() => {
+    abrirMiniRef.current = abrirMini;
+  }, [abrirMini]);
+  // Entrar numa ficha fecha o mini-player: o video passa a ser o desta pagina.
+  useEffect(() => {
+    fecharMini();
+  }, [fecharMini]);
 
   const retoma = useRetoma(searchParams);
   const {
@@ -80,11 +97,15 @@ export default function Details() {
     setPlayerIndex: setPlayerIndexFonte,
     fonteManual,
     fonteSalva,
-    escolherFonte,
+    escolherFonte: escolherFonteBase,
     wantedSourceRef,
     activeProviderRef,
     deadProviders,
   } = useFontes({ details, season, episode, animeAudio, settings, update, onError: setError });
+
+  // O VidRift sincroniza o play/pausa no Watch Party por postMessage; nas
+  // outras fontes em iframe o aviso continua a fazer sentido.
+  const protocoloFonteAtiva = protocoloDoEmbed(active?.embedUrl);
 
   const { reportPos, posAtual } = usePresenca({
     user,
@@ -135,6 +156,137 @@ export default function Details() {
 
   const { epStart, setEpStart, manyEps, epRanges, visibleEpisodes } = useBlocos(episodes, episode);
   const audioDe = (n) => audiosAnime?.get(Number(n)) || null;
+
+  // ── Trocar de fonte sem perder o minuto ──
+  // A posicao atual vive num ref (o progresso chega a cada ~5 s) e o clique
+  // dentro do player manda o tempo exato. `startAtEfetivo` passa-o a fonte
+  // seguinte; limpa-se quando muda o episodio/titulo.
+  const [posicaoTroca, setPosicaoTroca] = useState(null);
+  const posicaoRef = useRef(null);
+  const tempoVivoRef = useRef(0);
+  const miniInfoRef = useRef(null);
+
+  const aoProgresso = useCallback(
+    (position, duration) => {
+      reportPos(position, duration);
+      posicaoRef.current = position;
+      if (miniInfoRef.current) {
+        miniInfoRef.current = {
+          ...miniInfoRef.current,
+          tempo: position,
+          duracao: duration,
+          em: Date.now(),
+        };
+      }
+    },
+    [reportPos]
+  );
+
+  const aoMiniInfo = useCallback(
+    (info) => {
+      if (!info) {
+        miniInfoRef.current = null;
+        return;
+      }
+      miniInfoRef.current = {
+        ...info,
+        title: details?.title || info.titulo || "",
+        poster: details?.poster || null,
+        tipo: info.tipo || details?.type || "",
+        id: info.id ?? details?.id,
+        season: details?.type === "tv" ? season : null,
+        episode: details?.type === "movie" ? null : episode,
+        provider: info.provedor || null,
+        tempo: posicaoRef.current ?? 0,
+        em: Date.now(),
+      };
+    },
+    [details, season, episode]
+  );
+
+  useEffect(() => {
+    setPosicaoTroca(null);
+    posicaoRef.current = null;
+    tempoVivoRef.current = 0;
+    miniInfoRef.current = null;
+  }, [details?.id, details?.type, season, episode]);
+
+  function escolherFonte(e, tempoAtual) {
+    const exato = Number(tempoAtual);
+    const vivo = Number(tempoVivoRef.current);
+    const pos =
+      Number.isFinite(exato) && exato > 0
+        ? exato
+        : vivo > 0
+          ? vivo
+          : posicaoRef.current;
+    if (pos != null && pos > 1) setPosicaoTroca(pos);
+    escolherFonteBase(e);
+  }
+
+  // O tempo exato do player nativo (`tempoVivoRef`) so' vale enquanto essa
+  // fonte esta' ativa: ao trocar para um iframe (VidRift/VixSrc), limpa-se para
+  // nao passar a fonte seguinte o tempo antigo do nativo em vez da posicao
+  // atual que os iframes reportam por onProgress (`posicaoRef`).
+  useEffect(() => {
+    tempoVivoRef.current = 0;
+  }, [active?.provider]);
+
+  const startAtEfetivo = posicaoTroca ?? startAt;
+
+  // Sair da ficha com o video nativo recente a dar -> mini-player global.
+  // Para outra ficha nao abre (a ficha nova fecha-o e arranca o dela).
+  useEffect(
+    () => () => {
+      const info = miniInfoRef.current;
+      if (!info || !info.sources?.length) return;
+      if (window.location.pathname.startsWith("/details/")) return;
+      const tempo = Number(tempoVivoRef.current) || Number(info.tempo) || 0;
+      if (tempo < 3) return;
+      if (Date.now() - (info.em || 0) > 15000) return;
+      if (info.duracao && tempo >= info.duracao - 1) return;
+      setTimeout(() => abrirMiniRef.current?.({ ...info, tempo }), 0);
+    },
+    []
+  );
+
+  // Proximo episodio (contagem no fim do video). O `nextEpisodePos` devolve
+  // null enquanto a lista nao chegou: nesse caso nao se promete nada.
+  const proximoEp = details ? nextEpisodePos() : null;
+  const temProximo = Boolean(
+    proximoEp &&
+      proximoEp.fim !== true &&
+      !(details?.isMovie || details?.type === "movie")
+  );
+  // Maratona em autoplay: conta os avancos automaticos seguidos. Ao chegar ao
+  // limite, o fim do episodio pergunta "Ainda estás a ver?" em vez de abrir o
+  // seguinte sozinho. Escolher outro episodio ou titulo a mao recomeca a conta.
+  const [autoplaySeguidos, setAutoplaySeguidos] = useState(0);
+  const avancouAutoRef = useRef(false);
+  useEffect(() => {
+    if (avancouAutoRef.current) {
+      avancouAutoRef.current = false;
+      return;
+    }
+    setAutoplaySeguidos(0);
+  }, [details?.id, details?.type, season, episode]);
+  const pedirConfirmacao = autoplaySeguidos >= LIMITE_AUTOPLAY;
+  // `auto` e' true quando o avanco vem da contagem do player; `Ver agora` e
+  // escolher um episodio a mao recomecam a contagem.
+  function irParaProximoEpisodio(auto = false) {
+    const next = nextEpisodePos();
+    if (!next || next.fim) return;
+    if (auto) setAutoplaySeguidos((n) => n + 1);
+    else setAutoplaySeguidos(0);
+    avancouAutoRef.current = auto;
+    if (details?.type === "tv" && next.season != null && next.season !== season) {
+      setSeason(next.season);
+    }
+    if (details?.type === "tv" || details?.type === "anime") {
+      setEpStart(Math.floor((Math.max(1, next.episode) - 1) / EP_BLOCK) * EP_BLOCK);
+      setEpisode(next.episode);
+    }
+  }
 
   // Comparar avaliacao (botao proprio, com a sessao iniciada).
   const [compareOpen, setCompareOpen] = useState(false);
@@ -329,9 +481,10 @@ export default function Details() {
             <AnimeExtract
               details={details}
               episode={details.isMovie ? 1 : episode}
-              startAt={startAt}
-              onProgress={reportPos}
+              startAt={startAtEfetivo}
+              onProgress={aoProgresso}
               audio={animeAudio}
+              onEscolherFonte={escolherFonte}
             />
           ) : mode === "torrents" && details.imdbId ? (
             <Torrents
@@ -343,13 +496,14 @@ export default function Details() {
               anime
               defaultAudio={animeAudio}
               onAudioChange={escolherAudio}
-              startAt={startAt}
-              onProgress={reportPos}
+              startAt={startAtEfetivo}
+              onProgress={aoProgresso}
             />
           ) : (
             <>
             <SourceSelector
               embeds={embeds}
+              active={active}
               savedSource={fonteSalva}
               onSelect={escolherFonte}
               deadIds={deadProviders}
@@ -367,12 +521,21 @@ export default function Details() {
                 id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
-                startAt={startAt}
-                onProgress={reportPos}
+                startAt={startAtEfetivo}
+                onProgress={aoProgresso}
                 audio={animeAudio}
                 imdb={details.imdbId}
                 season={details.type === "tv" ? season : null}
                 episode={details.type === "anime" || details.type === "tv" ? episode : null}
+                onEscolherFonte={escolherFonte}
+                onFonteAtiva={setActiveFonte}
+                onMiniInfo={aoMiniInfo}
+                ficha={details}
+                onMarcarEpisodio={markFinished}
+                temProximo={temProximo}
+                pedirConfirmacao={pedirConfirmacao}
+                onProximo={irParaProximoEpisodio}
+                tempoVivoRef={tempoVivoRef}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
@@ -380,7 +543,7 @@ export default function Details() {
             <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
               {t("Fontes dedicadas de anime (sub/dub via MyAnimeList). O seletor de áudio em cima só afeta este título.")}
             </p>
-            {party?.active && (
+            {party?.active && !embeds[playerIndex]?.native && protocoloFonteAtiva !== "vidrift" && (
               <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
                 {t("🔴 Watch Party: estas fontes são em iframe, o play/pausa {nao} sincroniza — usem {torrents} para verem em sincronia.", {
                   nao: <b>{t("não")}</b>,
@@ -420,6 +583,7 @@ export default function Details() {
           <>
             <SourceSelector
               embeds={embeds}
+              active={active}
               savedSource={fonteSalva}
               onSelect={escolherFonte}
               deadIds={deadProviders}
@@ -437,12 +601,21 @@ export default function Details() {
                 id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
-                startAt={startAt}
-                onProgress={reportPos}
+                startAt={startAtEfetivo}
+                onProgress={aoProgresso}
                 audio={animeAudio}
                 imdb={details.imdbId}
                 season={details.type === "tv" ? season : null}
                 episode={details.type === "anime" || details.type === "tv" ? episode : null}
+                onEscolherFonte={escolherFonte}
+                onFonteAtiva={setActiveFonte}
+                onMiniInfo={aoMiniInfo}
+                ficha={details}
+                onMarcarEpisodio={markFinished}
+                temProximo={temProximo}
+                pedirConfirmacao={pedirConfirmacao}
+                onProximo={irParaProximoEpisodio}
+                tempoVivoRef={tempoVivoRef}
               />
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
@@ -469,7 +642,7 @@ export default function Details() {
             {/* Mesma condicao das legendas: numa fonte nativa o play/pausa E'
                 nosso e sincroniza no Watch Party — o aviso so' faz sentido em
                 iframe. */}
-            {party?.active && !embeds[playerIndex]?.native && (
+            {party?.active && !embeds[playerIndex]?.native && protocoloFonteAtiva !== "vidrift" && (
               <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
                 {t("🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.", {
                   nao: <b>{t("não")}</b>,
@@ -485,8 +658,8 @@ export default function Details() {
             details={details}
             season={season}
             episode={episode}
-            startAt={startAt}
-            onProgress={reportPos}
+            startAt={startAtEfetivo}
+            onProgress={aoProgresso}
           />
         )}
         {mode === "torrents" && (
@@ -496,12 +669,15 @@ export default function Details() {
             title={details.title}
             season={season}
             episode={episode}
-            startAt={startAt}
-            onProgress={reportPos}
+            startAt={startAtEfetivo}
+            onProgress={aoProgresso}
           />
         )}
       </div>
       )}
+
+      {details.isAnime && <CreditosAnime details={details} />}
+      {!details.isAnime && <CreditosFilme details={details} />}
 
       {similar.length > 0 && (
         <MediaRow

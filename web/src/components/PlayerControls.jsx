@@ -6,6 +6,11 @@ import { ecraInteiro as ecraInteiro_ } from "./ecraInteiro.js";
 import { useVideoState } from "./useVideoState.js";
 import { useVolumeMemory } from "./useVolumeMemory.js";
 import { ligarEventosDaBarra } from "./barraPlayer.js";
+import PlayerSettings from "./PlayerSettings.jsx";
+import { useVelocidade } from "./useVelocidade.js";
+import { useAspeto } from "./useAspeto.js";
+import { useTemporizadorSono } from "./useTemporizadorSono.js";
+import { destinoDoSalto } from "./tempoPlayer.js";
 
 // Barra de controlos do player, NOSSA.
 //
@@ -32,7 +37,16 @@ export default function PlayerControls({ videoRef, children }) {
   const t = useT();
   const [aDar, setADar] = useState(true); // a reproduzir? (para esconder a barra)
   const [barraVisivel, setBarraVisivel] = useState(true);
-  const [velocidade, setVelocidade] = useState(1); // x0.5 / 1 / 1.5 / 2
+
+  // Definicoes do leitor: velocidade, encaixe/brilho e temporizador de sono.
+  // Cada gancho trata da sua parte (lembrar e aplicar ao <video>).
+  const { velocidade, definir: definirVelocidade } = useVelocidade(videoRef);
+  const { aspeto, mudarAspeto, brilho, mudarBrilho } = useAspeto(videoRef);
+  const {
+    minutos: sonoMinutos,
+    restante: sonoRestante,
+    definir: definirSono,
+  } = useTemporizadorSono(videoRef);
 
   // Estado do video (duracao, segundo, volume, mudo, buffering, piP) +
   // refs da barra de seek e zona carregada. Sincronizado por `useVideoState`.
@@ -137,6 +151,16 @@ export default function PlayerControls({ videoRef, children }) {
   const arrastoRef = useRef(null); // {fracao} enquanto se arrasta
 
   // ---- acoes ---------------------------------------------------------------
+  // Saltar 10 s para tras/frente. A conta (limites 0 e duracao) esta' em
+  // `tempoPlayer.js`, pura e testada.
+  const saltar = (delta) => {
+    const video = videoRef.current;
+    if (!video) return;
+    const destino = destinoDoSalto(video.currentTime, video.duration, delta);
+    if (!Number.isFinite(destino)) return;
+    video.currentTime = destino;
+  };
+
   const alternarPlay = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -183,15 +207,15 @@ export default function PlayerControls({ videoRef, children }) {
     ecraInteiro_(alvo);
   };
 
-  // Velocidade de reproducao: cicla entre 0.5x, 1x, 1.5x, 2x.
+  // Velocidade de reproducao: o botao cicla entre 0.5x, 1x, 1.5x e 2x; o
+  // painel de definicoes tem a lista toda e usa o mesmo estado.
   const VELOCIDADES = [0.5, 1, 1.5, 2];
   const alternarVelocidade = () => {
     const video = videoRef.current;
     if (!video) return;
     const atual = video.playbackRate || 1;
     const prox = VELOCIDADES.find((v) => v > atual) || VELOCIDADES[0];
-    video.playbackRate = prox;
-    setVelocidade(prox);
+    definirVelocidade(prox);
   };
 
   // Picture-in-picture: sai do video para uma janela flutuante.
@@ -256,11 +280,37 @@ export default function PlayerControls({ videoRef, children }) {
           {aDar ? <IconPausa /> : <IconPlay />}
         </button>
 
+        <button
+          type="button"
+          className="pc-btn pc-btn-skip"
+          onClick={() => saltar(-10)}
+          title={t("Retroceder 10 segundos")}
+          aria-label={t("Retroceder 10 segundos")}
+        >
+          <IconSaltar voltar />
+        </button>
+        <button
+          type="button"
+          className="pc-btn pc-btn-skip"
+          onClick={() => saltar(10)}
+          title={t("Avançar 10 segundos")}
+          aria-label={t("Avançar 10 segundos")}
+        >
+          <IconSaltar />
+        </button>
+
         <span className="pc-tempo">
-          {buffering && <span className="pc-buffering" aria-hidden="true">⟳</span>}
+          {buffering && <span className="pc-buffering" aria-hidden="true" />}
           {formatarTempo(segundo)}
           <span className="pc-tempo-de">/{formatarTempo(duracao)}</span>
         </span>
+
+        {sonoMinutos > 0 && (
+          <span className="pc-sono" title={t("Temporizador de sono")}>
+            <IconSono />
+            {formatarTempo(sonoRestante)}
+          </span>
+        )}
 
         <div className="pc-vazio" />
 
@@ -292,16 +342,7 @@ export default function PlayerControls({ videoRef, children }) {
 
         <button
           type="button"
-          className="pc-btn"
-          onClick={ecraInteiro}
-          title={t("Ecra inteiro")}
-          aria-label={t("Ecra inteiro")}
-        >
-          <IconEcraInteiro />
-        </button>
-        <button
-          type="button"
-          className="pc-btn"
+          className="pc-btn pc-btn-vel"
           onClick={alternarVelocidade}
           title={`x${velocidade} ${t("Velocidade")}`}
           aria-label={`x${velocidade} ${t("Velocidade")}`}
@@ -310,12 +351,32 @@ export default function PlayerControls({ videoRef, children }) {
         </button>
         <button
           type="button"
-          className="pc-btn"
+          className="pc-btn pc-btn-pip"
           onClick={alternarPiP}
           title={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
           aria-label={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
         >
           <IconPiP ativo={piP} />
+        </button>
+        <PlayerSettings
+          velocidade={velocidade}
+          onVelocidade={definirVelocidade}
+          aspeto={aspeto}
+          onAspeto={mudarAspeto}
+          brilho={brilho}
+          onBrilho={mudarBrilho}
+          sono={sonoMinutos}
+          sonoRestante={sonoRestante}
+          onSono={definirSono}
+        />
+        <button
+          type="button"
+          className="pc-btn"
+          onClick={ecraInteiro}
+          title={t("Ecra inteiro")}
+          aria-label={t("Ecra inteiro")}
+        >
+          <IconEcraInteiro />
         </button>
       </div>
     </div>
@@ -380,6 +441,39 @@ function IconPiP({ ativo }) {
       <rect x="3" y="3" width="13" height="13" />
       <rect x="8" y="8" width="13" height="13" />
       {ativo && <path d="M12 15l-3-3 3-3" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+}
+
+// Seta circular com o "10" por dentro: o mesmo desenho para tras e para a
+// frente (a da frente e' a de tras espelhada).
+function IconSaltar({ voltar = false }) {
+  return (
+    <span className="pc-skip" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <g transform={voltar ? "translate(24 0) scale(-1 1)" : undefined}>
+          <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+        </g>
+      </svg>
+      <span className="pc-skip-n">10</span>
+    </span>
+  );
+}
+
+function IconSono() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
 }

@@ -1,24 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, openExternal } from "../api/client.js";
+import { openExternal } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useLibraryEntry } from "../library/useLibraryEntry.js";
 
 // Controlos de biblioteca para a página de detalhe: marcar como visto e nota 1-100.
 export default function LibraryControls({ details }) {
   const t = useT();
   const { user } = useAuth();
-  const [entry, setEntry] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    if (!user) return;
-    setEntry(null);
-    api
-      .libraryItem(details.type, details.id)
-      .then((d) => setEntry(d.item))
-      .catch((e) => setError(e.message));
-  }, [user, details.type, details.id]);
+  // O mesmo estado partilhado que o menu de biblioteca dentro do player.
+  const { entry, save, erroPedido } = useLibraryEntry(details);
 
   if (!user) {
     return (
@@ -26,27 +17,6 @@ export default function LibraryControls({ details }) {
         <Link to="/login">{t("Entra")}</Link> {t("para marcares como visto e dares nota.")}
       </p>
     );
-  }
-
-  async function save(patch) {
-    setError(null);
-    try {
-      const d = await api.saveLibrary({
-        tmdbId: details.id,
-        type: details.type,
-        title: details.title,
-        poster: details.poster,
-        genres: details.genres || [],
-        rating: details.rating ?? null,
-        // Um filme de anime tem `type: "anime"` (o id e' o do MAL) e so' aqui se
-        // sabe que e' um filme: e' o que faz o feed dizer "viu o filme".
-        isMovie: details.isMovie,
-        ...patch,
-      });
-      setEntry(d.item);
-    } catch (e) {
-      setError(e.message);
-    }
   }
 
   const watched = entry?.watched || false;
@@ -119,7 +89,7 @@ export default function LibraryControls({ details }) {
       {/* Barra: a tua nota vs a média da comunidade (ambas em 0-100). */}
       <CommunityRatingBar community={details.rating} user={entry?.score} />
 
-      {error && <span className="auth-error">{error}</span>}
+      {erroPedido && <span className="auth-error">{erroPedido}</span>}
     </div>
   );
 }

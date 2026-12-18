@@ -58,7 +58,11 @@ const titleSize = (t = "") => {
 // Banner com slideshow: roda entre varios destaques (crossfade), com bolinhas
 // para navegar. Aceita `items` (lista) ou `item` (um so). So entram os que tem
 // imagem de fundo.
-export default function Hero({ items, item }) {
+//
+// `fundoAmbiente` marca o hero para quem nao escolheu imagem nem padrao de
+// fundo: a imagem ocupa o ecra todo e o fim desvanece para a cor do fundo da
+// Home, para nao haver uma linha no corte.
+export default function Hero({ items, item, fundoAmbiente = false }) {
   const t = useT();
   const list = (items && items.length ? items : item ? [item] : []).filter(
     (i) => i && heroBg(i)
@@ -117,7 +121,11 @@ export default function Hero({ items, item }) {
   };
 
   return (
-    <div className="hero" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div
+      className={`hero${fundoAmbiente ? " com-ambiente" : ""}`}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       {/* Camadas de fundo (crossfade): a ativa por cima, a anterior opaca por baixo. */}
       {list.map((it, i) => (
         <div

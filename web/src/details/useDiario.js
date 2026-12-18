@@ -1,8 +1,10 @@
 // Diario: marcar como visto (filme) / concluir o episodio (serie e anime).
 import { useState } from "react";
 import { api } from "../api/client.js";
+import { useLibrary } from "../library/LibraryContext.jsx";
 
 export function useDiario({ details, season, episode, t, nextEpisodePos }) {
+  const lib = useLibrary();
   const [finishing, setFinishing] = useState(false);
   const [finishMsg, setFinishMsg] = useState(null);
   const isMovieLike = details?.isMovie || details?.type === "movie";
@@ -20,22 +22,19 @@ export function useDiario({ details, season, episode, t, nextEpisodePos }) {
           title: details.title,
           poster: details.poster,
         });
-        await api
-          .saveLibrary({
-            tmdbId: details.id,
-            type: details.type,
-            title: details.title,
-            poster: details.poster,
-            genres: details.genres || [],
-            rating: details.rating ?? null,
-            // Filme de anime: o `type` e' "anime", e' este campo que diz ao
-            // servidor que e' um filme (para o feed nao dizer "viu a serie").
-            isMovie: details.isMovie,
-            watched: true,
-          })
-          .catch(() => {});
+        // Filme de anime: o `type` e' "anime", e' este campo que diz ao
+        // servidor que e' um filme (para o feed nao dizer "viu a serie").
+        // Pelo mapa partilhado (`saveEntry`) para a ficha e o menu do player
+        // verem o visto sem recarregar; uma falha aqui nao estraga o diario.
+        await lib.saveEntry(details, { watched: true }).catch(() => {});
       } else {
+        // `next` e' { season, episode } (avancar), { fim: true } (ultimo
+        // episodio) ou null (lista ainda por carregar). O caso null fica no
+        // MESMO episodio, a ver: sem episodio seguinte o servidor fechava a
+        // serie e o titulo saia do "Continua a ver". Nao saber nao e' acabar.
         const next = nextEpisodePos();
+        const avancar = next && next.fim !== true;
+        const incerto = next === null;
         await api.progressFinish({
           type: details.type,
           tmdbId: details.id,
@@ -43,8 +42,12 @@ export function useDiario({ details, season, episode, t, nextEpisodePos }) {
           poster: details.poster,
           season: details.type === "tv" ? season : null,
           episode,
-          nextSeason: next?.season ?? null,
-          nextEpisode: next?.episode ?? null,
+          nextSeason: avancar
+            ? next.season
+            : incerto && details.type === "tv"
+              ? season
+              : null,
+          nextEpisode: avancar ? next.episode : incerto ? episode : null,
         });
         if (details.isAnime && details.malId) {
           api.malScrobble(details.malId, episode).catch(() => {});
@@ -53,8 +56,10 @@ export function useDiario({ details, season, episode, t, nextEpisodePos }) {
         }
       }
       setFinishMsg(t("Guardado no diário."));
+      return true;
     } catch {
       setFinishMsg(t("Não foi possível guardar."));
+      return false;
     } finally {
       setFinishing(false);
     }

@@ -13,6 +13,7 @@ import {
   episodiosAnime,
   recomendacoes,
   detalhes,
+  pessoa,
   generos,
   escolher,
   temporada,
@@ -88,6 +89,15 @@ catalogRouter.get("/recommendations", async (req, res, next) => {
 catalogRouter.get("/details", async (req, res, next) => {
   try {
     responder(res, await detalhes({ query: req.query }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Pagina de pessoa: TMDB (filmes/series) ou AniList (anime).
+catalogRouter.get("/person", async (req, res, next) => {
+  try {
+    responder(res, await pessoa({ query: req.query }));
   } catch (err) {
     next(err);
   }

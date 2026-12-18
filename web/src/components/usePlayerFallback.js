@@ -83,7 +83,11 @@ export function usePlayerFallback({
   }, [lista, startIndex, manual]);
 
   // Reage a health-check: sai da fonte atual APENAS se ela estiver nos mortos.
+  // A escolha manual trava tambem este caminho: sem isto, quem escolhia a mao
+  // uma fonte que o health-check marcou como morta era atirado para a proxima
+  // milissegundos depois, apesar de o timeout manual respeitar a escolha.
   useEffect(() => {
+    if (manual) return;
     if (!deadIds || !active) return;
     if (!deadIds.has(active.provider)) return;
     const proximo = nextAlive(index, lista, deadIds);
@@ -92,7 +96,7 @@ export function usePlayerFallback({
     setIndex(proximo);
     setReloadKey((k) => k + 1);
     setLoaded(false);
-  }, [deadIds, index, active, lista]);
+  }, [deadIds, index, active, lista, manual]);
 
   // Timeout de fallback: 15s sem load -> proxima fonte.
   useEffect(() => {

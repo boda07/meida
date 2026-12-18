@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../services/auth.js";
 import {
-  upsertLibrary,
+  importLibraryItem,
   getLibraryItem,
   setLetterboxd,
   getLetterboxd,
@@ -55,23 +55,34 @@ letterboxdRouter.post("/letterboxd/import", async (req, res, next) => {
       doWatch ? importWatchlist(lb.username) : Promise.resolve([]),
     ]);
 
+    let added = 0;
+    let updated = 0;
+    let unchanged = 0;
+    const contar = (r) => {
+      if (r.action === "new") added++;
+      else if (r.action === "updated") updated++;
+      else unchanged++;
+    };
+
     const watchedIds = new Set();
     for (const f of films) {
       watchedIds.add(f.tmdbId);
-      upsertLibrary({
-        userId: req.user.id,
-        tmdbId: f.tmdbId,
-        type: "movie",
-        title: f.title,
-        poster: f.poster,
-        // O ano vem do `letterboxd:filmYear` do RSS, ou do Titulo (AAAA) da
-        // pagina /films/ (ver `importFilms`). Guardava-o para a "decada favorita"
-        // da pagina /stats, que antes nao tinha de onde tirar o ano.
-        year: f.year || null,
-        watched: 1,
-        watchlist: 0,
-        score: f.rating != null ? Math.round(f.rating * 10) : null, // a tua nota (1-10 -> 0-100)
-      });
+      contar(
+        importLibraryItem({
+          userId: req.user.id,
+          tmdbId: f.tmdbId,
+          type: "movie",
+          title: f.title,
+          poster: f.poster,
+          // O ano vem do `letterboxd:filmYear` do RSS, ou do Titulo (AAAA) da
+          // pagina /films/ (ver `importFilms`). Guardava-o para a "decada favorita"
+          // da pagina /stats, que antes nao tinha de onde tirar o ano.
+          year: f.year || null,
+          watched: 1,
+          watchlist: 0,
+          score: f.rating != null ? Math.round(f.rating * 10) : null, // a tua nota (1-10 -> 0-100)
+        })
+      );
     }
 
     let wl = 0;
@@ -79,20 +90,22 @@ letterboxdRouter.post("/letterboxd/import", async (req, res, next) => {
       if (watchedIds.has(f.tmdbId)) continue; // ja visto -> nao volta a watchlist
       const existing = getLibraryItem(req.user.id, f.tmdbId, "movie");
       if (existing?.watched) continue;
-      upsertLibrary({
-        userId: req.user.id,
-        tmdbId: f.tmdbId,
-        type: "movie",
-        title: f.title,
-        poster: f.poster,
-        // Mesma razao do bloco de cima: o ano do Letterboxd alimenta a decada
-        // favorita. A watchlist vem das paginas /watchlist/, que da o ano do
-        // Titulo (AAAA) ou nada.
-        year: f.year || null,
-        watched: 0,
-        watchlist: 1,
-        score: existing?.score ?? null,
-      });
+      contar(
+        importLibraryItem({
+          userId: req.user.id,
+          tmdbId: f.tmdbId,
+          type: "movie",
+          title: f.title,
+          poster: f.poster,
+          // Mesma razao do bloco de cima: o ano do Letterboxd alimenta a decada
+          // favorita. A watchlist vem das paginas /watchlist/, que da o ano do
+          // Titulo (AAAA) ou nada.
+          year: f.year || null,
+          watched: 0,
+          watchlist: 1,
+          // Sem `score`: a nota local fica como esta.
+        })
+      );
       wl++;
     }
 
@@ -123,7 +136,7 @@ letterboxdRouter.post("/letterboxd/import", async (req, res, next) => {
       }
     }
 
-    res.json({ imported: films.length, watchlist: wl, diary });
+    res.json({ imported: films.length, watchlist: wl, diary, added, updated, unchanged });
   } catch (err) {
     next(err);
   }

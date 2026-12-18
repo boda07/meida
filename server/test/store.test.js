@@ -53,6 +53,7 @@ const ESPERADOS = [
   "getUserByUsername",
   "getUserSession",
   "historySummary",
+  "importLibraryItem",
   "importProgress",
   "isBlocked",
   "isFollowing",

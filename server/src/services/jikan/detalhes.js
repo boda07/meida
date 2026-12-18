@@ -34,8 +34,17 @@ export async function getAnimeDetails(malId, opts = {}) {
   if (isMovie) episodeCount = 1;
   if (!episodeCount) episodeCount = 24; // fallback razoavel
 
-  // AniList: id (alguns providers usam) + bannerImage (fundo do anime).
-  const { id: anilistId, banner: anilistBanner } = await getAnilistMeta(malId);
+  // AniList: id (alguns providers usam), bannerImage (fundo) e creditos
+  // (staff/studios/characters) na mesma consulta.
+  const {
+    id: anilistId,
+    banner: anilistBanner,
+    cast = [],
+    crew = [],
+    directors = [],
+    writers = [],
+    studios = [],
+  } = await getAnilistMeta(malId);
 
   // Match best-effort no TMDB para arranjar o IMDB id (torrents) E um backdrop
   // de reserva quando o AniList nao tem banner. O MAL so tem o poster, que
@@ -92,7 +101,11 @@ export async function getAnimeDetails(malId, opts = {}) {
     year: base.year,
     rating: base.rating,
     genres,
-    cast: [],
+    cast,
+    crew,
+    directors,
+    writers,
+    studios,
     runtime: full?.duration || null,
     episodeCount,
   };

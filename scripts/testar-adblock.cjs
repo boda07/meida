@@ -52,6 +52,21 @@ const DEVEM_PASSAR = [
   "https://ey.ailettefritts.com/rhpLVqjvu5i/159722",
   "https://region1.google-analytics.com/g/collect?v=2",
   "https://www.googletagmanager.com/gtm.js?id=GTM-PX37MN2R",
+  // Medidos no VidRift e no VixSrc a 2026-12-18 (iframe do Player).
+  "https://ew.kappascurrane.rest/r6b25ae6f97c8e/154554",
+  "https://oe.sebundydis.com/rIDZwww1U1LIP3O0w/154554",
+  "https://eryngosseamrog.cyou/cuid/?f=https%3A%2F%2Fembed.vidrift.net",
+  "https://raider.eideticappealsoreodon.cfd/gd/154554?md=abc",
+  "https://www.intellipopup.com/xjquery.reject.min.css",
+  "https://intellipopup.com/lhfdnwyycfg?x=1",
+  "https://usrpubtrck.com/ut/hb.php?cb=0.93&v=1",
+  "https://yamaexchange.com/script/suurl5.php?r=9905914",
+  "https://s8ey.com/afu.php?zoneid=12347363&var=12463851",
+  "https://spbgc.com/tag.min.js",
+  "https://my.rtmark.net/gid.js?fsa=1",
+  "https://bef77.com/5/10874703/?oo=1&js_build=iclick-v1.2046.0",
+  "https://analytics.vixcloud.cc/js/script.js",
+  "https://analytics.vixcloud.cc/api/event",
 ];
 
 // NUNCA pode ser bloqueado: sem isto o video fica preto, e o unico sinal para o
@@ -89,6 +104,17 @@ const NUNCA_BLOQUEAR = [
   // Cartazes e metadados.
   "https://image.tmdb.org/t/p/w342/poster.jpg",
   "https://api.themoviedb.org/3/movie/27205",
+  // VidRift (2026-12-18): player, video, legendas e miniaturas.
+  "https://embed.vidrift.net/embed/movie/550?sub=pt&autoplay=true&autoPlay=true",
+  "https://img1.hscow.com/hls/78164859/720/index_287.m3u8?Expires=1&Signature=x",
+  "https://img.hscow.com/hls/78164859/720/s_0.jpg?t=1777016959",
+  "https://fern3.darkbright6.top/hls/8654739e13a82cb9/subtitles_pt/sub.vtt",
+  "https://hazel9.grey58.top/p/8654739e13a82cb9/index.m3u8?cdn=e1",
+  // VixSrc (2026-12-18): player/API, HLS e miniaturas.
+  "https://vixsrc.to/movie/550?primaryColor=c90303&secondaryColor=170000&autoplay=true",
+  "https://vixsrc.to/api/movie/550?autoplay=true",
+  "https://sc-u11-01.vix-content.net/hls/3/8/cf/8cf686c9-dd4a-4275-b85a-db334bba8bfa/thumbnails/thumbnails.vtt",
+  "https://sc-u11-01.vix-content.net/hls/3/8/cf/8cf686c9-dd4a-4275-b85a-db334bba8bfa/1080p/seg-1.ts",
 ];
 
 let falhas = 0;

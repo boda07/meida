@@ -84,6 +84,10 @@ function Palco() {
   const [url, setUrl] = useState(null);
   const [estado, setEstado] = useState("a gravar o video de teste (~5 s)");
   const [erro, setErro] = useState(null);
+  // Fontes de exemplo para o painel de definicoes mostrar a seccao Fontes
+  // (na app real vem do Player). Clicar troca o indice, sem recarregar o video.
+  const [fonte, setFonte] = useState(0);
+  const FONTES = ["VidLink", "MegaPlay (nativo)", "VidLove"];
 
   useEffect(() => {
     let criado = null;
@@ -119,6 +123,9 @@ function Palco() {
           fonte="laboratorio"
           tipo="movie"
           id="laboratorio"
+          fontes={FONTES}
+          fonteIndice={fonte}
+          onEscolherFonte={setFonte}
         />
       ) : null}
     </div>

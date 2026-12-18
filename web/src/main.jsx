@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth/AuthContext.jsx";
 import { LibraryProvider } from "./library/LibraryContext.jsx";
 import { SettingsProvider } from "./settings/SettingsContext.jsx";
 import { WatchPartyProvider } from "./watchparty/WatchPartyContext.jsx";
+import { MiniPlayerProvider } from "./miniplayer/MiniPlayerContext.jsx";
 import { I18nProvider } from "./i18n/I18nContext.jsx";
 import "./styles.css";
 
@@ -70,6 +71,7 @@ loadRuntimeConfig()
                <AuthProvider>
                  <WatchPartyProvider>
                    <LibraryProvider>
+                     <MiniPlayerProvider>
                      {/* NAO ha ecra de arranque a tapar a app (1.5.4).
 
                          Havia: um ecra de espera que so' saia quando o servidor de
@@ -87,6 +89,7 @@ loadRuntimeConfig()
                          que e' verdadeiro e diz o que se pode fazer; um ecra de
                          espera a tempo inteiro nao diz nada. */}
                      <App />
+                     </MiniPlayerProvider>
                    </LibraryProvider>
                  </WatchPartyProvider>
                </AuthProvider>

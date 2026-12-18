@@ -731,6 +731,11 @@ h2 {
   padding-top: 104px;
 }
 
+/* Com o slideshow no topo, e' a margem do hero que afasta a nav fixa. */
+.home-feed-page.com-hero {
+  padding-top: 0;
+}
+
 /* A pagina /feed: a mesma largura de leitura do perfil, sem o hero. */
 .feed-page {
   max-width: 860px;
@@ -1495,6 +1500,81 @@ h2 {
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
 
+/* Fundo por omissao (sem imagem nem padrao escolhido): na Home o slideshow
+   ocupa a largura toda, como no cinejoy.pk. A imagem passa por baixo da nav e
+   so' o texto fica abaixo dela. Quem tem um fundo seu mantem a caixa, para o
+   wallpaper continuar a ver-se a volta. */
+[data-bg="none"] .home-feed-page .hero {
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* O primeiro ecra e' so' imagem, como no cinejoy.pk. Antes o slide ficava nos
+   72vh e sobrava uma faixa preta em baixo; agora enche o ecra inteiro.
+   `dvh` segue a barra do browser no telemovel; `vh` serve de rede para um
+   browser antigo que nao conheca `dvh`. */
+@media (min-width: 721px) {
+  [data-bg="none"] .home-feed-page .hero {
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
+/* Com o fundo fixo da Home, o slide nao escurece em baixo para preto: ficam
+   so' o escurecimento do topo (titulo) e o da esquerda (texto). */
+.hero.com-ambiente::before {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 26%, transparent 46%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 55%);
+}
+
+/* O fim do slide desvanece para a cor do fundo da Home. E' o mesmo tom do
+   `.home-fundo` na linha do corte, por isso nao se ve' uma linha. Sem mascara,
+   sem crossfade e sem timer. */
+.hero.com-ambiente::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 190px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--bg-dark) 100%);
+}
+
+/* O texto e as setas ficam por cima desse gradiente. */
+.hero.com-ambiente .hero-content {
+  z-index: 3;
+}
+
+/* Rede de seguranca por baixo da imagem do slide: se a imagem falhar, fica
+   este gradiente em vez de preto. Mesmo `z-index` do `body::before` (-1), mas
+   mais adiante no documento, por isso pinta-se por cima dele e por baixo do
+   conteudo. So' CSS, sem animacoes. */
+.home-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 620px at 50% 0%, #1d1318 0%, transparent 70%),
+    linear-gradient(180deg, #0e0b0d 0%, var(--bg-dark) 100%);
+}
+
+[data-bg="none"] .home-feed-page .hero-content {
+  padding-top: 92px;
+}
+
+@media (max-width: 700px) {
+  [data-bg="none"] .home-feed-page .hero-content {
+    padding-top: 76px;
+  }
+}
+
 /* Camada da imagem de fundo (crossfade do slideshow). Preenche a caixa; as bordas
    arredondadas cortam-na, por isso nao precisa de desvanecer para o wallpaper. */
 .hero-bg {
@@ -2115,6 +2195,19 @@ h2 {
   color: var(--text-muted);
   margin-top: var(--space-1);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* Papel na filmografia da pagina de pessoa (personagem, realizador, etc.). */
+.card-role {
+  font-size: var(--text-11);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-progress {
@@ -3491,6 +3584,204 @@ h2 {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
+/* ===== Ficha: elenco e realizadores (anime) ===== */
+.details-creditos {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0 4%;
+}
+
+.creditos-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+
+.creditos-bloco {
+  min-width: 0;
+}
+
+.creditos-titulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.creditos-subtitulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.creditos-equipa {
+  margin-top: var(--space-4);
+}
+
+.creditos-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.credito-pessoa {
+  font-size: var(--text-14);
+  color: var(--text-muted);
+}
+
+.credito-pessoa strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Cartao de credito clicavel (pessoa no TMDB ou no AniList). */
+.credito-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.credito-link:hover .credito-foto {
+  border-color: var(--accent);
+}
+
+a.credito-link:hover strong {
+  color: var(--accent-text);
+}
+
+.credito-pessoa-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.credito-pessoa-link:hover strong {
+  color: var(--accent-text);
+}
+
+.creditos-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.creditos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.credito-card {
+  flex: 0 0 auto;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  scroll-snap-align: start;
+}
+
+.credito-foto {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--radius-card);
+  object-fit: cover;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.credito-iniciais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-21);
+  font-weight: 800;
+}
+
+.credito-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.credito-texto strong {
+  font-size: var(--text-14);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.credito-texto .muted {
+  font-size: var(--text-12);
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.credito-voz {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.credito-voz-foto {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.creditos-mais {
+  margin-top: var(--space-3);
+  min-height: 34px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-12);
+}
+
+/* Equipa toda aberta: várias linhas dentro de uma area com scroll vertical,
+   em vez de uma unica fila horizontal com centenas de cartoes. */
+.creditos-lista.aberta {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding-right: 4px;
+}
+
+@media (max-width: 700px) {
+  .credito-card,
+  .credito-foto {
+    width: 112px;
+  }
+
+  .credito-foto {
+    height: 112px;
+  }
+}
+
 /* ===== Library ===== */
 .lib-controls {
   display: flex;
@@ -3649,7 +3940,7 @@ h2 {
   color: var(--text-secondary);
 }
 .lib-rating-mine {
-  color: var(--accent);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .lib-rating-track {
@@ -3754,7 +4045,7 @@ h2 {
 .ach-streak-num {
   font-weight: 700;
   font-size: var(--text-21);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ach-streak-best {
@@ -3797,7 +4088,7 @@ h2 {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4294,6 +4585,173 @@ h2 {
   margin-top: var(--space-5);
 }
 
+/* ===== Pagina de pessoa (TMDB/AniList) ===== */
+.person-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.person-voltar {
+  max-width: 100%;
+  margin: 0 0 var(--space-4);
+}
+
+.person-voltar-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.person-foto {
+  flex: 0 0 auto;
+  width: 180px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.person-foto-vazia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 800;
+}
+
+.person-info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.person-nome {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.person-funcoes {
+  margin: 0 0 var(--space-3);
+  color: var(--accent-text);
+  font-size: var(--text-14);
+  font-weight: 700;
+}
+
+.person-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+
+.person-dado {
+  min-width: 0;
+}
+
+.person-dado dt {
+  margin: 0 0 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.person-dado dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.person-secao-titulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.person-bio {
+  max-width: 72ch;
+}
+
+.person-bio p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.person-bio p:last-child {
+  margin-bottom: 0;
+}
+
+.person-filmografia {
+  margin-top: var(--space-6);
+}
+
+.person-filmografia .grid {
+  justify-content: flex-start;
+}
+
+.person-filtros {
+  margin: 0 0 var(--space-4);
+  gap: var(--space-3) var(--space-5);
+}
+
+.person-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.person-filtro-rotulo {
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.person-ver-mais {
+  margin-top: var(--space-4);
+}
+
+.person-erro-mais {
+  margin: var(--space-2) 0 0;
+}
+
+@media (max-width: 560px) {
+  .person-foto {
+    width: 120px;
+  }
+
+  .person-header {
+    gap: var(--space-4);
+  }
+}
+
 /* ===== Lista completa de uma row ("Ver todos") ===== */
 .all-head {
   display: flex;
@@ -4570,13 +5028,18 @@ h2 {
   white-space: nowrap;
 }
 
-/* Indicador de buffering (a aguardar dados) ao lado do tempo. */
+/* Indicador de buffering (a aguardar dados) ao lado do tempo: um anel que
+   roda, e nao o glifo "⟳" (que rodava sobre si proprio e parecia um erro de
+   codificacao em algumas fontes). */
 .pc-buffering {
   display: inline-block;
   width: 12px;
   height: 12px;
   margin-right: var(--space-1);
-  color: var(--accent, var(--accent));
+  border: 2px solid rgb(var(--overlay) / var(--alpha-30));
+  border-top-color: var(--accent, var(--accent));
+  border-radius: 50%;
+  box-sizing: border-box;
   animation: pc-girar 0.8s linear infinite;
   vertical-align: middle;
 }
@@ -4607,10 +5070,85 @@ h2 {
   cursor: pointer;
 }
 
-/* Num player estreito o slider do volume rouba o espaco aos botoes que fazem
-   falta (play, legendas, ecra inteiro); o botao do mudo continua a existir. */
-@media (max-width: 560px) {
+/* Ate' 900 px (tablet, telemovel deitado, janela estreita) o player nao
+   comporta a barra completa: medido no filme 598 (2026-12-15) a barra pedia
+   655 px de conteudo e so' tinha 483 px a 600 px de ecra (164 px a mais), 625
+   px a 768 (30 a mais) e ainda transbordava a 800. Saem os botoes que se
+   repetem no painel de definicoes (picture-in-picture e o ciclo de velocidade),
+   o slider do volume (o botao do mudo fica) e o espacamento aperta. O botao
+   das fontes fica: e' o "Servers" do cinejoy e so' sai mesmo no telemovel. */
+@media (max-width: 900px) {
   .pc-volume-tilho {
+    display: none;
+  }
+
+  .pc-linha {
+    gap: 0;
+  }
+
+  .pc-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pc-linha .pc-config-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pc-btn-pip,
+  .pc-btn-vel {
+    display: none;
+  }
+
+  .pc-tempo {
+    padding: 0 var(--space-1);
+  }
+}
+
+/* Telemovel (ate' 560 px): alem do que ja' saiu, saem o tempo total (fica so'
+   o decorrido, que e' o que interessa para ver onde se vai), o botao das
+   fontes (o seletor fora do player continua a existir) e o botao do mudo (no
+   telemovel o volume e' nas teclas do aparelho). O espacamento desaparece.
+   Sem isto a barra transbordava 28 px a 360 com a qualidade visivel (`1080p`). */
+@media (max-width: 560px) {
+  .pc-linha {
+    gap: 0;
+  }
+
+  .pc-volume {
+    display: none;
+  }
+
+  .pc-tempo-de {
+    display: none;
+  }
+
+  .pc-btn-fonte {
+    display: none;
+  }
+}
+
+/* Telemovel em retrato: os botoes encolhem mais um pouco e o chip do sono fica
+   so' com o icone (o tempo que falta le-se no painel). */
+@media (max-width: 420px) {
+  .pc-btn,
+  .pc-config-btn,
+  .pc-linha .pc-config-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pc-sono {
+    gap: 0;
+    font-size: 0;
+  }
+}
+
+/* Em ecras de 340 px ou menos (telemoveis muito estreitos) nem assim cabia:
+   os ±10 s saem (a barra de progresso continua a dar para arrastar). */
+@media (max-width: 340px) {
+  .pc-btn-skip {
     display: none;
   }
 }
@@ -4648,6 +5186,246 @@ h2 {
 .pc-qual-pop {
   width: auto;
   min-width: 168px;
+}
+
+/* ===== Botao de fontes na barra (o "Servers" do cinejoy) ================ */
+.pc-fonte {
+  /* `static` para o popup ficar encostado a' direita da BARRA, como os das
+     legendas/qualidade (ver o comentario de `.pc-qual`). */
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.pc-btn-fonte {
+  width: 34px;
+  height: 34px;
+}
+
+.pc-pop.pc-fonte-pop {
+  width: auto;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 28px));
+}
+
+.pc-fonte-pop .pc-pop-titulo {
+  margin-top: var(--space-1);
+}
+
+/* Nome comprido (ex.: "Nativo (filmes/series, legendas)") corta com "..." em
+   vez de esticar o popup ou sair do ecra; o visto fica na mesma a' direita. */
+.pc-fonte-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* ===== Definicoes do leitor (engrenagem) ==================================
+
+   Reutiliza o `.pc-pop` (posicionado contra a barra, mesmo vidro escuro) e
+   acrescenta as pilulas de escolha — velocidade, encaixe, temporizador de
+   sono e fontes — e o slider do brilho. As pilulas fogem ao botao de lista do
+   `.pc-pop` (largo, alinhado a' esquerda, com visto): aqui sao botoes pequenos
+   que se repartem pela largura e o escolhido fica em destaque, sem visto. */
+.pc-config {
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.pc-config-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.pc-config-btn[aria-expanded="true"] {
+  background: rgb(var(--overlay) / var(--alpha-16));
+}
+
+/* Dupla classe: `.pc-pop` (mais abaixo no ficheiro, para as legendas e a
+   qualidade) tambem define `width: 268px` e ganhava por vir depois. */
+.pc-pop.pc-config-pop {
+  width: 312px;
+  /* O painel nao pode passar do topo do player: num player de 16:9 a altura e'
+     56,25% da largura, e a pagina tem ~7,6% de margem de cada lado — logo o
+     player tem ~47,5% da largura do ecra (medido a 902 px: 424 px de altura
+     para 902 de ecra). Acima da barra ficam ~100 px ocupados (barra + margem).
+     Sem este tecto, em janelas de ~700-1000 px o topo ("Velocidade") ficava
+     cortado pelo `overflow: hidden` do `.player` (a 902 px cortava 13 px). */
+  max-height: min(62vh, 480px, calc(47.5vw - 100px));
+}
+
+/* Painel mais compacto que os menus de lista: sao cinco secoes, e o topo nao
+   pode passar do topo do player (1000 px de largura = 562 px de altura). */
+.pc-config-pop .pc-pop-titulo {
+  margin: var(--space-1) var(--space-2) 2px;
+}
+
+.pc-config-pop .pc-pop-sec + .pc-pop-sec {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+/* A primeira seccao ja' esta' no topo do popup: nao leva divisor nem margem. */
+.pc-config-pop .pc-pop-sec:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.pc-config-pop .pc-pop-sec:first-child .pc-pop-titulo {
+  margin-top: 0;
+}
+
+.pc-config-pop .pc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1);
+}
+
+.pc-config-pop .pc-chips button {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 30px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: rgb(var(--overlay) / var(--alpha-06));
+  font-size: var(--text-12);
+  font-weight: 600;
+  text-align: center;
+}
+
+.pc-config-pop .pc-chips button:hover {
+  background: rgb(var(--overlay) / var(--alpha-12));
+}
+
+.pc-config-pop .pc-chips button.on {
+  background: rgba(201, 3, 3, 0.24);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(201, 3, 3, 0.6);
+  font-weight: 700;
+}
+
+.pc-config-pop .pc-chips button.on:hover {
+  background: rgba(201, 3, 3, 0.32);
+}
+
+/* O visto da opcao escolhida (`.pc-pop button.on::after`) nao faz sentido numa
+   pilula: o destaque e' o proprio fundo. */
+.pc-config-pop .pc-chips button.on::after {
+  content: none;
+}
+
+.pc-config-brilho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1);
+}
+
+.pc-config-brilho input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  accent-color: var(--accent, var(--accent));
+  cursor: pointer;
+}
+
+.pc-config-brilho em {
+  min-width: 40px;
+  text-align: right;
+  font-style: normal;
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--overlay) / var(--alpha-70));
+}
+
+/* Quanto falta para o temporizador de sono desligar. */
+.pc-config-nota {
+  margin: 0 var(--space-2) var(--space-1);
+  font-size: var(--text-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text, var(--accent-text));
+}
+
+/* No telemovel o painel de definicoes nao cabe acima da barra (o player tem
+   ~200 px de altura e a barra ~88 px): em vez de ficar cortado pelo
+   `overflow: hidden` do `.player`, abre fixo por cima da pagina. O `.player`
+   nao tem `transform`, por isso o `fixed` e' relativo ao ecra e escapa ao
+   recorte. Ate' 700 px (janela estreita/tablet) o player tem menos de ~370 px
+   de altura e o painel de ~340 px nao cabe acima da barra.
+   Este bloco TEM de vir depois de `.pc-pop.pc-config-pop` (largura e altura
+   maximas): com a mesma especificidade, as regras base ganhavam por vir
+   depois e o painel ficava com 80 px de altura a 390 px de ecra (medido). */
+@media (max-width: 700px) {
+  .pc-pop.pc-config-pop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    margin: 0 auto;
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(70vh, 460px);
+    z-index: 50;
+  }
+}
+
+/* Icone de saltar 10 s: seta circular com o numero por dentro, como no player
+   de referencia. O botao e' o mesmo `.pc-btn` da barra. */
+.pc-skip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-skip-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 7px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Temporizador de sono ligado: fica a' vista ao lado do tempo, para nao ser
+   preciso abrir o painel para saber que esta' ligado (nem quanto falta). */
+.pc-sono {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-11);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text, var(--accent-text));
+  white-space: nowrap;
+}
+
+/* As regras de ecras estreitos tem de vir DEPOIS das regras base deste bloco:
+   `.pc-config-btn` e `.pc-sono` sao definidos aqui, mais abaixo do media query
+   do volume, e com a mesma especificidade ganhavam por vir depois. */
+@media (max-width: 420px) {
+  .pc-config-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pc-sono {
+    gap: 0;
+    font-size: 0;
+  }
 }
 
 /* ===== Estilo das legendas (o `::cue` do <video>) ==========================
@@ -5675,6 +6453,372 @@ h2 {
 
 .player:fullscreen .fs-btn {
   opacity: 1;
+}
+
+/* ===== Melhorias do player: gestos, biblioteca, proximo episodio ===== */
+
+/* Veu do brilho por gesto (o brilho real das Definicoes usa `filter` no
+   video; este cobre o video e as legendas, como num telemovel). */
+.player-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 0.08s linear;
+}
+
+.player-gesto {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Botao e menu de biblioteca dentro do player nativo. */
+.player-ferramentas {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 8;
+  display: flex;
+  gap: 6px;
+}
+
+.player-bib {
+  position: relative;
+}
+
+.player-bib-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.player-bib-btn:hover,
+.player-bib-btn.on,
+.player-bib-btn:focus-visible {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.player-bib-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 232px;
+  max-width: calc(100vw - 40px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
+  border-radius: 10px;
+  background: rgba(14, 14, 18, 0.97);
+  color: var(--text);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+
+/* O popup vive dentro do `.player` (overflow: hidden): deixa-o sair do
+   retangulo enquanto o menu esta aberto, senao num ecra pequeno ficava cortado. */
+.player:has(.player-bib-pop) {
+  overflow: visible;
+  z-index: 8;
+}
+
+.player-bib-titulo {
+  margin: 0;
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.player-bib-linha {
+  display: flex;
+  gap: 6px;
+}
+
+.player-bib-item {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-bib-item:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.player-bib-item.on {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.player-bib-item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.player-bib-ep {
+  flex: none;
+  width: 100%;
+}
+
+.player-bib-nota {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+
+.player-bib-nota select {
+  max-width: 110px;
+  padding: 4px 6px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: var(--text-12);
+}
+
+.player-bib-msg {
+  margin: 0;
+  font-size: var(--text-11);
+  color: var(--success-soft, #8fd19e);
+}
+
+.player-bib-erro {
+  margin: 0;
+  font-size: var(--text-11);
+  color: var(--danger, #ff6b6b);
+}
+
+/* Fim do episodio: contagem para o proximo, com cancelar. */
+.player-proximo {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--text);
+  text-align: center;
+}
+
+.player-proximo-texto {
+  margin: 0;
+  font-size: clamp(14px, 2.2vw, 20px);
+  font-weight: 700;
+}
+
+.player-proximo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.player-proximo-ver,
+.player-proximo-cancelar {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.player-proximo-ver {
+  background: var(--accent);
+}
+
+.player-proximo-ver:hover {
+  background: var(--accent-hover);
+}
+
+.player-proximo-cancelar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.player-proximo-cancelar:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ===== Mini-player global ===== */
+.mini-player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 55;
+  width: min(340px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
+  border-radius: 12px;
+  background: #070708;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+
+.mini-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mini-titulo {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mini-titulo:hover {
+  color: var(--accent-text);
+}
+
+.mini-fechar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mini-fechar:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mini-player .mini-player-video {
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.mini-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+}
+
+.mini-btn-play {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mini-btn-play:hover {
+  background: var(--accent);
+}
+
+.mini-progresso {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.mini-progresso span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.mini-tempo {
+  flex: none;
+  color: var(--text);
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-buffer {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mini-girar 0.8s linear infinite;
+}
+
+@keyframes mini-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .mini-player {
+    left: auto;
+    right: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    width: min(300px, calc(100vw - 20px));
+  }
 }
 
 /* Em ecra inteiro os controlos nativos sao maiores, por isso o botao sobe mais.

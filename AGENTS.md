@@ -126,6 +126,7 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 
 ### Segurança
 
+- **Rate limit de um router montado em `/api`:** `adminRouter.use(rateLimiter(...))` sem caminho apanhava **todas** as rotas irmãs (`/api/proxy` incluído: ao 31.º segmento de vídeo dava 429 e calava a reprodução). Limitar sempre com o prefixo (`adminRouter.use("/admin", ...)`); a chave do limitador é `ip + req.path` (o contador era por URL, não por utilizador). Regressão em `scripts/testar-rate-limit.mjs` secção 3.
 - **`trust proxy`:** `TRUST_PROXY` é o número de saltos, **0 por omissão**; só aceita números (`true`/listas ignorados). `app.set("trust proxy", 1)` fixo deixava qualquer cliente forjar `X-Forwarded-For`.
 - **Login:** o limite conta **falhas**, não sucessos: 100 pedidos/15 min e bloqueio por `(ip, utilizador)` após 10 falhas/15 min. Comparar sempre com bcrypt, mesmo quando o utilizador não existe (`HASH_FALSO` válido de custo 10) — senão o tempo denuncia o username. O `register` devolve 409 "já existe" por desenho (o frontend usa isso).
 - **Watch Party:** medir o tamanho com `Buffer.byteLength(JSON.stringify(data ?? ""))` (não `String(data)`, que dava `"[object Object]"`); o membro guarda `userId` e `/wp/send` exige `membro.userId === req.user.id`; rate limit 60/10 s; validar o `path` no servidor **e** no cliente com `^\/(?![/\\])[^\s\\]{0,300}$` antes do `navigate` (barra invertida e `//host` são o perigo).

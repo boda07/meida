@@ -70,6 +70,9 @@ export function useVideoState(videoRef) {
 
   const onWaiting = useCallback(() => setBuffering(true), []);
   const onCanPlay = useCallback(() => setBuffering(false), []);
+  // `playing` tambem tira o indicador: ha casos em que o video retoma sem
+  // disparar `canplay` outra vez, e o "a carregar" ficava preso no ecra.
+  const onPlaying = useCallback(() => setBuffering(false), []);
   const onEnterPiP = useCallback(() => setPiP(true), []);
   const onLeavePiP = useCallback(() => setPiP(false), []);
 
@@ -84,6 +87,7 @@ export function useVideoState(videoRef) {
     video.addEventListener("waiting", onWaiting);
     video.addEventListener("canplay", onCanPlay);
     video.addEventListener("canplaythrough", onCanPlay);
+    video.addEventListener("playing", onPlaying);
     video.addEventListener("enterpictureinpicture", onEnterPiP);
     video.addEventListener("leavepictureinpicture", onLeavePiP);
 
@@ -95,10 +99,11 @@ export function useVideoState(videoRef) {
       video.removeEventListener("waiting", onWaiting);
       video.removeEventListener("canplay", onCanPlay);
       video.removeEventListener("canplaythrough", onCanPlay);
+      video.removeEventListener("playing", onPlaying);
       video.removeEventListener("enterpictureinpicture", onEnterPiP);
       video.removeEventListener("leavepictureinpicture", onLeavePiP);
     };
-  }, [videoRef, onMeta, onTime, onVol, onWaiting, onCanPlay, onEnterPiP, onLeavePiP]);
+  }, [videoRef, onMeta, onTime, onVol, onWaiting, onCanPlay, onPlaying, onEnterPiP, onLeavePiP]);
 
   return {
     duracao,

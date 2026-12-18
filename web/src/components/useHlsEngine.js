@@ -80,7 +80,18 @@ export function useHlsEngine({ src, isM3U8, videoRef, onErro }) {
     setNivelAuto(true);
     setAtivo(0);
 
-    const hls = new Hls({ enableWorker: true });
+    // O hls.js, por omissao, comeca pela qualidade MAIS BAIXA (360p) e so'
+    // depois mede a rede e sobe — o filme abria em 360p durante ~6 s mesmo numa
+    // ligacao rapida (medido a 2026-12-15 no filme 598: 360p -> 720p aos 2 s ->
+    // 1080p so' aos 6 s). Com `testBandwidth: false` e uma estimativa inicial
+    // de 10 Mbps (o nivel de 1080p deste tipo de filme pede ~8,1 Mbps), o
+    // primeiro fragmento ja' e' pedido em 1080p; o ABR continua a medir e desce
+    // sozinho se a rede nao aguentar.
+    const hls = new Hls({
+      enableWorker: true,
+      testBandwidth: false,
+      abrEwmaDefaultEstimate: 10_000_000,
+    });
     // **Sem `attachMedia` o hls.js descarrega a master e a playlist e nao pede
     // um unico segmento**: nao ha' MediaSource ligado ao `<video>`, portanto o
     // video fica em `readyState 0`, parado em 0:00, e sem erro nenhum. Tem de
@@ -121,7 +132,16 @@ export function useHlsEngine({ src, isM3U8, videoRef, onErro }) {
       if (!dados || !dados.fatal) return;
       const hlsInst = hlsRef.current;
       if (!hlsInst) return;
-      if (dados.type === Hls.ErrorTypes.NETWORK_ERROR) {
+      // O manifesto (master) nao volta com `startLoad()`: depois de uma falha
+      // fatal aqui o hls.js ficava sem manifesto e o video preso em 0:00, sem
+      // erro nem troca de fonte (visto a forcar um 404 no proxy a 2026-12-15).
+      // O proprio hls.js ja' fez as repeticoes que faziam sentido (4xx nao se
+      // repete, 5xx/rede tem o loadPolicy); segue direto para o onErro.
+      const erroDeManifesto =
+        dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_ERROR ||
+        dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_TIMEOUT ||
+        dados.details === Hls.ErrorDetails?.MANIFEST_PARSING_ERROR;
+      if (dados.type === Hls.ErrorTypes.NETWORK_ERROR && !erroDeManifesto) {
         if (errosRef.current.network < 3) {
           errosRef.current.network += 1;
           hlsInst.startLoad();

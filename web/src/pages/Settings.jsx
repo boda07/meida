@@ -26,6 +26,7 @@ import { useServidor } from "../settings/useServidor.js";
 import { useDados } from "../settings/useDados.js";
 import { useAtualizacao } from "../settings/useAtualizacao.js";
 import { useEstadoProviders } from "../settings/useEstadoProviders.js";
+import { useNotificacoes } from "../settings/useNotificacoes.js";
 
 export default function Settings() {
   const { settings, update, erroGuardar, avisoAcento } = useSettings();
@@ -60,6 +61,13 @@ export default function Settings() {
   } = useServidor();
   const { updMsg, updBusy, checkUpdate } = useAtualizacao();
   const { provHealth, reverAgora } = useEstadoProviders();
+  const {
+    prefs: notifPrefs,
+    carregando: notifCarregando,
+    guardando: notifGuardando,
+    erro: notifErro,
+    alternar: alternarNotif,
+  } = useNotificacoes();
   const {
     exporting,
     exportMsg,
@@ -880,6 +888,61 @@ export default function Settings() {
                 </li>
               ))}
             </ul>
+          </>
+        )}
+      </section>
+
+      {/* ===== Notificações ===== */}
+      <section className="set-section" data-tab="perfil">
+        <h3>{t("Notificações")}</h3>
+        {!user ? (
+          <p className="muted">
+            <Link to="/login">{t("Entra")}</Link> {t("para escolheres as tuas notificações.")}
+          </p>
+        ) : notifCarregando ? (
+          <p className="muted">{t("A carregar...")}</p>
+        ) : (
+          <>
+            <p className="muted">
+              {t("Escolhe que avisos queres receber no sino. As preferências aplicam-se só a notificações novas.")}
+            </p>
+            <label className="set-toggle">
+              <input
+                type="checkbox"
+                checked={notifPrefs.reply}
+                disabled={notifGuardando}
+                onChange={() => alternarNotif("reply")}
+              />
+              <span>{t("Respostas aos meus comentários")}</span>
+            </label>
+            <label className="set-toggle">
+              <input
+                type="checkbox"
+                checked={notifPrefs.like}
+                disabled={notifGuardando}
+                onChange={() => alternarNotif("like")}
+              />
+              <span>{t("Gostos nos meus comentários")}</span>
+            </label>
+            <label className="set-toggle">
+              <input
+                type="checkbox"
+                checked={notifPrefs.follow}
+                disabled={notifGuardando}
+                onChange={() => alternarNotif("follow")}
+              />
+              <span>{t("Novos seguidores")}</span>
+            </label>
+            <label className="set-toggle">
+              <input
+                type="checkbox"
+                checked={notifPrefs.mention}
+                disabled={notifGuardando}
+                onChange={() => alternarNotif("mention")}
+              />
+              <span>{t("Menções (@)")}</span>
+            </label>
+            {notifErro && <p className="auth-error">{notifErro}</p>}
           </>
         )}
       </section>

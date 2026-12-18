@@ -4,7 +4,7 @@
 // Diferente do MAL, o AniList usa GraphQL: as queries/mutations vao para
 // https://graphql.anilist.co com Authorization: Bearer <token>.
 import { config } from "../config.js";
-import { setAnilistTokens, getAnilistTokens, upsertLibrary, importProgress } from "../store.js";
+import { setAnilistTokens, getAnilistTokens, importLibraryItem, importProgress } from "../store.js";
 import { netFetch } from "./net.js";
 import { cacheGetTtl, cacheSet, cacheDel } from "./cache.js";
 import { log } from "./log.js";
@@ -225,12 +225,19 @@ function isoDate(d) {
 export async function importAnilistList(userId) {
   const list = await getAnimeList(userId);
   let count = 0;
+  let added = 0;
+  let updated = 0;
+  let unchanged = 0;
   let diary = 0;
   for (const it of list) {
     const row = normalizeAnilistEntry(it);
     if (!row) continue;
-    // Nota pessoal já 0-100 por normalizeAnilistEntry.
-    upsertLibrary(row);
+    // Nota pessoal já 0-100 por normalizeAnilistEntry. O `userId` vai aqui:
+    // `normalizeAnilistEntry` nao o traz e sem ele o upsert rebentava.
+    const r = importLibraryItem({ userId, ...row });
+    if (r.action === "new") added++;
+    else if (r.action === "updated") updated++;
+    else unchanged++;
     count++;
 
     // Diario: o AniList nao expoe datas de start/finish por entrada de lista.
@@ -252,8 +259,8 @@ export async function importAnilistList(userId) {
       diary++;
     }
   }
-  log.info("anilist", `importados ${count} animes, ${diary} do diario`);
-  return { imported: count, diary };
+  log.info("anilist", `importados ${count} animes (${added} novos, ${updated} alterados), ${diary} do diario`);
+  return { imported: count, added, updated, unchanged, diary };
 }
 
 // Mapa malId -> progresso (episodios vistos) deste user no AniList.

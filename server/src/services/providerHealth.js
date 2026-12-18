@@ -4,7 +4,7 @@
 // demasiado lentos, para o frontend mostrar sem depender de tentar um titulo a
 // serio. Resultado guardado em cache em disco (sobrevive a reinicios) e em
 // memoria; o check corre em background, sem bloquear pedidos.
-import { PROVIDERS, ANIME_PROVIDERS } from "./providers.js";
+import { PROVIDERS, ANIME_PROVIDERS, PROVIDER_MOVIESAPI } from "./providers.js";
 import { extrairMegaPlayNativo } from "./megaplayNativo.js";
 import { extrairVidlinkNativo } from "./vidlinkNativo.js";
 import { extrairCinejoyNativo } from "./cinejoyNativo.js";
@@ -17,10 +17,10 @@ const TEST_ANIME = 21; // One Piece (mesmo id no MAL e no AniList)
 
 const TIMEOUT_MS = 8000;
 const TTL_MS = 6 * 60 * 60 * 1000; // 1x de cada 6h (providers morrem/volatilizam-se no dia)
-// A chave leva a versao 2 porque a cache antiga podia ter o VidAPI como vivo:
-// a pagina de erro dele vinha com HTTP 200, por isso o `probe` nao a apanhava.
+// A chave leva a versao 3: a 2 nao tinha o estado dos providers novos
+// (VidRift/VixSrc) nem do MoviesAPI, e ficava 6h a mostrar a lista antiga.
 // Mudar a chave forca um check novo depois da actualizacao, sem esperar 6h.
-const CACHE_KEY = "provider-health-2";
+const CACHE_KEY = "provider-health-3";
 // Providers que demoram mais que isto a responder sao marcados como "lentos"
 // (ok=false) — não porque estejam mortos, mas porque degradam a experiência.
 // Medidos: o MegaEmbed dava ~2.3s vs ~0.2s dos restantes.
@@ -97,6 +97,33 @@ export function motivoDePaginaMorta(text) {
   return DEAD_HINTS.find((hint) => low.includes(hint)) || null;
 }
 
+// Hostname exato de um URL (sem regex sobre o URL inteiro, que aceitaria
+// `embed.vidrift.net.exemplo.pt` ou `exemplo.pt/embed.vidrift.net`).
+function hostDe(url) {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+// Resposta HTTP de erro (>= 400). Devolve null quando o status nao e' erro.
+// A unica excecao e' o 403 do proprio VidRift a dizer que so' funciona em
+// iframe — e so' no dominio EXATO `embed.vidrift.net`; qualquer outro 403
+// continua a marcar o provider como morto. Exportada para o teste poder
+// chamar sem rede.
+export function resultadoDeErroHttp(url, status, text, ms) {
+  if (!(status >= 400)) return null;
+  if (
+    status === 403 &&
+    hostDe(url) === "embed.vidrift.net" &&
+    /embed this page in an iframe/i.test(String(text || ""))
+  ) {
+    return { ok: true, status, error: "só funciona em iframe", ms };
+  }
+  return { ok: false, status, error: `HTTP ${status}`, ms };
+}
+
 // Testa um URL: devolve ok=false + motivo se falhar, vier com anuncios ou for
 // demasiado lento, true se responder bem (rapido e limpo).
 async function probe(url) {
@@ -115,8 +142,13 @@ async function probe(url) {
       },
     });
     const ms = Date.now() - t0;
-    if (res.status >= 400) return { ok: false, status: res.status, error: `HTTP ${res.status}`, ms };
     const text = await res.text();
+    // O VidRift recusa pedidos que nao sejam um iframe com 403 "Embed this page
+    // in an iframe." (e' o proprio funcionamento dele; no browser toca). Nao e'
+    // fonte morta — mas so' no dominio exato `embed.vidrift.net`; outro 403
+    // qualquer continua a marcar como morto (ver `resultadoDeErroHttp`).
+    const erroHttp = resultadoDeErroHttp(url, res.status, text, ms);
+    if (erroHttp) return erroHttp;
     const motivo = motivoDePaginaMorta(text);
     if (motivo) return { ok: false, status: res.status, error: motivo, ms };
     const low = text.toLowerCase();
@@ -244,7 +276,10 @@ async function probeNativoFilme(url) {
 
 function runCheck() {
   const tests = [
-    ...PROVIDERS.filter((p) => p.movie).map((p) => ({
+    // O MoviesAPI vive fora de `PROVIDERS` (entra no fim do seletor em
+    // `buildEmbedSources`), mas tambem tem de ser testado: sem isto ficava
+    // sempre sem estado e nunca levava a etiqueta "em baixo".
+    ...[...PROVIDERS, PROVIDER_MOVIESAPI].filter((p) => p.movie).map((p) => ({
       id: p.id,
       name: p.name,
       type: "movie",

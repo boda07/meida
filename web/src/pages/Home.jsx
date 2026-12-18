@@ -1,10 +1,13 @@
+import { useMemo } from "react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import ContinueWatching from "../components/ContinueWatching.jsx";
 import FeedSection from "../components/FeedSection.jsx";
+import Hero from "../components/Hero.jsx";
 import MediaRow from "../components/MediaRow.jsx";
-import { RowsSkeleton } from "../components/Skeletons.jsx";
+import { HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import { pickHeroes } from "../home/destaques.js";
 import { useCatalogo } from "../home/useCatalogo.js";
 
 /**
@@ -12,10 +15,13 @@ import { useCatalogo } from "../home/useCatalogo.js";
  * @param {string} [p.generos]  os generos escolhidos no onboarding, separados
  *   por virgulas, ja em pronto para o `/api/discover`. Vem do `App.jsx`.
  *
- * A pagina comeca pelo **feed de atividade**: a app e' para ver coisas, e o que
- * os outros andam a ver e' a melhor porta de entrada. O catalogo fica logo
- * abaixo, para nao se perder a descoberta: a linha dos generos escolhidos no
- * onboarding continua a ser a primeira das rows.
+ * A pagina abre pelo **slideshow** dos destaques do catalogo, como o
+ * cinejoy.pk: uma imagem grande no topo e as rows por baixo. O slideshow tinha
+ * saido em 1.7.6, quando o feed passou a abrir a pagina; volta por cima do feed.
+ *
+ * O **feed de atividade** fica a seguir: a app e' para ver coisas, e o que os
+ * outros andam a ver e' uma boa porta de entrada. O catalogo vem depois, com a
+ * linha dos generos escolhidos no onboarding como primeira das rows.
  *
  * Os dados vem de `useCatalogo`; a pagina desenha e nada mais.
  */
@@ -24,9 +30,29 @@ export default function Home({ generos = "" }) {
   const { user } = useAuth();
   const { settings } = useSettings();
   const { rows, porGenero, error, loading } = useCatalogo(generos);
+  // A escolha e' aleatoria, mas so' muda quando o catalogo muda: sem o
+  // `useMemo`, cada render baralhava os destaques outra vez.
+  const heroes = useMemo(() => pickHeroes(rows), [rows]);
+  const temHero = !error && (loading || heroes.length > 0);
+  // O fundo ambiente (imagem do slide desfocada, fixa atras da pagina) e' so'
+  // para quem nao escolheu imagem nem padrao: quem tem um fundo seu ja' tem o
+  // que quer ver. A CSS repete esta guarda, para o caso de o atributo mudar.
+  const fundoAmbiente = (settings.bgStyle || "none") === "none";
 
   return (
-    <div className="catalog-page home home-feed-page">
+    <div className={`catalog-page home home-feed-page${temHero ? " com-hero" : ""}`}>
+      {/* Rede de seguranca do fundo: um gradiente fixo por baixo da imagem do
+          slide. Se a imagem falhar (sem rede, CDN em baixo) ou o Hero nao
+          desenhar, a pagina fica com este gradiente em vez de preto. E' so'
+          CSS, sem imagens, sem animacoes e sem depender dos dados. */}
+      {fundoAmbiente ? <div className="home-fundo" aria-hidden="true" /> : null}
+      {/* O slideshow so' aparece quando ha destaques; sem catalogo (erro do
+          TMDB) a pagina fica como estava, com o aviso de erro. */}
+      {error ? null : loading ? (
+        <HeroSkeleton />
+      ) : heroes.length ? (
+        <Hero items={heroes} fundoAmbiente={fundoAmbiente} />
+      ) : null}
       {/* O feed aparece mesmo que o catalogo ainda esteja a carregar (ou tenha
           falhado). Antes, um erro do TMDB escondia a pagina inteira — e o feed
           nao depende do TMDB para nada.

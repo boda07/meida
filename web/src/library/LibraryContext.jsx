@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../api/client.js";
 
@@ -16,6 +16,9 @@ export function LibraryProvider({ children }) {
   const [loadedUid, setLoadedUid] = useState(null); // userId já carregado
   const [loading, setLoading] = useState(false);
   const [map, setMap] = useState(() => new Map());
+  // Revisao por titulo: um GET atrasado nao pode apagar o que um save
+  // acabou de escrever.
+  const revisoesRef = useRef(new Map());
   // Quantos titulos tem a lista. **`null` = ainda nao sabemos** — e nao 0, porque
   // "vazia" e "ainda a carregar" dao onboarding a quem ja tem a lista cheia.
   const [count, setCount] = useState(null);
@@ -82,9 +85,11 @@ export function LibraryProvider({ children }) {
   // Helpers que usam setMap como updater (sem depender do map actual em escopo).
   const mergeEntry = useCallback((it) => {
     if (!it) return;
+    const k = key(it.type, it.tmdbId);
+    revisoesRef.current.set(k, (revisoesRef.current.get(k) || 0) + 1);
     setMap((prev) => {
       const m = new Map(prev);
-      m.set(key(it.type, it.tmdbId), it);
+      m.set(k, it);
       return m;
     });
   }, []);
@@ -98,6 +103,46 @@ export function LibraryProvider({ children }) {
   }, []);
 
   const getEntry = useCallback((type, tmdbId) => map.get(key(type, tmdbId)) || null, [map]);
+
+  // Le um titulo da biblioteca e junta-o ao mapa partilhado. A ficha e o menu
+  // do player usam isto: um so' estado para os dois, em vez de cada um guardar
+  // a sua copia local.
+  const loadEntry = useCallback(
+    async (type, tmdbId) => {
+      const k = key(type, tmdbId);
+      const rev = revisoesRef.current.get(k) || 0;
+      const d = await api.libraryItem(type, tmdbId);
+      // Se houve um save enquanto o GET andava, este GET e' antigo: nao
+      // apaga nem substitui o que o save escreveu.
+      if ((revisoesRef.current.get(k) || 0) === rev) {
+        if (d.item) mergeEntry(d.item);
+        else removeEntry(type, tmdbId);
+      }
+      return d.item || null;
+    },
+    [mergeEntry, removeEntry]
+  );
+
+  // Grava uma alteracao (visto, watchlist, nota, estado) com os mesmos campos
+  // que a ficha sempre mandou e atualiza o mapa partilhado: quem le o estado
+  // (ficha, menu do player, cartoes) ve a mudanca sem recarregar.
+  const saveEntry = useCallback(
+    async (details, patch) => {
+      const d = await api.saveLibrary({
+        tmdbId: details.id,
+        type: details.type,
+        title: details.title,
+        poster: details.poster,
+        genres: details.genres || [],
+        rating: details.rating ?? null,
+        isMovie: details.isMovie,
+        ...patch,
+      });
+      mergeEntry(d.item);
+      return d.item;
+    },
+    [mergeEntry]
+  );
 
   // Adiciona rapidamente à library (watchlist) optimicamente. Reverte em caso de falha.
   const quickAdd = useCallback(
@@ -156,7 +201,7 @@ export function LibraryProvider({ children }) {
   );
 
   return (
-    <LibraryContext.Provider value={{ getEntry, quickAdd, markWatched, loading, count, refresh }}>
+    <LibraryContext.Provider value={{ getEntry, quickAdd, markWatched, loading, count, refresh, loadEntry, saveEntry }}>
       {children}
     </LibraryContext.Provider>
   );

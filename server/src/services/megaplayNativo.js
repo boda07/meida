@@ -102,7 +102,10 @@ export async function lerDataId(embedUrl) {
       log.warn("megaplay", `lerDataId: pagina devolveu HTTP ${r.status} para ${embedUrl}`);
       return {
         id: null,
-        codigo: "http",
+        // 5xx (os 521/522/523 do Cloudflare dizem que a origem caiu) e' "nao
+        // cheguei la'", nao um erro do site. A interface tem mensagem propria
+        // e o gancho do player volta a tentar.
+        codigo: r.status >= 500 ? "rede" : "http",
         detalhe: `a pagina do player devolveu HTTP ${r.status}`,
       };
     }
@@ -160,6 +163,12 @@ function headersBase(referer) {
     // O MegaPlay exige um `Referer` (sem ele devolve a pagina de erro).
     Referer: referer || BASE + "/",
     accept: "application/json, text/plain, */*",
+    // O `getSources` passou a exigir o cabecalho que o browser manda nos
+    // pedidos AJAX. Sem ele responde 403 `This endpoint accepts only AJAX
+    // requests` (medido a 2026-12-13) — e um 4xx e' `http`, a mensagem "o
+    // MegaPlay respondeu com um erro". O mesmo id da 403 sem o cabecalho e 200
+    // com ele. A pagina do player nao precisa dele (ver `lerDataId`).
+    "X-Requested-With": "XMLHttpRequest",
   };
 }
 
@@ -207,7 +216,10 @@ export async function extrairMegaPlayNativo({ embedUrl, dataId, audio = "sub" })
 
   if (!r.ok) {
     log.warn("megaplay", `extrair: getSources devolveu HTTP ${r.status} para ${embedUrl}`);
-    return falha("http", `o getSources devolveu HTTP ${r.status}`);
+    // Ver a nota em `lerDataId`: 5xx e' a origem em baixo, e nao uma recusa.
+    // Um 403/404 e' o site a responder — esse nao melhora com nova tentativa.
+    const codigo = r.status >= 500 ? "rede" : "http";
+    return falha(codigo, `o getSources devolveu HTTP ${r.status}`);
   }
 
   let dados;

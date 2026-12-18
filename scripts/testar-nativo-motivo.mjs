@@ -168,25 +168,71 @@ async function casosServico(m) {
     add("e nao chega a pedir o getSources", pediuGetSources === false);
   }
 
-  // http: a pagina do player responde com erro.
+  // rede: a pagina do player responde com 5xx (origem em baixo). O 521 do
+  // Cloudflare vem por aqui e nao pode ser lido como "o site recusou".
   {
     const r = await comFetch(
-      async () => ({ ok: false, status: 500 }),
+      async () => ({ ok: false, status: 521 }),
       () => m.extrairMegaPlayNativo({ embedUrl: EMBED })
     );
     add(
-      "pagina 500 -> http",
-      r.ok === false && r.codigo === "http",
+      "pagina 521 -> rede",
+      r.ok === false && r.codigo === "rede",
       JSON.stringify(r)
     );
     add(
       "com o codigo HTTP no detalhe",
-      r.ok === false && /500/.test(r.detalhe || ""),
+      r.ok === false && /521/.test(r.detalhe || ""),
       JSON.stringify(r)
     );
   }
 
-  // http: o getSources responde com erro.
+  // O getSources exige `X-Requested-With: XMLHttpRequest`. Sem ele responde
+  // 403 `This endpoint accepts only AJAX requests` (medido a 2026-12-13), que
+  // vira `http` e mostra "o MegaPlay respondeu com um erro". Este caso simula
+  // essa regra no fetch falso: se o cabecalho faltar, o pedido falha.
+  {
+    let cabecalhos = null;
+    const r = await comFetch(
+      async (url, opts = {}) => {
+        if (String(url).includes("getSources")) {
+          cabecalhos = opts.headers || null;
+          const temAjax = Object.entries(cabecalhos || {}).some(
+            ([k, v]) => k.toLowerCase() === "x-requested-with" && v === "XMLHttpRequest"
+          );
+          // O site recusa o pedido sem o cabecalho (o 403 real).
+          if (!temAjax) return { ok: false, status: 403 };
+          return json(200, {
+            enc: encriptar({ file: "https://cdn.example/master.m3u8" }),
+            tracks: [],
+          });
+        }
+        return pagina('<div data-id="7827"></div>');
+      },
+      () => m.extrairMegaPlayNativo({ embedUrl: EMBED })
+    );
+    add(
+      "o getSources leva X-Requested-With: XMLHttpRequest",
+      Object.entries(cabecalhos || {}).some(
+        ([k, v]) => k.toLowerCase() === "x-requested-with" && v === "XMLHttpRequest"
+      ),
+      JSON.stringify(cabecalhos)
+    );
+    add(
+      "com o cabecalho o site deixa passar (o caso simulado)",
+      r.ok === true && r.m3u8 === "https://cdn.example/master.m3u8",
+      JSON.stringify(r)
+    );
+    add(
+      "e o `Referer` continua a ir",
+      Object.entries(cabecalhos || {}).some(
+        ([k, v]) => k.toLowerCase() === "referer" && v === EMBED
+      ),
+      JSON.stringify(cabecalhos)
+    );
+  }
+
+  // http: o getSources responde com 4xx (o site respondeu e recusou).
   {
     const r = await comFetch(
       async (url) => {
@@ -203,6 +249,22 @@ async function casosServico(m) {
     add(
       "com o 403 no detalhe",
       r.ok === false && /403/.test(r.detalhe || ""),
+      JSON.stringify(r)
+    );
+  }
+
+  // rede: o getSources tambem pode apanhar a origem em baixo.
+  {
+    const r = await comFetch(
+      async (url) => {
+        if (String(url).includes("getSources")) return { ok: false, status: 503 };
+        return pagina('<div data-id="7827"></div>');
+      },
+      () => m.extrairMegaPlayNativo({ embedUrl: EMBED })
+    );
+    add(
+      "getSources 503 -> rede",
+      r.ok === false && r.codigo === "rede",
       JSON.stringify(r)
     );
   }
@@ -558,8 +620,13 @@ console.log("  6) mutacoes");
   const mutacoesServico = [
     [
       "o getSources 403 passa a ser rede",
-      'return falha("http", `o getSources devolveu HTTP ${r.status}`);',
+      'return falha(codigo, `o getSources devolveu HTTP ${r.status}`);',
       'return falha("rede", `o getSources devolveu HTTP ${r.status}`);',
+    ],
+    [
+      "o getSources volta a ir sem X-Requested-With",
+      '"X-Requested-With": "XMLHttpRequest",',
+      "",
     ],
     [
       "a cifra falhada passa a sem_video",

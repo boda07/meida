@@ -6,6 +6,7 @@
 // por isso dava para indexar cada genero se um dia fizermos "titulos de acao".
 import { db, tx } from "../db/index.js";
 import { now } from "./util.js";
+import { anoDe, camposMudados } from "./importacao.js";
 
 function parseGenres(g) {
   if (!g) return [];
@@ -142,14 +143,48 @@ export function upsertLibrary(entry) {
   );
 }
 
-/** Normaliza um ano para numero, ou null se nao der. */
-function anoDe(v) {
-  if (v === null || v === undefined || v === "") return null;
-  const n = Number(v);
-  // 1870 e 2100 sao limites folgados de proposito: um anime antigo e' mais antigo
-  // que isso e para a frente nao interessa. O que se quer e' rejeitar "" e lixo,
-  // nao ser um validador de datas.
-  return Number.isFinite(n) && n >= 1870 && n <= 2100 ? Math.trunc(n) : null;
+// Colunas da biblioteca que a importacao pode escrever. O nome vem daqui (e
+// nao da entrada) para o UPDATE so' poder tocar nestes campos.
+const COLUNAS_IMPORT = {
+  title: "title",
+  titleEn: "title_en",
+  titleRomaji: "title_romaji",
+  poster: "poster",
+  genres: "genres",
+  year: "year",
+  watched: "watched",
+  watchlist: "watchlist",
+  status: "status",
+  score: "score",
+  rating: "rating",
+};
+
+/**
+ * Importa uma entrada de um servico externo (MAL, AniList, Letterboxd) com
+ * diferenca: compara campo a campo com a linha que ja existe e grava so' o que
+ * mudou. Nunca apaga um valor local com um vazio da fonte nem mexe nas datas
+ * (`updated_at`, `watched_at`, `rated_at`). Item novo entra pelo upsert normal.
+ *
+ * Devolve `{ action: "new" | "updated" | "same", changed: [...] }`.
+ */
+export function importLibraryItem(entry) {
+  const atual = getLibraryItem(entry.userId, entry.tmdbId, entry.type);
+  if (!atual) {
+    upsertLibrary(entry);
+    return { action: "new", changed: [] };
+  }
+  const mudancas = camposMudados(atual, entry);
+  const changed = Object.keys(mudancas);
+  if (!changed.length) return { action: "same", changed: [] };
+  const sets = changed.map((campo) => `${COLUNAS_IMPORT[campo]} = ?`).join(", ");
+  const valores = changed.map((campo) =>
+    campo === "genres" ? JSON.stringify(mudancas[campo]) : mudancas[campo]
+  );
+  db.prepare(
+    `UPDATE library SET ${sets}
+      WHERE user_id = ? AND external_id = ? AND media_type = ?`
+  ).run(...valores, entry.userId, entry.tmdbId, entry.type);
+  return { action: "updated", changed };
 }
 
 /**

@@ -98,7 +98,9 @@ if (Array.isArray(lista) && lista.length) {
   // passou a trazer series SEM episodios (varias "Mobile Suit SD Gundam" com
   // 0 eps). Escolher so' o primeiro item da lista fazia o teste falhar por um
   // dado do site, nao por um bug da app. Procura-se o primeiro candidato que
-  // TENHA episodios, limitado a 6 consultas para nao gastar o limite da API.
+  // TENHA o episodio 1 com sub, que e' o que o teste das fontes pede — a 1.a
+  // serie pode comecar no episodio 2 (medido a 2026-12-18), limitado a 6
+  // consultas para nao gastar o limite da API.
   {
     const candidatos = [alvo, ...lista.filter((s) => s?.id != null && s.id !== alvo.id)].slice(0, 6);
     for (const serie of candidatos) {
@@ -110,7 +112,8 @@ if (Array.isArray(lista) && lista.length) {
         });
         const sj = await sr.json();
         const eps = sj?.episodes || sj?.data?.episodes || [];
-        if (eps.length > 0) { alvo = serie; break; }
+        const temEp1Sub = eps.some((e) => Number(e?.number) === 1 && e?.embed_url?.sub);
+        if (temEp1Sub) { alvo = serie; break; }
       } catch { /* tenta o seguinte */ }
     }
   }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client.js";
+import { useLibrary } from "../library/LibraryContext.jsx";
 
 // Lógica de comparação de avaliações.
 //
@@ -9,6 +10,7 @@ import { api } from "../api/client.js";
 // Devolve: { items, current, loading, error, busy, msg, saveScore, adjust,
 //           seen, refs }
 export function useCompareRating({ details }) {
+  const lib = useLibrary();
   const [items, setItems] = useState([]);
   const [current, setCurrent] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,25 +39,9 @@ export function useCompareRating({ details }) {
     setBusy(true);
     setMsg(null);
     try {
-      const curItem = {
-        tmdbId: details.id,
-        type: details.type,
-        title: details.title,
-        poster: details.poster,
-        rating: details.rating ?? null,
-        genres: details.genres || [],
-        score: current?.score ?? null,
-      };
-      const d = await api.saveLibrary({
-        tmdbId: curItem.tmdbId,
-        type: curItem.type,
-        title: curItem.title,
-        poster: curItem.poster,
-        genres: curItem.genres,
-        rating: curItem.rating,
-        score,
-      });
-      setCurrent(d.item);
+      // Pelo mapa partilhado (`saveEntry`): a nota muda tambem nos botoes da
+      // ficha e no menu de biblioteca do player.
+      setCurrent(await lib.saveEntry(details, { score }));
     } catch (e) {
       setMsg(e.message);
     } finally {

@@ -2,7 +2,7 @@
 // lista e marcar episodios vistos (scrobble).
 import crypto from "node:crypto";
 import { config } from "../config.js";
-import { setMalTokens, getMalTokens, upsertLibrary, importProgress } from "../store.js";
+import { setMalTokens, getMalTokens, importLibraryItem, importProgress } from "../store.js";
 import { netFetch } from "./net.js";
 import { cacheGetTtl, cacheSet, cacheDel } from "./cache.js";
 
@@ -243,6 +243,9 @@ function isoDate(d) {
 export async function importMalList(userId) {
   const list = await getAnimeList(userId);
   let count = 0;
+  let added = 0;
+  let updated = 0;
+  let unchanged = 0;
   let diary = 0;
   for (const it of list) {
     const node = it.node || {};
@@ -253,7 +256,7 @@ export async function importMalList(userId) {
     const titleRomaji = node.title || "";
     const titleEn = node.alternative_titles?.en || "";
     const poster = node.main_picture?.large || node.main_picture?.medium || null;
-    upsertLibrary({
+    const r = importLibraryItem({
       userId,
       tmdbId: node.id, // id do MAL (a app trata "anime" por malId)
       type: "anime",
@@ -270,6 +273,9 @@ export async function importMalList(userId) {
       watchlist: watchlist ? 1 : 0,
       score: ls.score ? Math.round(Number(ls.score) * 10) : null, // nota pessoal 0-10 -> 0-100
     });
+    if (r.action === "new") added++;
+    else if (r.action === "updated") updated++;
+    else unchanged++;
     count++;
 
     // Diario: usa as datas de inicio/fim que o MAL guarda por anime.
@@ -293,7 +299,7 @@ export async function importMalList(userId) {
       diary++;
     }
   }
-  return { imported: count, diary };
+  return { imported: count, added, updated, unchanged, diary };
 }
 
 // Controlo do sync automatico (a Library chama no maximo de 6 em 6 horas).

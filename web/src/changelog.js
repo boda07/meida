@@ -6,6 +6,35 @@
 export const CHANGELOG = [
 
   {
+      version: "1.9.2",
+      items: [
+        "Novo: entraram duas fontes de filmes e séries, o VidRift e o VixSrc. O VidRift também está disponível para anime.",
+        "Novo: nas fontes VidRift e VixSrc, o tempo visto fica guardado para continuares onde paraste. Na Watch Party, o play e a pausa sincronizam no VidRift; o VixSrc envia o que está a passar, mas não recebe comandos da sala.",
+        "Corrigido: os anúncios dos novos players ficam bloqueados no Electron. A lista de fontes põe primeiro as que estão a funcionar e marca a fonte que está a ser usada.",
+        "Novo: o player passa a ter um mini-player. Quando sais de uma ficha, o vídeo nativo continua num canto e podes voltar no mesmo segundo.",
+        "Novo: no fim de um episódio, o próximo aparece em 5 segundos, com Ver agora e Cancelar. Ao fim de 3 episódios seguidos em autoplay, a app pergunta «Ainda estás a ver?».",
+        "Novo: o player ganhou saltos de 10 segundos, um painel de definições (velocidade, encaixe da imagem, brilho e temporizador de sono), um menu de fontes dentro do player e a biblioteca no canto do vídeo, com watchlist, visto, nota e terminei o episódio. No telemóvel, dá para tocar duas vezes para saltar e deslizar para mudar o volume ou o brilho.",
+        "Melhorado: o vídeo nativo começa em 1080p quando a rede aguenta, e trocar de fonte mantém o minuto onde ias. Se uma fonte falhar, aparece um aviso com Tentar de novo, e a fonte escolhida à mão é respeitada. Em ecrãs pequenos, a barra do player encolhe para caber.",
+        "Novo: as fichas de anime mostram o elenco de vozes e a equipa técnica. Os nomes dos créditos, em filmes, séries e anime, abrem uma página com a filmografia da pessoa, filtros e Ver mais.",
+        "Novo: cada pessoa pode escolher que avisos quer receber no sino (respostas, gostos, novos seguidores e menções) em Definições → Perfil → Notificações. Só afecta avisos novos.",
+        "Corrigido: importar listas do MAL, AniList ou Letterboxd já não apaga valores que já tens (notas, visto, watchlist) quando a lista importada vem vazia.",
+        "Novo: a Home volta a abrir com o slideshow dos destaques no topo e um fundo ambiente por trás. Os filtros e a ordenação da Biblioteca ficam no endereço, por isso voltar atrás mantém a vista.",
+      ],
+      items_en: [
+        "New: two film and series sources arrived, VidRift and VixSrc. VidRift is also available for anime.",
+        "New: on VidRift and VixSrc, your watched time is saved so you can continue where you stopped. In Watch Party, play and pause stay in sync on VidRift; VixSrc sends what is playing but does not take commands from the room.",
+        "Fixed: ads on the new players are blocked in Electron. The source list shows the working sources first and marks the source in use.",
+        "New: the player now has a mini-player. When you leave a title page, the native video keeps playing in a corner and you can return to the same second.",
+        "New: at the end of an episode, the next one starts in 5 seconds, with Watch now and Cancel. After 3 episodes in a row on autoplay, the app asks “Are you still watching?”.",
+        "New: the player gained 10-second skips, a settings panel (speed, picture fit, brightness and sleep timer), a source menu inside the player and the library in the corner of the video, with watchlist, watched, score and finished the episode. On a phone, double-tap to skip and swipe to change volume or brightness.",
+        "Improved: native video starts at 1080p when the network allows, and switching sources keeps the minute where you were. If a source fails, a notice appears with Try again, and a source you picked by hand is respected. On small screens, the player bar shrinks to fit.",
+        "New: anime pages show the voice cast and technical crew. Credit names on films, series and anime open a page with the person's filmography, filters and See more.",
+        "New: each person can choose which notices they get in the bell (replies, likes, new followers and mentions) in Settings → Profile → Notifications. Only new notices are affected.",
+        "Fixed: importing lists from MAL, AniList or Letterboxd no longer erases values you already have (scores, watched, watchlist) when the imported list is empty.",
+        "New: the Home page opens again with the highlights slideshow at the top and an ambient background behind it. Library filters and sorting stay in the address, so going back keeps the view.",
+      ],
+    },
+  {
       version: "1.9.1",
       items: [
         "Novo: o leitor próprio de filmes e séries já funciona na versão web. Escolhe a fonte «Nativo» e o vídeo abre no nosso leitor, com legendas à escolha, retoma onde ficaste e sincroniza o play/pausa na Watch Party.",

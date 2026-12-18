@@ -146,6 +146,7 @@ export default function MediaCard({ item, landscape = false }) {
       <div className="card-footer">
         <h3 className="card-title">{item.title}</h3>
         {subtitle && <div className="card-subtitle">{subtitle}</div>}
+        {item.role && <div className="card-role">{item.role}</div>}
       </div>
       {item.progress && (
         <div className="card-progress">

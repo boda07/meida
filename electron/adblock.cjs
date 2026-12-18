@@ -120,6 +120,30 @@ const AD_HOSTS = [
   "ailettefritts.com", // ey.ailettefritts.com — popunder
   "google-analytics.com", // region1.google-analytics.com/g/collect — tracking
   "googletagmanager.com", // gtm.js — tracking
+
+  // --- Medidos no VidRift e no VixSrc a 2026-12-18 (dentro do iframe do
+  //     Player; rede apanhada no Edge headless com o mesmo URL da app) ---
+  // VidRift: o <script> do <head> (kappascurrane.rest, com fallback em
+  // sebundydis.com) carrega o motor de anuncios; dai saem os popunders
+  // (eryngosseamrog.cyou e eideticappealsoreodon.cfd), o intellipopup.com,
+  // o tracking usrpubtrck.com e o yamaexchange.com. O s8ey.com/afu.php foi o
+  // anuncio que abriu ao clicar no centro do iframe. O CDN do video
+  // (hscow.com, darkbright6.top, grey58.top) NAO se bloqueia — ver NEVER_BLOCK.
+  "kappascurrane.rest", // ew.kappascurrane.rest — script de anuncios do <head>
+  "sebundydis.com", // oe.sebundydis.com — fallback do mesmo script
+  "eryngosseamrog.cyou", // /cuid/?f= — click-catcher do popunder
+  "eideticappealsoreodon.cfd", // raider.eideticappealsoreodon.cfd — config do popunder
+  "intellipopup.com", // www.intellipopup.com e intellipopup.com — popunder
+  "usrpubtrck.com", // /ut/hb.php — tracking de anuncios
+  "yamaexchange.com", // /script/suurl5.php — troca de anuncios
+  "s8ey.com", // /afu.php — redirecionamento de anuncio
+  // VixSrc: o embed traz o script de anuncios spbgc.com (tag.min.js), que
+  // pede my.rtmark.net e bef77.com, e o analytics.vixcloud.cc (script + fetch).
+  // O video/legendas saem de vix-content.net e vixsrc.to — ver NEVER_BLOCK.
+  "spbgc.com", // tag.min.js — tag de anuncios
+  "my.rtmark.net", // gid.js — rede de anuncios
+  "bef77.com", // /5/<zone>/ — rede de anuncios
+  "analytics.vixcloud.cc", // script.js + /api/event — tracking (nao e' o video)
 ];
 
 // Dominios que NUNCA podem ser bloqueados, porque o video deixaria de passar.
@@ -162,7 +186,19 @@ const NEVER_BLOCK = [
   "jsdelivr.net", // cdn.jsdelivr.net/npm/hls.js — o motor de reproducao
   "instafashion662-3d4.workers.dev", // worker que serve os segmentos
 
-  // !!! NAO bloquear `.cfd` nem `.qpon` por TLD. !!!
+  // --- Cadeia do VidRift e do VixSrc (medida a 2026-12-18) -------------------
+  // O VidRift entrega o video em img1.hscow.com e as miniaturas em
+  // img.hscow.com; no HTML tambem aparecem os CDNs darkbright6.top (legendas)
+  // e grey58.top (HLS). O VixSrc entrega o HLS e as miniaturas em
+  // vix-content.net e o proprio site/API em vixsrc.to. Nada disto pode ser
+  // bloqueado, mesmo que alguem acrescente um nome parecido aos AD_HOSTS.
+  "hscow.com",
+  "darkbright6.top",
+  "grey58.top",
+  "vix-content.net",
+  "vixsrc.to",
+
+  // !!! NAO bloquear `.cfd` nem `.qpon` por TL. !!!
   // O VidLove (player.vidlove.cc) entrega os segmentos de video atraves de
   // `a2.<palavra-aleatoria>.cfd/api?d=...`, e a palavra muda de sessao para
   // sessao. Ou seja: o video da alguns domios `.cfd` que sao, ao mesmo tempo, de

@@ -1,4 +1,5 @@
 import { useT } from "../i18n/I18nContext.jsx";
+import { ordenarFontes, fonteAtivaInicial } from "../lib/fontes.js";
 
 // Seletor de provider de embed + atalhos para sites externos.
 //
@@ -53,6 +54,7 @@ export default function SourceSelector({
   embeds,
   onSelect,
   deadIds,
+  active,
   title,
   isMovie,
   season,
@@ -70,13 +72,14 @@ export default function SourceSelector({
     ? `https://www.google.com/search?q=${searchQuery}+watch+online`
     : null;
 
-  // Se nao ha' escolha manual mas existe uma fonte salva para este episodio,
-  // a fonte activa e' a salva. Se nao existe (o provider morreu ou mudou o id),
-  // cai no primeiro vivo como antes.
-  const fonteInicial = savedSource && embeds?.find(
-    (e) => e.provider === savedSource && !(deadIds?.has(savedSource))
-  );
-  const fonteAtiva = fonteInicial || embeds?.[0] || null;
+  // A fonte marcada e' a que o player esta mesmo a usar (`active`). Sem ela,
+  // cai na guardada (so' se estiver viva) ou na primeira viva; nunca marca a
+  // primeira da lista quando essa esta em baixo.
+  const ordenadas = ordenarFontes(embeds, deadIds);
+  const ativaNaLista =
+    active && embeds?.some((e) => e.provider === active.provider) ? active : null;
+  const fonteAtiva =
+    ativaNaLista || fonteAtivaInicial(embeds, { savedSource, deadIds });
   const fonteAtivaProvider = fonteAtiva ? fonteAtiva.provider : null;
 
   const hasEmbeds = Boolean(embeds?.length);
@@ -87,12 +90,15 @@ export default function SourceSelector({
         <div className="sources">
           <span className="sources-label">{t("Fonte:")}</span>
           <div className="sources-list">
-            {embeds.map((e) => {
+            {ordenadas.map((e) => {
               const isDead = deadIds?.has(e.provider);
+              const isActive = e.provider === fonteAtivaProvider;
               return (
                 <button
                   key={e.provider}
-                  className={`source-btn ${e.provider === fonteAtivaProvider ? "active" : ""} ${
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`source-btn ${isActive ? "active" : ""} ${
                     isDead ? "dead" : ""
                   }`}
                   onClick={() => onSelect(e)}

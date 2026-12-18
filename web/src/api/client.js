@@ -25,6 +25,7 @@ const LOCAL_API_PREFIXES = [
   "/api/discover",
   "/api/search",
   "/api/details",
+  "/api/person",
   "/api/recommendations",
   "/api/season",
   "/api/anime",
@@ -227,6 +228,8 @@ export const api = {
     get(`/api/rows/${encodeURIComponent(row)}`, { ...opts, ...langParams() }),
   search: (q) => get("/api/search", { q, ...langParams() }),
   details: (type, id) => get("/api/details", { type, id, ...langParams() }),
+  person: (source, id, opts = {}) =>
+    get("/api/person", { source, id, ...opts, ...langParams() }),
   recommendations: (type, id) => get("/api/recommendations", { type, id, ...langParams() }),
   season: (id, season) => get("/api/season", { id, season, ...langParams() }),
   animeEpisodes: (mal) => get("/api/anime/episodes", { mal }),
@@ -317,6 +320,8 @@ export const api = {
   // o sino e' actualizado a cada minuto e nao vale a pena dois pedidos.
   notifications: () => get("/api/notifications"),
   notificationsUnread: () => get("/api/notifications/unread"),
+  notificationPreferences: () => get("/api/notifications/preferences"),
+  updateNotificationPreferences: (patch) => patch_("/api/notifications/preferences", patch),
   markNotificationRead: (id) => post(`/api/notifications/${id}/read`, {}),
   markAllNotificationsRead: () => post("/api/notifications/read-all", {}),
 

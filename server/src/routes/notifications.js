@@ -8,11 +8,14 @@
 // E' o mesmo cuidado que o comments.js ja tem.
 import { Router } from "express";
 import { requireAuth } from "../services/auth.js";
+import { TIPOS_NOTIFICACAO } from "../notificacoesPreferencias.js";
 import {
   listNotifications,
   countUnread,
   markNotificationRead,
   markAllNotificationsRead,
+  getNotificationPreferences,
+  setNotificationPreferences,
 } from "../store.js";
 
 export const notificationsRouter = Router();
@@ -27,6 +30,28 @@ notificationsRouter.get("/notifications", requireAuth, (req, res) => {
 // So' a contagem, para o sino. Barato: um COUNT, sem linhas.
 notificationsRouter.get("/notifications/unread", requireAuth, (req, res) => {
   res.json({ unread: countUnread(req.user.id) });
+});
+
+// Preferências por tipo. Ficam no `meta` do utilizador e são lidas no momento
+// em que cada notificação é criada (ver `criarNotificacao`).
+notificationsRouter.get("/notifications/preferences", requireAuth, (req, res) => {
+  res.json({ preferences: getNotificationPreferences(req.user.id) });
+});
+
+notificationsRouter.patch("/notifications/preferences", requireAuth, (req, res) => {
+  const body = req.body || {};
+  const patch = {};
+  for (const tipo of TIPOS_NOTIFICACAO) {
+    if (body[tipo] === undefined) continue;
+    if (typeof body[tipo] !== "boolean") {
+      return res.status(400).json({ error: "Preferência inválida." });
+    }
+    patch[tipo] = body[tipo];
+  }
+  if (!Object.keys(patch).length) {
+    return res.status(400).json({ error: "Nenhuma preferência para guardar." });
+  }
+  return res.json({ preferences: setNotificationPreferences(req.user.id, patch) });
 });
 
 // Marcar uma como lida.

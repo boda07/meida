@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import NavBaixo from "./components/NavBaixo.jsx";
+import MiniPlayer from "./miniplayer/MiniPlayer.jsx";
 import AppFullscreen from "./components/AppFullscreen.jsx";
 import BackButton from "./components/BackButton.jsx";
 import Changelog from "./components/Changelog.jsx";
@@ -32,6 +33,7 @@ const Compare = lazy(() => import("./pages/Compare.jsx"));
 const AllRow = lazy(() => import("./pages/AllRow.jsx"));
 const Users = lazy(() => import("./pages/Users.jsx"));
 const UserProfile = lazy(() => import("./pages/UserProfile.jsx"));
+const Person = lazy(() => import("./pages/Person.jsx"));
 
 /**
  * Os generos que o onboarding deixou escolhidos.
@@ -108,6 +110,9 @@ export default function App() {
           `LIMITE` (720 px) — e' CSS, nao JavaScript, para nao haver um estado
           que possa estar errado enquanto o dedo arrasta o ecra. */}
       <NavBaixo />
+      {/* O mini-player fica fora do boundary, como a navegacao: uma pagina que
+          rebenta nao pode levar o video que continua a dar. */}
+      <MiniPlayer />
       {/* O onboarding tambem fica FORA do boundary: quem acabou de criar a conta
           pode estar a ver um erro de rede, e um wizard que depende da pagina
           para aparecer e' um wizard que nunca aparece. Monta-se com sessao
@@ -129,6 +134,7 @@ export default function App() {
               <Route path="/search" element={<Search />} />
               <Route path="/all/:rowId" element={<AllRow />} />
               <Route path="/details/:type/:id" element={<Details />} />
+              <Route path="/person/:source/:id" element={<Person />} />
               <Route path="/library" element={<Library />} />
               <Route path="/history" element={<History />} />
               <Route path="/diary" element={<Diary />} />

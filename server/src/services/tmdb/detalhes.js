@@ -1,6 +1,7 @@
 // Ficha de um titulo, episodios de uma temporada e "Se gostaste disto".
 import { cacheGet } from "../cache.js";
 import { langsFrom, tmdbFetch } from "./base.js";
+import { normalizarEquipaTmdb } from "./creditos.js";
 import { getGenres } from "./generos.js";
 import { normalizeMedia, pickPoster } from "./normalizar.js";
 import { bestTitle } from "./titulos.js";
@@ -81,10 +82,12 @@ export async function getDetails(type, id, opts = {}) {
     /* fica com os nomes do idioma das sinopses */
   }
   const cast = (data.credits?.cast || []).slice(0, 10).map((c) => ({
+    id: c.id,
     name: c.name,
     character: c.character,
     profile: c.profile_path,
   }));
+  const equipa = normalizarEquipaTmdb(data);
 
   let seasons = null;
   if (type === "tv") {
@@ -103,6 +106,11 @@ export async function getDetails(type, id, opts = {}) {
     trailer,
     genres,
     cast,
+    crew: equipa.crew,
+    directors: equipa.directors,
+    creators: equipa.creators,
+    writers: equipa.writers,
+    studios: equipa.studios,
     runtime: data.runtime || (data.episode_run_time?.[0] ?? null),
     seasons,
     totalSeasons: type === "tv" ? data.number_of_seasons : null,

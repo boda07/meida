@@ -54,34 +54,27 @@ export const PROVIDERS = [
     tv: "https://vidnest.pro/tv/{tmdb}/{season}/{episode}",
   },
   {
-    // VidLove. Substitui o 111Movies (2026-10-06).
-    //
-    // O 111movies.com morreu: o DNS do proprio dominio deixou de responder
-    // (EAI_AGAIN / "falha do servidor DNS"), por isso QUALQUER url dava erro de
-    // rede — e nao de pagina de erro, que e pior, porque o health-check via
-    // timeout e nao via "esta morto".
-    //
-    // O que o substituiu e' o servidor de video do proprio 111Movies, que
-    // continua vivo em player.vidlove.cc e tem o MESMO formato de url. Medido
-    // a 2026-10-06 com Fight Club (2h19, duracao correcta) e Inception:
-    //   - movie: /embed/movie/{tmdb}       200, 69-122ms
-    //   - tv:    /embed/tv/{tmdb}/{s}/{e}  200
-    //   - traz legendas, Chromecast e picture-in-picture
-    //
-    // Duas coisas a saber antes de mexer aqui:
-    //   - NAO arranca sozinho. O elemento <video> so existe DEPOIS de carregar
-    //     no play, por isso `?autoPlay=true` nao chega: quem resolve e' o
-    //     botao do player. Como o iframe dispara `load` assim que a pagina
-    //     carrega, o aviso "a carregar" da app desaparece logo (certo) e o
-    //     utilizador ve o botao de play.
-    //   - O STREAM passa por um dominio de anuncios: os segmentos vao para
-    //     `a2.<palavra>.cfd/api?d=...`, com a palavra a mudar de sesso para
-    //     sesso. Por isso NUNCA adicionar `.cfd` a lista de anuncios — o
-    //     video deixava de passar. (Ver electron/adblock.cjs.)
-    id: "vidlove",
-    name: "VidLove",
-    movie: "https://player.vidlove.cc/embed/movie/{tmdb}",
-    tv: "https://player.vidlove.cc/embed/tv/{tmdb}/{season}/{episode}",
+    // VidRift: player unico para filmes, series e anime (por TMDB ou AniList).
+    // Medido a 2026-12-18 no Edge headless (Fight Club 550 e Game of Thrones
+    // 1399 S1E1): video a tocar a 720p, duracao certa (8348 s e 3696 s), com
+    // qualidades, servidores e legendas dentro do proprio player. `sub=pt`
+    // liga as legendas em portugues quando existirem.
+    // O 403 a um fetch normal ("Embed this page in an iframe.") e' de
+    // proposito: o health-check reconhece-o como player a funcionar (ver
+    // `probe` em providerHealth.js).
+    id: "vidrift",
+    name: "VidRift",
+    movie: "https://embed.vidrift.net/embed/movie/{tmdb}?sub=pt",
+    tv: "https://embed.vidrift.net/embed/tv/{tmdb}/{season}/{episode}?sub=pt",
+  },
+  {
+    // VixSrc: embed por TMDB ou IMDb, com player proprio. Medido a 2026-12-18
+    // no Edge headless: Fight Club (550) e Game of Thrones (1399 S1E1) a
+    // tocarem a 720p, duracao certa. As cores acompanham o acento da app.
+    id: "vixsrc",
+    name: "VixSrc",
+    movie: "https://vixsrc.to/movie/{tmdb}?primaryColor=c90303&secondaryColor=170000",
+    tv: "https://vixsrc.to/tv/{tmdb}/{season}/{episode}?primaryColor=c90303&secondaryColor=170000",
   },
   {
     id: "vidlink",
@@ -128,6 +121,39 @@ export const PROVIDERS = [
     name: "SMASHYStream",
     movie: "https://embed.smashystream.com/playere.php?tmdb={tmdb}",
     tv: "https://embed.smashystream.com/playere.php?tmdb={tmdb}&season={season}&episode={episode}",
+  },
+  {
+    // VidLove. Substitui o 111Movies (2026-10-06).
+    //
+    // O 111movies.com morreu: o DNS do proprio dominio deixou de responder
+    // (EAI_AGAIN / "falha do servidor DNS"), por isso QUALQUER url dava erro de
+    // rede — e nao de pagina de erro, que e pior, porque o health-check via
+    // timeout e nao via "esta morto".
+    // A 2026-12-18 o player.vidlove.cc voltou a dar EAI_AGAIN (o dominio morreu
+    // outra vez). Fica no fim da lista (pode voltar), mas o health-check
+    // marca-o como em baixo e o seletor poe as fontes mortas no fim.
+    //
+    // O que o substituiu e' o servidor de video do proprio 111Movies, que
+    // continua vivo em player.vidlove.cc e tem o MESMO formato de url. Medido
+    // a 2026-10-06 com Fight Club (2h19, duracao correcta) e Inception:
+    //   - movie: /embed/movie/{tmdb}       200, 69-122ms
+    //   - tv:    /embed/tv/{tmdb}/{s}/{e}  200
+    //   - traz legendas, Chromecast e picture-in-picture
+    //
+    // Duas coisas a saber antes de mexer aqui:
+    //   - NAO arranca sozinho. O elemento <video> so existe DEPOIS de carregar
+    //     no play, por isso `?autoPlay=true` nao chega: quem resolve e' o
+    //     botao do player. Como o iframe dispara `load` assim que a pagina
+    //     carrega, o aviso "a carregar" da app desaparece logo (certo) e o
+    //     utilizador ve o botao de play.
+    //   - O STREAM passa por um dominio de anuncios: os segmentos vao para
+    //     `a2.<palavra>.cfd/api?d=...`, com a palavra a mudar de sesso para
+    //     sesso. Por isso NUNCA adicionar `.cfd` a lista de anuncios — o
+    //     video deixava de passar. (Ver electron/adblock.cjs.)
+    id: "vidlove",
+    name: "VidLove",
+    movie: "https://player.vidlove.cc/embed/movie/{tmdb}",
+    tv: "https://player.vidlove.cc/embed/tv/{tmdb}/{season}/{episode}",
   },
   {
     // VidAPI (vidapi.xyz e vidapi.site, os dois dominios oficiais). EM BAIXO a
@@ -228,6 +254,18 @@ export const ANIME_PROVIDERS = [
     url: "https://megaplay.buzz/stream/ani/{anilist}/{ep}/{audio}",
   },
   {
+    // VidRift (anime): pela rota AniList, redireciona para a ficha TMDB e toca
+    // no player unico (servidores, qualidades e legendas). Medido a 2026-12-18:
+    // One Piece ep 1 (AniList 21) tocou a 1080p com a duracao certa (1478 s).
+    // `sub=pt` liga as legendas em portugues; `dub=1` arranca no audio dobrado
+    // (ingles) quando o utilizador escolheu dub.
+    id: "vidrift-anime",
+    name: "VidRift (anime)",
+    idType: "anilist",
+    url: "https://embed.vidrift.net/embed/anilist/{anilist}/{ep}?sub=pt",
+    urlDub: "https://embed.vidrift.net/embed/anilist/{anilist}/{ep}?sub=pt&dub=1",
+  },
+  {
     // VidNest: player embed no formato /anime/{anilist}/{ep}/{audio} (sub/dub).
     // Verificado a 2026-10-04 no browser: o video carrega e reproduz, mas a faixa
     // de legendas vem DESLIGADA (track kind="captions" com mode="disabled"), ao
@@ -254,7 +292,7 @@ export const ANIME_PROVIDERS = [
 // deixou de resolver (ENOTFOUND em `moviesapi.to` e `vidspark.to`, o destino do
 // 302 que ele fazia no iframe), por isso desceu para o fim em vez de ser
 // apagado: e' o mesmo criterio do VidAPI e do MegaPlay, que voltaram.
-const PROVIDER_MOVIESAPI = {
+export const PROVIDER_MOVIESAPI = {
   id: "moviesapi",
   name: "MoviesAPI",
   movie: "https://moviesapi.to/movie/{tmdb}",
@@ -285,7 +323,7 @@ export function buildAnimeEmbedSources({ mal, anilist, episode, audio }) {
     .map((p) => ({
       provider: p.id,
       name: p.name,
-      embedUrl: fill(p.url, vars),
+      embedUrl: fill(dub && p.urlDub ? p.urlDub : p.url, vars),
       // `native: true` diz ao frontend que esta fonte NAO vai para um
       // `<iframe>`: ele pede o m3u8 ao servidor (`/api/anime/megaplay`) e usa o
       // player proprio. Sem esta flag o frontend nao tem como saber.

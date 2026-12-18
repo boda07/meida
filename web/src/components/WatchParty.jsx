@@ -62,7 +62,7 @@ export default function WatchParty() {
           {party.active ? (
             <>
               <p className="muted">
-                {t("Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a} e {b}.", {
+                {t("Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.", {
                   a: <b>{t("Sem anúncios")}</b>,
                   b: <b>{t("Torrents")}</b>,
                 })}

@@ -16,6 +16,7 @@
 //   detalhes.js   — `getAnimeDetails`
 //   episodios.js  — `getAnimeEpisodes` e a sintese por numero
 //   pesquisa.js   — `searchAnime`, `getAnimeRecommendations`
+//   pessoas.js    — `getPersonAnilist` (pagina de pessoa)
 //
 // As importacoes de fora continuam a vir do caminho antigo (`services/jikan.js`),
 // que e' este ficheiro — mexer aqui e' mexer na fachada, nao na API.
@@ -46,3 +47,4 @@ export {
   getAnimeBannersBatch,
   malToAnilist,
 } from "./jikan/anilist.js";
+export { getPersonAnilist, getPersonAnilistPagina } from "./jikan/pessoas.js";

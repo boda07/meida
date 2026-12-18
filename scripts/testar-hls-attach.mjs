@@ -125,6 +125,11 @@ export default class Hls {
     ERROR: "error",
   };
   static ErrorTypes = { NETWORK_ERROR: "network-error", MEDIA_ERROR: "media-error" };
+  static ErrorDetails = {
+    MANIFEST_LOAD_ERROR: "manifestLoadError",
+    MANIFEST_LOAD_TIMEOUT: "manifestLoadTimeOut",
+    MANIFEST_PARSING_ERROR: "manifestParsingError",
+  };
   static isSupported() { return true; }
 
   constructor(cfg) {
@@ -301,6 +306,37 @@ async function cenarios(dir, alvo, etiqueta) {
     "onErro=" + errosChamados
   );
 
+  // ---- G) o manifesto falha (ex.: proxy 404/403): nao ha' startLoad que
+  // recupere. Tem de desistir logo e chamar onErro; antes ficava preso em 0:00
+  // sem aviso nem troca de fonte.
+  react.__reset();
+  hls.__limpar();
+  let errosManifesto = 0;
+  react.__render(modulo.useHlsEngine, {
+    src,
+    isM3U8: true,
+    videoRef: { current: { src: "" } },
+    onErro: () => {
+      errosManifesto++;
+    },
+  });
+  const instM = hls.instancias[0];
+  const fogoM = instM?.handlers["error"]?.[0];
+  if (typeof fogoM === "function") {
+    fogoM(null, {
+      fatal: true,
+      type: "network-error",
+      details: "manifestLoadError",
+    });
+  }
+  ver(
+    "**manifesto fatal chama onErro logo (nao fica preso em startLoad)**",
+    errosManifesto === 1 &&
+      hls.eventos.filter((e) => e[0] === "startLoad").length === 0 &&
+      hls.eventos.some((e) => e[0] === "destroy"),
+    "onErro=" + errosManifesto + " eventos=" + hls.eventos.map((e) => e[0]).join(",")
+  );
+
   return resultados;
 }
 
@@ -370,6 +406,11 @@ const MUTACOES = [
     "a recuperacao de rede nunca desiste (o video fica preso)",
     "if (errosRef.current.network < 3) {",
     "if (errosRef.current.network < 100) {",
+  ],
+  [
+    "manifesto fatal ainda chama startLoad em vez de desistir",
+    "dados.type === Hls.ErrorTypes.NETWORK_ERROR && !erroDeManifesto",
+    "dados.type === Hls.ErrorTypes.NETWORK_ERROR",
   ],
 ];
 

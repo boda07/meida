@@ -10,6 +10,8 @@
 //   pesquisa.js    — pesquisa e resolucao de id por titulo/ano
 //   grelha.js      — `discover`, `getListPage`, `pickRandom`
 //   detalhes.js    — `getDetails`, `getSeason`, `getSimilar`
+//   creditos.js    — `normalizarEquipaTmdb` (realizadores e equipa técnica)
+//   pessoas.js     — `getPersonTmdb` (pagina de pessoa)
 //   localizacao.js — titulos/cartazes localizados dos itens guardados
 //   meta.js        — `getMeta`, `getRating`, `getExternalImdb`
 //
@@ -20,6 +22,7 @@ export { getCatalog, getCategory } from "./tmdb/catalogo.js";
 export { search, findTmdbMatch, findMovieByTitle } from "./tmdb/pesquisa.js";
 export { discover, getListPage, pickRandom } from "./tmdb/grelha.js";
 export { getDetails, getSeason, getSimilar } from "./tmdb/detalhes.js";
+export { getPersonTmdb } from "./tmdb/pessoas.js";
 export { getNextEpisode } from "./tmdb/proximos.js";
 export {
   getLocalizedMetaCached,

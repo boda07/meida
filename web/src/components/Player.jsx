@@ -5,7 +5,10 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { usePlayerFallback } from "./usePlayerFallback.js";
 import { useNativeVideoSource } from "./useNativeVideoSource.js";
+import { useEmbedSync } from "./useEmbedSync.js";
+import { adicionarInicioNoEmbed } from "../lib/embedSync.js";
 import { mensagemNativo } from "./mensagemNativo.js";
+import PlayerLibraryMenu from "./PlayerLibraryMenu.jsx";
 import { noBrowser } from "../lib/web.js";
 import { baseNativo } from "../lib/nativoWeb.js";
 
@@ -20,9 +23,11 @@ function ePlayerValido(url) {
 
 function applyPlaybackPrefs(src, { autoplay, autoskip }) {
   let url = src;
-  const val = autoplay ? "true" : "false";
+  // O VidRift usa `autoplay=0` para esperar por um clique; com `false` ignorava
+  // o valor ("bad value is ignored") e tocava sozinho com o autoplay desligado.
+  const val = autoplay ? "true" : /embed\.vidrift\.net/i.test(url) ? "0" : "false";
   if (/autoplay=/i.test(url)) {
-    url = url.replace(/(autoplay|autoPlay)=(true|false)/gi, `$1=${val}`);
+    url = url.replace(/(autoplay|autoPlay)=(true|false|0|1)/gi, (_, chave) => `${chave}=${val}`);
   } else {
     url += (url.includes("?") ? "&" : "?") + `autoplay=${val}&autoPlay=${val}`;
   }
@@ -46,6 +51,15 @@ export default function Player({
   id = "", //   para o atraso das legendas ser guardado por (fonte, titulo)
   season = null, // episodio atual (para a retoma e a saude da fonte)
   episode = null,
+  onEscolherFonte, // (embed, tempoAtual) => void — trocar de fonte no player nativo
+  onFonteAtiva, // (embed) => void — a fonte ativa mudou (inclui auto-fallback)
+  onMiniInfo, // (info) => void — estado para o mini-player global
+  ficha = null, // ficha completa (acoes de biblioteca dentro do player)
+  onMarcarEpisodio, // () => Promise<boolean> — concluir o episodio atual
+  temProximo = false,
+  pedirConfirmacao = false, // no fim, pergunta "Ainda estás a ver?" em vez de contar
+  onProximo, // (auto) => void — ir para o episodio seguinte
+  tempoVivoRef = null, // ref com o segundo atual do video nativo
 }) {
   const t = useT();
   const iframeRef = useRef(null);
@@ -53,6 +67,8 @@ export default function Player({
 
   // Com o autoplay DESLIGADO, o iframe so nasce depois de um clique.
   const [arrancado, setArrancado] = useState(() => settings.autoplay);
+  // Estado de erro da fonte nativa (separado do fallback).
+  const [erroFonte, setErroFonte] = useState(null);
 
   // Só entram fontes com URL http(s) — um `data:` URL não é um player.
   const lista = useMemo(
@@ -90,7 +106,17 @@ export default function Player({
     arrancado,
   });
 
-  const finalSrc = active ? applyPlaybackPrefs(active.embedUrl, settings) : null;
+  // Avisa a ficha quando a fonte ativa muda sozinha (timeout/health-check),
+  // para o seletor marcar a que esta mesmo a dar. Nao e' escolha manual: quem
+  // grava `lastSource` e trava o fallback e' `onEscolherFonte`.
+  useEffect(() => {
+    if (active) onFonteAtiva?.(active);
+  }, [active, onFonteAtiva]);
+
+  // O VixSrc aceita `startAt` no URL; no VidRift a retoma vai por postMessage.
+  const finalSrc = active
+    ? adicionarInicioNoEmbed(applyPlaybackPrefs(active.embedUrl, settings), startAt)
+    : null;
 
   // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
   // O MegaPlay quer o URL do embed; o VidLink (filmes/series) quer os
@@ -113,8 +139,21 @@ export default function Player({
     nativeParams: active?.nativeParams,
   });
   const isNativoPronto = Boolean(nativoPronto);
+
+  // Sincronizacao por postMessage dos players em iframe (VidRift/VixSrc):
+  // progresso para "Continua a ver" e play/pausa do Watch Party. So' atua
+  // quando ha' um iframe montado e o dominio e' um dos reconhecidos.
+  useEmbedSync({
+    iframeRef,
+    active,
+    startAt,
+    onProgress,
+    reloadKey,
+    montado: arrancado && !isNativoPronto,
+  });
+
   // O texto do "pedido falhou" e a traducao do codigo vivem aqui (e nao no
-  // gancho) porque sao interface. O `detalhe` tecnico do servidor fica na
+  // gancho) porque sao interface. O texto tecnico do servidor fica na
   // consola: mostra-lo no ecra dava frases em portugues sem acentos, mesmo em
   // ingles (B2).
   // As mensagens de `mensagemNativo` falam do MegaPlay (foram escritas para o
@@ -129,8 +168,25 @@ export default function Player({
         : mensagemNativo(nativoCodigo, t)
       : null;
 
-  // Erro fatal do hls.js na fonte nativa: mesma logica do timeout de 15s.
+  // Escolher outra fonte limpa o aviso de erro da anterior.
+  useEffect(() => {
+    setErroFonte(null);
+  }, [active]);
+
+  // Sem fonte nativa a dar (iframe, erro ou autoplay desligado) nao ha' mini-player.
+  useEffect(() => {
+    if (!arrancado || !isNativoPronto || erroFonte) onMiniInfo?.(null);
+  }, [arrancado, isNativoPronto, erroFonte, onMiniInfo]);
+
+  // Erro fatal do hls.js na fonte nativa: mesma logica do timeout de 15s,
+  // mas com a escolha manual a tranca e' a mesma: fica na fonte com o aviso e
+  // o botao "Tentar de novo" em vez de saltar para outra sozinho.
   const onErroNativo = useCallback(() => {
+    if (manual) {
+      setErroFonte(active?.name || null);
+      setLoaded(false);
+      return;
+    }
     const proximo = nextAlive(index, lista, deadIds);
     if (proximo === index) {
       // Sem alternativa: fica com a fonte partida e mostra o botao de tentar
@@ -144,10 +200,7 @@ export default function Player({
     setReloadKey((k) => k + 1);
     setLoaded(false);
     setErroFonte(null);
-  }, [index, lista, deadIds, active, nextAlive, setIndex, setLoaded, setTrocada, setReloadKey]);
-
-  // Estado de erro da fonte nativa (separado do fallback).
-  const [erroFonte, setErroFonte] = useState(null);
+  }, [manual, index, lista, deadIds, active, nextAlive, setIndex, setLoaded, setTrocada, setReloadKey]);
 
   if (!active) return null;
 
@@ -155,7 +208,7 @@ export default function Player({
     <>
       {arrancado && isNativoPronto ? (
         <HlsPlayer
-          key={`${nativoUrl}-${audio || "sub"}`}
+          key={`${nativoUrl}-${audio || "sub"}-${reloadKey}`}
           sources={nativoPronto.sources}
           subtitles={nativoPronto.subtitles || []}
           fonte={active?.name || ""}
@@ -165,10 +218,42 @@ export default function Player({
           onProgress={onProgress}
           onLoaded={marcarCarregado}
           onErro={onErroNativo}
+          erro={erroFonte}
+          onTentar={() => {
+            setErroFonte(null);
+            setReloadKey((k) => k + 1);
+            setLoaded(false);
+          }}
           intro={nativoPronto.intro}
           outro={nativoPronto.outro}
           season={season}
           episode={episode}
+          titulo={title}
+          provedor={active?.provider || ""}
+          onMiniInfo={onMiniInfo}
+          ferramentas={
+            ficha ? (
+              <PlayerLibraryMenu
+                ficha={ficha}
+                episodio={episode}
+                onMarcarEpisodio={onMarcarEpisodio}
+              />
+            ) : null
+          }
+          temProximo={temProximo}
+          pedirConfirmacao={pedirConfirmacao}
+          onProximo={onProximo}
+          tempoVivoRef={tempoVivoRef}
+          fontes={lista.map((e) => e.name || e.provider || "")}
+          fonteIndice={index}
+          onEscolherFonte={
+            onEscolherFonte
+              ? (i, tempoAtual) => {
+                  const escolhida = lista[i];
+                  if (escolhida) onEscolherFonte(escolhida, tempoAtual);
+                }
+              : undefined
+          }
         />
       ) : (
         <div className="player">

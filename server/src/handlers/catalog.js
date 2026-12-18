@@ -14,6 +14,7 @@ import {
   getGenreVocab,
   pickRandom,
   discover,
+  getPersonTmdb,
 } from "../services/tmdb.js";
 import {
   getAnimeCatalog,
@@ -25,6 +26,8 @@ import {
   getAnimeRecommendations,
   pickAnime,
   discoverAnime,
+  getPersonAnilist,
+  getPersonAnilistPagina,
 } from "../services/jikan.js";
 import { getRating as getLetterboxdRating } from "../services/letterboxd.js";
 import { getCatalogRow } from "../services/catalogRows.js";
@@ -146,6 +149,27 @@ export async function detalhes({ query }) {
     }
   }
   return details;
+}
+
+// Pagina de pessoa: TMDB para filmes/series, AniList para anime.
+export async function pessoa({ query }) {
+  const source = String(query.source || "").trim().toLowerCase();
+  const id = String(query.id || "").trim();
+  if (source !== "tmdb" && source !== "anilist") {
+    return { erro: "source tem de ser tmdb ou anilist", status: 400 };
+  }
+  if (!/^\d+$/.test(id) || Number(id) <= 0) {
+    return { erro: "id invalido", status: 400 };
+  }
+  if (source === "anilist") {
+    if (query.page != null && query.page !== "") {
+      const page = Number(query.page);
+      if (!Number.isInteger(page) || page < 1) return { erro: "page invalido", status: 400 };
+      return getPersonAnilistPagina(id, page, langOpts(query));
+    }
+    return getPersonAnilist(id, langOpts(query));
+  }
+  return getPersonTmdb(id, langOpts(query));
 }
 
 // Lista de generos para o "Escolhe algo para mim", no idioma escolhido.

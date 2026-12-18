@@ -5,6 +5,7 @@
 //   * o diário — "comecaste a ver" ao fim de 5 minutos com uma fonte aberta.
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
+import { proximoEpisodio } from "./proximoEpisodio.js";
 
 export function useProgresso({
   user,
@@ -39,6 +40,9 @@ export function useProgresso({
   // startAt = posicao do "Continua a ver" (?t=) ou a guardada, mas so quando o
   // episodio atual e' o mesmo em que estivemos. Limpa ao trocar de episodio.
   useEffect(() => {
+    // Sem detalhes ainda nao ha' episodio para comparar: esperar em vez de
+    // consumir ja' o `?t=` (senao a retoma da URL perdia-se no primeiro render).
+    if (!details) return;
     const fromUrl = resumeAtRef.current;
     resumeAtRef.current = null; // so vale na primeira abertura
     const curSeason = details?.type === "tv" ? season : null;
@@ -157,22 +161,17 @@ export function useProgresso({
   }, [user, details, hasSource, season, episode, activeProviderRef]);
 
   // Proxima posicao (para avancar o "continua a ver" ao concluir um episodio).
+  // A decisao vive em `proximoEpisodio.js`; `null` quer dizer "ainda nao se
+  // sabe" (a lista de episodios por carregar), e nao "acabou".
   function nextEpisodePos() {
-    if (details.type === "anime") {
-      // Os episodios sao globais (1..N) atraves das temporadas agrupadas.
-      const lastSeason = animeSeasons[animeSeasons.length - 1];
-      const lastEp = lastSeason
-        ? lastSeason.episodes[lastSeason.episodes.length - 1]?.episodeNumber
-        : episodes.length;
-      return episode < lastEp ? { season: null, episode: episode + 1 } : null;
-    }
-    if (details.type === "tv") {
-      if (episode < episodes.length) return { season, episode: episode + 1 };
-      const idx = details.seasons?.findIndex((s) => s.seasonNumber === season) ?? -1;
-      const nextS = idx >= 0 ? details.seasons[idx + 1] : null;
-      return nextS ? { season: nextS.seasonNumber, episode: 1 } : null;
-    }
-    return null;
+    return proximoEpisodio({
+      type: details.type,
+      season,
+      episode,
+      episodes,
+      animeSeasons,
+      seasons: details.seasons || [],
+    });
   }
 
   return { saved, startAt, nextEpisodePos };

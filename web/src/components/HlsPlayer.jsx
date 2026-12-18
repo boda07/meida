@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SubtitleTracks, SubtitleMenu, AtrasoLegendaAviso } from "./subtitles.jsx";
 import PlayerControls from "./PlayerControls.jsx";
 import QualityMenu from "./QualityMenu.jsx";
+import SourceMenu from "./SourceMenu.jsx";
 import { usePlayerShortcuts } from "./usePlayerShortcuts.js";
 import { useVideoSync } from "../watchparty/useVideoSync.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
@@ -14,6 +15,8 @@ import { useValorAdiado } from "./useValorAdiado.js";
 import { useSubtitleSelection } from "./useSubtitleSelection.js";
 import { useAvisoRapido } from "./useAvisoRapido.js";
 import { useLegendasProprias } from "./useLegendasProprias.js";
+import { usePlayerGestos } from "./usePlayerGestos.js";
+import MiniBarra from "./MiniBarra.jsx";
 import { api } from "../api/client.js";
 
 // Player HLS próprio (sem anúncios) com legendas.
@@ -29,6 +32,8 @@ export default function HlsPlayer({
   onProgress,
   onLoaded,
   onErro, // falha fatal irrecuperavel: o Player passa para a fonte seguinte
+  erro: erroFonte = null, // nome da fonte que falhou (mostra o aviso dentro do player)
+  onTentar, // () => void — o Player recria o hls.js e tenta outra vez
   intro = null,
   outro = null,
   fonte = "", // quem serve este video (o atraso das legendas e' por fonte)
@@ -36,6 +41,18 @@ export default function HlsPlayer({
   id = "",
   season = null,
   episode = null,
+  fontes = [], // nomes das fontes disponiveis (para trocar dentro do player)
+  fonteIndice = -1, // indice da que esta' a dar
+  onEscolherFonte, // (i, tempoAtual) => void — escolhe a fonte i da lista
+  titulo = "", // titulo do conteudo (para o mini-player)
+  provedor = "", // provider da fonte (para o progresso no mini-player)
+  onMiniInfo, // (info) => void — entrega a fonte atual ao mini-player
+  ferramentas = null, // acoes dentro do player (ex.: biblioteca)
+  mini = false, // modo compacto do mini-player
+  temProximo = false,
+  pedirConfirmacao = false, // no fim, pergunta "Ainda estás a ver?" em vez de contar
+  onProximo, // (auto) => void — ir para o episodio seguinte
+  tempoVivoRef = null, // ref com o segundo atual (para trocar de fonte/mini sem perder o ponto)
 }) {
   const t = useT();
   const videoRef = useRef(null);
@@ -104,6 +121,7 @@ export default function HlsPlayer({
     // `[` / `]` / `\`: atraso das legendas, com o valor no ecra.
     onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),
   });
+  const gestos = usePlayerGestos({ videoRef, containerRef, ativo: !mini });
 
   // ── Engine hls.js (qualidade + recuperacao de erros) ──
   const { niveis, nivelAuto, ativo, mudarQualidade } = useHlsEngine({
@@ -238,15 +256,140 @@ export default function HlsPlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const onMeta = () => {
+    const aplicar = () => {
       if (startAt != null && video.currentTime < 2) video.currentTime = startAt;
       onLoaded?.();
     };
+    const onMeta = () => aplicar();
     video.addEventListener("loadedmetadata", onMeta);
+    // O `startAt` pode chegar depois dos metadados (ex.: abrir a ficha vindo do
+    // mini-player, que procura o progresso guardado): se o video ainda esta'
+    // no inicio, aplica-se ja' em vez de esperar por outro loadedmetadata.
+    if (video.readyState >= 1) aplicar();
     return () => video.removeEventListener("loadedmetadata", onMeta);
   }, [src, startAt, onLoaded]);
 
-  if (!src) return <p className="muted">{t("Sem fonte.")}</p>;
+  // Segundo atual sempre a mao: o clique na fonte ou a saida da ficha leem o
+  // tempo exato em vez do ultimo progresso (que chega a cada ~5 s).
+  useEffect(() => {
+    if (!tempoVivoRef) return undefined;
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const aoTempo = () => {
+      tempoVivoRef.current = video.currentTime || 0;
+    };
+    video.addEventListener("timeupdate", aoTempo);
+    video.addEventListener("seeked", aoTempo);
+    return () => {
+      video.removeEventListener("timeupdate", aoTempo);
+      video.removeEventListener("seeked", aoTempo);
+    };
+  }, [tempoVivoRef, src]);
+
+  // Mini-player: entrega a fonte atual ao Details (que a guarda para quando
+  // se sair da ficha). Nao corre no proprio mini para nao haver eco.
+  useEffect(() => {
+    if (!onMiniInfo || mini) return;
+    onMiniInfo({
+      sources,
+      subtitles,
+      fonte,
+      tipo,
+      id,
+      season,
+      episode,
+      titulo,
+      provedor,
+    });
+  }, [onMiniInfo, mini, sources, subtitles, fonte, tipo, id, season, episode, titulo, provedor]);
+
+  // Fim do episodio: uma so' sobreposicao no ecra — `null`, "pergunta"
+  // ("Ainda estás a ver?", na maratona) ou os segundos que faltam para o
+  // proximo episodio (conta 5 s e passa ao seguinte, se nao cancelares).
+  const [fim, setFim] = useState(null);
+  const onProximoRef = useRef(onProximo);
+  useEffect(() => {
+    onProximoRef.current = onProximo;
+  }, [onProximo]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const aoFim = () => {
+      if (mini || !temProximo || !onProximoRef.current) return;
+      setFim(pedirConfirmacao ? "pergunta" : 5);
+    };
+    const aoMexer = () => setFim(null);
+    video.addEventListener("ended", aoFim);
+    video.addEventListener("play", aoMexer);
+    video.addEventListener("seeking", aoMexer);
+    return () => {
+      video.removeEventListener("ended", aoFim);
+      video.removeEventListener("play", aoMexer);
+      video.removeEventListener("seeking", aoMexer);
+    };
+  }, [src, mini, temProximo, pedirConfirmacao]);
+
+  useEffect(() => {
+    if (typeof fim !== "number") return undefined;
+    if (fim <= 0) {
+      setFim(null);
+      onProximoRef.current?.(true);
+      return undefined;
+    }
+    const id = setTimeout(() => {
+      setFim((n) => (typeof n === "number" ? n - 1 : n));
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [fim]);
+
+  let avisoGesto = null;
+  if (gestos.aviso) {
+    if (gestos.aviso.tipo === "seek") {
+      avisoGesto = gestos.aviso.delta < 0 ? t("Retroceder 10 segundos") : t("Avançar 10 segundos");
+    } else {
+      const rotulo = gestos.aviso.tipo === "brilho" ? t("Brilho") : t("Volume");
+      avisoGesto = `${rotulo} ${gestos.aviso.valor}%`;
+    }
+  }
+
+  if (!src) return mini ? null : <p className="muted">{t("Sem fonte.")}</p>;
+
+  if (mini) {
+    return (
+      <div
+        className="player mini-player-video"
+        ref={containerRef}
+        onClick={(e) => {
+          if (e.target.closest("button, input, select, .player-erro")) return;
+          const v = videoRef.current;
+          if (!v) return;
+          if (v.paused) v.play().catch(() => {});
+          else v.pause();
+        }}
+      >
+        <video ref={videoRef} autoPlay crossOrigin="anonymous" playsInline>
+          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} />
+        </video>
+        {erroFonte && (
+          <div className="player-erro" role="alert">
+            <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>
+            {onTentar && (
+              <button
+                type="button"
+                className="player-reload"
+                onClick={onTentar}
+                title={t("Tentar de novo")}
+              >
+                {t("Tentar de novo")}
+              </button>
+            )}
+          </div>
+        )}
+        {!erroFonte && <MiniBarra videoRef={videoRef} />}
+      </div>
+    );
+  }
 
   return (
     <div className="vplayer">
@@ -255,8 +398,17 @@ export default function HlsPlayer({
         ref={containerRef}
         // Tocar no video alterna play/pausa. Sem `controls` nao ha' botao do
         // browser para isso, e o toque no video e' o gesto que toda a gente faz.
+        // No ecra tatil o toque simples passa pelo gancho dos gestos (com
+        // atraso para dar lugar ao duplo toque); `foiToque` ignora o clique
+        // sintetico que vinha logo a seguir e alternava duas vezes.
         onClick={(e) => {
-          if (e.target.closest("button, input, .pc-seek, .pc-pop")) return;
+          if (gestos.foiToque()) return;
+          if (
+            e.target.closest(
+              "button, input, select, .pc-seek, .pc-pop, .player-ferramentas, .player-bib, .player-proximo, .player-erro"
+            )
+          )
+            return;
           const v = videoRef.current;
           if (!v) return;
           if (v.paused) v.play().catch(() => {});
@@ -267,6 +419,29 @@ export default function HlsPlayer({
         <video ref={videoRef} autoPlay={settings.autoplay} crossOrigin="anonymous" playsInline>
           <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} />
         </video>
+        {gestos.brilho < 1 && (
+          <div
+            className="player-brilho"
+            style={{ opacity: 1 - gestos.brilho }}
+            aria-hidden="true"
+          />
+        )}
+        {ferramentas && <div className="player-ferramentas">{ferramentas}</div>}
+        {erroFonte && (
+          <div className="player-erro" role="alert">
+            <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>
+            {onTentar && (
+              <button
+                type="button"
+                className="player-reload"
+                onClick={onTentar}
+                title={t("Tentar de novo")}
+              >
+                {t("Tentar de novo")}
+              </button>
+            )}
+          </div>
+        )}
         {pulando && (
           <button
             type="button"
@@ -280,7 +455,51 @@ export default function HlsPlayer({
           </button>
         )}
         {avisoAtraso !== null && <AtrasoLegendaAviso segundos={avisoAtraso} />}
+        {gestos.aviso && (
+          <div className={`player-gesto player-gesto-${gestos.aviso.tipo}`} role="status">
+            {avisoGesto}
+          </div>
+        )}
+        {fim != null && temProximo && (
+          <div
+            className={fim === "pergunta" ? "player-proximo player-maratona" : "player-proximo"}
+            role={fim === "pergunta" ? "dialog" : "status"}
+            aria-label={fim === "pergunta" ? t("Ainda estás a ver?") : undefined}
+          >
+            <p className="player-proximo-texto">
+              {fim === "pergunta"
+                ? t("Ainda estás a ver?")
+                : t("Próximo episódio em {n} s", { n: fim })}
+            </p>
+            <div className="player-proximo-acoes">
+              <button
+                type="button"
+                className="player-proximo-ver"
+                onClick={() => {
+                  setFim(null);
+                  onProximoRef.current?.();
+                }}
+              >
+                {fim === "pergunta" ? t("Continuar a ver") : t("Ver agora")}
+              </button>
+              <button
+                type="button"
+                className="player-proximo-cancelar"
+                onClick={() => setFim(null)}
+              >
+                {fim === "pergunta" ? t("Parar") : t("Cancelar")}
+              </button>
+            </div>
+          </div>
+        )}
         <PlayerControls videoRef={videoRef}>
+          <SourceMenu
+            fontes={fontes}
+            fonteIndice={fonteIndice}
+            onEscolher={(i) =>
+              onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)
+            }
+          />
           <QualityMenu
             niveis={niveis}
             nivelAuto={nivelAuto}

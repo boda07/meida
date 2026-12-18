@@ -196,8 +196,8 @@ console.log("  8) a vista esta ligada, e nao mexe na ordenacao");
 {
   const lib = fs.readFileSync(path.join(RAIZ, "web", "src", "pages", "Library.jsx"), "utf8");
   ok_("importa o Timeline", /import Timeline from "\.\.\/components\/Timeline\.jsx"/.test(lib));
-  ok_("tem o estado da vista", /const \[vista, setVista\] = useState\("grade"\)/.test(lib));
-  ok_("e o botao que troca entre as duas", /setVista\(\(v\) => \(v === "grade" \? "timeline" : "grade"\)\)/.test(lib));
+  ok_("a vista vem do estado da URL", /import \{ useLibraryUrl \} from "\.\.\/library\/useLibraryUrl\.js"/.test(lib) && /const \{[\s\S]*?\bvista\b[\s\S]*?\} = useLibraryUrl\(\);/.test(lib));
+  ok_("e o botao que troca entre as duas", /onClick=\{\(\) => setVista\(vista === "grade" \? "timeline" : "grade"\)\}/.test(lib));
   ok_("e o aria-pressed, que e' o que diz a um leitor de ecra o estado", /aria-pressed=\{vista === "timeline"\}/.test(lib));
   // O `Timeline` recebe a lista JA filtrada, nunca a que sai do `sort`.
   ok_("passa `shown` (filtrada), nao `paged`", /<Timeline[\s\S]{0,160}itens=\{shown\}/.test(lib));
@@ -208,7 +208,7 @@ console.log("  8) a vista esta ligada, e nao mexe na ordenacao");
   ok_("e o ponto de cada mes", /\.tl-mes::before \{[^}]*border-radius: 50%/.test(css));
   // O ponto do "sem data" nao pode existir: dava a ler um mes que nao la esta.
   ok_("o grupo sem data NAO tem ponto", /\.tl-grupo-sem-data \.tl-mes::before \{[^}]*display: none/.test(css));
-  ok_("e a sua linha e' mais fraca", /\.tl-grupo-sem-data::before \{[^}]*background: #1c1c21/.test(css));
+  ok_("e a sua linha e' mais fraca", /\.tl-grupo-sem-data::before \{[^}]*background: var\(--bg-surface3\)/.test(css));
   ok_("o botao da vista tem area de toque", /\.lib-vista \{[^}]*min-height: 34px/.test(css));
   // `color: var(--accent)` em texto foi o bug de contraste da 1.5.x.
   ok_("a nota do titulo usa `--accent-text`, nao o acento inteiro", /--accent-text/.test(css));

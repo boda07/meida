@@ -7,6 +7,7 @@ import Hero from "../components/Hero.jsx";
 import { GridSkeleton, HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useTeclaEsc } from "../components/useTeclaEsc.js";
+import { pickHeroes } from "../home/destaques.js";
 
 // "Destaques" = as linhas curadas (estado inicial); as restantes usam /discover.
 const SORTS = [
@@ -18,19 +19,6 @@ const SORTS = [
 
 // category (rota) -> type (discover/genres)
 const TYPE_OF = { movies: "movie", tv: "tv", anime: "anime" };
-
-// Escolhe varios destaques (com backdrop) para o slideshow do banner.
-function pickHeroes(rows, n = 6) {
-  const seen = new Set();
-  const pool = rows
-    .flatMap((r) => r.items)
-    .filter((i) => i.backdrop && (seen.has(i.id) ? false : seen.add(i.id)));
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, n);
-}
 
 export default function Category({ category, title }) {
   const t = useT();

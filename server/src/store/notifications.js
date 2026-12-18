@@ -16,7 +16,29 @@
 //    carregar no like várias vezes enche o sino de ruído.
 import { db } from "../db/index.js";
 import { blockedEitherWay } from "./blocks.js";
+import { getMeta, setMeta } from "./users.js";
+import {
+  TIPOS_NOTIFICACAO,
+  notificacaoPermitida,
+  preferenciasNotificacaoDoMeta,
+} from "../notificacoesPreferencias.js";
 import { now } from "./util.js";
+
+/** Preferências de notificação da pessoa, com os quatro tipos sempre presentes. */
+export function getNotificationPreferences(userId) {
+  return preferenciasNotificacaoDoMeta(getMeta(userId));
+}
+
+/** Guarda só os tipos presentes no patch; o resto fica como estava. */
+export function setNotificationPreferences(userId, patch) {
+  const atual = getNotificationPreferences(userId);
+  const novo = { ...atual };
+  for (const tipo of TIPOS_NOTIFICACAO) {
+    if (patch && typeof patch[tipo] === "boolean") novo[tipo] = patch[tipo];
+  }
+  setMeta(userId, { notificacoes: novo });
+  return novo;
+}
 
 /**
  * Cria uma notificação, se fizer sentido. Devolve sempre { ok } — falhar em
@@ -42,6 +64,13 @@ export function criarNotificacao({
   // respostas, mencoes e follows mesmo quando a rota nao os travou.
   if (actorId != null && blockedEitherWay(actorId, userId)) {
     return { ok: false, skipped: "bloqueio" };
+  }
+
+  // Regra 4: a pessoa pode desligar cada tipo nas Definições. A verificação
+  // fica aqui, no caminho da escrita, para valer para todos os chamadores
+  // (respostas, gostos, follows e menções) e não só para a rota.
+  if (!notificacaoPermitida(getMeta(userId), kind)) {
+    return { ok: false, skipped: "preferencia" };
   }
 
   // O comentario tem de existir e estar visivel. Sem isto, uma resposta a um

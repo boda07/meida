@@ -9,6 +9,7 @@ import { CheckIcon } from "../components/icons.jsx";
 import { estadoDe } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useTeclaEsc } from "../components/useTeclaEsc.js";
+import { useLibraryUrl } from "../library/useLibraryUrl.js";
 
 const FILTERS = [
   { id: "all", label: "Tudo" },
@@ -49,16 +50,25 @@ export default function Library() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
-  const [filter, setFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [sort, setSort] = useState("recent");
+  // Filtros, ordenação e vista vivem na URL (partilhável e sobrevive ao voltar).
   // "grade" e a grelha de cartazes; "timeline" sao as linhas cronologicas.
   // Sao DUAS vistas da MESMA lista filtrada. A timeline nunca reordena por
   // titulo ou nota — deixaria de ser cronologica — por isso nao usa o `sort`.
-  const [vista, setVista] = useState("grade");
-  const [dir, setDir] = useState("desc"); // "desc" | "asc"
-  // Géneros/temas selecionados. Vazio = sem filtro de tags.
-  const [genreSel, setGenreSel] = useState(() => new Set());
+  const {
+    filter,
+    typeFilter,
+    sort,
+    dir,
+    vista,
+    genreSel,
+    setFilter,
+    setTypeFilter,
+    setSort,
+    setDir,
+    setVista,
+    toggleGenre,
+    limparGeneros,
+  } = useLibraryUrl();
   const [genreOpen, setGenreOpen] = useState(false);
   const [wlOpen, setWlOpen] = useState(false); // modal "limpar watchlist"
   const [clearing, setClearing] = useState(false);
@@ -96,13 +106,6 @@ export default function Library() {
     setGenreOpen(false);
     setWlOpen(false);
   }, { active: genreOpen || wlOpen });
-
-  const toggleGenre = (g) =>
-    setGenreSel((prev) => {
-      const next = new Set(prev);
-      next.has(g) ? next.delete(g) : next.add(g);
-      return next;
-    });
 
   // Já re-fetched uma vez após resposta com `pending` (evita loop).
   const refetched = useRef(false);
@@ -340,7 +343,7 @@ export default function Library() {
           <button
             className="lib-sort-dir"
             title={dir === "desc" ? "Descendente" : "Ascendente"}
-            onClick={() => setDir((d) => (d === "desc" ? "asc" : "desc"))}
+            onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
           >
             {dir === "desc" ? "↓" : "↑"}
           </button>
@@ -353,7 +356,7 @@ export default function Library() {
             type="button"
             className={"lib-vista" + (vista === "timeline" ? " on" : "")}
             aria-pressed={vista === "timeline"}
-            onClick={() => setVista((v) => (v === "grade" ? "timeline" : "grade"))}
+            onClick={() => setVista(vista === "grade" ? "timeline" : "grade")}
           >
             {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
           </button>
@@ -587,7 +590,7 @@ export default function Library() {
               <button
                 className="modal-btn ghost"
                 disabled={!genreSel.size}
-                onClick={() => setGenreSel(new Set())}
+                onClick={limparGeneros}
               >
                 {t("Limpar{n}", { n: genreSel.size ? ` (${genreSel.size})` : "" })}
               </button>

@@ -142,6 +142,9 @@ const IGUAIS_ESPERADOS = new Set([
   "Anime",              // em todo o mundo e' anime
   "Password",           // mesma palavra em portugues
   "Normal",             // tamanho de legenda: "Normal" em portugues e em ingles
+  "Original",           // encaixe da imagem: a palavra e' a mesma nos dois idiomas
+  "{n} min",            // unidade de tempo, igual nos dois idiomas
+  "1 h",                // unidade de tempo abreviada, igual nos dois idiomas
   "Volume",             // mesma palavra em portugues e em ingles
   "MyAnimeList",        // marca
   "AniList",            // marca

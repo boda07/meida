@@ -149,6 +149,113 @@ ok("nao se pode ler a notificacao de outra pessoa", () => {
   assert(r.changed === false, "o bruno leu a notificacao da ana");
 });
 
+console.log("  --- preferencias por tipo ---");
+const { normalizarPreferenciasNotificacao } = await import(mod("server/src/notificacoesPreferencias.js"));
+const dora = store.createUser("dora", "h").id;
+const eva = store.createUser("eva", "h").id;
+
+ok("por omissao, todos os tipos ficam ligados", () => {
+  const p = store.getNotificationPreferences(ana);
+  assert(
+    p.reply === true && p.like === true && p.follow === true && p.mention === true,
+    JSON.stringify(p)
+  );
+});
+
+ok("valores invalidos nao desligam nada", () => {
+  const p = normalizarPreferenciasNotificacao({ reply: "nao", like: 0, follow: null, mention: false });
+  assert(
+    p.reply === true && p.like === true && p.follow === true && p.mention === false,
+    JSON.stringify(p)
+  );
+});
+
+ok("desligar um tipo guarda so esse e preserva as metas", () => {
+  store.setMeta(ana, { alvoFilmes: 100 });
+  const p = store.setNotificationPreferences(ana, { reply: false });
+  assert(
+    p.reply === false && p.like === true && p.follow === true && p.mention === true,
+    JSON.stringify(p)
+  );
+  assert(store.getMeta(ana).alvoFilmes === 100, "perdeu a meta");
+});
+
+ok("com respostas desligadas, uma resposta nova nao cria aviso", () => {
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "reply").length;
+  store.addComment({ userId: dora, type: "tv", tmdbId: 1396, season: 1, episode: 1, parentId: c1.id, body: "sem aviso" });
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "reply").length;
+  assert(depois === antes, "criou aviso de resposta com a preferencia desligada");
+  assert(antes > 0, "os avisos antigos desapareceram");
+});
+
+ok("criarNotificacao diz que saltou por preferencia", () => {
+  const r = store.criarNotificacao({ userId: ana, kind: "reply", actorId: dora, refId: c1.id });
+  assert(r.ok === false && r.skipped === "preferencia", JSON.stringify(r));
+});
+
+ok("outro tipo continua a funcionar com as respostas desligadas", () => {
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  store.likeComment(dora, meu.id);
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  assert(depois === antes + 1, "o like foi calado pela preferencia de respostas");
+});
+
+ok("ligar outra vez deixa a resposta notificar", () => {
+  store.setNotificationPreferences(ana, { reply: true });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "reply").length;
+  store.addComment({ userId: eva, type: "tv", tmdbId: 1396, season: 1, episode: 1, parentId: c1.id, body: "agora avisa" });
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "reply").length;
+  assert(depois === antes + 1, "a resposta continuou calada depois de ligar");
+});
+
+ok("com gostos desligados, um gosto novo nao cria aviso", () => {
+  store.setNotificationPreferences(ana, { like: false });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  store.likeComment(eva, meu.id);
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  assert(depois === antes, "criou aviso de gosto com a preferencia desligada");
+});
+
+ok("ligar os gostos outra vez volta a notificar", () => {
+  store.setNotificationPreferences(ana, { like: true });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  store.likeComment(bruno, meu.id);
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "like").length;
+  assert(depois === antes + 1, "o gosto continuou calado depois de ligar");
+});
+
+ok("com novos seguidores desligados, um follow novo nao cria aviso", () => {
+  store.setNotificationPreferences(ana, { follow: false });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "follow").length;
+  store.followUser(dora, ana);
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "follow").length;
+  assert(depois === antes, "criou aviso de follow com a preferencia desligada");
+});
+
+ok("ligar os seguidores outra vez volta a notificar", () => {
+  store.setNotificationPreferences(ana, { follow: true });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "follow").length;
+  store.followUser(eva, ana);
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "follow").length;
+  assert(depois === antes + 1, "o follow continuou calado depois de ligar");
+});
+
+ok("com mencoes desligadas, uma mencao nova nao cria aviso", () => {
+  store.setNotificationPreferences(ana, { mention: false });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "mention").length;
+  store.addComment({ userId: dora, type: "movie", tmdbId: 777, body: "@ana sem aviso" });
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "mention").length;
+  assert(depois === antes, "criou aviso de mencao com a preferencia desligada");
+});
+
+ok("ligar as mencoes outra vez volta a notificar", () => {
+  store.setNotificationPreferences(ana, { mention: true });
+  const antes = store.listNotifications(ana).filter((n) => n.kind === "mention").length;
+  store.addComment({ userId: eva, type: "movie", tmdbId: 777, body: "@ana agora avisa" });
+  const depois = store.listNotifications(ana).filter((n) => n.kind === "mention").length;
+  assert(depois === antes + 1, "a mencao continuou calada depois de ligar");
+});
+
 console.log("  --- limpeza ---");
 ok("a limpeza apaga as lidas antigas e nao toca nas novas", () => {
   const antes = store.listNotifications(ana).length;

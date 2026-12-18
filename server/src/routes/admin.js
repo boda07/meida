@@ -22,7 +22,15 @@ export const adminRouter = Router();
 
 // 30 pedidos por 15 min por IP e rota. O token e' forte; isto so' atrasa um
 // script que tente adivinhar. A seed tambem passa por aqui (30 e' muito).
-adminRouter.use(rateLimiter(30, 15 * 60 * 1000));
+//
+// **So' nas rotas /admin.** O `adminRouter` e' montado em `/api` (ver
+// `index.js`), por isso um `.use(sem caminho)` aplicava o limite a TODOS os
+// pedidos /api/*: como o `rateLimiter` guarda um contador por `req.path`, cada
+// rota ficava com 30 pedidos por 15 min — e o `/api/proxy` do video (centenas
+// de segmentos HLS) recebia 429 ao 31.o pedido, calando a reproducao durante
+// 15 minutos. Medido a 2026-12-15 com o filme 598: `Retry-After: 811` no
+// `/api/proxy`. O caminho `/admin` fecha isso sem tocar nas rotas de admin.
+adminRouter.use("/admin", rateLimiter(30, 15 * 60 * 1000));
 
 // Compara em BYTES, nao em caracteres: `timingSafeEqual` exige buffers do mesmo
 // tamanho e `provided.length` conta unidades UTF-16. Um token com tantos
@@ -33,12 +41,10 @@ function adminAutorizado(req) {
   const expected = process.env.ADMIN_TOKEN?.trim();
   const provided = String(req.headers["x-admin-token"] || "");
   const esperadoBuf = expected ? Buffer.from(expected, "utf8") : null;
+  if (!esperadoBuf) return false;
   const fornecidoBuf = Buffer.from(provided, "utf8");
-  return Boolean(
-    esperadoBuf &&
-      fornecidoBuf.length === esperadoBuf.length &&
-      timingSafeEqual(fornecidoBuf, esperadoBuf)
-  );
+  if (fornecidoBuf.length !== esperadoBuf.length) return false;
+  return timingSafeEqual(fornecidoBuf, esperadoBuf);
 }
 
 function naoEncontrado(res) {
