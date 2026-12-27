@@ -134,8 +134,11 @@ app.use("/api", libraryRouter);
 // `/runtime-config.json` diz ao frontend onde estao os dados da conta.
 // Exportada para o teste montar a rota sem ter de subir o servidor todo.
 export function rotaRuntimeConfig(dist) {
+  // O ficheiro e' de build/ambiente e nao muda enquanto o servidor corre: ler
+  // uma vez na montagem evita stat/read ao disco em cada pedido e deixa o
+  // handler so' a responder o objeto ja' em memoria.
+  const base = lerConfigRuntime(dist);
   return (req, res) => {
-    const base = lerConfigRuntime(dist);
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.json(base);
   };

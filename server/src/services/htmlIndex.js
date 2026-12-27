@@ -130,69 +130,54 @@ function inserirDicionarioIngles(html, json) {
   return out.replace("</html>", script + "</html>");
 }
 
-// Cache do HTML ja' injetado/comprimido, por variante (PT sem dicionario, EN
-// com dicionario inline). A chave inclui o mtime/tamanho do index, o JSON da
-// config e a assinatura do dicionario: um build novo ou uma env var diferente
-// invalida.
-let cache = null;
-
+// O HTML e' lido uma vez, na montagem do servidor: o handler HTTP so' usa
+// buffers em memoria (e comprime uma vez por variante). O build so' muda com
+// um reinicio/deploy, por isso nao vale a pena fazer stat/read ao disco em cada
+// pedido a `/` ou a uma rota SPA.
 export function paginaIndex(dist) {
   const caminho = resolve(dist, "index.html");
+  let original = null;
+  try {
+    original = readFileSync(caminho, "utf8");
+  } catch {
+    original = null;
+  }
+  const cfg = lerConfigRuntime(dist);
+  const dict = original == null ? null : lerDicionarioIngles(dist);
+  const base =
+    original == null
+      ? null
+      : original.includes(MARCADOR_RUNTIME_CONFIG)
+        ? original.replace(MARCADOR_RUNTIME_CONFIG, scriptConfig(cfg))
+        : original;
+  const variantes =
+    base == null
+      ? null
+      : {
+          pt: { original: Buffer.from(base, "utf8"), br: null, gzip: null },
+        };
+  if (variantes && dict) {
+    const htmlEn = inserirDicionarioIngles(base, dict.json);
+    variantes.en = { original: Buffer.from(htmlEn, "utf8"), br: null, gzip: null };
+  }
+
   return (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
-    let info;
-    try {
-      info = statSync(caminho);
-    } catch {
-      return next();
-    }
-    const cfg = lerConfigRuntime(dist);
-    const chave = JSON.stringify(cfg);
-    const dict = lerDicionarioIngles(dist);
-    const sigDict = dict ? dict.assinatura : "";
-    const variante = pedirIngles(req) && dict ? "en" : "pt";
+    if (!variantes) return next();
+    const variante = pedirIngles(req) && variantes.en ? "en" : "pt";
     const codificacao = escolherCodificacao(req.headers["accept-encoding"]);
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     res.setHeader("Vary", "Accept-Encoding, Accept-Language");
-    try {
-      if (
-        !cache ||
-        cache.mtimeMs !== info.mtimeMs ||
-        cache.size !== info.size ||
-        cache.chave !== chave ||
-        cache.sigDict !== sigDict
-      ) {
-        const original = readFileSync(caminho, "utf8");
-        const base = original.includes(MARCADOR_RUNTIME_CONFIG)
-          ? original.replace(MARCADOR_RUNTIME_CONFIG, scriptConfig(cfg))
-          : original;
-        cache = {
-          mtimeMs: info.mtimeMs,
-          size: info.size,
-          chave,
-          sigDict,
-          variantes: {
-            pt: { original: Buffer.from(base, "utf8"), br: null, gzip: null },
-          },
-        };
-      }
-      if (!cache.variantes[variante]) {
-        const html = inserirDicionarioIngles(cache.variantes.pt.original.toString("utf8"), dict.json);
-        cache.variantes[variante] = { original: Buffer.from(html, "utf8"), br: null, gzip: null };
-      }
-      const corpoBase = cache.variantes[variante];
-      let corpo = corpoBase.original;
-      if (codificacao) {
-        if (!corpoBase[codificacao]) corpoBase[codificacao] = comprimir(corpoBase.original, codificacao);
-        corpo = corpoBase[codificacao];
-        res.setHeader("Content-Encoding", codificacao);
-      }
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      res.setHeader("Content-Length", String(corpo.length));
-      if (req.method === "HEAD") return res.end();
-      return res.end(corpo);
-    } catch {
-      return next();
+    const corpoBase = variantes[variante];
+    let corpo = corpoBase.original;
+    if (codificacao) {
+      if (!corpoBase[codificacao]) corpoBase[codificacao] = comprimir(corpoBase.original, codificacao);
+      corpo = corpoBase[codificacao];
+      res.setHeader("Content-Encoding", codificacao);
     }
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Content-Length", String(corpo.length));
+    if (req.method === "HEAD") return res.end();
+    return res.end(corpo);
   };
 }

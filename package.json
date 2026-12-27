@@ -11,7 +11,8 @@
     "tar": "8.1.2",
     "minimatch": "11.0.10",
     "glob": "14.0.8",
-    "@electron/asar": "4.3.4"
+    "@electron/asar": "4.3.4",
+    "semver@>=7.0.0 <7.8.6": "7.8.6"
   },
   "scripts": {
     "dev": "concurrently -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",

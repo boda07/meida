@@ -229,6 +229,17 @@ console.log("  2) AniList: ficha e filmografia");
       !p.biography.includes("__"),
     JSON.stringify(p.biography)
   );
+  const comHtml = normalizarPessoaAnilist({
+    id: 9,
+    name: { full: "Teste" },
+    description: "Antes <b>forte</b> e <scr<script>ipt>alerta</script> fim",
+  });
+  ok_(
+    "a biografia remove tags mal formadas ou aninhadas",
+    comHtml.biography === "Antes forte e iptalerta fim" &&
+      !/[<>]/.test(comHtml.biography),
+    JSON.stringify(comHtml.biography)
+  );
   ok_("so' entram anime com id do MAL", p.filmography.length === 2, "n=" + p.filmography.length);
   ok_(
     "a ordem e' do ano mais recente para o mais antigo",

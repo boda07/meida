@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createServer } from "node:http";
 import express from "express";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..");
@@ -61,6 +62,24 @@ async function pedirRuntimeConfig(comBom) {
   }
 }
 
+// O `paginaIndex` e' um middleware: no servidor real e' montado em `/` e
+// `/index.html`. Aqui usa-se um `http.createServer` que faz o mesmo montagem,
+// sem rota Express no teste.
+function servidorIndex(handler) {
+  return createServer((req, res) => {
+    const rota = String(req.url || "").split("?")[0];
+    if (rota !== "/" && rota !== "/index.html") {
+      res.statusCode = 404;
+      res.end("nao encontrado");
+      return;
+    }
+    handler(req, res, () => {
+      res.statusCode = 404;
+      res.end("nao encontrado");
+    });
+  });
+}
+
 test("a rota devolve a base de dados remota quando o ficheiro NAO tem BOM", async () => {
   const r = await pedirRuntimeConfig(false);
   assert.equal(r.status, 200);
@@ -94,10 +113,10 @@ test("o index.html servido leva o runtime-config inline (poupa um RTT no arranqu
     "<!doctype html><html><head><!--MEIDA_RUNTIME_CONFIG--></head><body>ok</body></html>"
   );
   const { paginaIndex } = await import("../src/services/htmlIndex.js");
-  const app = express();
-  app.get(["/", "/index.html"], paginaIndex(dist));
+  // Servidor HTTP simples: o handler e' o mesmo que o Express usa, montado so'
+  // em `/` e `/index.html` como no servidor real.
   const servidor = await new Promise((ok) => {
-    const s = app.listen(0, "127.0.0.1", () => ok(s));
+    const s = servidorIndex(paginaIndex(dist)).listen(0, "127.0.0.1", () => ok(s));
   });
   try {
     const { port } = servidor.address();
@@ -113,8 +132,11 @@ test("o index.html servido leva o runtime-config inline (poupa um RTT no arranqu
       html.includes("window.MEIDA_RUNTIME_CONFIG = "),
       "sem o script inline o main.jsx volta a esperar pelo fetch antes de montar"
     );
-    assert.ok(
-      html.includes("https://meida.fadehost.app"),
+    const bloco = html.match(/window\.MEIDA_RUNTIME_CONFIG = ([\s\S]*?);<\/script>/);
+    assert.ok(bloco, "o config inline tem de trazer o objeto de configuracao");
+    assert.deepEqual(
+      JSON.parse(bloco[1]),
+      CONFIG,
       "o config inline tem de trazer a base de dados remota"
     );
     assert.ok(!html.includes("<!--MEIDA_RUNTIME_CONFIG-->"), "o marcador tem de ser substituido");
@@ -142,10 +164,10 @@ test("o HTML leva o dicionario EN inline so' quando o browser pede ingles", asyn
     "<!doctype html><html><head><!--MEIDA_RUNTIME_CONFIG--><script data-meida-preload-ingles>preload</script></head><body>ok</body></html>"
   );
   const { paginaIndex } = await import("../src/services/htmlIndex.js");
-  const app = express();
-  app.get(["/", "/index.html"], paginaIndex(dist));
+  // Servidor HTTP simples: o handler e' o mesmo que o Express usa, montado so'
+  // em `/` e `/index.html` como no servidor real.
   const servidor = await new Promise((ok) => {
-    const s = app.listen(0, "127.0.0.1", () => ok(s));
+    const s = servidorIndex(paginaIndex(dist)).listen(0, "127.0.0.1", () => ok(s));
   });
   try {
     const { port } = servidor.address();

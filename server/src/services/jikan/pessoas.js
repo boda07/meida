@@ -19,12 +19,33 @@ function camposMedia(pagina) {
   return `staffMedia(perPage:${POR_PAGINA},page:${pagina},sort:[START_DATE_DESC]){pageInfo{hasNextPage} edges{staffRole node{id idMal type format title{romaji english native} startDate{year} coverImage{large} averageScore meanScore}}} characterMedia(perPage:${POR_PAGINA},page:${pagina},sort:[START_DATE_DESC]){pageInfo{hasNextPage} edges{characterRole node{id idMal type format title{romaji english native} startDate{year} coverImage{large} averageScore meanScore} characters{name{full}}}}`;
 }
 
+// Remove qualquer etiqueta HTML, incluindo as mal formadas ou aninhadas
+// (`<scr<script>ipt>`). Um regex `<[^>]*>` deixa sobras quando os sinais se
+// cruzam; o varrimento char a char garante que nao fica nenhum `<` ou `>`.
+function removerTagsHtml(texto) {
+  let out = "";
+  let dentro = false;
+  for (const ch of texto) {
+    if (ch === "<") {
+      dentro = true;
+      continue;
+    }
+    if (ch === ">") {
+      dentro = false;
+      continue;
+    }
+    if (!dentro) out += ch;
+  }
+  return out;
+}
+
 function limparTexto(s) {
-  const out = String(s || "")
-    .replace(/\r\n/g, "\n")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
+  const out = removerTagsHtml(
+    String(s || "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/<br\s*\/?>/gi, "\n")
+  )
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/[*_~`]+/g, "")
     .replace(/\n{3,}/g, "\n\n")
