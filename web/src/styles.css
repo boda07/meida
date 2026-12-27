@@ -1,4 +1,41 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap");
+/* Fontes locais (Manrope e Archivo, SIL OFL 1.1 — licencas em /fonts/OFL-*.txt).
+   Antes vinham por @import a fonts.googleapis.com: o browser tinha de resolver
+   DNS + TLS a um terceiro e esse CSS externo bloqueava a pintura (FCP de ~8,6 s
+   em 3G lento, medido a 2026-12-26). Agora os woff2 variaveis saem do proprio
+   servidor (cache imutavel) e o `font-display: swap` mostra logo o texto com a
+   fonte do sistema, trocando para a fonte final quando chega. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin-ext.v23.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.v23.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.v25.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.v25.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* A regra visual do MEIDA: fundo escuro, um acento de marca, superficies
    planas, bordas de 1 px, gradientes so' para legibilidade e sombras curtas.
@@ -3584,6 +3621,21 @@ h2 {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
+.details-collection {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.details-collection-link {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.details-collection-link:hover {
+  text-decoration: underline;
+}
+
 /* ===== Ficha: elenco e realizadores (anime) ===== */
 .details-creditos {
   position: relative;
@@ -4748,6 +4800,108 @@ a.credito-link:hover strong {
   }
 
   .person-header {
+    gap: var(--space-4);
+  }
+}
+
+/* ===== Pagina de colecao ("Parte de X") ===== */
+.collection-page {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.collection-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 320px;
+  background-size: cover;
+  background-position: center 20%;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0%, transparent 100%);
+}
+
+.collection-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.collection-poster {
+  flex: 0 0 auto;
+  width: 180px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.collection-info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.collection-etiqueta {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.collection-nome {
+  margin: 0 0 var(--space-3);
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(26px, 3.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.collection-sinopse {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  line-height: 1.6;
+}
+
+.collection-filmes {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--space-5);
+}
+
+.collection-filmes .all-grid {
+  margin-top: var(--space-4);
+}
+
+.collection-page.status.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .collection-poster {
+    width: 120px;
+  }
+
+  .collection-head {
     gap: var(--space-4);
   }
 }
@@ -6396,6 +6550,67 @@ a.credito-link:hover strong {
 
 .player:fullscreen .player-reload {
   opacity: 1;
+}
+
+/* Aviso do leitor nativo falhado em filmes/series: fica ACIMA do iframe
+   alternativo (nao tapa o video) e diz o motivo e o que fazer. */
+.player-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-14);
+}
+
+.player-aviso-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.player-aviso-texto strong {
+  font-weight: 700;
+}
+
+.player-aviso-texto span {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+
+.player-aviso-btn {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-aviso-btn:hover {
+  background: var(--accent-text);
+}
+
+@media (max-width: 560px) {
+  .player-aviso {
+    flex-wrap: wrap;
+  }
+
+  .player-aviso-btn {
+    width: 100%;
+  }
 }
 
 /* Mensagem de erro da fonte nativa (falha irrecuperavel): acima da barra,

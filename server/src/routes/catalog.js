@@ -13,6 +13,7 @@ import {
   episodiosAnime,
   recomendacoes,
   detalhes,
+  colecao,
   pessoa,
   generos,
   escolher,
@@ -89,6 +90,15 @@ catalogRouter.get("/recommendations", async (req, res, next) => {
 catalogRouter.get("/details", async (req, res, next) => {
   try {
     responder(res, await detalhes({ query: req.query }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Colecao de filmes ("Parte de X").
+catalogRouter.get("/collection", async (req, res, next) => {
+  try {
+    responder(res, await colecao({ query: req.query }));
   } catch (err) {
     next(err);
   }

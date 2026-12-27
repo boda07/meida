@@ -1,10 +1,14 @@
-import { useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
-import HlsPlayer from "../components/HlsPlayer.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useMiniPlayer } from "./MiniPlayerContext.jsx";
+
+// O HlsPlayer (com controlos, gestos e legendas) so' faz falta quando ha um
+// video no mini-player. Em import estatico entrava no bundle principal e era
+// descarregado na Home e na ficha sem nunca ser usado.
+const HlsPlayer = lazy(() => import("../components/HlsPlayer.jsx"));
 
 // Mini-player flutuante: aparece quando se sai de uma ficha com o video nativo
 // a dar. Usa o mesmo HlsPlayer em modo `mini` (mesmo motor HLS, legendas e
@@ -85,26 +89,28 @@ function MiniPlayerConteudo({ mini, fechar }) {
           </svg>
         </button>
       </div>
-      <HlsPlayer
-        key={key}
-        mini
-        sources={mini.sources}
-        subtitles={mini.subtitles || []}
-        startAt={tempoRef.current}
-        fonte={mini.fonte || ""}
-        tipo={mini.tipo || ""}
-        id={mini.id ?? ""}
-        season={mini.season ?? null}
-        episode={mini.episode ?? null}
-        titulo={mini.title || mini.titulo || ""}
-        onProgress={progresso}
-        onErro={() => setErro(true)}
-        erro={erro ? mini.fonte || titulo : null}
-        onTentar={() => {
-          setErro(false);
-          setKey((k) => k + 1);
-        }}
-      />
+      <Suspense fallback={null}>
+        <HlsPlayer
+          key={key}
+          mini
+          sources={mini.sources}
+          subtitles={mini.subtitles || []}
+          startAt={tempoRef.current}
+          fonte={mini.fonte || ""}
+          tipo={mini.tipo || ""}
+          id={mini.id ?? ""}
+          season={mini.season ?? null}
+          episode={mini.episode ?? null}
+          titulo={mini.title || mini.titulo || ""}
+          onProgress={progresso}
+          onErro={() => setErro(true)}
+          erro={erro ? mini.fonte || titulo : null}
+          onTentar={() => {
+            setErro(false);
+            setKey((k) => k + 1);
+          }}
+        />
+      </Suspense>
     </div>
   );
 }

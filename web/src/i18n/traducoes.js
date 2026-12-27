@@ -497,6 +497,11 @@ export const DICIONARIO = {
     "Torrents": "Torrents",
     "Sem anúncios": "Sem anúncios",
     "Se gostaste disto": "Se gostaste disto",
+    "Parte de {nome}": "Parte de {nome}",
+    "Coleção": "Coleção",
+    "Filmes da coleção": "Filmes da coleção",
+    "Esta coleção ainda não tem filmes.": "Esta coleção ainda não tem filmes.",
+    "Não consegui carregar esta coleção.": "Não consegui carregar esta coleção.",
     "Ordenar por": "Ordenar por",
     "Renomear": "Renomear",
     "Apagar lista": "Apagar lista",
@@ -589,6 +594,16 @@ export const DICIONARIO = {
       "Nativo indisponível: o MegaPlay não devolveu nenhum vídeo.",
     "Nativo indisponível: não foi possível reproduzir agora.":
       "Nativo indisponível: não foi possível reproduzir agora.",
+    "Nativo indisponível: o servidor do vídeo demorou demasiado a responder.":
+      "Nativo indisponível: o servidor do vídeo demorou demasiado a responder.",
+    "Nativo indisponível: este título não está disponível no leitor nativo.":
+      "Nativo indisponível: este título não está disponível no leitor nativo.",
+    "Nativo indisponível: não foi possível contactar o servidor do vídeo.":
+      "Nativo indisponível: não foi possível contactar o servidor do vídeo.",
+    "Nativo indisponível: o servidor do vídeo respondeu com um erro.":
+      "Nativo indisponível: o servidor do vídeo respondeu com um erro.",
+    "A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo.":
+      "A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo.",
     "O pedido ao servidor falhou.": "O pedido ao servidor falhou.",
     "Escreve algo na pesquisa.": "Escreve algo na pesquisa.",
     "Sem resultados para": "Sem resultados para",
@@ -2016,6 +2031,11 @@ export const DICIONARIO = {
     "Torrents": "Torrents",
     "Sem anúncios": "Ad-free",
     "Se gostaste disto": "If you liked this",
+    "Parte de {nome}": "Part of {nome}",
+    "Coleção": "Collection",
+    "Filmes da coleção": "Movies in the collection",
+    "Esta coleção ainda não tem filmes.": "This collection has no movies yet.",
+    "Não consegui carregar esta coleção.": "Couldn't load this collection.",
     "Ordenar por": "Sort by",
     "Renomear": "Rename",
     "Apagar lista": "Delete list",
@@ -2107,6 +2127,16 @@ export const DICIONARIO = {
       "Native unavailable: MegaPlay did not return any video.",
     "Nativo indisponível: não foi possível reproduzir agora.":
       "Native unavailable: could not play it right now.",
+    "Nativo indisponível: o servidor do vídeo demorou demasiado a responder.":
+      "Native unavailable: the video server took too long to respond.",
+    "Nativo indisponível: este título não está disponível no leitor nativo.":
+      "Native unavailable: this title is not available in the native player.",
+    "Nativo indisponível: não foi possível contactar o servidor do vídeo.":
+      "Native unavailable: could not reach the video server.",
+    "Nativo indisponível: o servidor do vídeo respondeu com um erro.":
+      "Native unavailable: the video server returned an error.",
+    "A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo.":
+      "Using the alternative player. If the video does not start, pick another source above or try again.",
     "O pedido ao servidor falhou.": "The request to the server failed.",
     "Escreve algo na pesquisa.": "Type something in the search.",
     "Sem resultados para": "No results for",
@@ -3081,10 +3111,22 @@ export const PLURAIS = {
     horas: (n) => (n === 1 ? "1 hora" : `${n} horas`),
     horasMin: (h, m) => `${h} h ${m} min`,
   },
-  en: {
+    en: {
     titulos: (n) => (n === 1 ? "1 title" : `${n} titles`),
     dias: (n) => (n === 1 ? "1 day" : `${n} days`),
     horas: (n) => (n === 1 ? "1 hour" : `${n} hours`),
     horasMin: (h, m) => (h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`),
   },
 };
+
+/**
+ * Regista o dicionario ingles em runtime.
+ *
+ * Na build o bloco `en` literal sai do bundle principal e vive num chunk
+ * proprio (`virtual:dicionario-ingles.js`), pedido so' quando o idioma e'
+ * ingles. O `main.jsx` chama esta funcao antes de montar o React. Em Node
+ * (testes) o objeto ja' traz o ingles completo e esta funcao nao e' precisa.
+ */
+export function registarDicionarioIngles(dicionario) {
+  DICIONARIO.en = dicionario && typeof dicionario === "object" ? dicionario : {};
+}

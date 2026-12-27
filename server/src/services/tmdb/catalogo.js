@@ -23,6 +23,24 @@ export async function tmdbList(path, params = {}, opts = {}) {
 // do TMDB (que deixa entrar estreias com poucos votos a 9, tipo o "Swapped"). Usa
 // o top_rated do TMDB (2 paginas, ~40) so como conjunto de candidatos e reordena/
 // filtra pela nota real do Letterboxd. Falha em silencio para o top_rated do TMDB.
+//
+// O scraping de 40 filmes novos ao Letterboxd demora ~1,6 s (medido a
+// 2026-12-26). A Home nao pode esperar por isso: espera no maximo 250 ms pelas
+// notas que ja' existem em cache; se nao chegar, mostra o top_rated do TMDB e o
+// scraping continua em segundo plano para a proxima abertura.
+const PRAZO_LETTERBOXD_MS = 250;
+
+function comPrazo(promessa, ms) {
+  let timer;
+  return Promise.race([
+    promessa.finally(() => clearTimeout(timer)),
+    new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), ms);
+      timer.unref?.();
+    }),
+  ]);
+}
+
 async function topRatedMovies(opts = {}) {
   const [p1, p2] = await Promise.all([
     tmdbList("/movie/top_rated", { page: 1 }, opts),
@@ -31,13 +49,15 @@ async function topRatedMovies(opts = {}) {
   const pool = [...p1, ...p2];
   try {
     const { getRatings } = await import("../letterboxd.js");
-    const lb = await getRatings(pool.map((i) => i.id));
-    const ranked = pool
-      .map((i) => ({ ...i, rating: lb.get(Number(i.id)) }))
-      .filter((i) => i.rating != null && i.rating >= 7) // nota fiavel e mesmo alta
-      .sort((a, b) => b.rating - a.rating)
-      .slice(0, 20);
-    if (ranked.length >= 10) return ranked;
+    const lb = await comPrazo(getRatings(pool.map((i) => i.id)), PRAZO_LETTERBOXD_MS);
+    if (lb) {
+      const ranked = pool
+        .map((i) => ({ ...i, rating: lb.get(Number(i.id)) }))
+        .filter((i) => i.rating != null && i.rating >= 7) // nota fiavel e mesmo alta
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 20);
+      if (ranked.length >= 10) return ranked;
+    }
   } catch {
     /* sem Letterboxd -> fica o top_rated do TMDB */
   }

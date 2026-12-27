@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { imageUrl } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useWatchParty } from "../watchparty/WatchPartyContext.jsx";
-import Player from "../components/Player.jsx";
 import SourceSelector from "../components/SourceSelector.jsx";
 import LibraryControls from "../components/LibraryControls.jsx";
 import CompareRating from "../components/CompareRating.jsx";
 import Trailer from "../components/Trailer.jsx";
 import AddToList from "../components/AddToList.jsx";
 import Torrents from "../components/Torrents.jsx";
-import Extract from "../components/Extract.jsx";
-import AnimeExtract from "../components/AnimeExtract.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import Comments from "../components/Comments.jsx";
@@ -33,6 +30,14 @@ import { useWatchPartySync } from "../details/useWatchPartySync.js";
 import { useBlocos, EP_BLOCK } from "../details/useBlocos.js";
 import { useMiniPlayer } from "../miniplayer/MiniPlayerContext.jsx";
 import { protocoloDoEmbed } from "../lib/embedSync.js";
+
+// O player (HlsPlayer + controlos + legendas, ~55 KB / 17 KB br) e' o maior
+// peso da ficha e so' faz falta depois de o titulo e a sinopse aparecerem.
+// Em import estatico o chunk era pedido antes do conteudo; agora so' carrega
+// quando a area do player e' montada (ou quando se abre o extractor).
+const Player = lazy(() => import("../components/Player.jsx"));
+const Extract = lazy(() => import("../components/Extract.jsx"));
+const AnimeExtract = lazy(() => import("../components/AnimeExtract.jsx"));
 
 // Aviso "Ainda estás a ver?": depois de N episodios abertos sozinhos em
 // sequencia, o fim do episodio pergunta antes de abrir o seguinte.
@@ -332,6 +337,17 @@ export default function Details() {
             ))}
           </div>
           <p className="details-overview">{details.overview || t("Sem sinopse.")}</p>
+          {details.collection && (
+            <p className="details-collection">
+              <Link
+                className="details-collection-link"
+                to={`/collection/${details.collection.id}`}
+              >
+                {t("Parte de {nome}", { nome: details.collection.name })}
+                <span aria-hidden="true"> →</span>
+              </Link>
+            </p>
+          )}
           <div className="details-actions">
             <Trailer src={details.trailer} />
             <AddToList details={details} />
@@ -478,6 +494,7 @@ export default function Details() {
           )}
 
           {animeExtractorOn && mode === "extract" ? (
+            <Suspense fallback={null}>
             <AnimeExtract
               details={details}
               episode={details.isMovie ? 1 : episode}
@@ -486,6 +503,7 @@ export default function Details() {
               audio={animeAudio}
               onEscolherFonte={escolherFonte}
             />
+            </Suspense>
           ) : mode === "torrents" && details.imdbId ? (
             <Torrents
               type={details.isMovie ? "movie" : "tv"}
@@ -513,6 +531,7 @@ export default function Details() {
               episode={episode}
             />
             {embeds.length ? (
+              <Suspense fallback={null}>
               <Player
                 embeds={embeds}
                 deadIds={deadProviders}
@@ -537,6 +556,7 @@ export default function Details() {
                 onProximo={irParaProximoEpisodio}
                 tempoVivoRef={tempoVivoRef}
               />
+              </Suspense>
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
             )}
@@ -593,6 +613,7 @@ export default function Details() {
               episode={episode}
             />
             {embeds.length ? (
+              <Suspense fallback={null}>
               <Player
                 embeds={embeds}
                 deadIds={deadProviders}
@@ -617,6 +638,7 @@ export default function Details() {
                 onProximo={irParaProximoEpisodio}
                 tempoVivoRef={tempoVivoRef}
               />
+              </Suspense>
             ) : (
               <p className="muted">{t("A carregar fontes...")}</p>
             )}
@@ -654,6 +676,7 @@ export default function Details() {
           </>
         )}
         {mode === "extract" && extractOn && (
+          <Suspense fallback={null}>
           <Extract
             details={details}
             season={season}
@@ -661,6 +684,7 @@ export default function Details() {
             startAt={startAtEfetivo}
             onProgress={aoProgresso}
           />
+          </Suspense>
         )}
         {mode === "torrents" && (
           <Torrents

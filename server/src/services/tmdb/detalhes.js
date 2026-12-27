@@ -103,6 +103,9 @@ export async function getDetails(type, id, opts = {}) {
   return {
     ...base,
     imdbId,
+    // Colecao a que o filme pertence ("Parte de X"): so' o essencial para a
+    // ficha mostrar o link; a lista de filmes vive em `/api/collection`.
+    collection: colecaoDe((locData || data).belongs_to_collection),
     trailer,
     genres,
     cast,
@@ -138,6 +141,51 @@ export async function getSeason(id, seasonNumber, opts = {}) {
     airDate: e.air_date,
     rating: e.vote_average ? Math.round(e.vote_average * 10) / 10 : null,
   }));
+}
+
+// `belongs_to_collection` do TMDB -> o que a ficha precisa (ou null).
+export function colecaoDe(c) {
+  if (!c || !c.id) return null;
+  return {
+    id: Number(c.id),
+    name: c.name || "",
+    poster: c.poster_path || null,
+  };
+}
+
+// Ficha de uma colecao: nome e sinopse no idioma escolhido, e os filmes que
+// lhe pertencem (titulos localizados, com recurso ao ingles).
+export async function getCollection(id, opts = {}) {
+  const { overview, title } = langsFrom(opts);
+  const path = `/collection/${id}`;
+  const [base, titleData, enData] = await Promise.all([
+    tmdbFetch(path, {}, overview),
+    title === overview ? Promise.resolve(null) : tmdbFetch(path, {}, title),
+    title === "en-US" ? Promise.resolve(null) : tmdbFetch(path, {}, "en-US"),
+  ]);
+  const loc = titleData || base;
+  const en = enData || loc;
+  const enTitles = new Map((en.parts || []).map((p) => [p.id, p.title || p.name || ""]));
+  const locParts = new Map((loc.parts || []).map((p) => [p.id, p]));
+  const parts = (base.parts || loc.parts || [])
+    .filter((p) => p && (!p.media_type || p.media_type === "movie"))
+    .map((p) => {
+      const localizado = locParts.get(p.id) || p;
+      const item = normalizeMedia({ ...p, media_type: "movie" });
+      return {
+        ...item,
+        title: bestTitle(localizado, enTitles.get(p.id) || "") || item.title,
+        poster: localizado.poster_path || p.poster_path || item.poster,
+      };
+    });
+  return {
+    id: base.id,
+    name: loc.name || base.name || "",
+    overview: base.overview || en.overview || "",
+    poster: loc.poster_path || base.poster_path || null,
+    backdrop: loc.backdrop_path || base.backdrop_path || null,
+    parts,
+  };
 }
 
 // "Se gostaste disto": titulos similares do TMDB (/movie/{id}/similar e

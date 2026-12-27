@@ -1,20 +1,22 @@
-import Onboarding from "./components/Onboarding.jsx";
+import Onboarding from "./components/OnboardingLazy.jsx";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import NavBaixo from "./components/NavBaixo.jsx";
-import MiniPlayer from "./miniplayer/MiniPlayer.jsx";
+import MiniPlayer from "./miniplayer/MiniPlayerAdiado.jsx";
+import Home from "./pages/Home.jsx";
+import ChangelogAdiado from "./components/ChangelogAdiado.jsx";
 import AppFullscreen from "./components/AppFullscreen.jsx";
 import BackButton from "./components/BackButton.jsx";
-import Changelog from "./components/Changelog.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
 import { useT } from "./i18n/I18nContext.jsx";
 import { useAuth } from "./auth/AuthContext.jsx";
 import { onboardingStore } from "./storage/onboarding.js";
-import { generosParaDiscover } from "./components/onboarding.js";
+import { generosParaDiscover } from "./onboarding/generosParaDiscover.js";
+import { useCssRestante } from "./components/useCssRestante.js";
+import { useRegistarServiceWorker } from "./components/useRegistarServiceWorker.js";
 
-const Home = lazy(() => import("./pages/Home.jsx"));
 const Feed = lazy(() => import("./pages/Feed.jsx"));
 const Calendar = lazy(() => import("./pages/Calendar.jsx"));
 const Category = lazy(() => import("./pages/Category.jsx"));
@@ -34,6 +36,7 @@ const AllRow = lazy(() => import("./pages/AllRow.jsx"));
 const Users = lazy(() => import("./pages/Users.jsx"));
 const UserProfile = lazy(() => import("./pages/UserProfile.jsx"));
 const Person = lazy(() => import("./pages/Person.jsx"));
+const Collection = lazy(() => import("./pages/Collection.jsx"));
 
 /**
  * Os generos que o onboarding deixou escolhidos.
@@ -66,6 +69,8 @@ function generosEscolhidos() {
 export default function App() {
   const t = useT();
   const { user } = useAuth();
+  useCssRestante();
+  useRegistarServiceWorker();
 
   /*
    * O onboarding e' **montado sempre que ha sessao**, e quem decide se ele se
@@ -103,7 +108,7 @@ export default function App() {
           o que permite SAIR do erro nunca fica dentro do que apanha o erro. */}
       <BackButton />
       <AppFullscreen />
-      <Changelog />
+      <ChangelogAdiado />
       <Header />
       {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
           rebenta nao pode levar a navegacao com ela. So se ve abaixo de
@@ -135,6 +140,7 @@ export default function App() {
               <Route path="/all/:rowId" element={<AllRow />} />
               <Route path="/details/:type/:id" element={<Details />} />
               <Route path="/person/:source/:id" element={<Person />} />
+              <Route path="/collection/:id" element={<Collection />} />
               <Route path="/library" element={<Library />} />
               <Route path="/history" element={<History />} />
               <Route path="/diary" element={<Diary />} />

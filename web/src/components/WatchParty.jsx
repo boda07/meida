@@ -1,8 +1,12 @@
-import { useRef, useState } from "react";
+// Botao do Watch Party no header. O painel (criar/entrar/membros) vive em
+// `WatchPartyPainel.jsx` e so' e' descarregado quando o botao abre.
+import { lazy, Suspense, useRef, useState } from "react";
 import { useWatchParty } from "../watchparty/WatchPartyContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-import { wpNickStore } from "../storage/wpNick.js";
+import LimiteAdiado from "./LimiteAdiado.jsx";
 import { useClickOutside } from "./useClickOutside.js";
+
+const WatchPartyPainel = lazy(() => import("./WatchPartyPainel.jsx"));
 
 function PeopleIcon() {
   return (
@@ -19,30 +23,12 @@ export default function WatchParty() {
   const t = useT();
   const party = useWatchParty();
   const [open, setOpen] = useState(false);
-  // Lembra o nome entre sessoes (para nao o teres de escrever sempre).
-  const [nick, setNick] = useState(() => wpNickStore.get() || "");
-  const [code, setCode] = useState("");
-  const [copied, setCopied] = useState(false);
   const ref = useRef(null);
-
-  // Guarda o nome e devolve-o ja limpo (com fallback) para criar/entrar.
-  const getNick = (fallback) => {
-    const n = nick.trim();
-    if (n) wpNickStore.set(n);
-    return n || fallback;
-  };
 
   // Fecha ao clicar fora.
   useClickOutside(ref, () => setOpen(false), { escape: false });
 
   if (!party?.enabled) return null; // Watch Party não configurado neste build
-
-  const copy = () => {
-    navigator.clipboard?.writeText(party.room).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  };
 
   return (
     <div className="wp" ref={ref}>
@@ -57,75 +43,11 @@ export default function WatchParty() {
       </button>
 
       {open && (
-        <div className="wp-panel">
-          <h4>{t("Watch Party")}</h4>
-          {party.active ? (
-            <>
-              <p className="muted">
-                {t("Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.", {
-                  a: <b>{t("Sem anúncios")}</b>,
-                  b: <b>{t("Torrents")}</b>,
-                })}
-              </p>
-              <div className="wp-code">
-                <span>{party.room}</span>
-                <button className="set-choice" onClick={copy}>
-                  {copied ? t("Copiado!") : t("Copiar codigo")}
-                </button>
-              </div>
-              <div className="wp-members">
-                {party.members.map((m, i) => (
-                  <span className="wp-member" key={i}>
-                    {m.nick}
-                  </span>
-                ))}
-              </div>
-              <button className="set-clear" onClick={party.leave}>
-                {t("Sair da sala")}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="muted">
-                {t("Escreve o teu nome, depois cria uma sala e envia o codigo ao teu amigo — ou entra com o codigo dele.")}
-              </p>
-              <label className="wp-label">{t("O teu nome")}</label>
-              <input
-                className="wp-input"
-                placeholder={t("Como queres aparecer")}
-                value={nick}
-                onChange={(e) => setNick(e.target.value)}
-              />
-              <button
-                className="set-choice active wp-block"
-                onClick={() => {
-                  party.createRoom(getNick("Host"));
-                  setOpen(true);
-                }}
-              >
-                {t("Criar sala")}
-              </button>
-              <div className="wp-or">{t("ou entrar numa sala")}</div>
-              <div className="wp-join">
-                <input
-                  className="wp-input"
-                  placeholder={t("Codigo da sala")}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  maxLength={5}
-                />
-                <button
-                  className="set-choice"
-                  onClick={() => party.joinRoom(code, getNick("Convidado"))}
-                  disabled={!code.trim()}
-                >
-                  {t("Entrar")}
-                </button>
-              </div>
-              {party.error && <p className="auth-error">{party.error}</p>}
-            </>
-          )}
-        </div>
+        <LimiteAdiado>
+          <Suspense fallback={null}>
+            <WatchPartyPainel />
+          </Suspense>
+        </LimiteAdiado>
       )}
     </div>
   );

@@ -4,7 +4,29 @@
 // O changelog tambem tem versao em ingles (`en`). Quem so' fala ingles ve a sua
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
-
+  {
+    version: "1.9.3",
+    items: [
+      "Melhorado: a app abre mais depressa em redes lentas. O visual do primeiro ecrã vem logo com a página; o resto do visual, o leitor de vídeo e as partes que ainda não abriste (como o assistente de primeiros passos, o feed, o sino e o mini-player) só são descarregados quando são precisos. A preparação offline só começa depois de a página estar pronta.",
+      "Melhorado: o servidor passa a comprimir os ficheiros e as respostas da app, e os cartazes começam a ligar ao TMDB mais cedo.",
+      "Melhorado: as fontes da interface passam a vir da própria app, sem esperar por um serviço externo.",
+      "Melhorado: na Home, as notas do Letterboxd esperam no máximo um quarto de segundo; se demorarem, aparece primeiro a lista do TMDB e as notas chegam depois. As fichas repetidas do TMDB ficam guardadas cinco minutos em memória.",
+      "Novo: a ficha de um filme que faz parte de uma coleção mostra «Parte de X» e abre uma página com a sinopse e os filmes dessa coleção, pela ordem certa.",
+      "Corrigido: o leitor nativo de filmes e séries abre outra vez os títulos disponíveis na Cinejoy. A preparação deixou de depender de um serviço externo lento, testa os servidores da fonte por ordem e confirma o vídeo antes de o abrir. Se falhar, o aviso explica o motivo e tem Tentar de novo.",
+      "Corrigido: no sino, o tempo relativo («agora mesmo», «há 5 min») passa a acompanhar a troca de idioma e as atualizações da lista.",
+      "Corrigido: fechar ou concluir o assistente de primeiros passos guarda a escolha e fecha logo a folha, sem precisar de recarregar a página.",
+    ],
+    items_en: [
+      "Improved: the app opens faster on slow networks. The first screen's styling comes with the page; the rest of the styling, the video reader and parts you have not opened yet (such as the first-steps guide, the feed, the bell and the mini-player) are downloaded only when needed. Offline preparation starts only after the page is ready.",
+      "Improved: the server now compresses files and app responses, and posters start connecting to TMDB earlier.",
+      "Improved: interface fonts now come from the app itself, with no wait for an external service.",
+      "Improved: on Home, Letterboxd scores wait at most a quarter of a second; if they take longer, the TMDB list appears first and the scores arrive later. Repeated TMDB title pages stay cached in memory for five minutes.",
+      "New: a film page that belongs to a collection shows “Part of X” and opens a page with the collection's overview and films in the right order.",
+      "Fixed: the native film and series reader opens titles available on Cinejoy again. Setup no longer depends on a slow external service, tries the source servers in order and checks the video before opening it. If it fails, the notice explains why and has Try again.",
+      "Fixed: in the bell, relative time (“just now”, “5 min ago”) now follows language changes and list updates.",
+      "Fixed: closing or finishing the first-steps guide saves the choice and closes the sheet at once, with no page reload.",
+    ],
+  },
   {
       version: "1.9.2",
       items: [

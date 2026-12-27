@@ -112,8 +112,10 @@ export async function megaplay({ url, audio, imdb }) {
 export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
   try {
     // A Cinejoy mede primeiro: o CDN do VidLink responde 429 a esta rede
-    // (2026-12-06). O VidLink fica como segunda tentativa, para nao se perder
-    // quando o CDN dele voltar a aceitar.
+    // (2026-12-06) e a extracao da Cinejoy e' local (WASM + AES-GCM, ~1 s,
+    // sem o enc-dec.app, que em 2026-12-26 ficava pendurado). O VidLink fica
+    // como segunda tentativa, para nao se perder quando o CDN dele voltar a
+    // aceitar.
     let r = await extrairCinejoyNativo({ type, tmdb, season, episode });
     let provider = "cinejoy";
     // Se a Cinejoy esgotou o prazo, NAO se tenta o VidLink: ele tem os seus

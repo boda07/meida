@@ -84,6 +84,113 @@ test("a rota devolve a base de dados remota QUANDO O FICHEIRO TEM BOM (o bug rea
   );
 });
 
+test("o index.html servido leva o runtime-config inline (poupa um RTT no arranque)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "meida-idx-"));
+  const dist = join(dir, "dist");
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(join(dist, "runtime-config.json"), Buffer.from(JSON.stringify(CONFIG, null, 2), "utf8"));
+  writeFileSync(
+    join(dist, "index.html"),
+    "<!doctype html><html><head><!--MEIDA_RUNTIME_CONFIG--></head><body>ok</body></html>"
+  );
+  const { paginaIndex } = await import("../src/services/htmlIndex.js");
+  const app = express();
+  app.get(["/", "/index.html"], paginaIndex(dist));
+  const servidor = await new Promise((ok) => {
+    const s = app.listen(0, "127.0.0.1", () => ok(s));
+  });
+  try {
+    const { port } = servidor.address();
+    const r = await fetch(`http://127.0.0.1:${port}/`, {
+      headers: { "accept-encoding": "gzip" },
+      signal: AbortSignal.timeout(5000),
+    });
+    const html = await r.text();
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-type") || "", /text\/html/);
+    assert.match(r.headers.get("cache-control") || "", /no-store/);
+    assert.ok(
+      html.includes("window.MEIDA_RUNTIME_CONFIG = "),
+      "sem o script inline o main.jsx volta a esperar pelo fetch antes de montar"
+    );
+    assert.ok(
+      html.includes("https://meida.fadehost.app"),
+      "o config inline tem de trazer a base de dados remota"
+    );
+    assert.ok(!html.includes("<!--MEIDA_RUNTIME_CONFIG-->"), "o marcador tem de ser substituido");
+    const outro = await fetch(`http://127.0.0.1:${port}/qualquer/rota`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(outro.status, 404, "paginaIndex so' responde nas rotas onde for montado");
+  } finally {
+    await new Promise((ok) => servidor.close(ok));
+  }
+});
+
+test("o HTML leva o dicionario EN inline so' quando o browser pede ingles", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "meida-idx-en-"));
+  const dist = join(dir, "dist");
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(join(dist, "runtime-config.json"), Buffer.from(JSON.stringify(CONFIG), "utf8"));
+  writeFileSync(
+    join(dist, "dicionario-en.json"),
+    JSON.stringify({ "Ola": "Hello", "Perigo": "</script><script>alert(1)</script>" }),
+    "utf8"
+  );
+  writeFileSync(
+    join(dist, "index.html"),
+    "<!doctype html><html><head><!--MEIDA_RUNTIME_CONFIG--><script data-meida-preload-ingles>preload</script></head><body>ok</body></html>"
+  );
+  const { paginaIndex } = await import("../src/services/htmlIndex.js");
+  const app = express();
+  app.get(["/", "/index.html"], paginaIndex(dist));
+  const servidor = await new Promise((ok) => {
+    const s = app.listen(0, "127.0.0.1", () => ok(s));
+  });
+  try {
+    const { port } = servidor.address();
+    const pedir = (acceptLanguage) =>
+      fetch(`http://127.0.0.1:${port}/`, {
+        headers: { "accept-language": acceptLanguage, "accept-encoding": "gzip" },
+        signal: AbortSignal.timeout(5000),
+      });
+    const rEn = await pedir("en-US,en;q=0.9,pt;q=0.5");
+    const htmlEn = await rEn.text();
+    assert.equal(rEn.status, 200);
+    assert.match(rEn.headers.get("vary") || "", /Accept-Language/);
+    const iDict = htmlEn.indexOf("window.__MEIDA_DICIONARIO_EN__ = ");
+    const iMarca = htmlEn.indexOf("window.__MEIDA_DICIONARIO_EN_EMBUTIDO__=1;");
+    const iPreload = htmlEn.indexOf("<script data-meida-preload-ingles>");
+    const iBodyFim = htmlEn.indexOf("</body>");
+    assert.ok(iDict >= 0, "pedido EN tem de levar o dicionario inline (evita o pedido extra)");
+    assert.ok(
+      iMarca >= 0 && iMarca < iPreload,
+      "o marcador tem de vir antes do preload (senao o preload pede o chunk na mesma)"
+    );
+    assert.ok(
+      iDict > iPreload && iDict < iBodyFim,
+      "o dicionario vai no fim do body para nao bloquear o ecra de arranque (FCP)"
+    );
+    assert.ok(htmlEn.includes("Hello"), "o dicionario inline tem de trazer as traducoes");
+    assert.ok(
+      !htmlEn.includes("</script><script>alert(1)</script>"),
+      "o JSON inline tem de escapar '<' para nao fechar o <script>"
+    );
+    const rPt = await pedir("pt-PT,pt;q=0.9,en;q=0.8");
+    const htmlPt = await rPt.text();
+    assert.equal(rPt.status, 200);
+    assert.ok(
+      !htmlPt.includes("window.__MEIDA_DICIONARIO_EN__"),
+      "pedido PT nao pode levar o dicionario EN inline"
+    );
+    assert.ok(htmlPt.includes("window.MEIDA_RUNTIME_CONFIG = "), "o config runtime continua inline");
+    const rEn2 = await pedir("en");
+    assert.ok((await rEn2.text()).includes("window.__MEIDA_DICIONARIO_EN__ = "), "cache por variante");
+  } finally {
+    await new Promise((ok) => servidor.close(ok));
+  }
+});
+
 test("o ficheiro do repositorio nao tem BOM", () => {
   // A correccao da rota e' a rede de seguranca, mas o ficheiro nao deve ter BOM
   // na mesma: com BOM, o que responde e' a rota (que limpa), mas o Vite e

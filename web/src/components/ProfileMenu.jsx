@@ -1,10 +1,14 @@
-import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+// Botao do menu de conta. O painel com os links vive em
+// `ProfileMenuPainel.jsx` e so' e' descarregado quando o menu abre.
+import { lazy, Suspense, useState, useRef } from "react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { UserIcon } from "./icons.jsx";
 import Avatar from "./Avatar.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import LimiteAdiado from "./LimiteAdiado.jsx";
 import { useClickOutside } from "./useClickOutside.js";
+
+const ProfileMenuPainel = lazy(() => import("./ProfileMenuPainel.jsx"));
 
 export default function ProfileMenu() {
   const { user, logout } = useAuth();
@@ -33,7 +37,7 @@ export default function ProfileMenu() {
   }
 
   // Fecha ao clicar fora. Fica sempre ligado (o menu não tem estado "aberto"
-// aqui — o `open` decide só o que se desenha).
+  // aqui — o `open` decide só o que se desenha).
   useClickOutside(ref, () => setOpen(false), { escape: false });
 
   // Sem sessao: o MESMO icone abre um menu com as portas de entrada. Antes era
@@ -55,68 +59,20 @@ export default function ProfileMenu() {
         )}
       </button>
       {open && (
-        <div className="profile-menu">
-          {user ? (
-            <>
-              <span className="profile-name">{user.username}</span>
-              <Link to="/feed" onClick={() => setOpen(false)}>
-                {t("Feed")}
-              </Link>
-              <Link to="/calendar" onClick={() => setOpen(false)}>
-                {t("Calendário")}
-              </Link>
-              <Link to="/library" onClick={() => setOpen(false)}>
-                {t("A minha lista")}
-              </Link>
-              <Link to="/diary" onClick={() => setOpen(false)}>
-                {t("Diário")}
-              </Link>
-              <Link to="/history" onClick={() => setOpen(false)}>
-                {t("Histórico")}
-              </Link>
-              <Link to="/achievements" onClick={() => setOpen(false)}>
-                {t("Conquistas")}
-              </Link>
-              <Link to="/stats" onClick={() => setOpen(false)}>
-                {t("Estatísticas")}
-              </Link>
-              <Link to="/compare" onClick={() => setOpen(false)}>
-                {t("Compara as tuas notas")}
-              </Link>
-              <Link to={`/u/${encodeURIComponent(user.username)}`} onClick={() => setOpen(false)}>
-                {t("O meu perfil")}
-              </Link>
-              <Link to="/users" onClick={() => setOpen(false)}>
-                {t("Encontrar pessoas")}
-              </Link>
-              <Link to="/settings" onClick={() => setOpen(false)}>
-                {t("Definições")}
-              </Link>
-              <button onClick={checkUpdate}>{t("Procurar atualização")}</button>
-              {updMsg && <span className="profile-upd-msg">{updMsg}</span>}
-              <button
-                onClick={() => {
-                  setOpen(false);
-                  logout();
-                }}
-              >
-                {t("Sair")}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" onClick={() => setOpen(false)}>
-                {t("Entrar")}
-              </Link>
-              <Link to="/register" onClick={() => setOpen(false)}>
-                {t("Criar conta")}
-              </Link>
-              <Link to="/settings" onClick={() => setOpen(false)}>
-                {t("Definições")}
-              </Link>
-            </>
-          )}
-        </div>
+        <LimiteAdiado>
+          <Suspense fallback={null}>
+            <ProfileMenuPainel
+              user={user}
+              updMsg={updMsg}
+              onProcurar={checkUpdate}
+              onFechar={() => setOpen(false)}
+              onSair={() => {
+                setOpen(false);
+                logout();
+              }}
+            />
+          </Suspense>
+        </LimiteAdiado>
       )}
     </div>
   );

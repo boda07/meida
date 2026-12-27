@@ -23,6 +23,7 @@ import { DICIONARIO } from "../web/src/i18n/traducoes.js";
 import {
   CODIGOS_NATIVO,
   mensagemNativo,
+  mensagemNativoFilme,
 } from "../web/src/components/mensagemNativo.js";
 import {
   deveRetentar,
@@ -472,8 +473,13 @@ console.log("  3) o gancho guarda o codigo e o detalhe");
     /console\.warn\("\[nativo\] extraction failed:", codigo, detalhe/.test(hook)
   );
   ok_(
-    "devolve codigo e detalhe",
-    /return \{ nativoPronto, codigo, detalhe, falhouPedido \};/.test(hook)
+    "devolve codigo, detalhe e a funcao de tentar de novo",
+    /return \{ nativoPronto, codigo, detalhe, falhouPedido, tentarDeNovo \};/.test(hook)
+  );
+  ok_(
+    "tentar de novo volta a pedir logo (novo ciclo do efeito)",
+    /const tentarDeNovo = useCallback\(\(\) => setRepedido/.test(hook) &&
+      /\[nativoUrl, audio, imdb, chaveParams, repedido\]/.test(hook)
   );
   ok_("ja' nao usa motivo", !/motivo/.test(hook));
   ok_("distingue o pedido que nem chegou", /falhou\(null, null, true\)/.test(hook));
@@ -593,7 +599,7 @@ console.log("  5) o Player mostra a mensagem traduzida");
   const player = fs.readFileSync(PLAYER, "utf8");
   ok_(
     "importa o mapa",
-    /import \{ mensagemNativo \} from "\.\/mensagemNativo\.js";/.test(player)
+    /import \{ mensagemNativo, mensagemNativoFilme \} from "\.\/mensagemNativo\.js";/.test(player)
   );
   ok_(
     "traduz o codigo com o t()",
@@ -609,6 +615,45 @@ console.log("  5) o Player mostra a mensagem traduzida");
   ok_(
     "o caso 'o pedido falhou' continua traduzido",
     /t\("O pedido ao servidor falhou\."\)/.test(player)
+  );
+  ok_(
+    "filmes/series usam a mensagem propria (sem citar o MegaPlay)",
+    /mensagemNativoFilme\(nativoCodigo, t\)/.test(player)
+  );
+  ok_(
+    "o aviso e' um painel acima do iframe, com botao para tentar de novo",
+    /className="player-aviso"/.test(player) &&
+      /onClick=\{tentarNativo\}/.test(player) &&
+      /t\("A usar o leitor alternativo\. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo\."\)/.test(player)
+  );
+}
+
+/* ---------- 5b. Mensagens proprias de filmes/series ---------- */
+
+console.log("  5b) filmes/series: motivo especifico sem citar outra fonte");
+{
+  const t = (s) => s;
+  const filme = (c) => mensagemNativoFilme(c, t);
+  const msgs = ["tempo", "sem_video", "rede", "http", "outra_coisa"].map((c) => [c, filme(c)]);
+  ok_("tempo fala em demora, nao no MegaPlay", /demorou/.test(filme("tempo")) && !/MegaPlay/.test(filme("tempo")));
+  ok_("sem_video diz que o titulo nao esta no leitor nativo", /título/.test(filme("sem_video")));
+  ok_("rede fala em contactar o servidor", /contactar/.test(filme("rede")));
+  ok_("http fala em erro do servidor", /erro/.test(filme("http")));
+  ok_("codigo desconhecido cai na mensagem generica", filme("outra_coisa") === t("Nativo indisponível: não foi possível reproduzir agora."));
+  ok_("nenhuma mensagem cita o MegaPlay", msgs.every(([, m]) => !/MegaPlay/.test(m)), msgs.map(([, m]) => m).join(" | "));
+  const dic = DICIONARIO;
+  for (const [codigo, msg] of msgs) {
+    ok_(
+      `${codigo}: PT e EN no dicionario (EN diferente)`,
+      dic.pt?.[msg] === msg && typeof dic.en?.[msg] === "string" && dic.en[msg] !== msg && dic.en[msg].length > 0,
+      JSON.stringify([dic.pt?.[msg], dic.en?.[msg]])
+    );
+  }
+  ok_(
+    "o aviso de leitor alternativo tambem esta traduzido",
+    DICIONARIO.pt?.["A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo."] ===
+      "A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo." &&
+      typeof DICIONARIO.en?.["A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo."] === "string"
   );
 }
 

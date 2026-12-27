@@ -17,6 +17,23 @@ export const CODIGOS_NATIVO = [
   "sem_video",
 ];
 
+// Filmes/series: o extrator nao e' o MegaPlay, por isso as mensagens nao
+// podem citar esse nome. O `tempo` (Cinejoy sem resposta) e' o caso mais comum.
+export function mensagemNativoFilme(codigo, t) {
+  switch (codigo) {
+    case "tempo":
+      return t("Nativo indisponível: o servidor do vídeo demorou demasiado a responder.");
+    case "sem_video":
+      return t("Nativo indisponível: este título não está disponível no leitor nativo.");
+    case "rede":
+      return t("Nativo indisponível: não foi possível contactar o servidor do vídeo.");
+    case "http":
+      return t("Nativo indisponível: o servidor do vídeo respondeu com um erro.");
+    default:
+      return t("Nativo indisponível: não foi possível reproduzir agora.");
+  }
+}
+
 export function mensagemNativo(codigo, t) {
   switch (codigo) {
     case "sem_data_id":

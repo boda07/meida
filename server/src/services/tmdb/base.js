@@ -9,6 +9,45 @@ import { netFetch } from "../net.js";
 
 const { baseUrl, language, titleLanguage } = config.tmdb;
 
+// Cache em memoria (5 min) + deduplicacao de pedidos iguais em voo.
+//
+// O disco so' entrava quando o TMDB FALHAVA: cada abertura da mesma ficha eram
+// 4 idas a' rede (~275 ms medidos em 2026-12-26), mesmo repetindo o pedido um
+// segundo depois. Agora a resposta fresca fica 5 min em memoria (LRU de 400
+// entradas), e dois pedidos iguais ao mesmo tempo partilham uma so' ida ao
+// TMDB. O disco continua a ser o backup quando a rede falha.
+const TTL_MEMORIA_MS = 5 * 60_000;
+const MAX_MEMORIA = 400;
+const memoria = new Map();
+const emVoo = new Map();
+
+function lerMemoria(chave, agora) {
+  const hit = memoria.get(chave);
+  if (!hit) return undefined;
+  if (hit.expira <= agora) {
+    memoria.delete(chave);
+    return undefined;
+  }
+  // Reinserir no fim: o Map fica por ordem de uso e o limite tira os primeiros.
+  memoria.delete(chave);
+  memoria.set(chave, hit);
+  return hit.valor;
+}
+
+function guardarMemoria(chave, valor) {
+  memoria.delete(chave);
+  memoria.set(chave, { valor, expira: Date.now() + TTL_MEMORIA_MS });
+  while (memoria.size > MAX_MEMORIA) {
+    memoria.delete(memoria.keys().next().value);
+  }
+}
+
+// So' para testes/diagnostico: esvazia a cache em memoria.
+export function __limparCacheTmdb() {
+  memoria.clear();
+  emVoo.clear();
+}
+
 // Mapeia os codigos curtos das definicoes ("pt"/"en") para os do TMDB.
 const LANG_MAP = { pt: "pt-PT", en: "en-US" };
 
@@ -49,20 +88,35 @@ export async function tmdbFetch(path, params = {}, lang = language) {
     url.searchParams.set("api_key", config.tmdb.apiKey);
   }
 
-  try {
-    const res = await netFetch(url, { headers });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new Error(`TMDB ${res.status} em ${path}: ${body.slice(0, 200)}`);
+  const chave = `${url.pathname}${url.search}`;
+  const emCache = lerMemoria(chave, Date.now());
+  if (emCache !== undefined) return emCache;
+  if (emVoo.has(chave)) return emVoo.get(chave);
+
+  const pedido = (async () => {
+    try {
+      const res = await netFetch(url, { headers });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(`TMDB ${res.status} em ${path}: ${body.slice(0, 200)}`);
+      }
+      const json = await res.json();
+      cacheSet(`tmdb:${chave}`, json);
+      guardarMemoria(chave, json);
+      return json;
+    } catch (err) {
+      const disk = cacheGet(`tmdb:${chave}`);
+      if (disk) {
+        guardarMemoria(chave, disk);
+        return disk;
+      }
+      throw err;
+    } finally {
+      emVoo.delete(chave);
     }
-    const json = await res.json();
-    cacheSet(`tmdb:${url.pathname + url.search}`, json);
-    return json;
-  } catch (err) {
-    const disk = cacheGet(`tmdb:${url.pathname + url.search}`);
-    if (disk) return disk;
-    throw err;
-  }
+  })();
+  emVoo.set(chave, pedido);
+  return pedido;
 }
 
 export { LANG_MAP, resolveLang, langsFrom };

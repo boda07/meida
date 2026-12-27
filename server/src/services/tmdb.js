@@ -21,7 +21,7 @@ export { normalizeMedia } from "./tmdb/normalizar.js";
 export { getCatalog, getCategory } from "./tmdb/catalogo.js";
 export { search, findTmdbMatch, findMovieByTitle } from "./tmdb/pesquisa.js";
 export { discover, getListPage, pickRandom } from "./tmdb/grelha.js";
-export { getDetails, getSeason, getSimilar } from "./tmdb/detalhes.js";
+export { getDetails, getSeason, getSimilar, getCollection } from "./tmdb/detalhes.js";
 export { getPersonTmdb } from "./tmdb/pessoas.js";
 export { getNextEpisode } from "./tmdb/proximos.js";
 export {

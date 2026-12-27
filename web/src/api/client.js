@@ -25,6 +25,7 @@ const LOCAL_API_PREFIXES = [
   "/api/discover",
   "/api/search",
   "/api/details",
+  "/api/collection",
   "/api/person",
   "/api/recommendations",
   "/api/season",
@@ -228,6 +229,7 @@ export const api = {
     get(`/api/rows/${encodeURIComponent(row)}`, { ...opts, ...langParams() }),
   search: (q) => get("/api/search", { q, ...langParams() }),
   details: (type, id) => get("/api/details", { type, id, ...langParams() }),
+  collection: (id) => get("/api/collection", { id, ...langParams() }),
   person: (source, id, opts = {}) =>
     get("/api/person", { source, id, ...opts, ...langParams() }),
   recommendations: (type, id) => get("/api/recommendations", { type, id, ...langParams() }),

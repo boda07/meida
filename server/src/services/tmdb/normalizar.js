@@ -2,6 +2,22 @@
 // ajudantes de titulo/cartaz que andam com ela.
 import { cacheGet, cacheSet } from "../cache.js";
 
+// Cache em memoria do indice titulo/ano (`tvidx:*`). Antes cada item do
+// catalogo fazia um `cacheGet` (existsSync + readFileSync + JSON.parse): ~100
+// leituras sincronas de disco por pedido, ~45 ms de CPU em cada `/api/catalog`.
+// O disco so' e' lido quando o id ainda nao esta' na memoria; o limite evita
+// crescer sem fim numa sessao longa.
+const indiceMemoria = new Map();
+const MAX_INDICE = 5000;
+
+function lembrarIndice(chave, valor) {
+  indiceMemoria.delete(chave);
+  indiceMemoria.set(chave, valor);
+  while (indiceMemoria.size > MAX_INDICE) {
+    indiceMemoria.delete(indiceMemoria.keys().next().value);
+  }
+}
+
 /** Normaliza um item de filme/serie para o formato que o frontend usa. */
 export function normalizeMedia(item) {
   if (!item) return null;
@@ -21,9 +37,13 @@ export function normalizeMedia(item) {
   // em baixo (o TVMaze procura por titulo, nao por id do TMDB).
   if (out.title) {
     const idxKey = `tvidx:${type}:${item.id}`;
-    const idx = cacheGet(idxKey);
+    const idx = indiceMemoria.get(idxKey) ?? cacheGet(idxKey);
     if (!idx || idx.title !== out.title || idx.year !== out.year) {
-      cacheSet(idxKey, { title: out.title, year: out.year });
+      const novo = { title: out.title, year: out.year };
+      lembrarIndice(idxKey, novo);
+      cacheSet(idxKey, novo);
+    } else if (!indiceMemoria.has(idxKey)) {
+      lembrarIndice(idxKey, idx);
     }
   }
   return out;

@@ -45,13 +45,13 @@ ok_(
 
 ok_(
   "attachMedia está presente no gancho",
-  hlsHook.includes("if (video) hls.attachMedia(video);"),
+  hlsHook.includes("      if (video) hls.attachMedia(video);"),
   "sem attachMedia o hls.js nunca liga o video"
 );
 
 ok_(
   "loadSource está presente após attachMedia",
-  hlsHook.includes("if (video) hls.attachMedia(video);\n    hls.loadSource(src);"),
+  hlsHook.includes("      if (video) hls.attachMedia(video);\n      hls.loadSource(src);"),
   "a ordem attachMedia antes de loadSource é necessária"
 );
 

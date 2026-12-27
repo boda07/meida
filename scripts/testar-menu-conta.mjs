@@ -15,7 +15,10 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LER = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
-const MENU = LER("web/src/components/ProfileMenu.jsx");
+const MENU = [
+  LER("web/src/components/ProfileMenu.jsx"),
+  LER("web/src/components/ProfileMenuPainel.jsx"),
+].join("\n");
 const TRAD = LER("web/src/i18n/traducoes.js");
 
 let n = 0;

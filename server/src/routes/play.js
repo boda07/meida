@@ -56,9 +56,10 @@ playRouter.get("/anime/megaplay", async (req, res, next) => {
   }
 });
 
-// Reproducao nativa de filmes/series (VidLink): video + legendas em claro.
-// O cultivo e' curto ($0 do enc-dec + 1 do VidLink) mas nao e' um proxy: 30
-// pedidos/minuto por IP e' o dobro do que abrir um titulo precisa.
+// Reproducao nativa de filmes/series (Cinejoy, com VidLink de reserva):
+// video + legendas em claro. O custo e' curto (o seletor da Cinejoy e' local e
+// o `crush.wasm` fica em cache) mas nao e' um proxy: 30 pedidos/minuto por IP
+// e' o dobro do que abrir um titulo precisa.
 playRouter.get("/nativo", rateLimiter(30, 60_000), async (req, res, next) => {
   try {
     const { type, tmdb, imdb, season, episode } = req.query;

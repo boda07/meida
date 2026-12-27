@@ -31,7 +31,10 @@ const LIB = ler("web/src/lib/embedSync.js");
 const HOOK = ler("web/src/components/useEmbedSync.js");
 const PLAYER = ler("web/src/components/Player.jsx");
 const DETAILS = ler("web/src/pages/Details.jsx");
-const WATCHPARTY = ler("web/src/components/WatchParty.jsx");
+const WATCHPARTY = [
+  ler("web/src/components/WatchParty.jsx"),
+  ler("web/src/components/WatchPartyPainel.jsx"),
+].join("\n");
 const TRAD = ler("web/src/i18n/traducoes.js");
 
 let ok = 0;

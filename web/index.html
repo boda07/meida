@@ -6,7 +6,15 @@
     <link rel="icon" type="image/png" href="/logo.png" />
     <!-- PWA: permita instalar no iPhone (Safari) como app standalone. -->
     <link rel="manifest" href="/manifest.json" />
+    <!-- O servidor troca este comentario por um <script> com o runtime-config
+         (window.MEIDA_RUNTIME_CONFIG). Em hospedagem estatica fica o comentario
+         e o main.jsx usa o fetch a /runtime-config.json. -->
+    <!--MEIDA_RUNTIME_CONFIG-->
     <meta name="theme-color" content="#0f0f12" />
+    <!-- Os cartazes vem do TMDB: abrir a ligacao TLS enquanto o JS arranca
+         poupa o handshake no primeiro cartaz. -->
+    <link rel="preconnect" href="https://image.tmdb.org" />
+    <link rel="dns-prefetch" href="https://image.tmdb.org" />
     <title>MEIDA</title>
   </head>
   <body>

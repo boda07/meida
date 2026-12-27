@@ -160,7 +160,11 @@ export default function Onboarding({ forcar = false, onFechar }) {
 
   // ---- Porta: importar ---------------------------------------------------
   const fechar = useCallback(() => {
-    onboardingStore.set({ ...estado, jaDispensado: true });
+    const novo = { ...estado, jaDispensado: true };
+    onboardingStore.set(novo);
+    // `deveMostrar` le `estado.jaDispensado` durante o desenho: sem atualizar
+    // o estado local, a folha so' fechava ao recarregar a pagina.
+    setEstado(novo);
     onFechar();
   }, [estado, onFechar]);
 
@@ -169,7 +173,9 @@ export default function Onboarding({ forcar = false, onFechar }) {
     if (proximo === null) {
       // A cor ja foi guardada ao carregar nela. Aqui so fica o que ainda nao
       // estava guardado: os generos e a marca de "ja fez".
-      onboardingStore.set({ ...estado, jaDispensado: true, generos });
+      const novo = { ...estado, jaDispensado: true, generos };
+      onboardingStore.set(novo);
+      setEstado(novo);
       onFechar();
       return;
     }

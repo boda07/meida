@@ -1,53 +1,22 @@
 // O sino de notificacoes: contagem no header e painel com a lista.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+//
+// O painel vive em `NotificationBellPainel.jsx` e so' e' descarregado quando o
+// sino abre; aqui fica o botao, a contagem e a atualizacao periodica.
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
-import Avatar from "./Avatar.jsx";
-import { haQuanto } from "../lib/tempo.js";
 import { useT } from "../i18n/I18nContext.jsx";
+import { haQuanto } from "../lib/tempo.js";
+import LimiteAdiado from "./LimiteAdiado.jsx";
 import { useClickOutside } from "./useClickOutside.js";
 import { useAoVoltarAba } from "./useAoVoltarAba.js";
 
+const NotificationBellPainel = lazy(() => import("./NotificationBellPainel.jsx"));
 const INTERVALO_MS = 60 * 1000; // um minuto chega: notifica-se para outra coisa
-
-/** Texto de cada tipo de notificacao.
- *
- *  `t` entra como PARAMETRO, nao se busca com `useT()` aqui dentro: esta
- *  funcao e' chamada dentro de `items.map()`, e um hook dentro de um `.map`
- *  executa uma vez por notificacao — assim que chegasse uma notificacao nova
- *  (ou saisse uma), o React contava mais hooks do que no render anterior e
- *  rebentava com "Rendered more hooks than during the previous render".
- *  Quem tem o hook e' o componente, e passa-o. */
-function frase(n, t) {
-  const quem = n.actor ? n.actor.username : t("alguém");
-  if (n.kind === "reply") return { texto: t("{quem} respondeu ao teu comentário", { quem }), forte: quem };
-  if (n.kind === "like") return { texto: t("{quem} gostou do teu comentário", { quem }), forte: quem };
-  if (n.kind === "follow") return { texto: t("{quem} começou a seguir-te", { quem }), forte: quem };
-  // "@fulano" num comentario. Wording diferente do "respondeu" de proposito:
-  // a mencao pode ser num comentario que nao responde a nada da pessoa.
-  if (n.kind === "mention") return { texto: t("{quem} chamou-te num comentário", { quem }), forte: quem };
-  const novo = t("Novidade");
-  return { texto: novo, forte: novo };
-}
-
-/** Para onde leva cada notificacao. */
-function destinoDe(n) {
-  if (n.kind === "follow" && n.actor) return `/u/${encodeURIComponent(n.actor.username)}`;
-  if (n.type && n.tmdbId != null) {
-    const q = new URLSearchParams();
-    if (n.season != null) q.set("s", String(n.season));
-    if (n.episode != null) q.set("e", String(n.episode));
-    const qs = q.toString();
-    return `/details/${n.type}/${n.tmdbId}${qs ? `?${qs}` : ""}`;
-  }
-  return null;
-}
 
 export default function NotificationBell() {
   const t = useT();
   const { user } = useAuth();
-  const navegar = useNavigate();
   const [aberto, setAberto] = useState(false);
   const [items, setItems] = useState([]);
   const [naoLidas, setNaoLidas] = useState(0);
@@ -100,13 +69,13 @@ export default function NotificationBell() {
     }
   }
 
-  function irPara(n) {
-    const d = destinoDe(n);
-    setAberto(false);
-    if (d) navegar(d);
-  }
-
   if (!user) return null;
+
+  // O texto relativo e' calculado no render (e nao no `carregar`): assim
+  // acompanha a troca de idioma e cada atualizacao da lista. `lib/tempo.js`
+  // continua no bundle principal porque este componente o importa; o painel
+  // adiado so' mostra o texto que ja' recebeu.
+  const itensComQuando = items.map((n) => ({ ...n, quando: haQuanto(n.createdAt) }));
 
   return (
     <div className="notif" ref={caixaRef}>
@@ -142,52 +111,11 @@ export default function NotificationBell() {
       </button>
 
       {aberto && (
-        <div className="notif-painel" role="dialog" aria-label={t("Notificações")}>
-          <div className="notif-topo">
-            <strong>{t("Notificações")}</strong>
-          </div>
-          {items.length === 0 ? (
-            <p className="notif-vazio">{t("Nada por aqui. Quando alguém responder a um comentário teu ou gostar dele, aparece aqui.")}</p>
-          ) : (
-            <ul className="notif-lista">
-              {items.map((n) => {
-                const { texto, forte } = frase(n, t);
-                const d = destinoDe(n);
-                const conteudo = (
-                  <>
-                    {n.actor ? (
-                      <Avatar avatar={n.actor.avatar} name={n.actor.username} size={30} userId={n.actor.id} />
-                    ) : (
-                      <span className="notif-avatar-vazio" aria-hidden="true" />
-                    )}
-                    <span className="notif-texto">
-                      {/* A parte que nomeia a pessoa vai forte; o resto e' quieto. */}
-                      <span>
-                        <strong>{forte}</strong>
-                        {texto.slice(forte.length)}
-                      </span>
-                      {n.preview && <span className="notif-preview">“{n.preview}”</span>}
-                      <span className="notif-quando">{haQuanto(n.createdAt)}</span>
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={n.id}>
-                    {d ? (
-                      <Link to={d} className="notif-item" onClick={() => setAberto(false)}>
-                        {conteudo}
-                      </Link>
-                    ) : (
-                      <button type="button" className="notif-item" onClick={() => irPara(n)}>
-                        {conteudo}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+        <LimiteAdiado>
+          <Suspense fallback={null}>
+            <NotificationBellPainel items={itensComQuando} onFechar={() => setAberto(false)} />
+          </Suspense>
+        </LimiteAdiado>
       )}
     </div>
   );

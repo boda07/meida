@@ -1,14 +1,19 @@
 // Testes do extrator nativo da Cinejoy (filmes/series).
 //
 // Porque existe: e' a fonte que substitui o VidLink nativo, cujo CDN devolve 429
-// a esta rede. Se `montarUrlCinejoy` construir mal o URL, o `enc-cinejoy` falha
-// e o filme nao toca; se `mapearLegendasCinejoy` perder as legendas, perde-se a
-// razao de ser do nativo. Nada aqui vai a' rede: sao as funcoes puras, com
-// respostas reais medidas a 2026-12-06.
+// a esta rede. Se o selo local (WASM + AES-256-GCM) ou o pedido ao `/g`
+// falharem, o filme nao toca; se `mapearLegendasCinejoy` perder as legendas,
+// perde-se a razao de ser do nativo. Nada aqui vai a' rede: o `fetch` e' falso e
+// o WASM e' substituido por um selador de teste, com a mesma forma que o real
+// (medida a 2026-12-26).
+import crypto from "node:crypto";
 import {
-  montarUrlCinejoy,
+  aadCinejoy,
+  decifrarResposta,
+  selarPedido,
   mapearLegendasCinejoy,
   extrairCinejoyNativo,
+  __limparCacheCinejoy,
 } from "../server/src/services/cinejoyNativo.js";
 import {
   temPortugues,
@@ -34,22 +39,281 @@ function ok(cond, nome, extra) {
   falhas++;
 }
 
-// 1) Filme: tmdb no path da query, sem temporada/episodio.
-{
-  const u = montarUrlCinejoy({ type: "movie", tmdb: 550, server: "Light" });
-  ok(u.startsWith("https://api.wing.st/?"), "host do wing.st");
-  ok(u.includes("type=movie"), "type=movie", u);
-  ok(u.includes("tmdb=550"), "tmdb no URL", u);
-  ok(!u.includes("season="), "filme sem season", u);
-  ok(u.includes("server=Light"), "servidor no URL", u);
+// O selo e a decifra sao locais: o WASM devolve [chave 32][id 1][publica 65][corpo]
+// e a resposta vem em AES-256-GCM com nonce de 12 bytes e etiqueta de 16.
+const CHAVE = crypto.randomBytes(32);
+const CHAVE_WASM = Buffer.alloc(32, 0x33);
+const KEY_ID = 7;
+const EFEMERA = Buffer.alloc(65, 0x11);
+
+// WASM de mentira com a mesma interface do `crush.wasm` real. Comeca com 64
+// bytes para obrigar a memoria a crescer nos `alloc` (o real tambem cresce).
+function wasmFalso() {
+  let buffer = new ArrayBuffer(64);
+  let topo = 8;
+  return {
+    memory: {
+      get buffer() {
+        return buffer;
+      },
+    },
+    alloc(n) {
+      const p = topo;
+      const precisa = topo + n + 16;
+      if (precisa > buffer.byteLength) {
+        const maior = new ArrayBuffer(Math.max(precisa, buffer.byteLength * 2));
+        new Uint8Array(maior).set(new Uint8Array(buffer));
+        buffer = maior;
+      }
+      topo = precisa;
+      return p;
+    },
+    seal_request(pCorpo, nCorpo, pSemente, nSemente, pSaida, cap) {
+      const corpo = Buffer.from(new Uint8Array(buffer, pCorpo, nCorpo));
+      const saida = Buffer.concat([
+        Buffer.from(CHAVE_WASM),
+        Buffer.from([9]),
+        Buffer.alloc(65, 0x22),
+        corpo,
+      ]);
+      if (saida.length > cap) throw new Error("saida maior que a capacidade");
+      new Uint8Array(buffer, pSaida, saida.length).set(saida);
+      return saida.length;
+    },
+  };
 }
 
-// 2) Serie: season e episode numericos, mesmo com strings do cliente.
+function seloFalso(capturados) {
+  return (path, payload) => {
+    capturados?.push({ path, payload });
+    return {
+      responseKey: CHAVE,
+      keyId: KEY_ID,
+      ephemeralPublic: EFEMERA,
+      body: Buffer.from(JSON.stringify({ path, payload })),
+    };
+  };
+}
+
+function paraArrayBuffer(buf) {
+  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+}
+
+function cifrarEnvelope(envelope) {
+  const nonce = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", CHAVE, nonce);
+  c.setAAD(aadCinejoy({ keyId: KEY_ID, ephemeralPublic: EFEMERA }));
+  const cifrado = Buffer.concat([c.update(JSON.stringify(envelope), "utf8"), c.final()]);
+  return Buffer.concat([nonce, cifrado, c.getAuthTag()]);
+}
+
+function resposta({ ok = true, status = 200, json, text = "", bytes } = {}) {
+  return {
+    ok,
+    status,
+    json: async () => json,
+    text: async () => text,
+    arrayBuffer: async () => bytes ?? new ArrayBuffer(0),
+  };
+}
+
+// 1) O selo chama o WASM (mesmo quando a memoria cresce) e a decifra exige o AAD.
 {
-  const u = montarUrlCinejoy({ type: "tv", tmdb: "1399", season: "1", episode: "1", server: "Nebula" });
-  ok(u.includes("type=series"), "type=series", u);
-  ok(u.includes("season=1") && u.includes("episode=1"), "temporada/episodio", u);
-  ok(u.includes("server=Nebula"), "servidor escolhido", u);
+  const r = selarPedido(wasmFalso(), "/Solara/movie", { tmdb: "974691" });
+  ok(r.responseKey.equals(CHAVE_WASM), "chave de resposta com 32 bytes");
+  ok(r.keyId === 9, "id da chave no byte 32", String(r.keyId));
+  ok(r.ephemeralPublic.length === 65 && r.ephemeralPublic.every((b) => b === 0x22), "chave publica efemera");
+  const corpo = JSON.parse(r.body.toString("utf8"));
+  ok(corpo.path === "/Solara/movie", "o caminho vai selado", corpo.path);
+  ok(corpo.payload?.tmdb === "974691", "o payload vai selado", JSON.stringify(corpo.payload));
+  ok(r.body.length > 16, "o corpo selado leva o JSON");
+
+  const aad = aadCinejoy({ keyId: KEY_ID, ephemeralPublic: EFEMERA });
+  ok(
+    aad.subarray(0, 13).toString("utf8") === "lumen-gate-v2" &&
+      aad[13] === 0 &&
+      aad[14] === 2 &&
+      aad[15] === KEY_ID &&
+      aad.length === 13 + 3 + 65,
+    "AAD = lumen-gate-v2 + [0,2,id] + chave publica",
+    aad.subarray(0, 20).toString("hex")
+  );
+
+  const env = { status: 200, data: { stream: [{ type: "hls", playlist: "https://cdn/x.m3u8" }] } };
+  const wire = cifrarEnvelope(env);
+  const selado = { responseKey: CHAVE, keyId: KEY_ID, ephemeralPublic: EFEMERA };
+  const lido = decifrarResposta(selado, wire);
+  ok(lido.status === 200 && lido.data.stream[0].playlist === "https://cdn/x.m3u8", "decifra o envelope");
+
+  const alterado = Buffer.from(wire);
+  alterado[alterado.length - 1] ^= 0xff;
+  let atirou = false;
+  try {
+    decifrarResposta(selado, alterado);
+  } catch {
+    atirou = true;
+  }
+  ok(atirou, "etiqueta alterada nao decifra");
+  atirou = false;
+  try {
+    decifrarResposta({ ...selado, keyId: KEY_ID + 1 }, wire);
+  } catch {
+    atirou = true;
+  }
+  ok(atirou, "AAD diferente (id da chave) nao decifra");
+  atirou = false;
+  try {
+    decifrarResposta(selado, Buffer.alloc(10));
+  } catch {
+    atirou = true;
+  }
+  ok(atirou, "resposta curta e' recusada");
+}
+
+// 2) Filme e serie: caminho e payload certos; um servidor sem o titulo (404)
+// nao acaba a tentativa — o seguinte pode ter a playlist.
+function redeCinejoy({ porServidor, cdn } = {}) {
+  const chamadas = [];
+  const falso = async (url, opts = {}) => {
+    const u = String(url);
+    chamadas.push(u);
+    if (u === "https://api.wing.st/servers") {
+      return resposta({
+        json: {
+          servers: [
+            { name: "Light", status: "ok" },
+            { name: "Nebula", status: "ok" },
+            { name: "Solara", status: "ok" },
+          ],
+        },
+      });
+    }
+    if (u === "https://api.wing.st/g") {
+      const selado = JSON.parse(String(opts.body));
+      const env = porServidor(selado.path, selado.payload);
+      return resposta({ bytes: paraArrayBuffer(cifrarEnvelope(env)) });
+    }
+    return cdn(u, opts);
+  };
+  falso.chamadas = chamadas;
+  return falso;
+}
+
+async function comFetchCinejoy(falso, fn) {
+  const original = globalThis.fetch;
+  globalThis.fetch = falso;
+  __limparCacheCinejoy();
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+
+const cdnBom = (u) => {
+  if (u.endsWith("master.m3u8")) {
+    return resposta({ status: 206, text: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nvariant.m3u8" });
+  }
+  if (u.endsWith("variant.m3u8")) return resposta({ status: 206, text: "#EXTM3U" });
+  throw new Error("URL inesperado no teste: " + u);
+};
+{
+  const capturados = [];
+  const r = await comFetchCinejoy(
+    redeCinejoy({
+      porServidor: (path) => {
+        if (path === "/Light/movie" || path === "/Nebula/movie") return { status: 404, data: null };
+        return {
+          status: 200,
+          data: {
+            stream: [
+              {
+                type: "hls",
+                playlist: "https://cdn.example/master.m3u8",
+                captions: [{ id: "en", url: "https://cdn.example/en.vtt" }],
+              },
+            ],
+          },
+        };
+      },
+      cdn: cdnBom,
+    }),
+    () => extrairCinejoyNativo({ type: "movie", tmdb: "974691", selar: seloFalso(capturados) })
+  );
+  ok(r.ok === true, "o filme extrai", JSON.stringify(r));
+  ok(r.servidor === "Solara", "salta os 404 e fica no Solara", r.servidor);
+  ok(r.source?.url === "https://cdn.example/master.m3u8", "devolve o master HLS", r.source?.url);
+  ok(r.source?.isM3U8 === true, "marca como HLS");
+  ok(r.subtitles?.[0]?.lang === "en" && r.subtitles?.[0]?.url === "https://cdn.example/en.vtt", "traz as legendas");
+  const caminhos = capturados.map((c) => c.path).join(",");
+  ok(caminhos === "/Light/movie,/Nebula/movie,/Solara/movie", "tenta os servidores por ordem", caminhos);
+  ok(
+    capturados.every((c) => JSON.stringify(c.payload) === JSON.stringify({ tmdb: "974691" })),
+    "filme manda so' o tmdb",
+    JSON.stringify(capturados[0]?.payload)
+  );
+}
+
+{
+  const capturados = [];
+  const r = await comFetchCinejoy(
+    redeCinejoy({
+      porServidor: (path, payload) =>
+        path === "/Solara/series"
+          ? {
+              status: 200,
+              data: {
+                stream: [
+                  { type: "hls", playlist: "https://cdn.example/master.m3u8", captions: [] },
+                ],
+              },
+            }
+          : { status: 404, data: null },
+      cdn: cdnBom,
+    }),
+    () =>
+      extrairCinejoyNativo({
+        type: "tv",
+        tmdb: "1399",
+        season: "1",
+        episode: "2",
+        selar: seloFalso(capturados),
+      })
+  );
+  ok(r.ok === true && r.servidor === "Solara", "a serie extrai no Solara", JSON.stringify(r));
+  const serie = capturados.find((c) => c.path === "/Solara/series");
+  ok(
+    serie &&
+      serie.payload.tmdb === "1399" &&
+      serie.payload.season === "1" &&
+      serie.payload.episode === "2",
+    "serie manda tmdb, season e episode",
+    JSON.stringify(serie?.payload)
+  );
+}
+
+{
+  // Todos os servidores sem o titulo -> sem_video (nao e' rede nem tempo).
+  const r = await comFetchCinejoy(
+    redeCinejoy({
+      porServidor: () => ({ status: 404, data: null }),
+      cdn: cdnBom,
+    }),
+    () => extrairCinejoyNativo({ type: "movie", tmdb: "974691", selar: seloFalso() })
+  );
+  ok(r.ok === false && r.codigo === "sem_video", "todos 404 -> sem_video", JSON.stringify(r));
+}
+
+{
+  // Envelope 500 num servidor: passa ao seguinte e, se todos derem 500, http.
+  const r = await comFetchCinejoy(
+    redeCinejoy({
+      porServidor: () => ({ status: 500, data: null }),
+      cdn: cdnBom,
+    }),
+    () => extrairCinejoyNativo({ type: "movie", tmdb: "974691", selar: seloFalso() })
+  );
+  ok(r.ok === false && r.codigo === "http", "todos 500 -> http", JSON.stringify(r));
 }
 
 // 3) Legendas: mantem a ordem, descarta as que nao tem url, id fica em maiusculas.
@@ -103,11 +367,10 @@ function ok(cond, nome, extra) {
   ok(semImdb && !("imdb" in semImdb.nativeParams), "sem imdb nao inventa o campo");
 }
 
-// 7) O prazo total corta a extracao: quatro servidores em serie com timeouts
-// longos nao podem prender o `/api/nativo`.
-{
-  const original = globalThis.fetch;
-  globalThis.fetch = (_url, opts = {}) =>
+// 7) O prazo total corta a extracao: servidores lentos nao podem prender o
+// `/api/nativo`. Sem o WASM (pedido pendurado) e' tempo, nao rede.
+function fetchPendura() {
+  return (_url, opts = {}) =>
     new Promise((_, rej) => {
       const sinal = opts.signal;
       const aborta = () => rej(Object.assign(new Error("aborted"), { name: "AbortError" }));
@@ -115,68 +378,82 @@ function ok(cond, nome, extra) {
       if (sinal.aborted) return aborta();
       sinal.addEventListener("abort", aborta, { once: true });
     });
+}
+{
+  // (a) com selador de teste: o `/servers` pendura ate' ao prazo.
+  const original = globalThis.fetch;
+  globalThis.fetch = fetchPendura();
+  __limparCacheCinejoy();
   // O timer do `AbortSignal.timeout` nao segura o event loop (e' unref'd). Sem
   // este `setTimeout` ref'd, o Node saia com "unsettled top-level await" antes
   // do abort disparar — um falso negativo do teste, nao do codigo.
   const segura = setTimeout(() => {}, 5000);
   const t0 = Date.now();
-  const r = await extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 400 });
+  let r;
+  try {
+    r = await extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 400, selar: seloFalso() });
+  } finally {
+    clearTimeout(segura);
+    globalThis.fetch = original;
+  }
   const ms = Date.now() - t0;
-  clearTimeout(segura);
-  globalThis.fetch = original;
   ok(!r.ok && r.codigo === "tempo", "prazo esgotado da' codigo tempo", r.codigo);
   ok(ms < 3000, "nao espera pelos 4 servidores", ms + "ms");
+
+  // (b) sem selador: o proprio `crush.wasm` nao chega -> tempo, nao rede.
+  globalThis.fetch = fetchPendura();
+  __limparCacheCinejoy();
+  const segura2 = setTimeout(() => {}, 5000);
+  let r2;
+  try {
+    r2 = await extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 400 });
+  } finally {
+    clearTimeout(segura2);
+    globalThis.fetch = original;
+  }
+  ok(!r2.ok && r2.codigo === "tempo", "seletor pendurado da' tempo", r2.codigo);
 }
 
 // 8) Um servidor cujo CDN recusa nao pode acabar a tentativa: os outros
 // servidores podem estar noutro host. Sem isto, o cliente repetia sempre o
 // mesmo primeiro servidor e o nativo nunca voltava.
 {
-  const original = globalThis.fetch;
-  const chamadas = [];
-  let servidorAtual = "";
   const ruim = "https://cdn1.lightspeed.st/a/master.m3u8";
   const boa = "https://cdn2.lightspeed.st/b/master.m3u8";
-  const resposta = ({ ok = true, status = 200, json, text = "", bytes } = {}) => ({
-    ok,
-    status,
-    json: async () => json,
-    text: async () => text,
-    arrayBuffer: async () => bytes ?? new ArrayBuffer(0),
+  const falso = redeCinejoy({
+    porServidor: (path) => ({
+      status: 200,
+      data: {
+        stream: [
+          { type: "hls", playlist: path === "/Nebula/movie" ? boa : ruim, captions: [] },
+        ],
+      },
+    }),
+    cdn: (u) => {
+      if (u === ruim) return resposta({ ok: false, status: 403, text: "no" });
+      if (u === boa) return resposta({ text: "#EXTM3U\nvariante.m3u8" });
+      if (u.endsWith("variante.m3u8")) return resposta({ text: "" });
+      throw new Error("URL inesperado no teste: " + u);
+    },
   });
 
-  globalThis.fetch = async (url) => {
-    const u = String(url);
-    chamadas.push(u);
-    if (u.startsWith("https://enc-dec.app/api/enc-cinejoy")) {
-      const m = /[?&]server=([^&]+)/.exec(decodeURIComponent(u));
-      servidorAtual = m ? m[1] : "";
-      return resposta({ json: { result: { data: "abc", state: "st" } } });
-    }
-    if (u === "https://api.wing.st/g") {
-      return resposta({ bytes: Buffer.from("cifrado").buffer });
-    }
-    if (u.startsWith("https://enc-dec.app/api/dec-cinejoy")) {
-      const playlist = servidorAtual === "Nebula" ? boa : ruim;
-      return resposta({
-        json: { result: { data: { stream: [{ type: "hls", playlist, captions: [] }] } } },
-      });
-    }
-    if (u === ruim) return resposta({ ok: false, status: 403, text: "no" });
-    if (u === boa) return resposta({ text: "#EXTM3U\nvariante.m3u8" });
-    if (u.endsWith("variante.m3u8")) return resposta({ text: "" });
-    throw new Error("URL inesperado no teste: " + u);
-  };
-
-  const r = await extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 5000 });
-  globalThis.fetch = original;
+  const r = await comFetchCinejoy(falso, () =>
+    extrairCinejoyNativo({ type: "movie", tmdb: "550", prazoMs: 5000, selar: seloFalso() })
+  );
 
   ok(r.ok, "sonda falhada nao mata a extracao", r.codigo || "");
   ok(r.servidor === "Nebula", "passa ao servidor seguinte", r.servidor || "");
-  const urls = chamadas.map((u) => decodeURIComponent(u));
   ok(
-    urls.some((u) => u.includes("server=Light")) && urls.some((u) => u.includes("server=Nebula")),
-    "tentou Light e Nebula"
+    falso.chamadas.includes(ruim) && falso.chamadas.includes(boa),
+    "tentou o CDN de Light e o de Nebula"
+  );
+  ok(
+    falso.chamadas.some((u) => u === "https://api.wing.st/g"),
+    "usou o /g (sem enc-dec)"
+  );
+  ok(
+    !falso.chamadas.some((u) => u.includes("enc-dec.app")),
+    "ja' nao depende do enc-dec.app"
   );
 }
 
@@ -343,6 +620,6 @@ if (falhas) {
   process.exitCode = 1;
 } else {
   console.log(
-    "  cinejoy nativo ok: 12 grupos (filme, serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, portugues, ao vivo)."
+    "  cinejoy nativo ok: 12 grupos (selo, filme/serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, portugues, ao vivo)."
   );
 }

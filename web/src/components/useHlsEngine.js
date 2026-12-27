@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Hls from "hls.js";
 
+// O `hls.js` (~543 KB min, o maior pedaco do bundle) entra por import dinamico
+// dentro do efeito: so' e' descarregado quando ha' mesmo uma fonte HLS para
+// tocar. Antes vinha estaticamente e obrigava toda a abertura da app (Home,
+// ficha, listas) a transferir e interpretar o player antes de mostrar nada.
+// Ficheiros progressivos (isM3U8 === false) e fontes vazias continuam a sair
+// de forma sincrona, sem tocar no hls.js.
+//
 // Engine hls.js com recuperacao de erros.
 //
 // Responsabilidade unica: criar a instancia hls.js, carregar a fonte, expor
@@ -63,8 +69,8 @@ export function useHlsEngine({ src, isM3U8, videoRef, onErro }) {
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!src || !(Hls.isSupported() && isM3U8 !== false)) {
-      // Safari (HLS nativo) ou ficheiro progressivo.
+    if (!src || isM3U8 === false) {
+      // Ficheiro progressivo ou sem fonte: nao precisa do hls.js.
       if (video) video.src = src;
       hlsRef.current = null;
       setNiveis([]);
@@ -73,93 +79,126 @@ export function useHlsEngine({ src, isM3U8, videoRef, onErro }) {
       return;
     }
 
-    // Novo episodio: o hls.js arranca sempre em Auto, por isso resetamos o
-    // estado do React para nao ficar dessincronizado. A escolha do utilizador
-    // e' reaplicada abaixo em MANIFEST_PARSED.
-    errosRef.current = { network: 0, media: 0 };
-    setNivelAuto(true);
-    setAtivo(0);
+    let cancelado = false;
+    let hls = null;
 
-    // O hls.js, por omissao, comeca pela qualidade MAIS BAIXA (360p) e so'
-    // depois mede a rede e sobe — o filme abria em 360p durante ~6 s mesmo numa
-    // ligacao rapida (medido a 2026-12-15 no filme 598: 360p -> 720p aos 2 s ->
-    // 1080p so' aos 6 s). Com `testBandwidth: false` e uma estimativa inicial
-    // de 10 Mbps (o nivel de 1080p deste tipo de filme pede ~8,1 Mbps), o
-    // primeiro fragmento ja' e' pedido em 1080p; o ABR continua a medir e desce
-    // sozinho se a rede nao aguentar.
-    const hls = new Hls({
-      enableWorker: true,
-      testBandwidth: false,
-      abrEwmaDefaultEstimate: 10_000_000,
-    });
-    // **Sem `attachMedia` o hls.js descarrega a master e a playlist e nao pede
-    // um unico segmento**: nao ha' MediaSource ligado ao `<video>`, portanto o
-    // video fica em `readyState 0`, parado em 0:00, e sem erro nenhum. Tem de
-    // vir antes do `loadSource`.
-    if (video) hls.attachMedia(video);
-    hls.loadSource(src);
-    hlsRef.current = hls;
-
-    hls.on(Hls.Events.MANIFEST_PARSED, (_e, dados) => {
-      const nivel = dados?.levels?.length || 0;
-      setNiveis(nivel > 1 ? dados.levels.map((l, i) => rotuloNivel(l, i)) : []);
-      // Reaplicar a escolha guardada do utilizador, se o nivel existir aqui.
-      // Se o nivel exato nao existir (outro episodio com menos variantes),
-      // escolhe o mais proximo abaixo para nao sobrecarregar a ligacao.
-      const guardado = nivelEscolhidoRef.current;
-      if (guardado != null && nivel > 0) {
-        let alvo = guardado;
-        if (alvo >= nivel) alvo = nivel - 1;
-        hls.currentLevel = alvo;
-        setNivelAuto(false);
-        setAtivo(alvo);
+    const iniciar = (Hls) => {
+      if (cancelado) return;
+      if (!Hls.isSupported()) {
+        // Safari (HLS nativo): o <video> toca o m3u8 sozinho.
+        if (video) video.src = src;
+        hlsRef.current = null;
+        setNiveis([]);
+        setNivelAuto(true);
+        setAtivo(0);
+        return;
       }
-    });
 
-    hls.on(Hls.Events.LEVEL_SWITCHED, (_e, dados) => setAtivo(dados?.level ?? 0));
+      // Novo episodio: o hls.js arranca sempre em Auto, por isso resetamos o
+      // estado do React para nao ficar dessincronizado. A escolha do utilizador
+      // e' reaplicada abaixo em MANIFEST_PARSED.
+      errosRef.current = { network: 0, media: 0 };
+      setNivelAuto(true);
+      setAtivo(0);
 
-    // Repõe o contador de erros de rede quando um segmento carrega com sucesso.
-    // Uma rede instável pode gerar erros esporádicos ao longo de um filme longo;
-    // sem esta reposição, três erros ao longo de todo o vídeo bastam para
-    // trocar de fonte. Assim, apenas erros consecutivos contam para o limite.
-    hls.on(Hls.Events.FRAG_LOADED, () => {
-      errosRef.current.network = 0;
-    });
+      // O hls.js, por omissao, comeca pela qualidade MAIS BAIXA (360p) e so'
+      // depois mede a rede e sobe — o filme abria em 360p durante ~6 s mesmo numa
+      // ligacao rapida (medido a 2026-12-15 no filme 598: 360p -> 720p aos 2 s ->
+      // 1080p so' aos 6 s). Com `testBandwidth: false` e uma estimativa inicial
+      // de 10 Mbps (o nivel de 1080p deste tipo de filme pede ~8,1 Mbps), o
+      // primeiro fragmento ja' e' pedido em 1080p; o ABR continua a medir e desce
+      // sozinho se a rede nao aguentar.
+      hls = new Hls({
+        enableWorker: true,
+        testBandwidth: false,
+        abrEwmaDefaultEstimate: 10_000_000,
+      });
+      // **Sem `attachMedia` o hls.js descarrega a master e a playlist e nao pede
+      // um unico segmento**: nao ha' MediaSource ligado ao `<video>`, portanto o
+      // video fica em `readyState 0`, parado em 0:00, e sem erro nenhum. Tem de
+      // vir antes do `loadSource`.
+      if (video) hls.attachMedia(video);
+      hls.loadSource(src);
+      hlsRef.current = hls;
 
-    // Erro fatal: tenta recuperar conforme o tipo. Se esgotar as tentativas,
-    // destroi o hls e avisa o chamador para passar à fonte seguinte.
-    hls.on(Hls.Events.ERROR, (_event, dados) => {
-      if (!dados || !dados.fatal) return;
-      const hlsInst = hlsRef.current;
-      if (!hlsInst) return;
-      // O manifesto (master) nao volta com `startLoad()`: depois de uma falha
-      // fatal aqui o hls.js ficava sem manifesto e o video preso em 0:00, sem
-      // erro nem troca de fonte (visto a forcar um 404 no proxy a 2026-12-15).
-      // O proprio hls.js ja' fez as repeticoes que faziam sentido (4xx nao se
-      // repete, 5xx/rede tem o loadPolicy); segue direto para o onErro.
-      const erroDeManifesto =
-        dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_ERROR ||
-        dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_TIMEOUT ||
-        dados.details === Hls.ErrorDetails?.MANIFEST_PARSING_ERROR;
-      if (dados.type === Hls.ErrorTypes.NETWORK_ERROR && !erroDeManifesto) {
-        if (errosRef.current.network < 3) {
-          errosRef.current.network += 1;
-          hlsInst.startLoad();
-          return;
+      hls.on(Hls.Events.MANIFEST_PARSED, (_e, dados) => {
+        const nivel = dados?.levels?.length || 0;
+        setNiveis(nivel > 1 ? dados.levels.map((l, i) => rotuloNivel(l, i)) : []);
+        // Reaplicar a escolha guardada do utilizador, se o nivel existir aqui.
+        // Se o nivel exato nao existir (outro episodio com menos variantes),
+        // escolhe o mais proximo abaixo para nao sobrecarregar a ligacao.
+        const guardado = nivelEscolhidoRef.current;
+        if (guardado != null && nivel > 0) {
+          let alvo = guardado;
+          if (alvo >= nivel) alvo = nivel - 1;
+          hls.currentLevel = alvo;
+          setNivelAuto(false);
+          setAtivo(alvo);
         }
-      } else if (dados.type === Hls.ErrorTypes.MEDIA_ERROR) {
-        if (errosRef.current.media < 1) {
-          errosRef.current.media += 1;
-          hlsInst.recoverMediaError();
-          return;
+      });
+
+      hls.on(Hls.Events.LEVEL_SWITCHED, (_e, dados) => setAtivo(dados?.level ?? 0));
+
+      // Repõe o contador de erros de rede quando um segmento carrega com sucesso.
+      // Uma rede instável pode gerar erros esporádicos ao longo de um filme longo;
+      // sem esta reposição, três erros ao longo de todo o vídeo bastam para
+      // trocar de fonte. Assim, apenas erros consecutivos contam para o limite.
+      hls.on(Hls.Events.FRAG_LOADED, () => {
+        errosRef.current.network = 0;
+      });
+
+      // Erro fatal: tenta recuperar conforme o tipo. Se esgotar as tentativas,
+      // destroi o hls e avisa o chamador para passar à fonte seguinte.
+      hls.on(Hls.Events.ERROR, (_event, dados) => {
+        if (!dados || !dados.fatal) return;
+        const hlsInst = hlsRef.current;
+        if (!hlsInst) return;
+        // O manifesto (master) nao volta com `startLoad()`: depois de uma falha
+        // fatal aqui o hls.js ficava sem manifesto e o video preso em 0:00, sem
+        // erro nem troca de fonte (visto a forcar um 404 no proxy a 2026-12-15).
+        // O proprio hls.js ja' fez as repeticoes que faziam sentido (4xx nao se
+        // repete, 5xx/rede tem o loadPolicy); segue direto para o onErro.
+        const erroDeManifesto =
+          dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_ERROR ||
+          dados.details === Hls.ErrorDetails?.MANIFEST_LOAD_TIMEOUT ||
+          dados.details === Hls.ErrorDetails?.MANIFEST_PARSING_ERROR;
+        if (dados.type === Hls.ErrorTypes.NETWORK_ERROR && !erroDeManifesto) {
+          if (errosRef.current.network < 3) {
+            errosRef.current.network += 1;
+            hlsInst.startLoad();
+            return;
+          }
+        } else if (dados.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          if (errosRef.current.media < 1) {
+            errosRef.current.media += 1;
+            hlsInst.recoverMediaError();
+            return;
+          }
         }
+        hlsInst.destroy();
+        hlsRef.current = null;
+        onErroRef.current?.();
+      });
+    };
+
+    (async () => {
+      let Hls;
+      try {
+        ({ default: Hls } = await import("hls.js"));
+      } catch {
+        // Sem o chunk do hls.js (rede em baixo): fica o src directo e avisa-se
+        // o chamador para tentar a fonte seguinte.
+        if (!cancelado) {
+          if (video) video.src = src;
+          onErroRef.current?.();
+        }
+        return;
       }
-      hlsInst.destroy();
-      hlsRef.current = null;
-      onErroRef.current?.();
-    });
+      iniciar(Hls);
+    })();
 
     return () => {
+      cancelado = true;
       hls?.destroy();
       hlsRef.current = null;
     };

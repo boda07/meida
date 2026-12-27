@@ -1,14 +1,20 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
-import ContinueWatching from "../components/ContinueWatching.jsx";
-import FeedSection from "../components/FeedSection.jsx";
+import LimiteAdiado from "../components/LimiteAdiado.jsx";
 import Hero from "../components/Hero.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import { HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { pickHeroes } from "../home/destaques.js";
 import { useCatalogo } from "../home/useCatalogo.js";
+
+// O feed de atividade so' aparece com sessao. Fica num chunk proprio (com o
+// useAtividade e a lista) para nao pesar na Home de quem so' quer o catalogo.
+const FeedSection = lazy(() => import("../components/FeedSection.jsx"));
+// Quem nao tem sessao nao tem "continua a ver": o componente so' e' pedido a
+// quem esta' autenticado.
+const ContinueWatching = lazy(() => import("../components/ContinueWatching.jsx"));
 
 /**
  * @param {object} p
@@ -61,11 +67,21 @@ export default function Home({ generos = "" }) {
           o catalogo. Quem nao tem conta ve o catalogo de sempre.
           Desligado nas Definicoes (`mostrarFeedHome`), a Home e' so' catalogo. */}
       {user && settings.mostrarFeedHome !== false ? (
-        <FeedSection showHeader />
+        <LimiteAdiado>
+          <Suspense fallback={null}>
+            <FeedSection showHeader />
+          </Suspense>
+        </LimiteAdiado>
       ) : null}
 
       <div className="rows">
-        <ContinueWatching />
+        {user ? (
+          <LimiteAdiado>
+            <Suspense fallback={null}>
+              <ContinueWatching />
+            </Suspense>
+          </LimiteAdiado>
+        ) : null}
         {error ? (
           <div className="status error">
             <p>{t("Não consegui carregar o catálogo: {erro}", { erro: error })}</p>

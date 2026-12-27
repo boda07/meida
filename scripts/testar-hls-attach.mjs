@@ -153,7 +153,7 @@ export default class Hls {
 const FONTE = fs.readFileSync(HOOK, "utf8").replace(/\r\n/g, "\n");
 const BASE = FONTE
   .replace('from "react"', 'from "./react-falso.mjs"')
-  .replace('from "hls.js"', 'from "./hls-falso.mjs"');
+  .replace('import("hls.js")', 'import("./hls-falso.mjs")');
 
 if (BASE === FONTE) {
   console.log("  FALHA o gancho nao importa react nem hls.js: o teste parte aqui.");
@@ -183,6 +183,9 @@ async function cenarios(dir, alvo, etiqueta) {
     resultados.push({ nome, cond: !!cond, extra });
   };
   const src = "https://exemplo.pt/master.m3u8";
+  // O hls.js entra por import dinamico: depois de cada render que arranca o
+  // efeito, deixar correr as microtarefas antes de olhar para os eventos.
+  const assentar = () => new Promise((r) => setTimeout(r, 0));
 
   // ---- A) primeira renderizacao de um m3u8 ----
   react.__reset();
@@ -195,6 +198,7 @@ async function cenarios(dir, alvo, etiqueta) {
     videoRef,
     onErro: () => {},
   });
+  await assentar();
 
   const nomes = hls.eventos.map((e) => e[0]);
   ver("cria uma instancia do hls", hls.instancias.length === 1, nomes.join(","));
@@ -239,6 +243,7 @@ async function cenarios(dir, alvo, etiqueta) {
     videoRef,
     onErro: () => {},
   });
+  await assentar();
   const depois2 = hls.eventos.slice(marca2).map((e) => e[0]);
   ver(
     "mudar isM3U8 sem mudar o src reavalia a fonte",
@@ -257,6 +262,7 @@ async function cenarios(dir, alvo, etiqueta) {
     videoRef: { current: video2 },
     onErro: () => {},
   });
+  await assentar();
   ver(
     "**um mp4 (isM3U8:false) nao cria hls.js**",
     hls.instancias.length === 0,
@@ -273,6 +279,7 @@ async function cenarios(dir, alvo, etiqueta) {
     videoRef: { current: { src: "" } },
     onErro: () => {},
   });
+  await assentar();
   ver("sem o parametro, um m3u8 continua a usar hls", hls.instancias.length === 1);
 
   // ---- F) a rede a cair a meio: recupera 3x, depois desiste e troca de fonte ----
@@ -289,6 +296,7 @@ async function cenarios(dir, alvo, etiqueta) {
       errosChamados++;
     },
   });
+  await assentar();
   const inst = hls.instancias[0];
   const fogo = inst?.handlers["error"]?.[0];
   if (typeof fogo === "function") {
@@ -320,6 +328,7 @@ async function cenarios(dir, alvo, etiqueta) {
       errosManifesto++;
     },
   });
+  await assentar();
   const instM = hls.instancias[0];
   const fogoM = instM?.handlers["error"]?.[0];
   if (typeof fogoM === "function") {
@@ -379,13 +388,13 @@ console.log("  3) mutacoes (o teste tem de as apanhar)");
 const MUTACOES = [
   [
     "tira o attachMedia",
-    "    if (video) hls.attachMedia(video);\n",
+    "      if (video) hls.attachMedia(video);\n",
     "",
   ],
   [
     "poe o loadSource antes do attachMedia",
-    "    if (video) hls.attachMedia(video);\n    hls.loadSource(src);",
-    "    hls.loadSource(src);\n    if (video) hls.attachMedia(video);",
+    "      if (video) hls.attachMedia(video);\n      hls.loadSource(src);",
+    "      hls.loadSource(src);\n      if (video) hls.attachMedia(video);",
   ],
   [
     "volta a meter o onErro nas dependencias",
@@ -394,8 +403,8 @@ const MUTACOES = [
   ],
   [
     "le src.isM3U8 (a string) em vez do parametro",
-    "isM3U8 !== false",
-    "src.isM3U8 !== false",
+    "if (!src || isM3U8 === false)",
+    "if (!src || src.isM3U8 === false)",
   ],
   [
     "tira o isM3U8 das dependencias",

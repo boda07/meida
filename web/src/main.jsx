@@ -7,7 +7,8 @@ import { LibraryProvider } from "./library/LibraryContext.jsx";
 import { SettingsProvider } from "./settings/SettingsContext.jsx";
 import { WatchPartyProvider } from "./watchparty/WatchPartyContext.jsx";
 import { MiniPlayerProvider } from "./miniplayer/MiniPlayerContext.jsx";
-import { I18nProvider } from "./i18n/I18nContext.jsx";
+import { I18nProvider, idiomaSalvo } from "./i18n/I18nContext.jsx";
+import { registarDicionarioIngles } from "./i18n/traducoes.js";
 import "./styles.css";
 
 async function loadRuntimeConfig() {
@@ -17,15 +18,25 @@ async function loadRuntimeConfig() {
   // Falha silenciosa: se o ficheiro nao existir, fica same-origin.
   window.MEIDA_API_BASE = "";
   window.MEIDA_REMOTE_DATA_BASE = "";
-  try {
-    const res = await fetch("/runtime-config.json", { cache: "no-store" });
-    if (res.ok) {
-      const cfg = await res.json().catch(() => ({}));
-      window.MEIDA_API_BASE = cfg.VITE_API_BASE || "";
-      window.MEIDA_REMOTE_DATA_BASE = cfg.VITE_REMOTE_DATA_BASE || "";
+  // Quando o servidor da app serve o index.html, injeta o runtime-config num
+  // <script> inline: ler daqui e' sincrono e poupa um RTT antes de o React
+  // montar (~400 ms em 3G lento). Em hospedagem estatica (GitHub Pages) o
+  // objeto nao existe e cai-se no fetch de /runtime-config.json.
+  const inline = typeof window !== "undefined" ? window.MEIDA_RUNTIME_CONFIG : null;
+  if (inline && typeof inline === "object") {
+    window.MEIDA_API_BASE = inline.VITE_API_BASE || "";
+    window.MEIDA_REMOTE_DATA_BASE = inline.VITE_REMOTE_DATA_BASE || "";
+  } else {
+    try {
+      const res = await fetch("/runtime-config.json", { cache: "no-store" });
+      if (res.ok) {
+        const cfg = await res.json().catch(() => ({}));
+        window.MEIDA_API_BASE = cfg.VITE_API_BASE || "";
+        window.MEIDA_REMOTE_DATA_BASE = cfg.VITE_REMOTE_DATA_BASE || "";
+      }
+    } catch {
+      /* sem runtime-config: same-origin */
     }
-  } catch {
-    /* sem runtime-config: same-origin */
   }
 
   // No Electron o processo principal manda: em modo "dados na nuvem" diz qual e
@@ -50,8 +61,28 @@ async function loadRuntimeConfig() {
   }
 }
 
-loadRuntimeConfig()
-  .catch(() => {})
+// O dicionario ingles saiu do bundle principal: so' e' usado quando o idioma
+// e' ingles. Se o browser pede ingles, o servidor inlina o dicionario no HTML
+// (`window.__MEIDA_DICIONARIO_EN__`), sem pedido extra; se a escolha EN vier do
+// localStorage com o browser em PT, o HTML faz o modulepreload do chunk em
+// paralelo com o bundle principal. Para PT nada disto e' pedido. Se o chunk
+// falhar, a interface fica em portugues (a chave e' o proprio texto).
+async function prepararIdioma() {
+  if (idiomaSalvo() !== "en") return;
+  const embutido = typeof window !== "undefined" ? window.__MEIDA_DICIONARIO_EN__ : null;
+  if (embutido && typeof embutido === "object") {
+    registarDicionarioIngles(embutido);
+    return;
+  }
+  try {
+    const mod = await import("virtual:dicionario-ingles.js");
+    registarDicionarioIngles(mod.default);
+  } catch {
+    /* sem dicionario ingles: fica o portugues */
+  }
+}
+
+Promise.all([loadRuntimeConfig().catch(() => {}), prepararIdioma()])
   .finally(() => {
     // O ecra ESTATICO do `index.html` diz "a app esta a arrancar" e sai aqui:
     // o React ja vai montar e a app assume com a interface. Se nao se removesse,
@@ -100,16 +131,6 @@ loadRuntimeConfig()
     );
   });
 
-// Regista o service worker do PWA (workbox) apenas na web — fora do Electron,
-// onde o Electron gere propriamente o caching e o SW pode conflitar.
-if (typeof window !== "undefined" && "serviceWorker" in navigator && !window.electronAPI) {
-  import("workbox-window").then(({ Workbox }) => {
-    const wb = new Workbox("/sw.js");
-    wb.addEventListener("waiting", () => {
-      // Nova versao do SW pronta: recarrega para aplicar (update).
-      wb.addEventListener("controlling", () => window.location.reload());
-      wb.activate();
-    });
-    wb.register().catch(() => {});
-  });
-}
+// O service worker do PWA passou a ser registado pelo `useRegistarServiceWorker`
+// (chamado no `App`), depois de o conteudo util estar visivel: o precache tem
+// ~710 KiB e no arranque competia com o JS/API/fonte na primeira visita.

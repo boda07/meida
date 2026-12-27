@@ -7,7 +7,7 @@ import { usePlayerFallback } from "./usePlayerFallback.js";
 import { useNativeVideoSource } from "./useNativeVideoSource.js";
 import { useEmbedSync } from "./useEmbedSync.js";
 import { adicionarInicioNoEmbed } from "../lib/embedSync.js";
-import { mensagemNativo } from "./mensagemNativo.js";
+import { mensagemNativo, mensagemNativoFilme } from "./mensagemNativo.js";
 import PlayerLibraryMenu from "./PlayerLibraryMenu.jsx";
 import { noBrowser } from "../lib/web.js";
 import { baseNativo } from "../lib/nativoWeb.js";
@@ -132,6 +132,7 @@ export default function Player({
     nativoPronto,
     codigo: nativoCodigo,
     falhouPedido: nativoFalhouPedido,
+    tentarDeNovo: tentarNativo,
   } = useNativeVideoSource({
     nativoUrl,
     audio,
@@ -157,14 +158,14 @@ export default function Player({
   // consola: mostra-lo no ecra dava frases em portugues sem acentos, mesmo em
   // ingles (B2).
   // As mensagens de `mensagemNativo` falam do MegaPlay (foram escritas para o
-  // anime). Um filme/serie nativo (VidLink) que falhe nao pode dizer "o MegaPlay
-  // respondeu com um erro": nesse caso fica a mensagem generica, que e' verdade
-  // sem nomear a fonte errada.
+  // anime). Um filme/serie nativo (Cinejoy/VidLink) que falhe nao pode dizer "o
+  // MegaPlay respondeu com um erro": nesse caso usa `mensagemNativoFilme`, que
+  // diz o motivo sem nomear outra fonte.
   const nativoMensagem = nativoFalhouPedido
     ? t("O pedido ao servidor falhou.")
     : nativoCodigo
       ? active?.nativeParams
-        ? t("Nativo indisponível: não foi possível reproduzir agora.")
+        ? mensagemNativoFilme(nativoCodigo, t)
         : mensagemNativo(nativoCodigo, t)
       : null;
 
@@ -256,6 +257,20 @@ export default function Player({
           }
         />
       ) : (
+        <>
+        {active?.native && nativoMensagem && (
+          <div className="player-aviso" role="status">
+            <div className="player-aviso-texto">
+              <strong>{nativoMensagem}</strong>
+              <span>
+                {t("A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo.")}
+              </span>
+            </div>
+            <button type="button" className="player-aviso-btn" onClick={tentarNativo}>
+              {t("Tentar de novo")}
+            </button>
+          </div>
+        )}
         <div className="player">
           {arrancado ? (
             <iframe
@@ -319,11 +334,6 @@ export default function Player({
               })}
             </span>
           )}
-          {arrancado && active?.native && nativoMensagem && (
-            <span className="player-loading-hint muted" style={{ position: "absolute", left: 8, top: 8, fontSize: 12 }}>
-              {nativoMensagem}
-            </span>
-          )}
           {arrancado && erroFonte && !loaded && (
             <div className="player-erro">
               <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>
@@ -343,6 +353,7 @@ export default function Player({
           )}
           {arrancado && <FullscreenButton targetRef={iframeRef} />}
         </div>
+        </>
       )}
     </>
   );

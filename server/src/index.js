@@ -30,6 +30,8 @@ import { adminRouter } from "./routes/admin.js";
 import { notificationsRouter } from "./routes/notifications.js";
 import { statsRouter } from "./routes/stats.js";
 import { log } from "./services/log.js";
+import { comprimirJson, estaticosComprimidos } from "./services/compressao.js";
+import { lerConfigRuntime, paginaIndex } from "./services/htmlIndex.js";
 // Efeito de borda: involve o ponto do Express que chama os handlers, para uma
 // rejeicao de um handler `async` chegar ao middleware de erro em vez de matar o
 // processo. Tem de ser importado antes de o servidor atender a um pedido
@@ -83,6 +85,9 @@ if (trustProxyBruto && !/^\d+$/.test(trustProxyBruto)) {
 if (process.env.SERVE_WEB !== "1") app.use(cors());
 // Limite generoso para o body: o avatar pode vir como imagem (data URL).
 app.use(express.json({ limit: "100kb" }));
+// Respostas JSON acima de 1 KB vao comprimidas (brotli/gzip) quando o cliente
+// aceita: o catalogo tem ~40 KB e a ficha ~18 KB em claro.
+app.use(comprimirJson());
 
 // Healthcheck + aviso se o TMDB nao estiver configurado.
 app.get("/api/health", (req, res) => {
@@ -130,25 +135,7 @@ app.use("/api", libraryRouter);
 // Exportada para o teste montar a rota sem ter de subir o servidor todo.
 export function rotaRuntimeConfig(dist) {
   return (req, res) => {
-    let base;
-    try {
-      // O BOM (U+FEFF) e' tirao ANTES do JSON.parse. Sem esta linha, um ficheiro
-      // escrito com BOM (acontece com `Set-Content -Encoding UTF8` no PowerShell)
-      // faz o parse rebentar, o `catch` abaixo devolve `{}`, e o frontend fica
-      // sem `VITE_REMOTE_DATA_BASE` — o login vai para este mesmo servidor, que
-      // nao tem os dados, e falha com "Utilizador ou password invalidos".
-      // Aconteceu na 1.3.9 (2026-10-10); e' a razao de se tirar aqui e nao
-      // confiar so no ficheiro estar limpo.
-      const txt = readFileSync(resolve(dist, "runtime-config.json"), "utf8").replace(/^\uFEFF/, "");
-      base = JSON.parse(txt);
-      if (!base || typeof base !== "object") base = {};
-    } catch {
-      base = {};
-    }
-    const remoto = (process.env.MEIDA_REMOTE_DATA_BASE || "").trim();
-    if (remoto) {
-      base.VITE_REMOTE_DATA_BASE = remoto.replace(/\/+$/, "");
-    }
+    const base = lerConfigRuntime(dist);
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.json(base);
   };
@@ -159,6 +146,7 @@ if (process.env.SERVE_WEB === "1") {
   const __dirname = dirname(fileURLToPath(import.meta.url));
   // No app empacotado o caminho vem por WEB_DIST; em dev usa o relativo.
   const dist = process.env.WEB_DIST || resolve(__dirname, "../../web/dist");
+  const servirIndex = paginaIndex(dist);
 
   // `/runtime-config.json` responde com o ficheiro de `web/public/` JA
   // CORRIGIDO pela variavel de ambiente. Sem isto, trocar o servidor de dados
@@ -175,26 +163,38 @@ if (process.env.SERVE_WEB === "1") {
   // sobrescreve so o VITE_REMOTE_DATA_BASE — nunca o resto, para nao se perder
   // o VITE_API_BASE.
   app.get("/runtime-config.json", rotaRuntimeConfig(dist));
+  // `/` e `/index.html` levam o runtime-config injetado no HTML: o `main.jsx`
+  // le-o sem fetch e o React monta sem esperar por mais um RTT (em 3G lento
+  // eram ~400 ms antes de a app aparecer).
+  app.get(["/", "/index.html"], servirIndex);
 
+  // Ficheiros de texto grandes (JS/CSS/HTML/JSON/SVG) saem comprimidos
+  // (brotli ou gzip) e com cache: o bundle principal tem ~1,1 MB em claro.
+  app.use(estaticosComprimidos(dist));
   app.use(
     express.static(dist, {
       setHeaders(res, filePath) {
         // O index.html NUNCA pode ficar em cache: se ficar, a app volta a abrir
         // com o bundle JS antigo (a changelog fica antiga e pode dar "fail to
         // fetch" se o JS antigo ja nao estiver na cache). Os assets com hash no
-        // nome (index-XXXX.js) continuam cacheaveis — o nome muda a cada build.
+        // nome (index-XXXX.js) continuam cacheaveis — o nome muda a cada build,
+        // por isso ficam `immutable` (o browser nao volta a perguntar).
         if (filePath.endsWith("index.html")) {
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        } else if (/[\\/]assets[\\/]/.test(filePath)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (/[\\/]fonts[\\/]/.test(filePath)) {
+          // Fontes locais com versao no nome (v23/v25): nunca mudam no mesmo URL.
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         }
       },
     })
   );
-  // Fallback SPA: tudo o que nao seja /api devolve o index.html.
+  // Fallback SPA: tudo o que nao seja /api devolve o index.html (com o
+  // runtime-config injetado, como em `/`).
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api")) return next();
-    res.sendFile(resolve(dist, "index.html"), {
-      headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
-    });
+    return servirIndex(req, res, next);
   });
 }
 

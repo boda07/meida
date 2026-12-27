@@ -20,7 +20,7 @@
 // SO' INGLES E PORTUGUES de momento. Acrescentar uma terceira e' meter um bloco
 // novo em `traducoes.js` e o codigo do pais em `detectarIdioma` — mais nada.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { IDIOMAS } from "./traducoes.js";
+import { DICIONARIO, IDIOMAS, registarDicionarioIngles } from "./traducoes.js";
 // A MESMA funcao que o `api/client.js` usa para as mensagens de erro do
 // servidor. Importar em vez de reimplementar: se os dois divergissem, o `t()` e
 // a traducao do erro dariam resultados diferentes para o mesmo texto.
@@ -79,8 +79,27 @@ export function idiomaSalvo() {
 export function I18nProvider({ children }) {
   const [idioma, definirIdioma] = useState(() => idiomaSalvo());
 
-  function mudarIdioma(novo) {
+  // Na build o bloco EN sai do bundle principal: quem comeca em PT e troca
+  // para EN nas Definicoes tem de carregar o chunk (ou usar a copia que o
+  // servidor inlinou no HTML) antes de o React voltar a desenhar com EN.
+  async function garantirDicionarioIngles() {
+    const embutido = typeof window !== "undefined" ? window.__MEIDA_DICIONARIO_EN__ : null;
+    if (embutido && typeof embutido === "object") {
+      registarDicionarioIngles(embutido);
+      return;
+    }
+    if (Object.keys(DICIONARIO.en || {}).length) return;
+    try {
+      const mod = await import("virtual:dicionario-ingles.js");
+      registarDicionarioIngles(mod.default);
+    } catch {
+      /* sem dicionario ingles: a chave PT fica como texto */
+    }
+  }
+
+  async function mudarIdioma(novo) {
     if (!IDIOMAS.includes(novo)) return;
+    if (novo === "en") await garantirDicionarioIngles();
     definirIdioma(novo);
     try {
       localStorage.setItem(CHAVE_IDIOMA, novo);

@@ -10,6 +10,7 @@ import {
   getDetails,
   getSeason,
   getSimilar,
+  getCollection,
   getGenres,
   getGenreVocab,
   pickRandom,
@@ -149,6 +150,13 @@ export async function detalhes({ query }) {
     }
   }
   return details;
+}
+
+// Colecao de filmes ("Parte de X"): ficha e filmes no idioma escolhido.
+export async function colecao({ query }) {
+  const id = String(query.id || "").trim();
+  if (!/^\d+$/.test(id) || Number(id) <= 0) return { erro: "id invalido", status: 400 };
+  return getCollection(id, langOpts(query));
 }
 
 // Pagina de pessoa: TMDB para filmes/series, AniList para anime.

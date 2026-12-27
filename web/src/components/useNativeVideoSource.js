@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client.js";
 import { absolutizarNativo, baseNativo } from "../lib/nativoWeb.js";
 import { deveRetentar, esperaTentativa } from "./nativoTentativas.js";
@@ -21,6 +21,10 @@ export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
     detalhe: null,
     falhouPedido: false,
   });
+  // Muda quando a pessoa carrega em "Tentar de novo": o efeito recomeca do
+  // inicio (limpa o temporizador e pede ja', sem esperar pela espera crescente).
+  const [repedido, setRepedido] = useState(0);
+  const tentarDeNovo = useCallback(() => setRepedido((n) => n + 1), []);
 
   // Chave estavel dos parametros: o objecto `nativeParams` e' recriado em cada
   // render do Details, e usa-lo nas dependencias fazia um pedido por render.
@@ -123,7 +127,7 @@ export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
       if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nativoUrl, audio, imdb, chaveParams]);
+  }, [nativoUrl, audio, imdb, chaveParams, repedido]);
 
   // O m3u8 so vale para a fonte que o pediu.
   const atual = nativeState.url === nativoUrl ? nativeState : null;
@@ -132,5 +136,5 @@ export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
   const detalhe = atual?.detalhe || null;
   const falhouPedido = Boolean(atual?.falhouPedido);
 
-  return { nativoPronto, codigo, detalhe, falhouPedido };
+  return { nativoPronto, codigo, detalhe, falhouPedido, tentarDeNovo };
 }
