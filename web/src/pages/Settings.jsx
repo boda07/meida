@@ -779,6 +779,13 @@ export default function Settings() {
               {profileSaving ? t("A guardar...") : t("Guardar perfil")}
             </button>
             {profileMsg && <p className="muted">{profileMsg}</p>}
+            {/* Ver o perfil como os outros o veem: o mesmo ecra publico
+                (`/u/:username`), sem botao de editar nem dados privados. */}
+            <p className="muted set-perfil-link">
+              <Link to={`/u/${encodeURIComponent(user.username)}`}>
+                {t("Ver o meu perfil")}
+              </Link>
+            </p>
           </>
         )}
       </section>

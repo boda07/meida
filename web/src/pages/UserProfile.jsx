@@ -12,6 +12,7 @@ import Avatar from "../components/Avatar.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
+import NotaBarra from "../components/NotaBarra.jsx";
 import ProfileStats from "../components/ProfileStats.jsx";
 import FeedSection from "../components/FeedSection.jsx";
 import { statsFrom } from "../components/profileStats.js";
@@ -92,6 +93,7 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
                 <div className="card-noposter">{titulo}</div>
               )}
               <div className="card-scrim" />
+              {it.score ? <NotaBarra nota={it.score} /> : null}
               {it.score ? <span className="card-rating">{it.score}/100</span> : null}
               {it.watched ? (
                 <span className="card-watched" title={t("Visto")}>

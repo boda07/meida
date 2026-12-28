@@ -36,12 +36,12 @@ O servidor partilhado (FadeHost) e o Render **hibernam**. Acordam ao primeiro pe
 
 - [ ] **Mapa de países** — a única das três vistas do perfil que falta (décadas e hora do dia já estão feitas).
   - **Não há dados, e por isso é outra coisa.** Nem a `library` tem coluna de país, nem o `normalizeMedia` do TMDB traz `origin_country` (escolhe os campos um a um e esse não está). É uma migração do esquema **mais** o campo no catálogo — não é o mesmo trabalho que os outros dois, que saíram sem tocar no servidor.
-- [ ] **Metas a usarem a `watched_at`** — a meta conta pelo `updated_at` (a última vez que tocaste), por isso dar nota hoje a um filme visto em 1998 conta como 2026. A `watched_at` (migração 9) é a data real de "marquei como visto", e o heatmap já a usa. Corrigir exige decidir o que fazer aos títulos anteriores à 1.5.3, que têm `watched_at` NULL — não se preencheu com `updated_at` de propósito.
+- [x] **Metas a usarem a `watched_at`** — **feito em 2026-12-28**: conta a `watched_at` e cai no `updated_at` só nos títulos antigos sem essa data (`anoDeMarcado`); a `watched_at` NULL não se enche na base. Ver «Feitas» e D-35.
 
 ## Library / notas
 
-- [ ] **Barra de nota visual** nos cartões (gradiente colorido por nota).
-- [ ] **Marcar como visto ao dar nota** (uma ação única).
+- [x] **Barra de nota visual** nos cartões (gradiente colorido por nota) — **feito em 2026-12-28**. Ver «Feitas».
+- [x] **Marcar como visto ao dar nota** (uma ação única) — **feito em 2026-12-28**, no servidor (`guardarItem`). Ver «Feitas» e D-34.
 ## Recomendações / descoberta
 
 - [ ] **Plano de maratona** — dizes "acabar até dia X" e a app calcula episódios por dia a partir da duração média **real** dessa série (que se sabe do progresso), não de uma média genérica. É isso que o ajusta ao teu ritmo.
@@ -71,13 +71,13 @@ O servidor partilhado (FadeHost) e o Render **hibernam**. Acordam ao primeiro pe
 
 ## UX / fluxos rápidos
 
-- [ ] **Keyboard shortcut "o"** para marcar visto/nota na Library (como no `/compare`).
-- [ ] **Paleta de comandos (Ctrl/Cmd+K)** — pesquisar, navegar e agir (marcar visto, dar nota, mudar a cor, "escolhe algo para mim"). É o que faz uma app com muitas páginas ser usável sem rato.
+- [x] **Keyboard shortcut "o"** para marcar visto/nota na Library (como no `/compare`) — **feito em 2026-12-28**: `o` no cartão em foco abre o painel de visto + nota. Ver «Feitas».
+- [x] **Paleta de comandos (Ctrl/Cmd+K)** — **feito em 2026-12-28**: navegar e pesquisar títulos (o «Ver todos os resultados» leva à pesquisa completa). Marcar visto/nota e mudar a cor ficam para depois. Ver «Feitas».
 - [ ] **Convite a instalar no ecrã principal** — não há nenhum `beforeinstallprompt` na app. A barra de baixo foi feita com essa altura em mente e é o sítio onde ele entraria.
 
 ## Importação / dados
 
-- [ ] **Filtrar a Library por faixa de nota** — o estado, o tipo, o género e a ordenação por nota já existem; falta o intervalo (ex.: "80+").
+- [x] **Filtrar a Library por faixa de nota** — **feito em 2026-12-28**: `?nota=60|70|80|90` na URL e select «Nota mínima»; filtra pela **tua** nota (`score`) e um título sem nota fica de fora de um «80+». Ver «Feitas».
 
 ## Social / comunidade — o que o projeto antigo (ProdSound) já resolveu
 
@@ -181,7 +181,7 @@ Com `follows` já populado, falta a página: o que as pessoas que sigo viram, av
 
 ### Ver o perfil como os outros veem
 
-O ProdSound tem um link "ver perfil público" nas preferências (`preferencias.php:43-44`). Na MEIDA o `is_public` já existe e já é respeitado; falta só a pré-visualização. Duas linhas.
+O ProdSound tem um link "ver perfil público" nas preferências (`preferencias.php:43-44`). Na MEIDA o `is_public` já existe e já é respeitado. **Feito em 2026-12-28:** link «Ver o meu perfil» em Definições → Perfil, que abre `/u/:username` (o mesmo ecrã dos outros).
 
 ## O CSS e as estatísticas — o que o ProdSound faz melhor
 
@@ -290,6 +290,10 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
   - É a base para "episódios por mês", "a que horas vejo séries" e o plano de maratona. A **página `/history`** (2026-12-11) já os mostra: agrupados pelo mês **local** (o `tz` do cliente, não o de UTC), com data e duração por episódio, e barras dos últimos 12 meses. O resumo soma todas as linhas e o tempo por título. As barras por mês usam o tempo visto, não o número de episódios; o número de episódios fica no tooltip de cada mês. A página mostra uma barra por título, com o número de episódios e o tempo total. A lista mostra as 1000 mais recentes. A duração em falta fica "—" e o resumo diz em quantos episódios foi medida. Separador na Library (aba ao lado de «A minha lista»); o menu do perfil também tem um atalho. A aba mostra o histórico e o tempo visto no mesmo sítio. O `/stats` também lê estes dados no gráfico «Tempo por mês», ao lado dos gráficos da biblioteca; a nota diz em quantos episódios a duração foi medida.
 - **Retoma por episódio** (2026-12-11, migração 15, `episode_progress`) — o `progress` tem **uma** posição por título: largar o 12 a meio e passar ao 13 perdia a do 12. A tabela nova guarda uma linha por episódio, escrita no mesmo `/api/progress/position` que o player já chamava. O `/api/progress/episode` devolve-a e o Details retoma nela; a posição do título fica como segundo recurso (e para quem já tinha lá uma posição antiga). Acabar o episódio, marcar como terminado no diário, apagar o título ou apagar a conta limpam a linha. Vai no export/import JSON e o seed de testes também a leva.
 - **Nota rápida no cartão** — a tua nota (0-100) num badge no canto inferior-direito, com SVG de estrela, a partir do cache da library (sem pedidos extra).
+- **Barra de nota visual nos cartões** (2026-12-28) — uma barra fina no topo do cartaz (`NotaBarra.jsx` + `notaVisual.js`): a largura é a nota em % e a cor vai do vermelho (1) ao verde (100), passando pelo amarelo (50). A escala é a mesma na Library, nos cartões do catálogo (`MediaCard`) e no perfil público; o número continua no badge do canto. Na Library e no perfil esse badge (`.card-rating`) passou a ter o estilo do `.card-score` (antes não tinha regra nenhuma). A barra é decorativa (`aria-hidden`), não apanha cliques e não anima com movimento reduzido.
+- **Dar nota marca como visto** (2026-12-28) — a regra vive no servidor (`guardarItem` em `server/src/handlers/library.js`), para valer em todas as portas: um `score` numérico (1–100) grava `watched`, tira da watchlist e limpa «em pausa»/«abandonado»; `score: null` não marca nada e um `watched: false` explícito continua a desmarcar. A data de visionamento antiga não é reescrita quando o título já estava visto. `server/test/library-nota.test.js` cobre os seis casos; decisão D-34.
+- **Atalho «o» na Library** (2026-12-28) — foca (Tab) ou passa o rato num cartão da grelha e carrega em `o`: abre um painel (`role="dialog"`) com a nota 1–100 (vazia = só marcar visto) que grava visto + nota; Escape fecha e Enter guarda. Há uma dica por baixo das listas. O atalho fica calado com um modal aberto, fora da grelha e quando se escreve num campo (`teclaNotaRapida`); Ctrl/Cmd/Alt são ignorados. `notaRapida.js` (puro) + `useAtalhoNotaRapida.js` (o `keydown` na window, porque a página `.jsx` não pode). `scripts/testar-notas.mjs` (102 verificações, 8 mutações).
+  - **Bug apanhado ao ver o ecrã:** os cartões da Library desenhavam `{t}` (a função de tradução) em vez de `{titulo}` no `<h3>`, no `alt` e no cartaz sem imagem — os cartões ficavam **sem título**. Corrigido e coberto pelo `testar-notas`.
 - **Filtros e ordenação da Library na URL** (2026-12-18) — `?filtro=vistos&tipo=filme&ordem=nota&direcao=asc&genero=Ação&vista=timeline`; os valores por omissão saem da URL. O estado vive em `web/src/library/urlLibrary.js` (ler/escrever puros, preservando parâmetros que não são da Library) e `useLibraryUrl.js` (muda com `replace`, para o "voltar" sair da Library em vez de desfazer filtro a filtro). Voltar de uma ficha repõe a vista filtrada. `scripts/testar-library-url.mjs` cobre leitura, escrita, valores inválidos e ligação à página.
 - **Vista timeline** (2026-10-14, botão "Ver por data") — não havia histórico nenhum: a `library` só tinha `updated_at` e o `progress` tem uma linha por título.
   - **Migração 9: `watched_at`**, gravada quando `watched` passa a 1. **Não se preenche com `updated_at`** — seria dar a data do último toque a tudo o que já estava visto. NULL significa "não se sabe" e a interface diz isso.
@@ -320,7 +324,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 - **Décadas** — a API já devolvia `decadas` desde sempre e nada o desenhava (só o número da "década favorita").
 - **Hora do dia** — sai do `updated_at`, mas o servidor pode estar em UTC. Por isso devolve `horasUtc` (24 baldes) e **o cliente roda o histograma**: um histograma rodado é exato e custa 24 números em vez de milhares de datas.
 - **Metas e desafios** (2026-10-14, `/achievements`) — "50 filmes este ano" com anel de progresso, e desafios como "um filme de uma década que ainda não viste".
-  - **A meta conta o que MARCASTE COMO VISTO neste ano, não o que viste** — e os textos dizem "marcaste". Mas ainda conta pelo `updated_at`, não pela `watched_at` (que só existe desde a 1.5.3): dar nota hoje a um filme visto em 1998 conta como 2026. Filmes na watchlist não contam (`watched = 0`), e a limitação está escrita em `server/src/metas.js`.
+  - **A meta conta o que MARCASTE COMO VISTO neste ano, não o que viste** — e os textos dizem "marcaste". Desde 2026-12-28 conta pela `watched_at` (a data em que marcaste como visto; migração 9, 1.5.3), com recurso ao `updated_at` nos títulos antigos sem `watched_at` (`anoDeMarcado`): dar nota hoje a um filme marcado como visto em 1998 conta em 1998. O top do ano do cartão de partilha (`melhoresDoAno`) usa a mesma regra e a nota do ecrã diz isso. Filmes na watchlist não contam (`watched = 0`). `scripts/testar-metas.mjs` cobre o caso e o recurso; decisão D-35.
   - **O alvo é escolha da pessoa** (10/25/50/100/200/365), na coluna `meta` (migração 8). A lista de valores é do servidor e a interface lê-a da resposta — escrever os números no JSX mostrava um botão que o servidor recusa com 400.
   - **O ano é do cliente:** o servidor manda três anos em UTC e o cliente escolhe o dele com o relógio de casa, senão as 00:30 de 1 de janeiro reiniciavam a meta na hora errada.
   - O desafio das décadas é **só contar** (1930 até à década corrente), sem ir ao TMDB: não sugere filmes, que era a opção mais cara e podia falhar. `AnelMeta.jsx` em SVG; geometria em `metas.js`; `testar-metas.mjs` (86 verificações).
@@ -338,6 +342,7 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
 - **Perfis e listas públicas** — `/u/:username` com biblioteca e listas, privacidade à escolha, seguir utilizadores e pesquisa de pessoas (`/users`).
 - **Comentários por episódio** — respostas a respostas, gostos e minuto no vídeo.
 - **Compara as tuas notas** (`/compare`) e **Comparar avaliação** (`CompareRating`).
+- **Watch Party: o host manda na reprodução (2026-12-28)** — o servidor aceitava `nav`, `hello` e `event`, mas o cliente envia `playback`, `session` e `sync-request`; esses davam **400 «Evento nao permitido.»** (engolido no `.catch(() => {})`), por isso o play/pausa/seek e a sessão nunca saíam do host. Além disso o `hello`/`sync-request` iniciais saíam antes de o stream abrir (403), o `hello` não era entregue ao `useWatchPartySync` (a sessão nunca era respondida) e o campo de entrada do código tinha `maxLength={5}` para um código de 8 caracteres. Agora: `KIND_ALLOWED` com os `kind` reais e validação de `playback`/`session`; `hello`/`sync-request` depois de o stream abrir e em cada reconexão; `useVideoSync`, `useEmbedSync` e `useWatchPartySync` com **o host como referência** (só ele emite `playback`/`session` e responde a `sync-request`/`hello`; o convidado aplica e, se o player dele mexer sozinho, pede o estado para voltar ao ponto do host); `maxLength={12}`; texto do painel atualizado (PT/EN). Ver D-36. `testar-watchparty-seguranca.mjs` 60 OK (inclui guarda estática dos `kind` e eco real de `playback`/`session`/`sync-request` com payloads inválidos recusados), `testar-embed-sync.mjs` 106 OK; verificado no browser com dois clientes (normal + incógnito) contra o servidor local: entrar com o código de 8 caracteres, lista de membros, navegação do host a seguir no convidado e, com os ganchos reais + `<video>` simulado, play=0,4 → pausa do host=1,25 (convidado parou em 1,25) → play=1,3 (convidado retomou) → pausa do convidado volta ao ponto do host → seek do host=3,4 no convidado.
 
 ### Player / visual
 
@@ -406,6 +411,14 @@ O que já está na app, com a decisão que não se reconstrói a ler o código.
   - Fica o atalho "Assistente de importação" nas Definições (`window.abrirOnboarding`) para quem já tem títulos.
 - **Botão "Descarregar a app"** — no cabeçalho, só na versão web e fora de `localhost`. Aponta para a página da release no GitHub, que é um URL estável (o do `.exe` leva a versão no nome e desatualizava). Regra em `web/src/lib/web.js`.
 - **Quick add à library** — ícone `+` nos cartões do catálogo (home/search/category): adiciona à watchlist ou marca como visto sem abrir a ficha, com atualização otimista. Mostra também os badges de visto/watchlist.
+- **Paleta de comandos (Ctrl/Cmd+K)** (2026-12-28) — um campo só para ir a qualquer página ou abrir um título sem tirar as mãos do teclado. Abre com Ctrl/Cmd+K, pelo botão do cabeçalho (`Ctrl K`, escondido abaixo de 720 px) ou pela folha «Mais» do telefone («Comandos»).
+  - `paleta.js` (puro): `PAGINAS` (15 destinos), filtro sem acentos nem caixa (quem começa pela consulta vem primeiro), setas com volta (`proximoIndice`), `rotaPesquisa` e `resultadosParaOpcoes` — só entram resultados com tipo (`movie`/`tv`/`anime`) e id, sem repetidos, até 6.
+  - `paletaStore.js`: aberta/fechada fora do React (`useSyncExternalStore`), para cada tecla escrita não voltar a desenhar o Header e as rotas; o Header e a folha «Mais» chamam `abrirPaleta()`.
+  - `usePaletaComandos.js`: atalho global com `preventDefault`, pesquisa em `/api/search` com atraso de 250 ms, respostas fora de ordem ignoradas (`pedidoRef`), limpa a consulta ao fechar e devolve o foco a quem abriu.
+  - `PaletaComandos.jsx`: `role="dialog"`/`aria-modal`, combobox + listbox com `aria-activedescendant`; setas/Enter/Esc; clicar fora fecha; sem resultados mostra «Sem resultados para …» e o «Ver todos os resultados» abre `/search?q=…`.
+  - Verificado no browser local: Ctrl+K abre/fecha (com `preventDefault`), «matrix» dá 6 títulos com cartaz e ano·tipo + «Ver todos os resultados», seta+Enter abre `/details/movie/604` e fecha; a 390×844 o gatilho do cabeçalho fica `display: none` e `Mais` → `Comandos` abre a paleta (356×658, sem transbordo horizontal). `scripts/testar-paleta.mjs` (94 verificações, 5 mutações).
+- **Filtro por nota mínima na Library** (2026-12-28) — `?nota=60|70|80|90` junto aos outros filtros na URL (`urlLibrary.js` lê/escreve; valores fora da lista voltam a 0); select «Nota mínima» no toolbar (`Library.jsx`); filtra pela **tua** nota (`score`), e um título sem nota fica de fora. `scripts/testar-library-url.mjs` passou a 61 verificações.
+- **«Ver o meu perfil» nas Definições** (2026-12-28) — link em Definições → Perfil para `/u/:username`, o mesmo ecrã que os outros veem.
 
 ### Importação / dados
 

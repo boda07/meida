@@ -62,6 +62,50 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
   const iValida = fonteCliente.indexOf("if (!navPathValido(path))");
   const iNavega = fonteCliente.indexOf("navigate(path)", iValida);
   ok_("e a validacao aparece antes", iValida > -1 && iNavega > iValida, `valida@${iValida} navega@${iNavega}`);
+
+  // Os `kind` que o cliente envia tem de estar TODOS na lista fechada do
+  // servidor. Faltavam `playback`, `session` e `sync-request`: o play/pausa e a
+  // troca de episodio levavam 400 ("Evento nao permitido."), que o cliente
+  // engolia no `.catch(() => {})` — nunca chegavam aos outros membros.
+  const bloco = /const KIND_ALLOWED = new Set\(\[([\s\S]*?)\]\)/.exec(fonteServidor);
+  const permitidosServidor = new Set([...(bloco ? bloco[1] : "").matchAll(/"([a-z-]+)"/g)].map((m) => m[1]));
+  const enviadosCliente = new Set();
+  for (const f of [
+    "web/src/watchparty/WatchPartyContext.jsx",
+    "web/src/watchparty/useVideoSync.js",
+    "web/src/details/useWatchPartySync.js",
+    "web/src/components/useEmbedSync.js",
+  ]) {
+    const src = fs.readFileSync(path.join(RAIZ, f), "utf8");
+    for (const m of src.matchAll(/\bsend\("([a-z-]+)"/g)) enviadosCliente.add(m[1]);
+  }
+  const kindsEmFalta = [...enviadosCliente].filter((k) => !permitidosServidor.has(k));
+  ok_("o KIND_ALLOWED do servidor tem todos os kind que o cliente envia",
+    kindsEmFalta.length === 0, "faltam: " + kindsEmFalta.join(", "));
+  ok_("e o cliente usa playback, session e sync-request",
+    ["playback", "session", "sync-request"].every((k) => enviadosCliente.has(k)), [...enviadosCliente].join(", "));
+
+  // O `hello` e o `sync-request` iniciais saiam ANTES de o stream abrir (o
+  // servidor ainda nao tinha o membro: 403 engolido) e o `hello` morria no
+  // contexto, sem chegar ao `useWatchPartySync` (a sessao nunca era enviada).
+  ok_("o hello/sync-request iniciais so' saem depois de o stream abrir",
+    !/if \(!host\) send\("hello", \{\}\);\s*\n\s*\},/.test(fonteCliente) &&
+      /openedRef\.current = true;[\s\S]{0,1000}if \(!host\) \{\s*send\("hello", \{\}\);\s*send\("sync-request", \{\}\);\s*\}/.test(fonteCliente));
+  ok_("o hello segue para os subscritores (a sessao e' enviada em resposta)",
+    /if \(payload\.kind === "hello"\) \{[\s\S]{0,600}if \(hostRef\.current\) send\("nav", \{ path: pathRef\.current \}\);\s*\}\s*for \(const h of handlersRef\.current\) h\(payload\);/.test(fonteCliente));
+
+  // O host e' a referencia da reproducao e da sessao.
+  const fonteVideo = fs.readFileSync(path.join(RAIZ, "web", "src", "watchparty", "useVideoSync.js"), "utf8");
+  const fonteSessao = fs.readFileSync(path.join(RAIZ, "web", "src", "details", "useWatchPartySync.js"), "utf8");
+  ok_("useVideoSync: so' o host envia playback; o convidado pede sync-request",
+    /if \(isHost\) \{\s*\/\/ O host e' a referencia da sala: o que ele faz vai para todos\.\s*send\("playback", \{ action, time: video\.currentTime \}\);\s*\} else \{[\s\S]{0,200}send\("sync-request", \{\}\);/.test(fonteVideo) &&
+      /if \(isHost\) return;\s*const \{ action, time \} = payload\.data \|\| \{\};/.test(fonteVideo));
+  ok_("useVideoSync: so' o host responde a sync-request",
+    /if \(payload\.kind === "sync-request"\) \{\s*\/\/ So' o host responde com o estado atual: e' a referencia da sala\.\s*if \(!isHost\) return;/.test(fonteVideo));
+  ok_("useWatchPartySync: so' o host envia session",
+    /if \(p\.kind === "hello"\) \{\s*\/\/ Membro novo entrou: o host manda a sessao onde esta agora\.\s*if \(host\) party\.send\("session"/.test(fonteSessao) &&
+      /if \(!party\?\.active \|\| !isHost\) return;/.test(fonteSessao) &&
+      /if \(p\.kind !== "session"\) return;\s*\/\/ O host nao obedece a sessao de um convidado\.\s*if \(host\) return;/.test(fonteSessao));
 }
 
 // ---------------------------------------------------------------------------
@@ -88,6 +132,52 @@ async function utilizador(nome) {
   });
   const j = await r.json();
   return { nome: u, id: j.user.id, token: j.token };
+}
+
+// Le do stream ate' chegar um evento que satisfaca o predicado (ignora
+// `members`, pings e eventos antigos que ainda estejam no buffer).
+function esperarEvento(leitor, predicado, ms = 3000) {
+  const dec = new TextDecoder();
+  return new Promise((resolve) => {
+    let buf = "";
+    let feito = false;
+    const fim = setTimeout(() => {
+      if (feito) return;
+      feito = true;
+      resolve(null);
+    }, ms);
+    (async () => {
+      for (;;) {
+        const { value, done } = await leitor.read().catch(() => ({ done: true }));
+        if (feito || done) break;
+        buf += dec.decode(value, { stream: true });
+        let pos;
+        while ((pos = buf.indexOf("\n\n")) >= 0) {
+          const bloco = buf.slice(0, pos);
+          buf = buf.slice(pos + 2);
+          for (const linha of bloco.split("\n")) {
+            if (!linha.startsWith("data:")) continue;
+            try {
+              const msg = JSON.parse(linha.slice(5).trim());
+              if (predicado(msg)) {
+                feito = true;
+                clearTimeout(fim);
+                resolve(msg);
+                return;
+              }
+            } catch {
+              // mensagem malformada: ignora
+            }
+          }
+        }
+      }
+      if (!feito) {
+        feito = true;
+        clearTimeout(fim);
+        resolve(null);
+      }
+    })();
+  });
 }
 
 try {
@@ -186,7 +276,56 @@ try {
     }
 
     console.log("");
-    console.log("  5) o /wp/send tem limite de pedidos");
+    console.log("  5) reproducao e sessao chegam aos outros membros");
+    {
+      // O cliente envia sempre `playback`, `session` e `sync-request`; o host
+      // manda play/pausa/seek e o convidado que entra pede o estado atual.
+      let recebidos = 0;
+      for (const data of [
+        { action: "play", time: 42.5 },
+        { action: "pause", time: 55 },
+        { action: "seek", time: 80.2 },
+      ]) {
+        const r = await enviar(ana, { room: sala, from: "c1", kind: "playback", data });
+        const eco = r.status === 200
+          ? await esperarEvento(leitorBruno, (m) => m.type === "event" && m.kind === "playback" && m.data?.action === data.action)
+          : null;
+        if (r.status === 200 && eco && eco.from === "c1" && Math.abs(eco.data.time - data.time) < 0.001) recebidos++;
+        ok_("playback " + data.action + "(" + data.time + ") -> 200 e chega ao Bruno",
+          r.status === 200 && Boolean(eco), "status " + r.status + (eco ? "" : " sem eco"));
+      }
+      ok_("os 3 comandos de reproducao chegaram inteiros", recebidos === 3, recebidos + "/3");
+
+      const sessao = { season: 2, episode: 5, mode: "torrents", provider: "vidrift" };
+      const rSessao = await enviar(ana, { room: sala, from: "c1", kind: "session", data: sessao });
+      const ecoSessao = rSessao.status === 200
+        ? await esperarEvento(leitorBruno, (m) => m.type === "event" && m.kind === "session")
+        : null;
+      ok_("session -> 200 e chega ao Bruno",
+        rSessao.status === 200 && ecoSessao?.data?.episode === 5 && ecoSessao?.data?.provider === "vidrift",
+        "status " + rSessao.status + (ecoSessao ? "" : " sem eco"));
+
+      const rSync = await enviar(ana, { room: sala, from: "c1", kind: "sync-request", data: {} });
+      const ecoSync = rSync.status === 200
+        ? await esperarEvento(leitorBruno, (m) => m.type === "event" && m.kind === "sync-request")
+        : null;
+      ok_("sync-request -> 200 e chega ao Bruno", rSync.status === 200 && Boolean(ecoSync), "status " + rSync.status);
+
+      // Payloads estranhos nestes dois kinds ficam a porta (nao ha' eco).
+      for (const [kind, data, nome] of [
+        ["playback", { action: "executar", time: 1 }, "playback com acao desconhecida"],
+        ["playback", { action: "play", time: "1; DROP" }, "playback com tempo em texto"],
+        ["playback", { action: "seek", time: -5 }, "playback com tempo negativo"],
+        ["session", { season: "1", episode: 1 }, "session com temporada em texto"],
+        ["session", { season: 1, episode: 1, mode: "x".repeat(100) }, "session com modo enorme"],
+      ]) {
+        const r = await enviar(ana, { room: sala, from: "c1", kind, data });
+        ok_(nome + " -> 400", r.status === 400, "status " + r.status);
+      }
+    }
+
+    console.log("");
+    console.log("  6) o /wp/send tem limite de pedidos");
     {
       let barrados = 0;
       for (let i = 0; i < 90; i++) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.5
+
+Paleta de comandos (Ctrl/Cmd+K), filtro de nota mínima e link para o perfil, barra de nota nos cartões, dar nota = marcar visto, metas por `watched_at` e atalho `o` na Library. Watch Party com o host como referência (play/pausa/seek e sessão).
+
+- **Paleta de comandos (D-33)** — `web/src/components/paleta.js` (lógica pura: páginas, filtro sem acentos, setas com volta, resultados validados), `paletaStore.js` + `usePaletaComandos.js` (estado externo lido com `useSyncExternalStore`, pesquisa em `/api/search` com atraso de 250 ms e respostas fora de ordem ignoradas), `PaletaComandos.jsx` ligado no Header; `scripts/testar-paleta.mjs`.
+- **Library no URL e perfil** — filtro `?nota=60|70|80|90` em `web/src/library/urlLibrary.js`/`useLibraryUrl.js` (só fora de listas personalizadas, por `score`); o link «Ver o meu perfil» em `Settings.jsx` aponta para `/u/<username>`; `scripts/testar-library-url.mjs`.
+- **Barra de nota e dar nota = visto (D-34)** — `notaVisual.js` (cor hsl 0→120 por nota 1–100) e `NotaBarra.jsx` no topo do cartaz (MediaCard, Library, UserProfile), com CSS `.card-rating`; `guardarItem` em `server/src/handlers/library.js`: `score` 1–100 grava `watched = 1`, tira da watchlist e limpa `paused`/`dropped`; `score: null` não marca; `watched: false` explícito desmarca; a `watched_at` antiga não é reescrita. `server/test/library-nota.test.js` (6 testes, cada caso com o mesmo `tmdbId` nas duas chamadas) e `scripts/testar-notas.mjs`.
+- **Metas por `watched_at` (D-35)** — `anoDeMarcado` em `server/src/metas.js` com `updated_at` só como recurso para títulos antigos, usado por `contaFilmesPorAno` e `melhoresDoAno`; `routes/goals.js` e texto das metas atualizados; `scripts/testar-metas.mjs`.
+- **Atalho `o` na Library** — `notaRapida.js` (puro) + `useAtalhoNotaRapida.js`: o cartão em foco guarda `onMouseEnter`/`onFocus` e `o` abre «Marcar visto e dar nota» (nota pré-preenchida; vazio = só visto). Corrigido também o `{t}` no `h3`/`alt`/noposter dos cartões da Library (devia ser `{titulo}`).
+- **Watch Party (D-36)** — `KIND_ALLOWED` do servidor passa a incluir `playback`, `session` e `sync-request` (davam 400 «Evento nao permitido.», engolido no `.catch` do cliente) com validação de payload; `hello`/`sync-request` iniciais só depois de o stream abrir e em cada reconexão; `hello` entregue aos subscritores. `useVideoSync`, `useEmbedSync` e `useWatchPartySync` com o host como referência: só o host emite `playback`/`session` e responde a `sync-request`/`hello`; o convidado aplica e pede o estado quando o player dele mexe (autoplay, pausa ou salto). `WatchPartyPainel.jsx`: `maxLength={12}` (o código tem 8; era 5) e texto PT/EN a dizer que o host manda. `scripts/testar-watchparty-seguranca.mjs` (60 OK: guarda estática dos `kind`, eco real de `playback`/`session`/`sync-request` e payloads inválidos recusados) e `scripts/testar-embed-sync.mjs` (106 OK). Verificado no browser com dois clientes (normal + incógnito) e os ganchos reais: pausa do host para o convidado, continuação, convidado a tentar pausar volta ao ponto do host e seek do host no convidado.
+- **Testes e docs** — `npm --prefix server test` 152/152; `testar-i18n` 38 OK, auditor limpo, `testar-solid` 2, `testar-ganchos-deps` 2, build OK, CJK e `git diff --check` limpos. `DECISIONS.md` D-33–D-36; `IDEIAS.md` atualizado.
+
 ## 1.9.4
 
 Correções das issues #24–#48, legendas PT-PT/EN automáticas no leitor nativo, Home mais rápida no desktop (Lighthouse 86→99), estado do Discord com posição/pausa e troca dos ícones dos saltos de 10 s.

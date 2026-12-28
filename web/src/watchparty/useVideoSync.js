@@ -2,11 +2,16 @@ import { useEffect } from "react";
 import { useWatchParty } from "./WatchPartyContext.jsx";
 
 // Sincroniza um elemento <video> com a sala (play/pause/seek).
-// Qualquer participante que mexa propaga para os outros; "pausa = pausa p/ todos".
-// Liga aos players NOSSOS (HLS/torrent) — nos iframes (providers) não e possível.
+// **O host manda:** o play/pause/seek dele chega aos outros e para/retoma o
+// video de todos. Os convidados nao emitem comandos: quando o video deles mexe
+// sem ser por um evento do host (autoplay ao entrar, pausa ou salto manuais)
+// pedem o estado (`sync-request`) e voltam ao ponto do host.
+// Liga aos players NOSSOS (HLS/torrent) — nos iframes (providers) não e possível
+// (o VidRift tem o seu proprio gancho, `useEmbedSync`).
 export function useVideoSync(videoRef) {
   const party = useWatchParty();
   const active = party?.active;
+  const isHost = Boolean(party?.isHost);
   const send = party?.send;
   const subscribe = party?.subscribe;
 
@@ -34,7 +39,14 @@ export function useVideoSync(videoRef) {
 
     const emit = (action) => {
       if (applying) return;
-      send("playback", { action, time: video.currentTime });
+      if (isHost) {
+        // O host e' a referencia da sala: o que ele faz vai para todos.
+        send("playback", { action, time: video.currentTime });
+      } else {
+        // O convidado nao manda parar/continuar ninguem: pergunta ao host
+        // para voltar ao ritmo dele.
+        send("sync-request", {});
+      }
     };
     const onPlay = () => emit("play");
     const onPause = () => emit("pause");
@@ -71,7 +83,8 @@ export function useVideoSync(videoRef) {
 
     const off = subscribe((payload) => {
       if (payload.kind === "sync-request") {
-        // Alguem entrou a ver: partilha o estado atual.
+        // So' o host responde com o estado atual: e' a referencia da sala.
+        if (!isHost) return;
         send("playback", {
           action: video.paused ? "pause" : "play",
           time: video.currentTime,
@@ -79,15 +92,20 @@ export function useVideoSync(videoRef) {
         return;
       }
       if (payload.kind !== "playback") return;
+      // O host nao obedece a comandos de reproducao de convidados.
+      if (isHost) return;
       const { action, time } = payload.data || {};
       applyState(action, time);
     });
 
-    // Pede o estado atual a quem já esta a ver. Varias vezes, porque o player do
-    // outro pode ainda nao estar montado quando entramos (o pedido perder-se-ia).
-    const reqTimers = [0, 600, 1500, 3000].map((ms) =>
-      setTimeout(() => send("sync-request", {}), ms)
-    );
+    // O convidado pede o estado atual ao host. Varias vezes, porque o player do
+    // host pode ainda nao estar montado quando entramos (o pedido perder-se-ia).
+    const reqTimers = [];
+    if (!isHost) {
+      for (const ms of [0, 600, 1500, 3000]) {
+        reqTimers.push(setTimeout(() => send("sync-request", {}), ms));
+      }
+    }
 
     return () => {
       reqTimers.forEach(clearTimeout);
@@ -98,5 +116,5 @@ export function useVideoSync(videoRef) {
       video.removeEventListener("loadeddata", onCanPlay);
       off?.();
     };
-  }, [active, send, subscribe, videoRef]);
+  }, [active, isHost, send, subscribe, videoRef]);
 }

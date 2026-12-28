@@ -276,13 +276,38 @@ export function guardarItem({ userId, body }) {
   const notaAntes = existing?.score == null ? null : Number(existing.score);
   const notaNova = score === undefined ? notaAntes : score === null ? null : Number(score);
 
+  // **Dar nota e' marcar como visto numa so' acao.** Quem poem 85 num filme nao
+  // devia ter de carregar primeiro em "Marcar como visto". A regra vive aqui,
+  // no servidor, para valer em todas as portas (ficha, menu do player, atalho
+  // "o" da Library, /compare) e nao so' numa. Um `score` numerico (1-100)
+  // marca `watched = 1`, tira da watchlist e limpa "em pausa"/"abandonado";
+  // tirar a nota (`score: null`) nao marca nada, e um `watched: false`
+  // explicito continua a desmarcar (a nota fica).
+  const anotou = score != null;
   // Um item "em pausa" ou "abandonado" nao pode continuar a contar como "para
   // ver" — era isso que fazia o perfil dizer 389 quando a pessoa via 2. Por isso
   // marcar um destes estados limpa as flags; o estado passa a ser o `status`.
   // Tirar o `status` (voltar a null) NAO repõe a watchlist: quem despausa um
   // titulo decide de novo o que quer com ele, em vez de o app adivinhar.
-  const estadoNovo = status === undefined ? (existing?.status ?? null) : status;
+  const estadoPedido = status === undefined ? (existing?.status ?? null) : status;
+  const estadoNovo = anotou ? null : estadoPedido;
   const temEstado = estadoNovo === "paused" || estadoNovo === "dropped";
+  const watchedNovo = temEstado
+    ? 0
+    : watched != null
+      ? (watched ? 1 : 0)
+      : anotou
+        ? 1
+        : existing?.watched ?? 0;
+  // Dar nota tambem tira da watchlist (como o "Marcar como visto" dos cartoes):
+  // um titulo visto e avaliado nao continua na lista de "para ver".
+  const watchlistNovo = temEstado
+    ? 0
+    : watchlist != null
+      ? (watchlist ? 1 : 0)
+      : anotou
+        ? 0
+        : existing?.watchlist ?? 0;
 
   upsertLibrary({
     userId,
@@ -296,8 +321,8 @@ export function guardarItem({ userId, body }) {
     // sem o campo a chegar aqui nunca se escrevia pela primeira vez.
     year: year ?? existing?.year ?? null,
     rating: rating != null ? Number(rating) : existing?.rating ?? null,
-    watched: temEstado ? 0 : watched != null ? (watched ? 1 : 0) : existing?.watched ?? 0,
-    watchlist: temEstado ? 0 : watchlist != null ? (watchlist ? 1 : 0) : existing?.watchlist ?? 0,
+    watched: watchedNovo,
+    watchlist: watchlistNovo,
     status: estadoNovo,
     score: score !== undefined ? score : existing?.score ?? null,
   });

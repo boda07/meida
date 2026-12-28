@@ -1,12 +1,12 @@
 // As metas e os desafios de /achievements.
 //
 // A coisa mais importante que este ficheiro protege nao e' um numero e' uma
-// PALAVRA. A biblioteca nao tem "data em que viste" — so' `updated_at`, a ultima
-// vez que tocaste. Por isso a meta conta o que MARCASTE COMO VISTO neste ano, e
-// nao o que viste. Se um dia alguem mudar a interface para dizer "viste", estes
-// testes nao apanham isso (o i18n e' texto livre) — mas apanham o pior: a
-// contagem a deixar de excluir os filmes da watchlist, que e' o que tornaria o
-// numero uma mentira grande.
+// PALAVRA. A meta conta o que MARCASTE COMO VISTO neste ano, pela data em que o
+// marcaste (`watched_at`, com `updated_at` como recurso nos titulos antigos sem
+// ela) — e nao o que viste nem o que tocaste por ultimo. Se um dia alguem mudar
+// a interface para dizer "viste", estes testes nao apanham isso (o i18n e' texto
+// livre) — mas apanham o pior: a contagem a deixar de excluir os filmes da
+// watchlist, ou a voltar a contar pelo `updated_at` quando ha `watched_at`.
 //
 // PURE: `server/src/metas.js` e `web/src/components/metas.js` nao tocam em base
 // de dados nem em React, por isso correm em Node sem arranque nenhum.
@@ -17,11 +17,13 @@ import { fileURLToPath } from "node:url";
 import {
   ALVO_OMISSAO,
   anoDe,
+  anoDeMarcado,
   decadaDe,
   contaFilmesPorAno,
   contaDecadas,
   estadoDaMeta,
   leMeta,
+  melhoresDoAno,
 } from "../server/src/metas.js";
 import { anel, circunferencia, anoDaMeta, numeroDoAnel } from "../web/src/components/metas.js";
 
@@ -79,6 +81,46 @@ console.log("  2) a meta conta o que MARCASTE, e nao o que tocaste");
   // isso e' `undefined` e nao um balde a zero. Uma janela maior nao custaria
   // nada ao utilizador e daria a ilusao de que conta para sempre.
   ok_("um ano marcado fora da janela nao entra", anos.find((a) => a.ano === 2024) === undefined);
+}
+
+console.log("");
+console.log("  2b) watched_at manda; sem ele, updated_at (titulos antigos)");
+{
+  ok_("anoDeMarcado usa watchedAt quando existe",
+    anoDeMarcado({ watchedAt: "2024-07-01T12:00:00.000Z", updatedAt: "2026-05-04T10:00:00.000Z" }) === 2024);
+  ok_("sem watchedAt cai em updatedAt",
+    anoDeMarcado({ watchedAt: null, updatedAt: "2026-05-04T10:00:00.000Z" }) === 2026);
+  ok_("watchedAt invalido cai em updatedAt",
+    anoDeMarcado({ watchedAt: "nao-e-data", updatedAt: "2026-05-04T10:00:00.000Z" }) === 2026);
+  ok_("sem datas validas e' null", anoDeMarcado({}) === null && anoDeMarcado(null) === null);
+
+  // O caso que motivou a mudanca: filme marcado como visto em 1998, com nota
+  // dada hoje (updated_at de 2026). Conta em 1998, nao em 2026.
+  const antigo = [
+    item({ title: "Antigo", score: 92, watchedAt: "1998-06-01T12:00:00.000Z", updatedAt: "2026-12-20T10:00:00.000Z" }),
+    item({ title: "Recente A", score: 70, watchedAt: "2026-02-01T12:00:00.000Z", updatedAt: "2026-12-21T10:00:00.000Z" }),
+    // Titulo antigo sem watched_at (anterior a 1.5.3, ou importado sem data).
+    item({ title: "Sem data", score: 80, watchedAt: null, updatedAt: "2026-03-01T12:00:00.000Z" }),
+  ];
+  const anos = contaFilmesPorAno(antigo, 2026);
+  ok_("o filme marcado em 1998 e com nota dada hoje NAO conta em 2026",
+    anos.find((a) => a.ano === 2026).n === 2, JSON.stringify(anos));
+  ok_("o titulo antigo sem watched_at continua a contar por updated_at",
+    anos.find((a) => a.ano === 2026).n === 2, JSON.stringify(anos));
+  ok_("os outros anos da janela ficam a zero",
+    anos.find((a) => a.ano === 2025).n === 0 && anos.find((a) => a.ano === 2027).n === 0);
+  ok_("em 1998 o filme conta (a janela de tres anos apanha-o)",
+    contaFilmesPorAno([item({ watchedAt: "1998-06-01T12:00:00.000Z", updatedAt: "2026-12-20T10:00:00.000Z" })], 1998)
+      .find((a) => a.ano === 1998).n === 1);
+
+  // O cartao de partilha usa a MESMA regra (`melhoresDoAno`).
+  const top = melhoresDoAno(antigo, 2026, 3);
+  ok_("o top do ano nao inclui o filme marcado em 1998",
+    !top.some((x) => x.score === 92), JSON.stringify(top));
+  ok_("o top do ano traz os 2 de 2026 por nota (80, 70)",
+    top.map((x) => x.score).join(",") === "80,70", JSON.stringify(top));
+  ok_("e em 1998 o top escolhe esse filme",
+    melhoresDoAno(antigo, 1998, 3).map((x) => x.score).join(",") === "92");
 }
 
 console.log("");
@@ -230,8 +272,11 @@ console.log("  7) a interface diz \"marcaste\", e o dicionario diz tambem");
   ok_("e em pt continua a dizer MARCASTE", entrada !== null && entrada[1].startsWith("Marcaste "), entrada && entrada[1]);
   ok_("e em pt NAO diz \"Viste\", que seria mentira", entrada !== null && !/^Viste\b/.test(entrada[1]), entrada && entrada[1]);
   ok_("a traducao inglesa diz \"marked\", nao \"watched\"", /"Marcaste \{n\} de \{a\} filmes como vistos em \{ano\}\.":\s*\n?\s*"You marked \{n\} of \{a\} films as watched in \{ano\}\."/.test(dicionario));
-  ok_("ha a nota a explicar que o que esta' na lista nao conta", /o que puseste na lista não conta/.test(jsx));
-  ok_("e a nota explica o que e' a data contada", /Conta a última vez que tocaste em cada filme/.test(jsx));
+  ok_("ha a nota a explicar que o que esta' na lista nao conta", /O que puseste na lista não conta/.test(jsx));
+  ok_("e a nota explica que conta a data em que marcou como visto", /Conta a data em que marcaste cada filme como visto/.test(jsx));
+  ok_("e diz que os antigos sem essa data usam a ultima vez que os tocou", /os títulos antigos sem essa data usam a última vez que os tocaste/.test(jsx));
+  ok_("a nota da meta tem traducao inglesa", /It counts the date you marked each film as watched/.test(dicionario));
+  ok_("a nota antiga (so updated_at) saiu do dicionario", !/Conta a última vez que tocaste em cada filme/.test(dicionario));
 
   // A lista de alvos vem do servidor: escrever os numeros no JSX faria aparecer
   // um botao que o servidor recusa com 400.

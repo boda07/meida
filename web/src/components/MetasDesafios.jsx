@@ -7,15 +7,15 @@
 // ---------------------------------------------------------------------------------
 // A PALAVRA "MARCASTE", E NAO "VISTE"
 // ---------------------------------------------------------------------------------
-// Todos os textos daqui dizem **marcaste como visto**, e e' deliberado. A
-// biblioteca guarda `updated_at` (a ultima vez que tocaste), e nao a data em que
-// viste — ver `server/src/metas.js`, onde a limitacao esta' escrita com o
-// porquê. Um "viste 32 filmes este ano" seria falso para quem mexeu na lista
-// ontem, e quem fosse vera isso nao tem como.
+// Todos os textos daqui dizem **marcaste como visto**, e e' deliberado. A app
+// sabe quando disseste que sim (`watched_at`), nao quando viste — ver
+// `server/src/metas.js`, onde a regra esta' escrita com o porquê. Um "viste 32
+// filmes este ano" seria falso para quem marcou hoje um filme de 1998.
 //
-// O que se conta: `watched = 1` E `updated_at` neste ano. Filmes que puseste na
-// watchlist hoje nao contam, porque `watched` e' 0. E' isso que impede a meta de
-// ser um numero generoso.
+// O que se conta: `watched = 1` E `watched_at` neste ano (ou `updated_at` nos
+// titulos antigos sem `watched_at`). Filmes que puseste na watchlist hoje nao
+// contam, porque `watched` e' 0. E' isso que impede a meta de dar um numero
+// generoso.
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -103,7 +103,7 @@ export default function MetasDesafios() {
               : t("Cumpreste. Já marcaste mais do que a meta.")}
           </p>
           <p className="metas-alvo-nota muted">
-            {t("Conta a última vez que tocaste em cada filme, e só os que marcaste como vistos — o que puseste na lista não conta.")}
+            {t("Conta a data em que marcaste cada filme como visto (os títulos antigos sem essa data usam a última vez que os tocaste). O que puseste na lista não conta.")}
           </p>
         </div>
       </div>

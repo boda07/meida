@@ -10,6 +10,10 @@ import { estadoDe } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useTeclaEsc } from "../components/useTeclaEsc.js";
 import { useLibraryUrl } from "../library/useLibraryUrl.js";
+import { NOTAS_MINIMAS } from "../library/urlLibrary.js";
+import NotaBarra from "../components/NotaBarra.jsx";
+import { useAtalhoNotaRapida } from "../library/useAtalhoNotaRapida.js";
+import { lerNotaRapida, corpoNotaRapida } from "../library/notaRapida.js";
 
 const FILTERS = [
   { id: "all", label: "Tudo" },
@@ -61,11 +65,13 @@ export default function Library() {
     dir,
     vista,
     genreSel,
+    minScore,
     setFilter,
     setTypeFilter,
     setSort,
     setDir,
     setVista,
+    setMinScore,
     toggleGenre,
     limparGeneros,
   } = useLibraryUrl();
@@ -74,6 +80,13 @@ export default function Library() {
   const [clearing, setClearing] = useState(false);
   const [page, setPage] = useState(1);
   const PER_PAGE = 60;
+  // Atalho "o": o cartão em foco (rato ou teclado) e o painel que o atalho abre
+  // para marcar visto e dar nota sem sair da lista.
+  const [cartaoAtivo, setCartaoAtivo] = useState(null); // { type, tmdbId }
+  const [notaItem, setNotaItem] = useState(null); // item aberto no painel
+  const [notaTexto, setNotaTexto] = useState("");
+  const [notaFalha, setNotaFalha] = useState(null);
+  const [notaBusy, setNotaBusy] = useState(false);
 
   // Listas personalizadas: todas (menu), a selecionada, e gestao (criar/apagar).
   const [lists, setLists] = useState([]);
@@ -235,6 +248,12 @@ export default function Library() {
           for (const sel of genreSel) if (!g.includes(sel)) return false;
           return true;
         });
+      // Nota minima (a TUA nota): "80+" esconde o que nao tem nota ou tem
+      // menos. Sem nota fica de fora de proposito — "80+" e' uma pergunta
+      // sobre a nota, e um titulo sem nota nao a responde.
+      if (minScore > 0) {
+        arr = arr.filter((i) => i.score != null && Number(i.score) >= minScore);
+      }
     }
     // Ordenação. Comparador base (ascendente); a direção inverte no fim.
     const romaji = settings.animeTitleLang === "romaji";
@@ -259,12 +278,12 @@ export default function Library() {
     const sign = dir === "asc" ? 1 : -1;
     arr = [...arr].sort((a, b) => cmp(a, b) * sign);
     return arr;
-  }, [items, listItems, selList, filter, typeFilter, genreSel, sort, dir, settings.animeTitleLang]);
+  }, [items, listItems, selList, filter, typeFilter, genreSel, minScore, sort, dir, settings.animeTitleLang]);
 
   // Paginacao: volta a página 1 sempre que a lista filtrada/ordenada muda.
   useEffect(() => {
     setPage(1);
-  }, [filter, typeFilter, genreSel, sort, dir]);
+  }, [filter, typeFilter, genreSel, minScore, sort, dir]);
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const safePage = Math.min(page, pageCount);
@@ -272,6 +291,65 @@ export default function Library() {
     () => shown.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE),
     [shown, safePage]
   );
+
+  function abrirNotaRapida() {
+    if (!cartaoAtivo) return;
+    const it = shown.find(
+      (x) => x.type === cartaoAtivo.type && x.tmdbId === cartaoAtivo.tmdbId
+    );
+    if (!it) return;
+    setNotaItem(it);
+    setNotaTexto(it.score != null ? String(it.score) : "");
+    setNotaFalha(null);
+  }
+
+  function fecharNotaRapida() {
+    if (notaBusy) return;
+    setNotaItem(null);
+    setNotaFalha(null);
+  }
+
+  async function guardarNotaRapida() {
+    if (!notaItem || notaBusy) return;
+    const nota = lerNotaRapida(notaTexto);
+    if (Number.isNaN(nota)) {
+      setNotaFalha(t("Nota tem de ser um número de 1 a 100."));
+      return;
+    }
+    setNotaBusy(true);
+    setNotaFalha(null);
+    try {
+      const r = await api.saveLibrary(corpoNotaRapida(notaItem, nota));
+      const novo = r?.item;
+      if (novo) {
+        // O servidor devolve o item já normalizado (visto, watchlist, nota):
+        // o cartão, o badge e a barra atualizam-se sem recarregar a lista.
+        setItems((prev) =>
+          prev.map((x) =>
+            x.tmdbId === notaItem.tmdbId && x.type === notaItem.type
+              ? { ...x, ...novo }
+              : x
+          )
+        );
+      } else {
+        load();
+      }
+      setNotaItem(null);
+    } catch (e) {
+      setNotaFalha(e?.message || t("Não foi possível guardar."));
+    } finally {
+      setNotaBusy(false);
+    }
+  }
+
+  // O atalho "o" só vale na grelha e com um cartão em foco; com um modal aberto
+  // fica calado para não abrir o painel por cima de outro.
+  useAtalhoNotaRapida({
+    ativo: vista === "grade" ? cartaoAtivo : null,
+    bloqueado: Boolean(notaItem || listModal || wlOpen || genreOpen),
+    onAbrir: abrirNotaRapida,
+  });
+  useTeclaEsc(() => setNotaItem(null), { active: Boolean(notaItem) });
 
   // Qualquer mudanca de filtro, ordem, tipo ou genero volta a pagina 1.
   //
@@ -287,7 +365,7 @@ export default function Library() {
   // o comportamento certo depois de a lista encolher.
   useEffect(() => {
     setPage(1);
-  }, [filter, typeFilter, genreSel, sort, dir, selList]);
+  }, [filter, typeFilter, genreSel, minScore, sort, dir, selList]);
 
   // Sobe ao topo ao trocar de página (mais agradavel em listas grandes).
   useEffect(() => {
@@ -307,6 +385,10 @@ export default function Library() {
       </div>
     );
   if (error) return <p className="status error">{error}</p>;
+
+  const tituloNota = notaItem
+    ? displayTitle(notaItem, settings.animeTitleLang === "romaji")
+    : "";
 
   return (
     <div className="sub-page">
@@ -348,6 +430,24 @@ export default function Library() {
             {dir === "desc" ? "↓" : "↑"}
           </button>
         </div>
+
+          {/* Filtro por nota minima: vive na URL como os outros (`?nota=80`),
+              para a vista filtrada voltar igual e poder ser partilhada. */}
+          <div className="lib-sort lib-nota">
+            <label htmlFor="lib-nota-sel">{t("Nota mínima")}</label>
+            <select
+              id="lib-nota-sel"
+              value={minScore}
+              onChange={(e) => setMinScore(Number(e.target.value))}
+            >
+              <option value={0}>{t("Qualquer nota")}</option>
+              {NOTAS_MINIMAS.map((n) => (
+                <option key={n} value={n}>
+                  {t("{n} ou mais", { n })}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Duas vistas da MESMA lista. Na timeline o `sort` nao se aplica, e o
               botao desliga-se: sem isso quem clicasse em "Titulo" veria a lista
@@ -442,6 +542,12 @@ export default function Library() {
           {t("+ Nova lista")}
         </button>
       </div>
+
+      {vista === "grade" && shown.length > 0 && (
+        <p className="lib-dica-o muted">
+          {t("Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.")}
+        </p>
+      )}
 
       {listModal && (
         <div className="modal-overlay" onClick={() => setListModal(null)}>
@@ -602,6 +708,69 @@ export default function Library() {
         </div>
       )}
 
+      {notaItem && (
+        <div className="modal-overlay" onClick={fecharNotaRapida}>
+          <div
+            className="modal nota-rapida"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="nota-rapida-titulo"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h3 id="nota-rapida-titulo">{t("Marcar visto e dar nota")}</h3>
+              <button
+                className="modal-close"
+                aria-label={t("Fechar")}
+                onClick={fecharNotaRapida}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="muted nota-rapida-nome">{tituloNota}</p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                guardarNotaRapida();
+              }}
+            >
+              <label className="nota-rapida-campo" htmlFor="nota-rapida-input">
+                {t("Nota (1 a 100):")}
+                <input
+                  id="nota-rapida-input"
+                  type="number"
+                  min={1}
+                  max={100}
+                  inputMode="numeric"
+                  value={notaTexto}
+                  autoFocus
+                  onChange={(e) => setNotaTexto(e.target.value)}
+                />
+              </label>
+              <p className="muted nota-rapida-dica">
+                {t("Deixa em branco para marcar só como visto.")}
+              </p>
+              {notaFalha && (
+                <p className="auth-error nota-rapida-falha">{notaFalha}</p>
+              )}
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="modal-btn ghost"
+                  disabled={notaBusy}
+                  onClick={fecharNotaRapida}
+                >
+                  {t("Cancelar")}
+                </button>
+                <button type="submit" className="modal-btn" disabled={notaBusy}>
+                  {t("Guardar")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {!shown.length ? (
         <p className="muted">
           {selList != null
@@ -626,14 +795,17 @@ export default function Library() {
               key={`${it.type}-${it.tmdbId}`}
               to={`/details/${it.type}/${it.tmdbId}`}
               className="card card-portrait"
+              onMouseEnter={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
+              onFocus={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
             >
               <div className="card-poster">
                 {imageUrl(it.poster, "w342") ? (
-                  <img src={imageUrl(it.poster, "w342")} alt={t} loading="lazy" />
+                  <img src={imageUrl(it.poster, "w342")} alt={titulo} loading="lazy" />
                 ) : (
-                  <div className="card-noposter">{t}</div>
+                  <div className="card-noposter">{titulo}</div>
                 )}
                 <div className="card-scrim" />
+                {it.score ? <NotaBarra nota={it.score} /> : null}
                 {it.score ? <span className="card-rating">{it.score}/100</span> : null}
                 {it.watched ? (
                   <span className="card-watched" title={t("Visto")}>
@@ -658,7 +830,7 @@ export default function Library() {
                   </button>
                 )}
                 <div className="card-footer">
-                  <h3 className="card-title">{t}</h3>
+                  <h3 className="card-title">{titulo}</h3>
                 </div>
               </div>
             </Link>

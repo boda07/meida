@@ -41,15 +41,42 @@ const MAX_DATA_BYTES = 2 * 1024; // 2 KB de payload por evento
 const ROOM_CODE_RE = /^[A-Z0-9]{6,12}$/;
 
 // Tipos de evento permitidos (lista fechada: so o que e necessario).
+// **Tem de ter TODOS os `kind` que o cliente envia** (`send("…")` em
+// WatchPartyContext, useVideoSync, useWatchPartySync e useEmbedSync). Faltavam
+// `playback`, `session` e `sync-request`: o servidor respondia 400 "Evento nao
+// permitido." (o cliente engolia o erro) e o play/pausa/seek do host e a troca
+// de episodio nunca chegavam aos outros membros.
 const KIND_ALLOWED = new Set([
-  "nav",       // navegar para outro episodio/filme (host -> membros)
-  "play",      // play/pause
-  "pause",
-  "seek",      // posicao de reproducao
-  "hello",     // membro novo entrou (host reenvia rota atual)
-  "members",   // lista de membros (servidor -> cliente)
-  "event",     // evento generico encaminhado para os outros
+  "nav",          // navegar para outro episodio/filme
+  "playback",     // play/pause/seek com o tempo (host -> convidados)
+  "session",      // temporada/episodio/separador/fonte (host -> convidados)
+  "sync-request", // quem entra pede o estado atual ao host
+  "hello",        // membro novo entrou (host reenvia rota e sessao)
+  "members",      // lista de membros (servidor -> cliente)
+  "event",        // evento generico (compatibilidade e testes)
 ]);
+
+// `playback`: acao fechada e tempo em segundos (numero finito >= 0, ou nulo).
+function playbackValido(data) {
+  const acao = data?.action;
+  const tempo = data?.time;
+  if (acao !== "play" && acao !== "pause" && acao !== "seek") return false;
+  return tempo == null || (typeof tempo === "number" && Number.isFinite(tempo) && tempo >= 0);
+}
+
+// `session`: temporada/episodio inteiros >= 0 (ou nulos); modo/fonte textos
+// curtos. Recusa tipos estranhos de um payload de outro membro.
+function sessionValido(data) {
+  if (!data || typeof data !== "object") return false;
+  const inteiroOuNulo = (v) => v == null || (Number.isInteger(v) && v >= 0);
+  const textoOuNulo = (v) => v == null || (typeof v === "string" && v.length <= 60);
+  return (
+    inteiroOuNulo(data.season) &&
+    inteiroOuNulo(data.episode) &&
+    textoOuNulo(data.mode) &&
+    textoOuNulo(data.provider)
+  );
+}
 
 // Contagem de salas por IP (chave = ip do socket). Limpeza lazzy: quando uma
 // sala fica vazia, removemos a contagem correspondente.
@@ -147,6 +174,12 @@ router.post("/wp/send", authBearer, rateLimiter(60, 10_000), (req, res) => {
   // versao corrigida dentro da major 6 (ver AGENTS.md).
   if (kind === "nav" && !navPathValido(data?.path)) {
     return res.status(400).json({ error: "Caminho de navegacao invalido." });
+  }
+  if (kind === "playback" && !playbackValido(data)) {
+    return res.status(400).json({ error: "Payload invalido." });
+  }
+  if (kind === "session" && !sessionValido(data)) {
+    return res.status(400).json({ error: "Payload invalido." });
   }
 
   const cliente = String(from || "");

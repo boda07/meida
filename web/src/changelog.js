@@ -5,6 +5,31 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.5",
+    items: [
+      "Novo: paleta de comandos com Ctrl+K (ou Cmd+K no Mac). Pesquisa títulos, páginas e ações e abre tudo sem largares o teclado.",
+      "Novo: filtro por nota mínima na Biblioteca (60, 70, 80 ou 90). O filtro fica no link da página, por isso voltar de uma ficha mantém a mesma vista.",
+      "Novo: link «Ver o meu perfil» nas definições, para veres o teu perfil como os outros o veem.",
+      "Novo: os cartões mostram uma barra colorida com a tua nota.",
+      "Novo: dar nota a um título marca-o logo como visto e tira-o da lista de «para ver».",
+      "Novo: na Biblioteca, prime a tecla O num cartão para marcar como visto e dar nota de uma vez.",
+      "Corrigido: as metas e o topo do ano contam os títulos pelo dia em que os marcaste como vistos, e não pelo dia em que lhes deste nota.",
+      "Corrigido: na Watch Party, o play, a pausa e o salto de tempo do host param e continuam o vídeo de todos; só o host manda na reprodução e na mudança de episódio ou fonte. O código da sala já pode ser escrito por inteiro para entrar.",
+      "Corrigido: os cartões da Biblioteca mostravam «{t}» no lugar do título.",
+    ],
+    items_en: [
+      "New: a command palette with Ctrl+K (or Cmd+K on Mac). Search titles, pages and actions and open anything without leaving the keyboard.",
+      "New: a minimum rating filter in the Library (60, 70, 80 or 90). The filter stays in the page link, so coming back from a title keeps the same view.",
+      "New: a “View my profile” link in settings, so you can see your profile the way others see it.",
+      "New: cards show a coloured bar with your rating.",
+      "New: rating a title marks it as watched straight away and removes it from the “to watch” list.",
+      "New: in the Library, press the O key on a card to mark it as watched and rate it in one go.",
+      "Fixed: goals and the top of the year count titles by the day you marked them as watched, not by the day you rated them.",
+      "Fixed: in Watch Party, the host's play, pause and seek now pause and resume everyone's video; only the host controls playback and episode or source changes. You can now type the full room code to join.",
+      "Fixed: Library cards showed “{t}” instead of the title.",
+    ],
+  },
+  {
     version: "1.9.4",
     items: [
       "Melhorado: a página inicial está mais rápida no computador. O primeiro ecrã, o slideshow e os cartazes carregam menos dados e a página deixa de saltar enquanto abre. Medido no Lighthouse: 99 de desempenho no computador (era 86) e 95 no telemóvel (era 83).",

@@ -10,6 +10,7 @@ import AppFullscreen from "./components/AppFullscreen.jsx";
 import BackButton from "./components/BackButton.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
+import PaletaComandos from "./components/PaletaComandos.jsx";
 import { useT } from "./i18n/I18nContext.jsx";
 import { useAuth } from "./auth/AuthContext.jsx";
 import { onboardingStore } from "./storage/onboarding.js";
@@ -109,6 +110,9 @@ export default function App() {
       <BackButton />
       <AppFullscreen />
       <ChangelogAdiado />
+      {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary, como a
+          barra: e' navegacao e tem de funcionar mesmo com uma pagina em erro. */}
+      <PaletaComandos />
       <Header />
       {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
           rebenta nao pode levar a navegacao com ela. So se ve abaixo de

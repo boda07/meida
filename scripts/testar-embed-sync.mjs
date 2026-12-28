@@ -278,10 +278,16 @@ console.log("  7) gancho useEmbedSync");
     /if \(ev\.acao === "play" \|\| ev\.acao === "pause" \|\| ev\.acao === "seek"\)/.test(HOOK) &&
       /emitirParty\(ev\.acao, tempo\)/.test(HOOK) &&
       /send\("playback", \{ action: acao, time: tempo \}\)/.test(HOOK));
-  ok_("respode a sync-request com o estado conhecido",
+  ok_("so' o host responde a sync-request com o estado conhecido",
     HOOK.includes('payload.kind === "sync-request"') &&
-      /send\("playback", \{\s*action: pausadoRef\.current \? "pause" : "play",\s*time: tempoRef\.current/.test(HOOK) &&
-      HOOK.includes("const timers = [0, 600, 1500, 3000]"));
+      /if \(!partyIsHost\) return;\s*if \(tempoRef\.current != null/.test(HOOK) &&
+      /send\("playback", \{\s*action: pausadoRef\.current \? "pause" : "play",\s*time: tempoRef\.current/.test(HOOK));
+  ok_("o convidado pede o estado (varias vezes) e o host nao pergunta",
+    /if \(!partyIsHost\) \{\s*for \(const ms of \[0, 600, 1500, 3000\]\) \{\s*timers\.push\(setTimeout\(\(\) => send\("sync-request", \{\}\), ms\)\);/.test(HOOK));
+  ok_("o host e' a referencia: nao obedece a playback de convidados",
+    /if \(payload\.kind !== "playback"\) return;\s*\/\/ O host e' a referencia: nao obedece a comandos de convidados\.\s*if \(partyIsHost\) return;/.test(HOOK));
+  ok_("o convidado nao manda playback: pede sync-request quando o iframe mexe",
+    /if \(p\.isHost\) p\.send\("playback", \{ action: acao, time: tempo \}\);\s*\/\/ O convidado nao manda na reproducao: pergunta o estado ao host\.\s*else p\.send\("sync-request", \{\}\);/.test(HOOK));
   ok_("sync-request sem estado pergunta get-state e responde quando chega",
     HOOK.includes("syncPendenteRef.current = Date.now();") &&
       HOOK.includes("syncPendenteRef.current = 0;") &&
@@ -298,10 +304,10 @@ console.log("  7) gancho useEmbedSync");
       HOOK.includes("off?.()") &&
       HOOK.includes("registador.finalizar()"));
   ok_("o efeito principal nao reinicia ao entrar/sair da sala",
-    /partyRef\.current = \{ active: partyActive, send \}/.test(HOOK) &&
+    /partyRef\.current = \{ active: partyActive, send, isHost: partyIsHost \}/.test(HOOK) &&
       /\}, \[protocolo, origem, montado, reloadKey, iframeRef\]\);/.test(HOOK));
-  ok_("efeito do Watch Party depende de active/send/subscribe estaveis",
-    /\}, \[protocolo, origem, partyActive, send, subscribe, iframeRef\]\);/.test(HOOK));
+  ok_("efeito do Watch Party depende de active/isHost/send/subscribe estaveis",
+    /\}, \[protocolo, origem, partyActive, partyIsHost, send, subscribe, iframeRef\]\);/.test(HOOK));
 }
 
 console.log("");
@@ -333,15 +339,17 @@ console.log("  8) integracao no Player e na ficha");
 console.log("");
 console.log("  9) texto do Watch Party e traducoes");
 {
-  const chave = "Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.";
-  ok_("painel usa a frase nova", WATCHPARTY.includes(chave));
+  const chave = "Veem o mesmo ao mesmo tempo. O host manda na reprodução: quando ele pausa ou continua, o vídeo para e continua para todos. Sincroniza nos separadores {a}, {b} e nas fontes VidRift.";
+  ok_("painel usa a frase nova (o host manda na reproducao)", WATCHPARTY.includes(chave));
   ok_("frase nova existe nos dois blocos (pt: chave+valor, en: chave)",
     (TRAD.split(chave).length - 1) === 3, String(TRAD.split(chave).length - 1));
-  ok_("traducao EN menciona VidRift",
-    TRAD.includes("Play/pause syncs on the {a} and {b} tabs and on VidRift sources."));
+  ok_("traducao EN menciona o host e o VidRift",
+    TRAD.includes("The host controls playback: when they pause or resume, the video pauses and resumes for everyone. It syncs on the {a} and {b} tabs and on VidRift sources."));
   ok_("frase antiga ja' nao existe",
-    !TRAD.includes("Pausa/play e sincronizado nos separadores {a} e {b}.") &&
-      !WATCHPARTY.includes("Pausa/play e sincronizado nos separadores {a} e {b}."));
+    !TRAD.includes("Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.") &&
+      !WATCHPARTY.includes("Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift."));
+  ok_("campo do codigo aceita 6-12 caracteres (o codigo da sala tem 8)",
+    WATCHPARTY.includes("maxLength={12}") && !WATCHPARTY.includes("maxLength={5}"));
 }
 
 console.log("");

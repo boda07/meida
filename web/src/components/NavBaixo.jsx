@@ -16,6 +16,7 @@ import { useTeclaEsc } from "./useTeclaEsc.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { noBrowser, URL_RELEASE } from "../lib/web.js";
 import { ITENS, activoDe, perfilDe, itensDoMais } from "./navBaixo.js";
+import { abrirPaleta } from "./paletaStore.js";
 
 function HomeIcon() {
   return (
@@ -114,6 +115,7 @@ export default function NavBaixo() {
     pessoas: t("Pessoas"),
     descarregar: t("Descarregar a app"),
     definicoes: t("Definições"),
+    comandos: t("Comandos"),
     fechar: t("Fechar"),
     navegacao: t("Navegação"),
   };
@@ -198,6 +200,19 @@ export default function NavBaixo() {
               </button>
             </div>
             <ul className="nav-mais-lista">
+              {/* A paleta (Ctrl/Cmd+K) tambem tem de ter porta no telefone,
+                  onde nao ha teclado com Ctrl. */}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMaisAberto(false);
+                    abrirPaleta();
+                  }}
+                >
+                  {rotulo.comandos}
+                </button>
+              </li>
               {itens.map((it) => (
                 <li key={it.id}>
                   {it.externo ? (

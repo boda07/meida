@@ -11,7 +11,14 @@ export const ESTADO_LIBRARY_OMISSAO = Object.freeze({
   dir: "desc",
   vista: "grade",
   genres: [],
+  minScore: 0,
 });
+
+//
+// Notas minimas que o filtro aceita (a nota e' a pessoal, 0-100). Sao poucas
+// e fixas de proposito: uma barra de 0 a 100 nao se escolhe bem em chips, e um
+// valor livre na URL (`?nota=83`) e' uma vista que ninguem sabe partilhar.
+export const NOTAS_MINIMAS = Object.freeze([60, 70, 80, 90]);
 
 const FILTRO_PARA_URL = {
   all: "",
@@ -58,7 +65,7 @@ const URL_PARA_ORDEM = inverter(ORDEM_PARA_URL);
 const URL_PARA_DIRECAO = inverter(DIRECAO_PARA_URL);
 const URL_PARA_VISTA = inverter(VISTA_PARA_URL);
 
-const CHAVES = ["filtro", "tipo", "ordem", "direcao", "vista", "genero"];
+const CHAVES = ["filtro", "tipo", "ordem", "direcao", "vista", "genero", "nota"];
 
 /** Lê o estado da Library de parâmetros de URL; valores desconhecidos caem no que está por omissão. */
 export function lerEstadoLibrary(params) {
@@ -71,6 +78,7 @@ export function lerEstadoLibrary(params) {
     vistos.add(nome);
     generos.push(nome);
   }
+  const nota = Number(p.get("nota"));
   return {
     filter: URL_PARA_FILTRO[p.get("filtro")] || ESTADO_LIBRARY_OMISSAO.filter,
     typeFilter: URL_PARA_TIPO[p.get("tipo")] || ESTADO_LIBRARY_OMISSAO.typeFilter,
@@ -78,6 +86,7 @@ export function lerEstadoLibrary(params) {
     dir: URL_PARA_DIRECAO[p.get("direcao")] || ESTADO_LIBRARY_OMISSAO.dir,
     vista: URL_PARA_VISTA[p.get("vista")] || ESTADO_LIBRARY_OMISSAO.vista,
     genres: generos,
+    minScore: NOTAS_MINIMAS.includes(nota) ? nota : ESTADO_LIBRARY_OMISSAO.minScore,
   };
 }
 
@@ -101,6 +110,8 @@ export function escreverEstadoLibrary(paramsAnteriores, estado) {
   if (direcao) p.set("direcao", direcao);
   const vista = VISTA_PARA_URL[e.vista];
   if (vista) p.set("vista", vista);
+  const nota = Number(e.minScore);
+  if (NOTAS_MINIMAS.includes(nota)) p.set("nota", String(nota));
 
   const vistos = new Set();
   for (const bruto of e.genres || []) {

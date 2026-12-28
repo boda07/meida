@@ -13,8 +13,10 @@ import {
 //
 // - Progresso: chama `onProgress(pos, dur)` a cada ~5 s, ao pausar, ao saltar
 //   e no fim, tal como o player nativo.
-// - Watch Party: os eventos locais (play/pause/seek) sao enviados como
-//   `playback`; os pedidos `sync-request` respondem com o estado conhecido.
+// - Watch Party: **o host manda.** So' o host envia `playback` (eventos locais
+//   e respostas a `sync-request`) e aplica os comandos recebidos; o convidado
+//   aplica os comandos do host e, quando o iframe mexe sozinho (autoplay ao
+//   entrar, pausa ou salto manuais), pede o estado com `sync-request`.
 //   O VidRift aceita comandos (`vidrift:play`/`pause`/`resume`); o VixSrc so'
 //   emite eventos, por isso nao recebe comandos remotos.
 //
@@ -26,6 +28,7 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
   const protocolo = protocoloDoEmbed(active?.embedUrl);
   const origem = origemDoEmbed(active?.embedUrl);
   const partyActive = Boolean(party?.active);
+  const partyIsHost = Boolean(party?.isHost);
   const send = party?.send;
   const subscribe = party?.subscribe;
 
@@ -41,8 +44,8 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
   const carregadoRef = useRef(false);
   // O efeito 1 nao depende de `partyActive`/`send`: entrar ou sair da sala nao
   // pode resetar o tempo/pausa que ja' conhecemos do iframe.
-  const partyRef = useRef({ active: false, send: null });
-  partyRef.current = { active: partyActive, send };
+  const partyRef = useRef({ active: false, send: null, isHost: false });
+  partyRef.current = { active: partyActive, send, isHost: partyIsHost };
 
   // Efeito 1: ouvir o iframe, guardar o estado local e reportar progresso.
   useEffect(() => {
@@ -82,7 +85,9 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
       if (!p.active || !p.send) return;
       if (Date.now() < aplicarAteRef.current) return;
       if (typeof tempo !== "number" || !Number.isFinite(tempo)) return;
-      p.send("playback", { action: acao, time: tempo });
+      if (p.isHost) p.send("playback", { action: acao, time: tempo });
+      // O convidado nao manda na reproducao: pergunta o estado ao host.
+      else p.send("sync-request", {});
     };
 
     const aoReceber = (e) => {
@@ -99,7 +104,7 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
         if (syncPendenteRef.current && Date.now() - syncPendenteRef.current < 5000) {
           syncPendenteRef.current = 0;
           const p = partyRef.current;
-          if (p.active && p.send && tempoRef.current != null) {
+          if (p.isHost && p.active && p.send && tempoRef.current != null) {
             p.send("playback", {
               action: ev.pausado ? "pause" : "play",
               time: tempoRef.current,
@@ -149,8 +154,9 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
     );
   }, [protocolo, origem, startAt, montado, reloadKey, iframeRef]);
 
-  // Efeito 3: Watch Party — enviar eventos locais ja' tratados no efeito 1,
-  // aplicar eventos remotos no VidRift e responder a sync-request.
+  // Efeito 3: Watch Party — o host responde a `sync-request` e aplica os seus
+  // proprios eventos (efeito 1); o convidado aplica os comandos do host no
+  // VidRift e pede o estado quando entra ou quando o iframe mexe sozinho.
   useEffect(() => {
     if (!protocolo || !origem || !partyActive || !send || !subscribe) return undefined;
     const enviar = (msg) => iframeRef.current?.contentWindow?.postMessage(msg, origem);
@@ -158,6 +164,8 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
     const off = subscribe((payload) => {
       if (!payload) return;
       if (payload.kind === "sync-request") {
+        // So' o host responde com o estado conhecido: e' a referencia da sala.
+        if (!partyIsHost) return;
         if (tempoRef.current != null && typeof pausadoRef.current === "boolean") {
           send("playback", {
             action: pausadoRef.current ? "pause" : "play",
@@ -170,6 +178,8 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
         return;
       }
       if (payload.kind !== "playback") return;
+      // O host e' a referencia: nao obedece a comandos de convidados.
+      if (partyIsHost) return;
       if (protocolo !== "vidrift") return; // o VixSrc nao tem comandos de entrada
       const { action, time } = payload.data || {};
       const cmds = comandosWatchParty(protocolo, action, time, tempoRef.current);
@@ -182,13 +192,18 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
       for (const msg of cmds) enviar(msg);
     });
 
-    // Alguem entrou a ver: pergunta o estado aos outros (varias vezes, porque
-    // o player do outro pode ainda nao estar montado). Igual ao `useVideoSync`.
-    const timers = [0, 600, 1500, 3000].map((ms) => setTimeout(() => send("sync-request", {}), ms));
+    // O convidado pergunta o estado ao host (varias vezes, porque o player do
+    // host pode ainda nao estar montado). Igual ao `useVideoSync`.
+    const timers = [];
+    if (!partyIsHost) {
+      for (const ms of [0, 600, 1500, 3000]) {
+        timers.push(setTimeout(() => send("sync-request", {}), ms));
+      }
+    }
 
     return () => {
       timers.forEach(clearTimeout);
       off?.();
     };
-  }, [protocolo, origem, partyActive, send, subscribe, iframeRef]);
+  }, [protocolo, origem, partyActive, partyIsHost, send, subscribe, iframeRef]);
 }

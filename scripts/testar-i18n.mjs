@@ -186,6 +186,10 @@ const IGUAIS_ESPERADOS = new Set([
   // permite o singular e o plural num so texto — "1 serie" / "2 series" — sem
   // quatro chaves no dicionario.
   "{n} {o}",
+  // Teclas do teclado: os nomes sao os mesmos nos dois idiomas.
+  "Ctrl K",
+  "Esc",
+  "Enter",
 ]);
 
 const semMudar = chavesPt.filter(

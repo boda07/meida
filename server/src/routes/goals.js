@@ -5,8 +5,9 @@
 // e meter o alvo la dentro obrigaria a mexer no formato. Aqui e' GET + PUT do
 // alvo, e o resto sai da mesma biblioteca.
 //
-// O que a rota NAO faz e' inventar datas. Ver `metas.js`: a biblioteca nao tem
-// "data em que viste", so `updated_at`. Tudo o que sai daqui respeita isso.
+// O que a rota NAO faz e' inventar datas. Ver `metas.js`: conta a data em que
+// marcaste como visto (`watched_at`), com `updated_at` como recurso nos titulos
+// antigos sem essa data. Tudo o que sai daqui respeita isso.
 import { Router } from "express";
 import { requireAuth } from "../services/auth.js";
 import { listLibrary, getMeta, setMeta } from "../store.js";

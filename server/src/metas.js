@@ -6,30 +6,29 @@
 // limitacao escrita ao lado, e os testes conferem que a limitacao se mantem.
 //
 // ---------------------------------------------------------------------------------
-// O QUE "FILMES ESTE ANO" NAO E'
+// O QUE "FILMES ESTE ANO" E' (E O QUE NAO E')
 // ---------------------------------------------------------------------------------
-// **A biblioteca nao tem data em que viste.** Ver a migracao 1: `library` tem
-// `updated_at`, e `updated_at` e' a ULTIMA VEZ que tocaste na linha. Nao ha
-// outra data, nem em `progress` (que e' por episodio, para series e animes).
+// A meta conta os filmes que MARCASTE COMO VISTOS **este ano**, pela data em que
+// os marcaste:
 //
-// Por isso a meta conta, honestamente, o seguinte:
+//     filmes com `watched = 1` cujo `watched_at` cai neste ano
 //
-//     filmes que MARCASTE COMO VISTOS e que marcaste NESTE ANO
+// `watched_at` (migracao 9, 1.5.3) e' gravada quando `watched` passa a 1 e fica
+// nos toques seguintes (dar nota, mudar o poster). Por isso dar nota hoje a um
+// filme que marcaste como visto em 1998 conta em 1998, e nao em 2026.
 //
-// E nao "filmes que viste este ano". A diferenca e' real e aparece em tres
-// casos que a app nao distingue:
+// Ainda assim **nao e' "filmes que viste este ano"**: a app so sabe quando lhe
+// disseste que sim. Um filme marcado como visto hoje conta hoje, quer o tenhas
+// visto ontem quer ha' 28 anos. Por isso todos os textos da interface dizem
+// **"marcaste"**, nunca "viste" — continua a ser a unica promessa honesta.
 //
-//   - puseste 50 filmes na watchlist hoje: contam ZERO, porque `watched` e' 0.
-//     Isto e' o que salva a conta de ser mentira.
+// **Titulos antigos sem `watched_at`** (anteriores a 1.5.3, ou importados sem
+// data) caem no `updated_at` — a ultima vez que tocaste — para nao sairem da
+// conta. E' o unico caso em que um toque de hoje (dar nota) muda o ano de um
+// titulo; ver `anoDeMarcado`.
 //
-//   - deste nota hoje a um filme que viste em 1998: conta como marcado hoje.
-//     A app nao sabe quando o viste, so quando lhe disseste que sim.
-//
-//   - tocaste num filme para lhe mexer numa imagem, sem o ter visto agora: conta.
-//
-// Por isso **todos os textos da interface dizem "marcaste"**, nunca "viste". Um
-// "viste 32 filmes este ano" sem qualifieria seria falso para quem reordenou a
-// lista ontem, e a pessoa nao tem como saber que o numero e' generoso.
+// O que continua de fora: a watchlist (`watched = 0`) conta ZERO, e series e
+// animes nao contam numa meta que diz "filmes".
 //
 // ---------------------------------------------------------------------------------
 // O ANO E' DO UTILIZADOR, E O SERVIDOR PODE ESTAR EM UTC
@@ -97,7 +96,7 @@ export function melhoresDoAno(linhas, ano, quantos = 3) {
     // e mostrar outra — e o cartaz nao tem legenda que diga o que e'. As series
     // ficam de fora do cartao ate haver uma linha a dizer quantas sao.
     if (l.type !== "movie") continue;
-    if (anoDe(l.updatedAt) !== anoAlvo) continue;
+    if (anoDeMarcado(l) !== anoAlvo) continue;
     if (l.score == null || Number.isFinite(Number(l.score)) === false) continue;
     candidatos.push({
       titulo: l.title,
@@ -121,6 +120,22 @@ export function anoDe(iso) {
   return d.getUTCFullYear();
 }
 
+/**
+ * O ano que conta para a meta e para o cartao: a data em que a linha foi
+ * MARCADA como vista (`watchedAt`).
+ *
+ * Titulos antigos (anteriores a migracao 9) ou importados sem data tem
+ * `watchedAt` NULL e caem no `updatedAt`, a unica data que existe — e' o
+ * recurso que os mantem na conta. Um `watchedAt` invalido tambem cai no
+ * `updatedAt`. Sem nenhuma das duas datas validas, devolve `null`.
+ */
+export function anoDeMarcado(l) {
+  if (!l) return null;
+  const porVisto = anoDe(l.watchedAt);
+  if (porVisto !== null) return porVisto;
+  return anoDe(l.updatedAt);
+}
+
 /** A decada de um ano: 1975 -> 1970. `null` quando nao ha ano. */
 export function decadaDe(year) {
   const y = Number(year);
@@ -132,7 +147,7 @@ export function decadaDe(year) {
  * Filmes marcados como vistos, por ano de marcacao.
  *
  * @param linhas  as linhas da biblioteca, no formato de `listLibrary`
- *                 (`{type, watched, updatedAt, year}`)
+ *                 (`{type, watched, watchedAt, updatedAt, year}`)
  * @param anoBase o ano de referencia (UTC). Vem tres: -1, 0 e +1.
  * @returns [{ano, n}] sempre tres, por ordem. Os anos sem nada vem a 0, e nao
  *          em falta: o cliente procura o ano dele com `find` e um `undefined`
@@ -145,7 +160,7 @@ export function contaFilmesPorAno(linhas, anoBase) {
   for (const l of linhas || []) {
     if (!l || l.watched !== 1 && l.watched !== true) continue;
     if (l.type !== "movie") continue;
-    const ano = anoDe(l.updatedAt);
+    const ano = anoDeMarcado(l);
     if (ano === null || !contagem.has(ano)) continue;
     contagem.set(ano, contagem.get(ano) + 1);
   }

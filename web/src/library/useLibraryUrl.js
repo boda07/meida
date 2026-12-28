@@ -36,6 +36,7 @@ export function useLibraryUrl() {
   const setSort = useCallback((valor) => atualizar({ sort: valor }), [atualizar]);
   const setDir = useCallback((valor) => atualizar({ dir: valor }), [atualizar]);
   const setVista = useCallback((valor) => atualizar({ vista: valor }), [atualizar]);
+  const setMinScore = useCallback((valor) => atualizar({ minScore: valor }), [atualizar]);
 
   const toggleGenre = useCallback(
     (genero) => {
@@ -62,11 +63,13 @@ export function useLibraryUrl() {
     dir: estado.dir,
     vista: estado.vista,
     genreSel,
+    minScore: estado.minScore,
     setFilter,
     setTypeFilter,
     setSort,
     setDir,
     setVista,
+    setMinScore,
     toggleGenre,
     limparGeneros,
   };

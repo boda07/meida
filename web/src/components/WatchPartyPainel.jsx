@@ -33,7 +33,7 @@ export default function WatchPartyPainel() {
       {party.active ? (
         <>
           <p className="muted">
-            {t("Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.", {
+            {t("Veem o mesmo ao mesmo tempo. O host manda na reprodução: quando ele pausa ou continua, o vídeo para e continua para todos. Sincroniza nos separadores {a}, {b} e nas fontes VidRift.", {
               a: <b>{t("Sem anúncios")}</b>,
               b: <b>{t("Torrents")}</b>,
             })}
@@ -82,7 +82,7 @@ export default function WatchPartyPainel() {
               placeholder={t("Codigo da sala")}
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              maxLength={5}
+              maxLength={12}
             />
             <button
               className="set-choice"

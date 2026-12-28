@@ -1118,8 +1118,8 @@ export const DICIONARIO = {
     "Todas": "Todas",
     "Ordenar:": "Ordenar:",
     "Todos": "Todos",
-    "Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.":
-      "Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.",
+    "Veem o mesmo ao mesmo tempo. O host manda na reprodução: quando ele pausa ou continua, o vídeo para e continua para todos. Sincroniza nos separadores {a}, {b} e nas fontes VidRift.":
+      "Veem o mesmo ao mesmo tempo. O host manda na reprodução: quando ele pausa ou continua, o vídeo para e continua para todos. Sincroniza nos separadores {a}, {b} e nas fontes VidRift.",
     "Copiar codigo": "Copiar codigo",
     "melhor: {n}": "melhor: {n}",
     "Aplicar": "Aplicar",
@@ -1248,8 +1248,8 @@ export const DICIONARIO = {
     "Faltam {n}.": "Faltam {n}.",
     "Cumpreste. Já marcaste mais do que a meta.":
       "Cumpreste. Já marcaste mais do que a meta.",
-    "Conta a última vez que tocaste em cada filme, e só os que marcaste como vistos — o que puseste na lista não conta.":
-      "Conta a última vez que tocaste em cada filme, e só os que marcaste como vistos — o que puseste na lista não conta.",
+    "Conta a data em que marcaste cada filme como visto (os títulos antigos sem essa data usam a última vez que os tocaste). O que puseste na lista não conta.":
+      "Conta a data em que marcaste cada filme como visto (os títulos antigos sem essa data usam a última vez que os tocaste). O que puseste na lista não conta.",
     "A tua meta:": "A tua meta:",
     "A tua meta": "A tua meta",
     "Meta cumprida: {n} de {a}.": "Meta cumprida: {n} de {a}.",
@@ -1569,6 +1569,33 @@ export const DICIONARIO = {
     "Pessoa nao encontrada.": "Pessoa nao encontrada.",
     "source tem de ser tmdb ou anilist": "source tem de ser tmdb ou anilist",
     "id invalido": "id invalido",
+    // --- paleta de comandos (Ctrl/Cmd+K), filtro por nota e perfil ---
+    "Paleta de comandos": "Paleta de comandos",
+    "Abrir a paleta de comandos": "Abrir a paleta de comandos",
+    "Paleta de comandos (Ctrl+K)": "Paleta de comandos (Ctrl+K)",
+    "Pesquisar títulos ou páginas…": "Pesquisar títulos ou páginas…",
+    "Páginas": "Páginas",
+    "A pesquisar…": "A pesquisar…",
+    "Ver todos os resultados para \"{q}\"": "Ver todos os resultados para \"{q}\"",
+    "Nenhuma página encontrada.": "Nenhuma página encontrada.",
+    "navegar": "navegar",
+    "abrir": "abrir",
+    "fechar": "fechar",
+    "Comandos": "Comandos",
+    "Ver o meu perfil": "Ver o meu perfil",
+    "Nota mínima": "Nota mínima",
+    "Qualquer nota": "Qualquer nota",
+    "{n} ou mais": "{n} ou mais",
+    "Ctrl K": "Ctrl K",
+    "Esc": "Esc",
+    "Enter": "Enter",
+    // --- nota nos cartões, atalho "o" da Library e metas por watched_at ---
+    "Marcar visto e dar nota": "Marcar visto e dar nota",
+    "Nota (1 a 100):": "Nota (1 a 100):",
+    "Deixa em branco para marcar só como visto.": "Deixa em branco para marcar só como visto.",
+    "Nota tem de ser um número de 1 a 100.": "Nota tem de ser um número de 1 a 100.",
+    "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.":
+      "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.",
   },
 
   en: {
@@ -2647,8 +2674,8 @@ export const DICIONARIO = {
     "Todas": "All",
     "Ordenar:": "Sort by:",
     "Todos": "All",
-    "Veem o mesmo ao mesmo tempo. Pausa/play e sincronizado nos separadores {a}, {b} e nas fontes VidRift.":
-      "Watch the same thing at the same time. Play/pause syncs on the {a} and {b} tabs and on VidRift sources.",
+    "Veem o mesmo ao mesmo tempo. O host manda na reprodução: quando ele pausa ou continua, o vídeo para e continua para todos. Sincroniza nos separadores {a}, {b} e nas fontes VidRift.":
+      "Watch the same thing at the same time. The host controls playback: when they pause or resume, the video pauses and resumes for everyone. It syncs on the {a} and {b} tabs and on VidRift sources.",
     "Copiar codigo": "Copy code",
     "melhor: {n}": "best: {n}",
     "Aplicar": "Apply",
@@ -2777,8 +2804,8 @@ export const DICIONARIO = {
     "Faltam {n}.": "{n} to go.",
     "Cumpreste. Já marcaste mais do que a meta.":
       "Done. You have already marked more than the goal.",
-    "Conta a última vez que tocaste em cada filme, e só os que marcaste como vistos — o que puseste na lista não conta.":
-      "It counts the last time you touched each film, and only the ones you marked as watched — what you put on the list does not count.",
+    "Conta a data em que marcaste cada filme como visto (os títulos antigos sem essa data usam a última vez que os tocaste). O que puseste na lista não conta.":
+      "It counts the date you marked each film as watched (older titles without that date use the last time you touched them). What you added to the watchlist does not count.",
     "A tua meta:": "Your goal:",
     "A tua meta": "Your goal",
     "Meta cumprida: {n} de {a}.": "Goal reached: {n} of {a}.",
@@ -3093,6 +3120,33 @@ export const DICIONARIO = {
     "Pessoa nao encontrada.": "Person not found.",
     "source tem de ser tmdb ou anilist": "source must be tmdb or anilist",
     "id invalido": "invalid id",
+    // --- command palette (Ctrl/Cmd+K), score filter and profile ---
+    "Paleta de comandos": "Command palette",
+    "Abrir a paleta de comandos": "Open the command palette",
+    "Paleta de comandos (Ctrl+K)": "Command palette (Ctrl+K)",
+    "Pesquisar títulos ou páginas…": "Search titles or pages…",
+    "Páginas": "Pages",
+    "A pesquisar…": "Searching…",
+    "Ver todos os resultados para \"{q}\"": "See all results for \"{q}\"",
+    "Nenhuma página encontrada.": "No page found.",
+    "navegar": "navigate",
+    "abrir": "open",
+    "fechar": "close",
+    "Comandos": "Commands",
+    "Ver o meu perfil": "View my profile",
+    "Nota mínima": "Minimum score",
+    "Qualquer nota": "Any score",
+    "{n} ou mais": "{n} or more",
+    "Ctrl K": "Ctrl K",
+    "Esc": "Esc",
+    "Enter": "Enter",
+    // --- nota nos cartões, atalho "o" da Library e metas por watched_at ---
+    "Marcar visto e dar nota": "Mark watched and rate",
+    "Nota (1 a 100):": "Score (1 to 100):",
+    "Deixa em branco para marcar só como visto.": "Leave empty to only mark as watched.",
+    "Nota tem de ser um número de 1 a 100.": "Score must be a number from 1 to 100.",
+    "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.":
+      "Tip: hover or focus a title and press “o” to mark it watched and rate it.",
   },
 };
 

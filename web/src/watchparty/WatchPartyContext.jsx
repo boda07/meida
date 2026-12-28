@@ -109,9 +109,11 @@ export function WatchPartyProvider({ children }) {
         return;
       }
       if (payload.kind === "hello") {
-        // Um membro novo entrou: o host reenvia a rota ONDE ESTA AGORA.
+        // Um membro novo entrou: o host reenvia a rota ONDE ESTA AGORA. O evento
+        // segue tambem para os subscritores (sem `return`): o
+        // `useWatchPartySync` responde com a sessao (temporada/episodio/fonte),
+        // tambem so' o host. Antes ficava aqui e o convidado nao a recebia.
         if (hostRef.current) send("nav", { path: pathRef.current });
-        return;
       }
       for (const h of handlersRef.current) h(payload);
     },
@@ -177,6 +179,15 @@ export function WatchPartyProvider({ children }) {
           });
           if (!r.ok || !r.body) throw new Error("stream");
           openedRef.current = true;
+          // So' agora e' que o servidor registou esta ligacao como membro da
+          // sala. O `hello` e o `sync-request` enviados antes de o stream abrir
+          // levavam 403 (o erro era engolido) e o host nunca respondia com a
+          // rota, a sessao nem o estado da reproducao. Repete-se em cada
+          // (re)ligacao para recuperar o estado depois de uma queda.
+          if (!host) {
+            send("hello", {});
+            send("sync-request", {});
+          }
           const leitor = r.body.getReader();
           const dec = new TextDecoder();
           let buffer = "";
@@ -213,8 +224,6 @@ export function WatchPartyProvider({ children }) {
         controlo.timer = setTimeout(abrir, 3000);
       };
       abrir();
-
-      if (!host) send("hello", {});
     },
     [handleStream, send, t]
   );
