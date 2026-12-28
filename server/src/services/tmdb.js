@@ -17,7 +17,7 @@
 //
 // As importacoes de fora continuam a vir do caminho antigo (`services/tmdb.js`),
 // que e' este ficheiro — mexer aqui e' mexer na fachada, nao na API.
-export { normalizeMedia } from "./tmdb/normalizar.js";
+export { normalizeMedia, garantirIndiceTitulo } from "./tmdb/normalizar.js";
 export { getCatalog, getCategory } from "./tmdb/catalogo.js";
 export { search, findTmdbMatch, findMovieByTitle } from "./tmdb/pesquisa.js";
 export { discover, getListPage, pickRandom } from "./tmdb/grelha.js";

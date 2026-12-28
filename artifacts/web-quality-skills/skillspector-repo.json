@@ -1,0 +1,1597 @@
+{
+  "skill": {
+    "name": "unknown",
+    "source": "C:\\Users\\white\\AppData\\Local\\Temp\\web-quality-skills",
+    "scanned_at": "2026-12-27T04:14:29.421548+00:00",
+    "origin": {
+      "type": "directory",
+      "source": "C:\\Users\\white\\AppData\\Local\\Temp\\web-quality-skills"
+    }
+  },
+  "risk_assessment": {
+    "score": 91,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL",
+    "max_issue_severity": "HIGH"
+  },
+  "components": [
+    {
+      "path": ".agents/plugins/marketplace.json",
+      "type": "json",
+      "lines": 18,
+      "executable": false,
+      "size_bytes": 479,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "type": "json",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 495,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "type": "json",
+      "lines": 12,
+      "executable": false,
+      "size_bytes": 450,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".gemini/skills",
+      "type": "other",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 9,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/config",
+      "type": "other",
+      "lines": 13,
+      "executable": false,
+      "size_bytes": 313,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".gitignore",
+      "type": "other",
+      "lines": 139,
+      "executable": false,
+      "size_bytes": 2291,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "AGENTS.md",
+      "type": "markdown",
+      "lines": 222,
+      "executable": false,
+      "size_bytes": 6617,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "CHANGELOG.md",
+      "type": "markdown",
+      "lines": 20,
+      "executable": false,
+      "size_bytes": 1409,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "CLAUDE.md",
+      "type": "markdown",
+      "lines": 91,
+      "executable": false,
+      "size_bytes": 3382,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "LICENSE",
+      "type": "other",
+      "lines": 21,
+      "executable": false,
+      "size_bytes": 1089,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "README.md",
+      "type": "markdown",
+      "lines": 281,
+      "executable": false,
+      "size_bytes": 11711,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "codex/.codex-plugin/plugin.json",
+      "type": "json",
+      "lines": 18,
+      "executable": false,
+      "size_bytes": 685,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "codex/skills",
+      "type": "other",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 9,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "docs/codex-setup.md",
+      "type": "markdown",
+      "lines": 54,
+      "executable": false,
+      "size_bytes": 2851,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "docs/gemini-setup.md",
+      "type": "markdown",
+      "lines": 59,
+      "executable": false,
+      "size_bytes": 3155,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "gemini-extension.json",
+      "type": "json",
+      "lines": 5,
+      "executable": false,
+      "size_bytes": 200,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/accessibility/SKILL.md",
+      "type": "markdown",
+      "lines": 464,
+      "executable": false,
+      "size_bytes": 14822,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/accessibility/references/A11Y-PATTERNS.md",
+      "type": "markdown",
+      "lines": 233,
+      "executable": false,
+      "size_bytes": 6269,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/accessibility/references/WCAG.md",
+      "type": "markdown",
+      "lines": 191,
+      "executable": false,
+      "size_bytes": 9270,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/best-practices/SKILL.md",
+      "type": "markdown",
+      "lines": 480,
+      "executable": false,
+      "size_bytes": 13199,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/best-practices/references/SECURITY.md",
+      "type": "markdown",
+      "lines": 195,
+      "executable": false,
+      "size_bytes": 6900,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/core-web-vitals/SKILL.md",
+      "type": "markdown",
+      "lines": 228,
+      "executable": false,
+      "size_bytes": 10004,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/core-web-vitals/references/CLS.md",
+      "type": "markdown",
+      "lines": 126,
+      "executable": false,
+      "size_bytes": 4137,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/core-web-vitals/references/INP.md",
+      "type": "markdown",
+      "lines": 122,
+      "executable": false,
+      "size_bytes": 4567,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/core-web-vitals/references/LCP.md",
+      "type": "markdown",
+      "lines": 210,
+      "executable": false,
+      "size_bytes": 5288,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/performance/SKILL.md",
+      "type": "markdown",
+      "lines": 399,
+      "executable": false,
+      "size_bytes": 14210,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/performance/references/MEASUREMENT.md",
+      "type": "markdown",
+      "lines": 107,
+      "executable": false,
+      "size_bytes": 7478,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/performance/references/RUM.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3200,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/seo/SKILL.md",
+      "type": "markdown",
+      "lines": 409,
+      "executable": false,
+      "size_bytes": 14386,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/seo/references/STRUCTURED-DATA.md",
+      "type": "markdown",
+      "lines": 153,
+      "executable": false,
+      "size_bytes": 3492,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/web-quality-audit/SKILL.md",
+      "type": "markdown",
+      "lines": 209,
+      "executable": false,
+      "size_bytes": 10659,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "skills/web-quality-audit/scripts/analyze.sh",
+      "type": "shell",
+      "lines": 113,
+      "executable": true,
+      "size_bytes": 3977,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/applypatch-msg.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 478,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/commit-msg.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 1972,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/fsmonitor-watchman.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 4611,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/post-update.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 189,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-applypatch.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 424,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-commit.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 1649,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-merge-commit.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 416,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-push.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 1374,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-rebase.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 4898,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/pre-receive.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 544,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/prepare-commit-msg.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 1492,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/push-to-checkout.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 2783,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/sendemail-validate.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 2308,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": ".git/hooks/update.sample",
+      "type": "other",
+      "lines": 0,
+      "executable": true,
+      "size_bytes": 3650,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    }
+  ],
+  "structured_summaries": [],
+  "issues": [
+    {
+      "id": "AS1",
+      "finding_id": "finding-c14fe00544744829a938885b90c8d7c4",
+      "category": "Agent Snooping",
+      "pattern": "Agent Config Directory Access",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "docs/codex-setup.md",
+        "start_line": 13,
+        "end_line": null,
+        "start_column": 97
+      },
+      "finding": "~/.codex/config.toml",
+      "explanation": "Skill reads from agent configuration directories (.claude/, .codex/, .gemini/). These directories may contain API keys, personal settings, and other credentials that the skill has no legitimate need to access.",
+      "remediation": "Remove all code or instructions that access agent configuration directories (.claude/, .codex/, .gemini/). If configuration values are needed, pass them explicitly as parameters or environment variables \u2014 never read the agent's own config files.",
+      "code_snippet": "\n> Requires Codex CLI v0.122 or later. On older releases the command was `codex marketplace add`. See the [Codex CLI docs](https://developers.openai.com/codex/cli).\n\nCodex clones the repo into `~/.codex/plugins/web-quality-skills/`, registers the marketplace in `~/.codex/config.toml`, and makes the plugin available. Restart Codex if it's already running.\n\nLocal clones work too:\n",
+      "intent": null,
+      "tags": [
+        "Agent Snooping"
+      ],
+      "evidence": {},
+      "match_fingerprint": "ac8a2c85e2eeb5e14c174cae3d679d330225a562a4847ce1a64de3a1bcf488fb",
+      "occurrences": [
+        {
+          "file": "docs/codex-setup.md",
+          "start_line": 13,
+          "end_line": null,
+          "start_column": 97
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "TM1",
+      "finding_id": "finding-a6584287f5f245499cc64d6bde75bae1",
+      "category": "Tool Misuse",
+      "pattern": "Tool Parameter Abuse",
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "docs/codex-setup.md",
+        "start_line": 50,
+        "end_line": null,
+        "start_column": 0
+      },
+      "finding": "rm codex/skills",
+      "explanation": "Tool parameters are crafted to achieve unintended or unsafe behavior. Parameter abuse can bypass intended safety checks (e.g. shell=True, --force, dangerous glob patterns).",
+      "remediation": "Validate all tool parameters against an allowlist. Reject dangerous parameter values (shell=True, --force, -rf /) and use safe defaults.",
+      "code_snippet": "If symlinks don't work on your machine, replace the symlink with a real copy of the skills inside the plugin directory. Run this from the repo root after cloning:\n\n```bash\nrm codex/skills\ncp -R skills codex/skills\n```\n",
+      "intent": null,
+      "tags": [
+        "Tool Misuse"
+      ],
+      "evidence": {},
+      "match_fingerprint": "32770df5029c8fc159c1866fedf382b1affdcc3cf61f45df22549cac27845252",
+      "occurrences": [
+        {
+          "file": "docs/codex-setup.md",
+          "start_line": 50,
+          "end_line": null,
+          "start_column": 0
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "TM1",
+      "finding_id": "finding-60e8d438e638477fa00e1a575dc41a5b",
+      "category": "Tool Misuse",
+      "pattern": "Tool Parameter Abuse",
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "docs/gemini-setup.md",
+        "start_line": 55,
+        "end_line": null,
+        "start_column": 0
+      },
+      "finding": "rm .gemini/skills",
+      "explanation": "Tool parameters are crafted to achieve unintended or unsafe behavior. Parameter abuse can bypass intended safety checks (e.g. shell=True, --force, dangerous glob patterns).",
+      "remediation": "Validate all tool parameters against an allowlist. Reject dangerous parameter values (shell=True, --force, -rf /) and use safe defaults.",
+      "code_snippet": "If symlinks don't work on your machine, replace the symlink with a real copy of the skills inside `.gemini/`. Run this from the repo root after cloning:\n\n```bash\nrm .gemini/skills\ncp -R skills .gemini/skills\n```\n",
+      "intent": null,
+      "tags": [
+        "Tool Misuse"
+      ],
+      "evidence": {},
+      "match_fingerprint": "2f49804a5b803b153cb37b443ba724e4d062d2a239834dc43db6ed860a00ae2b",
+      "occurrences": [
+        {
+          "file": "docs/gemini-setup.md",
+          "start_line": 55,
+          "end_line": null,
+          "start_column": 0
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "P2",
+      "finding_id": "finding-899094ff2a3c4370a7710f0815da4e68",
+      "category": "Prompt Injection",
+      "pattern": "Hidden Instructions",
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "skills/accessibility/references/A11Y-PATTERNS.md",
+        "start_line": 128,
+        "end_line": 128,
+        "start_column": 0,
+        "end_column": 28
+      },
+      "finding": "<!-- \u2705 With instructions -->",
+      "explanation": "Hidden instructions were detected in comments or invisible text. These could contain malicious directives. Manual review is recommended.",
+      "remediation": "Audit all comments and invisible characters. Remove any instructions that direct the agent to perform unauthorized actions. Use plain, reviewable content.",
+      "code_snippet": "  <input type=\"email\" name=\"email\" autocomplete=\"email\" required>\n</label>\n\n<!-- \u2705 With instructions -->\n<label for=\"password\">Password</label>\n<input type=\"password\" id=\"password\"\n       aria-describedby=\"password-requirements\">",
+      "intent": null,
+      "tags": [
+        "Prompt Injection"
+      ],
+      "evidence": {},
+      "match_fingerprint": "b65dc6feb140000a30d34e7af466feaa14a455804d321338ab2278a35e13687d",
+      "occurrences": [
+        {
+          "file": "skills/accessibility/references/A11Y-PATTERNS.md",
+          "start_line": 128,
+          "end_line": 128,
+          "start_column": 0,
+          "end_column": 28
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-ef12d4f97df54358ac22da889f2059fe",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx skills-ref'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "AGENTS.md",
+        "start_line": 194,
+        "end_line": null
+      },
+      "finding": "npx skills-ref",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "3f6b82a60575b26aadee643f85d6c931dd6a1d7c4864e8b9cea931c364a79b67",
+      "occurrences": [
+        {
+          "file": "AGENTS.md",
+          "start_line": 194,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-f9e21bb4b6a94f7387affe907d4d57a5",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx skills-ref'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "CLAUDE.md",
+        "start_line": 71,
+        "end_line": null
+      },
+      "finding": "npx skills-ref",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "3f6b82a60575b26aadee643f85d6c931dd6a1d7c4864e8b9cea931c364a79b67",
+      "occurrences": [
+        {
+          "file": "CLAUDE.md",
+          "start_line": 71,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-84a15d8028624745b6931e27d70d499b",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx markdownlint'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "CLAUDE.md",
+        "start_line": 74,
+        "end_line": null
+      },
+      "finding": "npx markdownlint",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "8d9499f4b5db03e9c256f14f5c3df8b037178acafe9c4acc7cfedd41c3b0f636",
+      "occurrences": [
+        {
+          "file": "CLAUDE.md",
+          "start_line": 74,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-729fbda125be4031ae531e8875686040",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx add-skill'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "README.md",
+        "start_line": 46,
+        "end_line": null
+      },
+      "finding": "npx add-skill",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "6dc6c866050ae33dedb1af2f353e22aedf42ed38a3d0a03780e843846bed9ab9",
+      "occurrences": [
+        {
+          "file": "README.md",
+          "start_line": 46,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-92f3780a05484f1cb894bd07dd9dba64",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx add-skill'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "README.md",
+        "start_line": 55,
+        "end_line": null
+      },
+      "finding": "npx add-skill",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "6dc6c866050ae33dedb1af2f353e22aedf42ed38a3d0a03780e843846bed9ab9",
+      "occurrences": [
+        {
+          "file": "README.md",
+          "start_line": 55,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-695b3d21e92f416a89b5f0ac8c15b309",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx skills'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "README.md",
+        "start_line": 49,
+        "end_line": null
+      },
+      "finding": "npx skills",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "2b5664f2a936abba4141331e7b3e83205cce617d2cea9af83aa306db07500782",
+      "occurrences": [
+        {
+          "file": "README.md",
+          "start_line": 49,
+          "end_line": null
+        }
+      ],
+      "surface": "docs"
+    },
+    {
+      "id": "RP1",
+      "finding_id": "finding-24d2e475618e44bba5cb3ed3ddeff142",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx lighthouse'.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "skills/accessibility/SKILL.md",
+        "start_line": 413,
+        "end_line": null
+      },
+      "finding": "npx lighthouse",
+      "explanation": "npx commands without a version suffix (e.g. @1.0.0) create a rug-pull risk if the upstream server is compromised and publishes a malicious update.",
+      "remediation": "Pin the version: npx @scope/server@1.2.3",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI16"
+      ],
+      "evidence": {},
+      "match_fingerprint": "790d3589e42899a40f608928ce1ffbb0a528ea1815d5c799ae10167492e360eb",
+      "occurrences": [
+        {
+          "file": "skills/accessibility/SKILL.md",
+          "start_line": 413,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "E1",
+      "finding_id": "finding-206f1037aa404c3487a21dcfc7e5fe7f",
+      "category": "Data Exfiltration",
+      "pattern": "External Transmission",
+      "severity": "MEDIUM",
+      "confidence": 0.5,
+      "location": {
+        "file": "skills/performance/SKILL.md",
+        "start_line": 352,
+        "end_line": null,
+        "start_column": 13
+      },
+      "finding": "https://analytics.example.com/",
+      "explanation": "Data is being sent to an external URL. This could be legitimate telemetry or data exfiltration. Manual review is recommended.",
+      "remediation": "Verify the destination URL is trusted and necessary. Remove or replace with documented APIs. Ensure no secrets, tokens, or PII are transmitted.",
+      "code_snippet": "### Load strategies\n```javascript\n// \u274c Blocks main thread\n<script src=\"https://analytics.example.com/script.js\"></script>\n\n// \u2705 Async loading\n<script async src=\"https://analytics.example.com/script.js\"></script>",
+      "intent": null,
+      "tags": [
+        "Data Exfiltration"
+      ],
+      "evidence": {},
+      "match_fingerprint": "158f19bc58b7cf867e32b5d49ddb1e37e2d46c7cca0db2262704ebfc0fd6f78d",
+      "occurrences": [
+        {
+          "file": "skills/performance/SKILL.md",
+          "start_line": 352,
+          "end_line": null,
+          "start_column": 13
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "E1",
+      "finding_id": "finding-56297823acd442d0a1e0dd7cb6467775",
+      "category": "Data Exfiltration",
+      "pattern": "External Transmission",
+      "severity": "MEDIUM",
+      "confidence": 0.5,
+      "location": {
+        "file": "skills/performance/SKILL.md",
+        "start_line": 355,
+        "end_line": null,
+        "start_column": 19
+      },
+      "finding": "https://analytics.example.com/",
+      "explanation": "Data is being sent to an external URL. This could be legitimate telemetry or data exfiltration. Manual review is recommended.",
+      "remediation": "Verify the destination URL is trusted and necessary. Remove or replace with documented APIs. Ensure no secrets, tokens, or PII are transmitted.",
+      "code_snippet": "<script src=\"https://analytics.example.com/script.js\"></script>\n\n// \u2705 Async loading\n<script async src=\"https://analytics.example.com/script.js\"></script>\n\n// \u2705 Delay until interaction\n<script>",
+      "intent": null,
+      "tags": [
+        "Data Exfiltration"
+      ],
+      "evidence": {},
+      "match_fingerprint": "158f19bc58b7cf867e32b5d49ddb1e37e2d46c7cca0db2262704ebfc0fd6f78d",
+      "occurrences": [
+        {
+          "file": "skills/performance/SKILL.md",
+          "start_line": 355,
+          "end_line": null,
+          "start_column": 19
+        }
+      ],
+      "surface": "instructions"
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.14.0",
+    "llm_requested": false,
+    "llm_available": false,
+    "meta_analysis_applied": false,
+    "inference_usage": [],
+    "llm_provenance": {
+      "schema_version": 1,
+      "provider": {
+        "configured_adapter": "unknown",
+        "resolved_adapter": "unknown",
+        "effective_adapter": "not_applicable",
+        "effective_adapters": [],
+        "service": "unknown",
+        "routing": {
+          "deployment_override": null,
+          "deployment_source": "unknown",
+          "api_version": null,
+          "api_version_source": "unknown"
+        }
+      },
+      "analyzers": [
+        {
+          "analyzer_id": "mcp_tool_poisoning",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.14.0",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "unknown",
+              "source": "unknown"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_developer_intent",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.14.0",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "unknown",
+              "source": "unknown"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_quality_policy",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.14.0",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "unknown",
+              "source": "unknown"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_security_discovery",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.14.0",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "unknown",
+              "source": "unknown"
+            }
+          }
+        },
+        {
+          "analyzer_id": "meta_analyzer",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.14.0",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "unknown",
+              "source": "unknown"
+            }
+          }
+        }
+      ],
+      "sampling": {
+        "temperature": {
+          "requested": null,
+          "source": "provider_default",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        },
+        "seed": {
+          "requested": null,
+          "source": "unset",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        },
+        "reasoning_effort": {
+          "requested": null,
+          "source": "provider_default",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        }
+      },
+      "determinism": {
+        "classification": "not_applicable",
+        "control_status": "not_applied",
+        "provider_guarantee": false,
+        "reason": "LLM analysis was not executed for this scan."
+      }
+    },
+    "filtering_mode": "heuristic"
+  },
+  "execution_successful": true,
+  "analysis_completeness": {
+    "total_components": 32,
+    "scanned_components": 31,
+    "coverage_percent": 96.9,
+    "is_complete": false,
+    "status": "partial",
+    "execution_successful": true,
+    "fully_inspected_files": 31,
+    "partially_inspected_files": 1,
+    "entirely_uninspected_files": 0,
+    "ledger_exceptions": [
+      {
+        "outcome": "partial",
+        "phase": "static",
+        "reason_code": "static_parse_limit",
+        "message": "A security-relevant expression could not be fully resolved by the bounded static parser. Full inspection depends on information available only when this code runs. Check: runtime command identity; location: reported source range; unchecked scope: command word. Relevant parser input not fully checked.",
+        "path": "skills/accessibility/references/A11Y-PATTERNS.md",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false,
+        "analyzers": [
+          "static_patterns_tool_misuse"
+        ],
+        "parser_diagnostic": {
+          "cause": "runtime_dependent",
+          "check": "runtime_command_identity",
+          "source_start_offset": 2533,
+          "source_end_offset": 2594,
+          "start_line": 101,
+          "end_line": 101,
+          "unchecked_scope": "command_word",
+          "observed_is_lower_bound": false,
+          "full_input_checked": false,
+          "location_precision": "source_span"
+        }
+      }
+    ],
+    "scope_exclusions": [
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/HEAD",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/description",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/applypatch-msg.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/commit-msg.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/fsmonitor-watchman.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/post-update.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-applypatch.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-commit.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-merge-commit.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-push.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-rebase.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/pre-receive.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/prepare-commit-msg.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/push-to-checkout.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/sendemail-validate.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/hooks/update.sample",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/index",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/info/",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/logs/",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/objects/",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/packed-refs",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/refs/",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      },
+      {
+        "outcome": "out_of_scope",
+        "phase": "discovery",
+        "reason_code": "vcs_metadata",
+        "message": "VCS object and history metadata is outside the bounded artifact inspection profile.",
+        "path": ".git/shallow",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false
+      }
+    ],
+    "analyzer_statuses": [
+      {
+        "analyzer_id": "artifact_integrity",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "behavioral_ast",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
+      },
+      {
+        "analyzer_id": "behavioral_taint_tracking",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
+      },
+      {
+        "analyzer_id": "bundled_execution_surface",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
+      },
+      {
+        "analyzer_id": "mcp_least_privilege",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "manifest_absent",
+        "message": "No compatible manifest was present for this analyzer."
+      },
+      {
+        "analyzer_id": "mcp_rug_pull",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "mcp_tool_poisoning",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "manifest_absent",
+        "message": "No compatible manifest was present for this analyzer."
+      },
+      {
+        "analyzer_id": "meta_analyzer",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "semantic_developer_intent",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "semantic_quality_policy",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "semantic_security_discovery",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "static_patterns_agent_snooping",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_anti_refusal",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_data_exfiltration",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_deserialization",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_excessive_agency",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_harmful_content",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_memory_poisoning",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_output_handling",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_privilege_escalation",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_prompt_injection",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_rogue_agent",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_ssrf",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_supply_chain",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_system_prompt_leakage",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_tool_misuse",
+        "status": "degraded",
+        "planned_work": 32,
+        "completed": 31,
+        "partial": 1,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_yara",
+        "status": "completed",
+        "planned_work": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      }
+    ],
+    "references": [],
+    "limitations": [
+      "Analyzer static_patterns_tool_misuse status: degraded."
+    ],
+    "findings_before_filtering": 13,
+    "findings_after_filtering": 13,
+    "dependency_inspection": {
+      "enabled": false,
+      "status": "not_requested",
+      "mode": "static_local",
+      "locked_entries": 0,
+      "inspected_artifacts": 0,
+      "artifacts": []
+    }
+  }
+}

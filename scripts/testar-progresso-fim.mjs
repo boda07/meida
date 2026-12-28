@@ -237,8 +237,8 @@ console.log("  2) o gancho delega no modulo");
     /import \{ ligarEventosDeProgresso \} from "\.\/progressoVideo\.js";/.test(hook)
   );
   ok_(
-    "devolve a limpeza do modulo",
-    /return ligarEventosDeProgresso\(\{ video, onProgress \}\);/.test(hook)
+    "guarda a limpeza do modulo",
+    /limparRef\.current = ligarEventosDeProgresso\(\{ video, onProgress \}\);/.test(hook)
   );
   ok_("ja' nao liga eventos a mao", !/addEventListener/.test(hook));
   ok_("ja' nao tem a logica do intervalo", !/Math\.abs|INTERVALO/.test(hook));
@@ -310,22 +310,23 @@ console.log("  3) mutacoes");
     }
   }
 
-  // Mutacao de texto: o gancho deixar de devolver a limpeza.
+  // Mutacao de texto: o gancho deixar de guardar a limpeza devolvida.
   {
     const hook = fs.readFileSync(HOOK, "utf8");
-    const de = "return ligarEventosDeProgresso({ video, onProgress });";
+    const de = "limparRef.current = ligarEventosDeProgresso({ video, onProgress });";
     const para = "ligarEventosDeProgresso({ video, onProgress });";
-    const verificacao = (s) => /return ligarEventosDeProgresso\(\{ video, onProgress \}\);/.test(s);
+    const verificacao = (s) =>
+      /limparRef\.current = ligarEventosDeProgresso\(\{ video, onProgress \}\);/.test(s);
     if (!hook.includes(de)) {
-      console.log("  FALHA MUTACAO IMPOSSIVEL (o gancho mudou): sem return");
+      console.log("  FALHA MUTACAO IMPOSSIVEL (o gancho mudou): sem guardar a limpeza");
       falhou++;
     } else {
       const apanhada = verificacao(hook) && !verificacao(hook.replace(de, para));
       if (apanhada) {
-        console.log("  OK    MUTACAO apanhada: sem return");
+        console.log("  OK    MUTACAO apanhada: sem guardar a limpeza");
         ok++;
       } else {
-        console.log("  FALHA MUTACAO NAO DETECTADA: sem return");
+        console.log("  FALHA MUTACAO NAO DETECTADA: sem guardar a limpeza");
         falhou++;
       }
     }

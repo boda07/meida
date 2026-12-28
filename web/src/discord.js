@@ -40,10 +40,17 @@ function posterUrl(poster, size = "w342") {
 }
 
 // `phase` = "tv" | "anime" | "movie"; devolve a linha de baixo do Discord.
-function subLine(phase, season, episode, position, duration) {
+// `estado` = "a-ver" | "pausa" | "sem-dados".
+function subLine(phase, season, episode, position, duration, estado) {
   const bits = [];
   if ((phase === "tv" || phase === "anime") && episode) {
     bits.push(season ? `S${season}E${episode}` : `E${episode}`);
+  }
+  // Pausado: diz-o explicitamente na linha de baixo, em vez de mostrar o tempo
+  // congelado. O Discord ja escreve "Pausado" no contador, mas a linha de baixo
+  // tambem deve dizer-o (o utilizador pode nao olhar para o contador).
+  if (estado === "pausa") {
+    return bits.length ? `Pausado · ${bits.join(" · ")}` : "Pausado";
   }
   if (position != null && duration > 0) {
     bits.push(`${clock(position)} / ${clock(duration)}`);
@@ -69,12 +76,14 @@ export function showPresence(media) {
   const api = bridge();
   if (!api?.setPresence || !media?.title || !enabled()) return;
   try {
+    const estado = media.estado || "a-ver";
     api.setPresence({
       details: media.title,
-      state: subLine(media.type, media.season, media.episode, media.position, media.duration),
+      state: subLine(media.type, media.season, media.episode, media.position, media.duration, estado),
       largeImage: posterUrl(media.poster),
       largeText: media.title,
-      estado: media.estado || "a-ver",
+      estado,
+      position: media.position,
     });
   } catch {
     /* silencioso */

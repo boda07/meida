@@ -143,6 +143,7 @@ ok_("Details liga escolherFonte aos tres Players", (details.match(/onEscolherFon
 
 console.log("  7b) a escolha manual trava o auto-fallback nos outros caminhos");
 ok_("o health-check nao tira a fonte escolhida a mao", /useEffect\(\(\) => \{\s*if \(manual\) return;[\s\S]*?deadIds\.has\(active\.provider\)/.test(fb));
+ok_("o timeout nao apaga um load que ja chegou para a mesma fonte", /if \(carregouChaveRef\.current !== chaveFonte\)/.test(fb));
 ok_("manual esta nas dependencias do health-check", /\}, \[deadIds, index, active, lista, manual\]\);/.test(fb));
 ok_("o erro fatal do player nativo respeita a escolha manual", /const onErroNativo = useCallback\(\(\) => \{\s*if \(manual\) \{[\s\S]*?setErroFonte/.test(player));
 ok_("manual esta nas dependencias do onErroNativo", /\[manual, index, lista, deadIds, active, nextAlive/.test(player));

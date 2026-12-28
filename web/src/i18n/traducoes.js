@@ -1334,9 +1334,9 @@ export const DICIONARIO = {
     // --- Home: linha dos generos ---
     "Porque escolheste estes": "Porque escolheste estes",
     // --- titulos das rows do catalogo (vêm do servidor; traduzem-se no cliente) ---
-    "Em tendencia": "Em tendencia",
+    "Em tendência": "Em tendência",
     "Filmes populares": "Filmes populares",
-    "Series populares": "Series populares",
+    "Séries populares": "Séries populares",
     "Filmes mais bem avaliados": "Filmes mais bem avaliados",
     "Mais bem avaliados": "Mais bem avaliados",
     "Mais bem avaliadas": "Mais bem avaliadas",
@@ -2863,9 +2863,9 @@ export const DICIONARIO = {
     // --- Home: linha dos generos ---
     "Porque escolheste estes": "Because you chose these",
     // --- titulos das rows do catalogo (vêm do servidor; traduzem-se no cliente) ---
-    "Em tendencia": "Trending",
+    "Em tendência": "Trending",
     "Filmes populares": "Popular movies",
-    "Series populares": "Popular TV shows",
+    "Séries populares": "Popular TV shows",
     "Filmes mais bem avaliados": "Top rated movies",
     "Mais bem avaliados": "Top rated",
     "Mais bem avaliadas": "Top rated",

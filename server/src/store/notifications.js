@@ -147,7 +147,9 @@ export function toApiNotification(r) {
     preview: r.preview,
     read: Boolean(r.read),
     createdAt: r.created_at,
-    at: r.at,
+    // A tabela nao tem coluna `at`: o campo anterior vinha sempre undefined.
+    // `at` fica igual a `created_at` para manter o contrato da API.
+    at: r.created_at,
     type: r.media_type,
     tmdbId: r.external_id,
     season: r.season,

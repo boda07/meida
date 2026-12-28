@@ -16,6 +16,18 @@ import { bestTitle } from "./titulos.js";
 // vem do(s) mesmo(s) pedido(s) — sem custo extra.
 const localMetaCache = new Map();
 
+// Uma falta (sem ficheiro em disco) fica lembrada em memoria durante 5 min.
+// Sem isto, cada pedido a biblioteca voltava a ler o disco por cada titulo sem
+// cache localizada — centenas de `existsSync`/`readFileSync` por pedido.
+const FALTA_TTL_MS = 5 * 60 * 1000;
+const localMetaFalha = new Map();
+const falhaRecente = (key) => Date.now() - (localMetaFalha.get(key) || 0) < FALTA_TTL_MS;
+const lembrarFalha = (key) => localMetaFalha.set(key, Date.now());
+const lembrarMeta = (key, valor) => {
+  localMetaFalha.delete(key);
+  localMetaCache.set(key, valor);
+};
+
 // So' string entra: um parametro repetido chega como array e `?x[y]=1` como
 // objecto, e nenhum dos dois pode ser chave do LANG_MAP nem voltar como idioma.
 const resolverIdioma = (titleLang) => {
@@ -29,9 +41,14 @@ export function getLocalizedMetaCached(type, id, titleLang) {
   if (type !== "movie" && type !== "tv") return null;
   const key = `${type}:${id}:${resolverIdioma(titleLang)}`;
   if (localMetaCache.has(key)) return localMetaCache.get(key);
+  if (falhaRecente(key)) return null;
   const disk = cacheGet(`tmeta:${key}`);
-  if (disk) localMetaCache.set(key, disk);
-  return disk;
+  if (disk) {
+    lembrarMeta(key, disk);
+    return disk;
+  }
+  lembrarFalha(key);
+  return null;
 }
 
 /**
@@ -83,11 +100,14 @@ export async function getLocalizedMeta(type, id, titleLang) {
   const key = `${type}:${id}:${target}`;
   if (localMetaCache.has(key)) return localMetaCache.get(key);
   // Cache em disco: a memoria perde-se ao reiniciar e a lista re-faria 2 pedidos
-  // ao TMDB por item de cada vez.
-  const disk = cacheGet(`tmeta:${key}`);
-  if (disk) {
-    localMetaCache.set(key, disk);
-    return disk;
+  // ao TMDB por item de cada vez. Uma falta recente nao volta a ler o disco.
+  if (!falhaRecente(key)) {
+    const disk = cacheGet(`tmeta:${key}`);
+    if (disk) {
+      lembrarMeta(key, disk);
+      return disk;
+    }
+    lembrarFalha(key);
   }
   try {
     const imgParams = {
@@ -108,7 +128,7 @@ export async function getLocalizedMeta(type, id, titleLang) {
       poster = pickPoster(loc.images?.posters, short);
     }
     const out = { title, poster };
-    localMetaCache.set(key, out);
+    lembrarMeta(key, out);
     // So persiste quando ha alguma coisa (uma falha temporaria do TMDB nao deve
     // travar titulo/cartaz para sempre).
     if (out.title || out.poster) cacheSet(`tmeta:${key}`, out);

@@ -287,7 +287,7 @@ export default function PlayerControls({ videoRef, children }) {
           title={t("Retroceder 10 segundos")}
           aria-label={t("Retroceder 10 segundos")}
         >
-          <IconSaltar voltar />
+          <IconSaltar />
         </button>
         <button
           type="button"
@@ -296,7 +296,7 @@ export default function PlayerControls({ videoRef, children }) {
           title={t("Avançar 10 segundos")}
           aria-label={t("Avançar 10 segundos")}
         >
-          <IconSaltar />
+          <IconSaltar avancar />
         </button>
 
         <span className="pc-tempo">
@@ -445,13 +445,15 @@ function IconPiP({ ativo }) {
   );
 }
 
-// Seta circular com o "10" por dentro: o mesmo desenho para tras e para a
-// frente (a da frente e' a de tras espelhada).
-function IconSaltar({ voltar = false }) {
+// Seta circular com o "10" por dentro. O desenho base e' o "replay" classico:
+// seta a apontar para TRAS (para a esquerda). `avancar` espelha-o para a frente.
+// Estava ao contrario: o botao de retroceder recebia a seta espelhada (para a
+// frente) e o de avancar a seta para tras.
+function IconSaltar({ avancar = false }) {
   return (
     <span className="pc-skip" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-        <g transform={voltar ? "translate(24 0) scale(-1 1)" : undefined}>
+        <g transform={avancar ? "translate(24 0) scale(-1 1)" : undefined}>
           <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
         </g>
       </svg>

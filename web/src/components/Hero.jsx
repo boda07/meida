@@ -44,6 +44,20 @@ function ChevronRightIcon() {
 
 const heroBg = (it) => imageUrl(it.backdrop, "w1280") || imageUrl(it.poster, "w780");
 
+// O hero so pede as imagens do slide ativo, do anterior (para o crossfade) e do
+// seguinte. Antes desenhava seis camadas com `backgroundImage` inline e o
+// browser pedia as seis de uma vez (716 KB no mobile em Lighthouse, cinco com
+// opacity 0). Agora e' um `<img>` normal: o ativo leva `fetchpriority="high"`
+// e o `srcSet` deixa o mobile escolher w780 em vez de w1280.
+const heroSrcSet = (it) => {
+  const path = it.backdrop || it.poster;
+  if (!path || /^https?:\/\//i.test(path)) return undefined;
+  const tamanhos = it.backdrop ? ["w780", "w1280"] : ["w342", "w500", "w780"];
+  return tamanhos
+    .map((tam) => `${imageUrl(path, tam)} ${Number(tam.slice(1))}w`)
+    .join(", ");
+};
+
 // Titulos de anime sao muitas vezes enormes (e empurram os botoes para fora da
 // caixa). Escolhe um tamanho mais pequeno conforme o comprimento; a CSS ainda
 // limita a 2 linhas com reticencias como rede de seguranca.
@@ -80,8 +94,10 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
   }, [firstId]);
 
   // Avanca sozinho; cada mudanca re-arma o temporizador (manual tambem).
+  // Quem pediu menos movimento fica no slide que escolheu.
   useEffect(() => {
     if (list.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setIdx((i) => (i + 1) % list.length), 7000);
     return () => clearTimeout(t);
   }, [idx, list.length]);
@@ -126,18 +142,31 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Camadas de fundo (crossfade): a ativa por cima, a anterior opaca por baixo. */}
-      {list.map((it, i) => (
-        <div
-          key={it.id}
-          className="hero-bg"
-          style={{
-            backgroundImage: `url(${heroBg(it)})`,
-            opacity: i === safe || i === prevIdx ? 1 : 0,
-            zIndex: i === safe ? 2 : i === prevIdx ? 1 : 0,
-          }}
-        />
-      ))}
+      {/* Camadas de fundo (crossfade): a ativa por cima, a anterior opaca por baixo.
+          So as tres camadas mais proximas recebem `src`; as outras ficam sem
+          pedido ate o slideshow chegar la. */}
+      {list.map((it, i) => {
+        const ativo = i === safe;
+        const carregar = ativo || i === prevIdx || (list.length > 1 && i === (safe + 1) % list.length);
+        return (
+          <img
+            key={it.id}
+            className="hero-bg"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            loading="eager"
+            fetchpriority={ativo ? "high" : "low"}
+            src={carregar ? heroBg(it) : undefined}
+            srcSet={carregar ? heroSrcSet(it) : undefined}
+            sizes={carregar ? "100vw" : undefined}
+            style={{
+              opacity: ativo || i === prevIdx ? 1 : 0,
+              zIndex: ativo ? 2 : i === prevIdx ? 1 : 0,
+            }}
+          />
+        );
+      })}
 
       {/* Titulo em cima; o resto (info, sinopse, botoes) em baixo. */}
       <div className="hero-content" key={current.id}>

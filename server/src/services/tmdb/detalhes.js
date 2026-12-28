@@ -1,9 +1,8 @@
 // Ficha de um titulo, episodios de uma temporada e "Se gostaste disto".
-import { cacheGet } from "../cache.js";
 import { langsFrom, tmdbFetch } from "./base.js";
 import { normalizarEquipaTmdb } from "./creditos.js";
 import { getGenres } from "./generos.js";
-import { normalizeMedia, pickPoster } from "./normalizar.js";
+import { lerIndiceTitulo, normalizeMedia, pickPoster } from "./normalizar.js";
 import { bestTitle } from "./titulos.js";
 import { tmdbList } from "./catalogo.js";
 
@@ -36,7 +35,7 @@ export async function getDetails(type, id, opts = {}) {
     // TMDB em baixo e o pedido nao tinha cache: para series, detalhes via TVMaze
     // (procura por titulo+ano guardados no indice tvidx).
     if (type === "tv") {
-      const idx = cacheGet(`tvidx:tv:${id}`);
+      const idx = lerIndiceTitulo("tv", id);
       const { getTvDetailsByTitle } = await import("../tvmaze.js");
       const fb = await getTvDetailsByTitle(idx?.title, idx?.year);
       if (fb) return { ...fb, id: Number(id) };
@@ -127,7 +126,7 @@ export async function getSeason(id, seasonNumber, opts = {}) {
     data = await tmdbFetch(`/tv/${id}/season/${seasonNumber}`, {}, overview);
   } catch (err) {
     // TMDB em baixo: episodios da temporada via TVMaze (mesmo titulo do indice).
-    const idx = cacheGet(`tvidx:tv:${id}`);
+    const idx = lerIndiceTitulo("tv", id);
     const { getTvEpisodesByTitle } = await import("../tvmaze.js");
     const fb = await getTvEpisodesByTitle(idx?.title, idx?.year, seasonNumber);
     if (fb) return fb;

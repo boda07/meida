@@ -212,6 +212,9 @@ ipcMain.handle("set-presence", (event, data) => {
     // Discord recebia sempre "a-ver" — o contador a correr com o video parado,
     // que era o defeito reportado a 2026-10-08.
     estado: data?.estado,
+    // Posicao do video: para o contador do Discord mostrar a posicao actual
+    // ("23:02") em vez de "tempo desde que abriu o titulo".
+    position: data?.position,
   });
   return { ok: true, connected: discordPresence.isConnected(), clientId: discordPresence.CLIENT_ID };
 });
@@ -526,7 +529,13 @@ function createWindow() {
   // com "ReferenceError: origemPermitida is not defined" no processo principal.
   function origemPermitida(url) {
     try {
-      return appOrigins.has(new URL(url).origin);
+      const origem = new URL(url).origin;
+      if (appOrigins.has(origem)) return true;
+      // A origem atual da janela tambem conta: se a 5175 estiver ocupada o
+      // backend arranca noutra porta (porta.txt) e a app abre la'; sem isto o
+      // `automatic-fullscreen` era negado nessa sessao.
+      const atual = win && win.webContents ? win.webContents.getURL() : "";
+      return Boolean(atual) && new URL(atual).origin === origem;
     } catch {
       return false;
     }

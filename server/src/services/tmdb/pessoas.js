@@ -65,7 +65,7 @@ export function normalizarPessoaTmdb(data) {
         Number(b.year || 0) - Number(a.year || 0) ||
         a.title.localeCompare(b.title)
     )
-    .map(({ popularity, papeis, ...item }) => ({
+    .map(({ popularity: _popularity, papeis, ...item }) => ({
       ...item,
       role: papeis.join(" · ") || null,
     }));

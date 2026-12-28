@@ -14,7 +14,13 @@ function episodeFrom(obj) {
   const tmdbId = Number(obj.tmdbId);
   if (type !== "movie" && type !== "tv" && type !== "anime") return { error: "type invalido" };
   if (!Number.isFinite(tmdbId) || tmdbId <= 0) return { error: "tmdbId invalido" };
-  const toIntOrNull = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
+  // NaN (ex.: `season=abc`) vira null em vez de chegar a base de dados, onde
+  // `season IS ?` nunca encontrava nada.
+  const toIntOrNull = (v) => {
+    if (v === undefined || v === null || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
   return { type, tmdbId, season: toIntOrNull(obj.season), episode: toIntOrNull(obj.episode) };
 }
 

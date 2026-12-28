@@ -252,7 +252,7 @@ async function tentar(server, params, fim, selar) {
 // responder 200/206. Sem bytes, `native: false` e o aviso abre de imediato em
 // vez de um ecra preto (a licao do VidLink). Devolve `null` se passou, ou a
 // falha a guardar.
-async function sondarCdn(playlist, server, fim) {
+async function sondarCdn(playlist, server) {
   const fimSonda = Date.now() + PRAZO_SONDA_MS;
   try {
     const teste = await fetchComPrazo(
@@ -375,7 +375,7 @@ export async function extrairCinejoyNativo({
       continue;
     }
 
-    const sonda = await sondarCdn(hls.playlist, s, fim);
+    const sonda = await sondarCdn(hls.playlist, s);
     if (sonda) {
       ultimaFalha = sonda;
       if (Date.now() >= fim) break;

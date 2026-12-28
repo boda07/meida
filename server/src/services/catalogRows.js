@@ -10,18 +10,18 @@ import { getAnimeListPage } from "./jikan.js";
 
 export const ROWS_TMDB = {
   // Home
-  trending: { path: "/trending/all/week", title: "Em tendencia" },
+  trending: { path: "/trending/all/week", title: "Em tendência" },
   "popular-movies": { path: "/movie/popular", title: "Filmes populares" },
-  "popular-tv": { path: "/tv/popular", title: "Series populares" },
+  "popular-tv": { path: "/tv/popular", title: "Séries populares" },
   "top-rated": { path: "/movie/top_rated", title: "Filmes mais bem avaliados" },
   // Filmes
-  "m-trending": { path: "/trending/movie/week", title: "Em tendencia" },
+  "m-trending": { path: "/trending/movie/week", title: "Em tendência" },
   "m-popular": { path: "/movie/popular", title: "Filmes populares" },
   "m-top": { path: "/movie/top_rated", title: "Mais bem avaliados" },
   "m-now": { path: "/movie/now_playing", title: "Agora nos cinemas" },
   // Series
-  "t-trending": { path: "/trending/tv/week", title: "Em tendencia" },
-  "t-popular": { path: "/tv/popular", title: "Series populares" },
+  "t-trending": { path: "/trending/tv/week", title: "Em tendência" },
+  "t-popular": { path: "/tv/popular", title: "Séries populares" },
   "t-top": { path: "/tv/top_rated", title: "Mais bem avaliadas" },
   "t-air": { path: "/tv/on_the_air", title: "A passar agora" },
 };

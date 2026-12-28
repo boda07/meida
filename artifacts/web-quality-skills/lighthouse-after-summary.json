@@ -1,0 +1,456 @@
+{
+  "generatedAt": "2026-12-27T12:37:11.950Z",
+  "runs": {
+    "mobile": {
+      "raw": [
+        {
+          "i": 1,
+          "perf": 95,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 1229.4881,
+          "lcp": 2858.1234249999998,
+          "tbt": 48.49999999999977,
+          "cls": 0.009984974136815632,
+          "si": 1409.3916397108642,
+          "tti": 2980.2223275,
+          "bytes": 1440725,
+          "req": 45,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 5,
+            "resourceLoadDelay": 244,
+            "resourceLoadDuration": 122,
+            "elementRenderDelay": 202
+          },
+          "imgs": {
+            "w1280": 0,
+            "w780": 2,
+            "w500": 0,
+            "w342": 32,
+            "w185": 0
+          },
+          "clsItems": [
+            {
+              "score": 0.007,
+              "node": "div.app > main.content > div.catalog-page > div.rows"
+            },
+            {
+              "score": 0.003,
+              "node": "div.app > main.content > div.catalog-page > div.rows"
+            }
+          ],
+          "disc": {
+            "priorityHinted": {
+              "label": "fetchpriority=high applied",
+              "value": true
+            },
+            "requestDiscoverable": {
+              "label": "Request is discoverable in initial document",
+              "value": false
+            },
+            "eagerlyLoaded": {
+              "label": "LCP resources shouldn’t use loading=lazy",
+              "value": true
+            }
+          }
+        },
+        {
+          "i": 2,
+          "perf": 94,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 768.78635,
+          "lcp": 3040.04575,
+          "tbt": 32.5,
+          "cls": 0,
+          "si": 1048.9726457793151,
+          "tti": 3100.0968700000003,
+          "bytes": 1496026,
+          "req": 45,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 5,
+            "resourceLoadDelay": 159,
+            "resourceLoadDuration": 152,
+            "elementRenderDelay": 113
+          },
+          "imgs": {
+            "w1280": 0,
+            "w780": 2,
+            "w500": 0,
+            "w342": 32,
+            "w185": 0
+          },
+          "clsItems": [],
+          "disc": {
+            "priorityHinted": {
+              "label": "fetchpriority=high applied",
+              "value": true
+            },
+            "requestDiscoverable": {
+              "label": "Request is discoverable in initial document",
+              "value": false
+            },
+            "eagerlyLoaded": {
+              "label": "LCP resources shouldn’t use loading=lazy",
+              "value": true
+            }
+          }
+        },
+        {
+          "i": 3,
+          "perf": 95,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 778.55195,
+          "lcp": 2927.507775,
+          "tbt": 13,
+          "cls": 0,
+          "si": 1251.2920132643533,
+          "tti": 2980.5225825,
+          "bytes": 1382774,
+          "req": 45,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 4,
+            "resourceLoadDelay": 113,
+            "resourceLoadDuration": 141,
+            "elementRenderDelay": 107
+          },
+          "imgs": {
+            "w1280": 0,
+            "w780": 2,
+            "w500": 0,
+            "w342": 32,
+            "w185": 0
+          },
+          "clsItems": [],
+          "disc": {
+            "priorityHinted": {
+              "label": "fetchpriority=high applied",
+              "value": true
+            },
+            "requestDiscoverable": {
+              "label": "Request is discoverable in initial document",
+              "value": false
+            },
+            "eagerlyLoaded": {
+              "label": "LCP resources shouldn’t use loading=lazy",
+              "value": true
+            }
+          }
+        }
+      ],
+      "summary": {
+        "perf": {
+          "median": 95,
+          "min": 94,
+          "max": 95,
+          "values": [
+            95,
+            94,
+            95
+          ]
+        },
+        "a11y": {
+          "median": 100,
+          "min": 100,
+          "max": 100,
+          "values": [
+            100,
+            100,
+            100
+          ]
+        },
+        "bp": {
+          "median": 100,
+          "min": 100,
+          "max": 100,
+          "values": [
+            100,
+            100,
+            100
+          ]
+        },
+        "fcp": {
+          "median": 778.6,
+          "min": 768.8,
+          "max": 1229.5,
+          "values": [
+            1229.5,
+            768.8,
+            778.6
+          ]
+        },
+        "lcp": {
+          "median": 2927.5,
+          "min": 2858.1,
+          "max": 3040,
+          "values": [
+            2858.1,
+            3040,
+            2927.5
+          ]
+        },
+        "tbt": {
+          "median": 32.5,
+          "min": 13,
+          "max": 48.5,
+          "values": [
+            48.5,
+            32.5,
+            13
+          ]
+        },
+        "cls": {
+          "median": 0,
+          "min": 0,
+          "max": 0.01,
+          "values": [
+            0.01,
+            0,
+            0
+          ]
+        },
+        "si": {
+          "median": 1251.3,
+          "min": 1049,
+          "max": 1409.4,
+          "values": [
+            1409.4,
+            1049,
+            1251.3
+          ]
+        },
+        "tti": {
+          "median": 2980.5,
+          "min": 2980.2,
+          "max": 3100.1,
+          "values": [
+            2980.2,
+            3100.1,
+            2980.5
+          ]
+        },
+        "bytes": {
+          "median": 1440725,
+          "min": 1382774,
+          "max": 1496026,
+          "values": [
+            1440725,
+            1496026,
+            1382774
+          ]
+        },
+        "req": {
+          "median": 45,
+          "min": 45,
+          "max": 45,
+          "values": [
+            45,
+            45,
+            45
+          ]
+        }
+      }
+    },
+    "desktop": {
+      "raw": [
+        {
+          "i": 1,
+          "perf": 99,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 337.8256,
+          "lcp": 904.8014,
+          "tbt": 0,
+          "cls": 0,
+          "si": 543.5392976253446,
+          "tti": 904.8014,
+          "bytes": 965171,
+          "req": 59,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 419
+          },
+          "imgs": {
+            "w1280": 2,
+            "w780": 0,
+            "w500": 0,
+            "w342": 0,
+            "w185": 46
+          },
+          "clsItems": []
+        },
+        {
+          "i": 2,
+          "perf": 99,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 335.793,
+          "lcp": 934.06225,
+          "tbt": 0,
+          "cls": 0,
+          "si": 539.1304392500485,
+          "tti": 934.06225,
+          "bytes": 999489,
+          "req": 59,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 488
+          },
+          "imgs": {
+            "w1280": 2,
+            "w780": 0,
+            "w500": 0,
+            "w342": 0,
+            "w185": 46
+          },
+          "clsItems": []
+        },
+        {
+          "i": 3,
+          "perf": 99,
+          "a11y": 100,
+          "bp": 100,
+          "fcp": 333.2519,
+          "lcp": 843.4472,
+          "tbt": 0,
+          "cls": 0,
+          "si": 521.1854799466915,
+          "tti": 843.4472,
+          "bytes": 1020268,
+          "req": 59,
+          "a11yFails": [],
+          "lcpParts": {
+            "timeToFirstByte": 6,
+            "elementRenderDelay": 394
+          },
+          "imgs": {
+            "w1280": 2,
+            "w780": 0,
+            "w500": 0,
+            "w342": 0,
+            "w185": 46
+          },
+          "clsItems": []
+        }
+      ],
+      "summary": {
+        "perf": {
+          "median": 99,
+          "min": 99,
+          "max": 99,
+          "values": [
+            99,
+            99,
+            99
+          ]
+        },
+        "a11y": {
+          "median": 100,
+          "min": 100,
+          "max": 100,
+          "values": [
+            100,
+            100,
+            100
+          ]
+        },
+        "bp": {
+          "median": 100,
+          "min": 100,
+          "max": 100,
+          "values": [
+            100,
+            100,
+            100
+          ]
+        },
+        "fcp": {
+          "median": 335.8,
+          "min": 333.3,
+          "max": 337.8,
+          "values": [
+            337.8,
+            335.8,
+            333.3
+          ]
+        },
+        "lcp": {
+          "median": 904.8,
+          "min": 843.4,
+          "max": 934.1,
+          "values": [
+            904.8,
+            934.1,
+            843.4
+          ]
+        },
+        "tbt": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cls": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "si": {
+          "median": 539.1,
+          "min": 521.2,
+          "max": 543.5,
+          "values": [
+            543.5,
+            539.1,
+            521.2
+          ]
+        },
+        "tti": {
+          "median": 904.8,
+          "min": 843.4,
+          "max": 934.1,
+          "values": [
+            904.8,
+            934.1,
+            843.4
+          ]
+        },
+        "bytes": {
+          "median": 999489,
+          "min": 965171,
+          "max": 1020268,
+          "values": [
+            965171,
+            999489,
+            1020268
+          ]
+        },
+        "req": {
+          "median": 59,
+          "min": 59,
+          "max": 59,
+          "values": [
+            59,
+            59,
+            59
+          ]
+        }
+      }
+    }
+  }
+}

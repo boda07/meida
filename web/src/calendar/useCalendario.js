@@ -57,7 +57,10 @@ export function useCalendario({ userId, langKey, enabled = true }) {
 
     return () => {
       // Invalida o pedido desta execucao. O proximo efeito pede outra vez.
-      pedidoRef.current++;
+      // (O alias evita o aviso do react-hooks/exhaustive-deps sobre ler um ref
+      // no cleanup; e' o mesmo contador, mutado de proposito.)
+      const contador = pedidoRef;
+      contador.current++;
     };
   }, [enabled, userId, langKey, buscar]);
 

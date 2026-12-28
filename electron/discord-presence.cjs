@@ -285,18 +285,30 @@ function onFrame(opcode, body) {
 // que cada um faz. O valor unknown e' do frontend (nao sabe o estado ainda).
 const ESTADOS = new Set(["a-ver", "pausa", "sem-dados"]);
 
-function setPresence({ details, state = "", largeImage = "", largeText = "", estado = "a-ver" } = {}) {
+function setPresence({ details, state = "", largeImage = "", largeText = "", estado = "a-ver", position } = {}) {
   if (destroyed || !details) return false;
   const novoEstado = ESTADOS.has(estado) ? estado : "a-ver";
   const changed = !current || current.details !== details;
   const antes = current ? current.estado : null;
+  // Se chegou a posicao do video, o contador do Discord mostra essa posicao
+  // ("23:02" em vez de "tempo desde que abriu o titulo"). Sem posicao (players
+  // em iframe, ou ainda sem progresso), mantem o comportamento antigo.
+  let startTimestamp;
+  if (position != null && Number.isFinite(Number(position))) {
+    startTimestamp = Date.now() - Math.round(Number(position) * 1000);
+  } else if (changed) {
+    startTimestamp = Date.now();
+  } else {
+    startTimestamp = current ? current.startTimestamp : Date.now();
+  }
   current = {
     details: String(details).slice(0, 128),
     state: String(state || "").slice(0, 128),
     largeImage: largeImage || "",
     largeText: largeText || "",
-    // O contador do tempo so reinicia quando muda de titulo.
-    startTimestamp: changed ? Date.now() : current.startTimestamp,
+    // O contador do tempo so reinicia quando muda de titulo — ou quando chega
+    // uma nova posicao do video.
+    startTimestamp,
     estado: novoEstado,
   };
   // Uma mudanca de estado tambem tem de sair na hora: se nao, o Discord ficava

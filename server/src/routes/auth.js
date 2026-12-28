@@ -34,17 +34,21 @@ rateLimiter(100, 15 * 60 * 1000), // 100 por 15 min por IP: so' anti-abuso
   async (req, res) => {
     const ip = req.ip || req.socket?.remoteAddress || "desconhecido";
     const { username, password } = req.body || {};
+    // O `login()` faz trim ao username; o contador de falhas tem de usar o
+    // MESMO valor, senao " user" e "user" sao contas diferentes para o limite
+    // e o bloqueio por conta nunca dispara.
+    const usuario = String(username ?? "").trim();
     // Dez falhas seguidas para a mesma (ip, usuario) bloqueiam durante 15 min,
     // atrasando brute force e ataques distribuidos contra uma conta.
-    if (estaBloqueadoLogin(ip, username)) {
+    if (estaBloqueadoLogin(ip, usuario)) {
       return res.status(429).json({
         error: "Muitas tentativas falhadas para esta conta. Tenta de novo mais tarde.",
       });
     }
     try {
-      res.json(await login(username, password));
+      res.json(await login(usuario, password));
     } catch (err) {
-      if (err.status === 401) registarFalhaLogin(ip, username);
+      if (err.status === 401) registarFalhaLogin(ip, usuario);
       res.status(err.status || 500).json({ error: err.message });
     }
   }

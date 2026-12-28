@@ -18,6 +18,34 @@ function lembrarIndice(chave, valor) {
   }
 }
 
+const chaveIndice = (type, id) => `tvidx:${type}:${id}`;
+
+/**
+ * Le o indice titulo/ano. A memoria serve primeiro; o disco so' e' lido quando
+ * o id ainda nao foi visto neste processo.
+ */
+export function lerIndiceTitulo(type, id) {
+  const chave = chaveIndice(type, id);
+  if (indiceMemoria.has(chave)) return indiceMemoria.get(chave);
+  const idx = cacheGet(chave);
+  if (idx) lembrarIndice(chave, idx);
+  return idx;
+}
+
+/**
+ * Garante que o indice existe, sem reescrever um que ja' esteja guardado.
+ * A biblioteca usa isto para nao fazer um `cacheGet` por titulo em cada pedido.
+ */
+export function garantirIndiceTitulo(type, id, title, year = "") {
+  if (!title) return;
+  const chave = chaveIndice(type, id);
+  if (indiceMemoria.has(chave)) return;
+  if (lerIndiceTitulo(type, id)) return;
+  const novo = { title, year };
+  lembrarIndice(chave, novo);
+  cacheSet(chave, novo);
+}
+
 /** Normaliza um item de filme/serie para o formato que o frontend usa. */
 export function normalizeMedia(item) {
   if (!item) return null;
@@ -36,14 +64,12 @@ export function normalizeMedia(item) {
   // Indice titulo/ano por id: alimenta o fallback do TVMaze quando o TMDB esta
   // em baixo (o TVMaze procura por titulo, nao por id do TMDB).
   if (out.title) {
-    const idxKey = `tvidx:${type}:${item.id}`;
-    const idx = indiceMemoria.get(idxKey) ?? cacheGet(idxKey);
+    const idxKey = chaveIndice(type, item.id);
+    const idx = lerIndiceTitulo(type, item.id);
     if (!idx || idx.title !== out.title || idx.year !== out.year) {
       const novo = { title: out.title, year: out.year };
       lembrarIndice(idxKey, novo);
       cacheSet(idxKey, novo);
-    } else if (!indiceMemoria.has(idxKey)) {
-      lembrarIndice(idxKey, idx);
     }
   }
   return out;

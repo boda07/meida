@@ -1,0 +1,63 @@
+name: Pedir funcionalidade
+description: Propõe uma melhoria ou funcionalidade nova para o MEIDA.
+title: "[Pedido]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir, consulta o `IDEIAS.md` e procura issues existentes.
+        O MEIDA é mantido por uma pessoa: um pedido bem explicado ajuda, mas
+        não garante que seja implementado.
+  - type: checkboxes
+    id: verificacoes
+    attributes:
+      label: Antes de abrir
+      options:
+        - label: Li o `CONTRIBUTING.md`, o `IDEIAS.md` e procurei pedidos existentes.
+          required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema ou necessidade
+      description: O que tentas fazer e o que te impede ou dificulta hoje.
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Solução proposta
+      description: Como imaginas a funcionalidade ou melhoria.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Outras formas de resolver o problema, ou o que usas atualmente.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área do projeto
+      options:
+        - Interface (web)
+        - Catálogo e fontes
+        - Player e legendas
+        - Biblioteca, listas e estatísticas
+        - Watch Party e social
+        - App desktop (Electron)
+        - Servidor e self-hosting
+        - Documentação e processo
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Capturas, exemplos de outras apps, links ou detalhes que ajudem a perceber o pedido.
+  - type: checkboxes
+    id: disponibilidade
+    attributes:
+      label: Disponibilidade para ajudar
+      options:
+        - label: Posso ajudar a implementar ou testar, se for viável (opcional).

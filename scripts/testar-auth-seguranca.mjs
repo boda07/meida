@@ -66,7 +66,16 @@ try {
     ok_("a 11a e' bloqueada com 429", estatuss[10] === 429, "status " + estatuss[10]);
 
     console.log("");
-    console.log("  2) POST /auth/login com body de 1 MB devolve 413");
+    console.log("  2) body de 150 KB (avatar) ja' passa no parser; 1 MB devolve 413");
+    // O limite do `express.json` subiu para 400kb: `normalizeAvatar` aceita
+    // imagens ate 300 000 caracteres e com 100kb o avatar falhava no parser
+    // antes de chegar ao handler. 150 KB tem de passar (401/429, nunca 413).
+    const medio = await pedir("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "naoexiste150", password: "x", lixo: "a".repeat(150000) }),
+    });
+    ok_("body de 150 KB nao e' rejeitado com 413", medio.status !== 413, "status " + medio.status);
     const corpoGrande = "x".repeat(1024 * 1024); // 1 MB
     const grande = await pedir("/api/auth/login", {
       method: "POST",

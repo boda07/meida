@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { fileURLToPath } from "node:url";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { config, trustProxyBruto } from "./config.js";
 import { catalogRouter } from "./routes/catalog.js";
@@ -83,8 +83,11 @@ if (trustProxyBruto && !/^\d+$/.test(trustProxyBruto)) {
 // tudo e same-origin — e desligar o CORS fecha a porta a sitios maliciosos que
 // tentem falar com o servidor local atraves do browser.
 if (process.env.SERVE_WEB !== "1") app.use(cors());
-// Limite generoso para o body: o avatar pode vir como imagem (data URL).
-app.use(express.json({ limit: "100kb" }));
+// Limite generoso para o body: o avatar pode vir como imagem (data URL) e o
+// `normalizeAvatar` aceita ate 300 000 caracteres (~300 KB). Com 100kb, um
+// avatar entre 100 KB e 300 KB falhava no parser (413) antes de chegar ao
+// handler. 400kb deixa margem para o JSON a volta da string.
+app.use(express.json({ limit: "400kb" }));
 // Respostas JSON acima de 1 KB vao comprimidas (brotli/gzip) quando o cliente
 // aceita: o catalogo tem ~40 KB e a ficha ~18 KB em claro.
 app.use(comprimirJson());

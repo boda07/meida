@@ -19,22 +19,18 @@ function camposMedia(pagina) {
   return `staffMedia(perPage:${POR_PAGINA},page:${pagina},sort:[START_DATE_DESC]){pageInfo{hasNextPage} edges{staffRole node{id idMal type format title{romaji english native} startDate{year} coverImage{large} averageScore meanScore}}} characterMedia(perPage:${POR_PAGINA},page:${pagina},sort:[START_DATE_DESC]){pageInfo{hasNextPage} edges{characterRole node{id idMal type format title{romaji english native} startDate{year} coverImage{large} averageScore meanScore} characters{name{full}}}}`;
 }
 
-// Remove qualquer etiqueta HTML, incluindo as mal formadas ou aninhadas
-// (`<scr<script>ipt>`). Um regex `<[^>]*>` deixa sobras quando os sinais se
-// cruzam; o varrimento char a char garante que nao fica nenhum `<` ou `>`.
+// Remove etiquetas HTML plausiveis (`<b>`, `</b>`, `<br/>`, ...), em ciclo para
+// apanhar as mal formadas ou aninhadas (`<scr<script>ipt>`), mas PRESERVA texto
+// normal com `<` ou `>` (ex.: "a < b", "5<3>2"). O varrimento anterior apagava
+// tudo entre um `<` e o `>` seguinte, mesmo quando nao era uma etiqueta — uma
+// biografia com uma comparacao perdia o texto todo a seguir.
 function removerTagsHtml(texto) {
-  let out = "";
-  let dentro = false;
-  for (const ch of texto) {
-    if (ch === "<") {
-      dentro = true;
-      continue;
-    }
-    if (ch === ">") {
-      dentro = false;
-      continue;
-    }
-    if (!dentro) out += ch;
+  const tag = /<\/?[a-zA-Z][^<>]*>/g;
+  let out = String(texto);
+  for (let i = 0; i < 10; i++) {
+    const antes = out;
+    out = out.replace(tag, "");
+    if (out === antes) break;
   }
   return out;
 }
@@ -84,7 +80,7 @@ export function normalizarPessoaAnilist(staff, opts = {}) {
       const base = normalizeAnilistAnime(node, romaji);
       if (!base) continue;
 
-      let papel = "";
+      let papel;
       if (tipo === "voz") {
         const nomes = (Array.isArray(edge?.characters) ? edge.characters : [])
           .map((c) => String(c?.name?.full || "").trim())

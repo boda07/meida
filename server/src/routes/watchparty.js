@@ -93,8 +93,9 @@ function announceMembers(room, exceptId) {
 }
 
 // ---------------------------------------------------------------------------
-// Middleware de autenticacao para /wp/send (Bearer). O SSE (/wp/stream) usa
-// ?token= na query porque o EventSource nao suporta headers customizados.
+// Middleware de autenticacao para /wp/send (Bearer). O SSE (/wp/stream) aceita
+// Bearer (o cliente usa fetch com streaming) e, por compatibilidade com
+// scripts/clientes antigos, ?token= na query.
 // ---------------------------------------------------------------------------
 function authBearer(req, res, next) {
   const header = req.headers.authorization || "";
@@ -161,7 +162,12 @@ router.post("/wp/send", authBearer, rateLimiter(60, 10_000), (req, res) => {
 // Stream SSE: enquanto o cliente estiver ligado, esta na sala. A ligacao em si
 // e a presenca (fechar o stream = sair da sala e atualiza a lista dos outros).
 router.get("/wp/stream", (req, res, _next) => {
-  const token = req.query.token;
+  // O cliente manda `Authorization: Bearer` (fetch com streaming), por isso o
+  // token da sessao nao aparece num URL. `?token=` continua aceite para
+  // compatibilidade com clientes antigos e testes.
+  const header = req.headers.authorization || "";
+  const noHeader = header.startsWith("Bearer ") ? header.slice(7) : null;
+  const token = noHeader || req.query.token;
   if (!token) return res.status(401).json({ error: "Login necessario." });
   // Injetamos o token no header Authorization para o requireAuth validar.
   req.headers.authorization = `Bearer ${token}`;
@@ -245,4 +251,3 @@ const member = { nick, res, ip, userId: req.user.id };
 });
 
 export { router as watchPartyRouter };
-

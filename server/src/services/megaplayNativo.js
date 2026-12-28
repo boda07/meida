@@ -267,10 +267,14 @@ export async function extrairMegaPlayNativo({ embedUrl, dataId, audio = "sub" })
  * O MegaPlay so' traz legendas em ingles e sem codigo de lingua, por isso
  * `lang` fica "" — o player mostra-as sem marcar. Se vier mais do que uma,
  * a que tiver `default` e' a principal.
+ *
+ * A lista mistura legendas (`kind: "captions"`) com a faixa de miniaturas
+ * (`kind: "thumbnails"`), que nao tem label e aparecia como um botao vazio no
+ * menu. Nao e' uma legenda: fica de fora.
  */
 export function tracksParaSubtitulos(tracks) {
   return (tracks || [])
-    .filter((t) => t?.file)
+    .filter((t) => t?.file && t.kind !== "thumbnails")
     .map((t) => ({
       url: t.file,
       lang: "",

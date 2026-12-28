@@ -1,0 +1,109 @@
+name: Relatar erro
+description: Informa um comportamento errado na app, no servidor ou nos scripts.
+title: "[Erro]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportares o problema. Preenche o máximo que souberes;
+        sem passos de reprodução fica difícil de corrigir.
+
+        **Não incluas segredos** (tokens, chaves, emails, dados pessoais).
+        Se o problema for de segurança, não abras uma issue pública: usa o
+        relatório privado descrito em `.github/SECURITY.md`.
+  - type: checkboxes
+    id: verificacoes
+    attributes:
+      label: Antes de abrir
+      options:
+        - label: Li o `CONTRIBUTING.md` e procurei issues existentes sobre o mesmo problema.
+          required: true
+        - label: Este problema não é uma falha de segurança (nesse caso uso o relatório privado).
+          required: true
+        - label: Testei na última versão publicada ou no commit mais recente de `main`.
+          required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição do erro
+      description: Explica de forma direta o que está errado.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: A sequência mínima que faz o erro aparecer.
+      placeholder: |
+        1. Abrir ...
+        2. Clicar em ...
+        3. Ver ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+      description: O que devia ter acontecido.
+    validations:
+      required: true
+  - type: textarea
+    id: atual
+    attributes:
+      label: Resultado atual
+      description: O que aconteceu em vez disso.
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do MEIDA
+      description: A de `package.json`, a que aparece em Definições ou a do `latest.yml` que instalaste.
+      placeholder: "1.9.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde acontece
+      options:
+        - App desktop (Windows x64)
+        - App desktop (Windows ARM)
+        - Versão web (meida.onrender.com)
+        - Backend local ou self-hosted
+        - Scripts, build ou documentação
+        - Não sei
+    validations:
+      required: true
+  - type: dropdown
+    id: componente
+    attributes:
+      label: Componente
+      description: Escolhe "Não sei" se não tiveres a certeza.
+      options:
+        - server
+        - web
+        - electron
+        - scripts
+        - documentação
+        - Não sei
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Sistema operativo, browser ou versão do Node, se for relevante.
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Evidências
+      description: Logs, erros da consola, capturas ou pedidos HTTP. Remove tokens, chaves e dados pessoais.
+      render: text
+  - type: checkboxes
+    id: privacidade
+    attributes:
+      label: Privacidade
+      options:
+        - label: Confirmei que não incluí segredos, tokens nem dados de terceiros.
+          required: true

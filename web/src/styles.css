@@ -2,13 +2,15 @@
    Antes vinham por @import a fonts.googleapis.com: o browser tinha de resolver
    DNS + TLS a um terceiro e esse CSS externo bloqueava a pintura (FCP de ~8,6 s
    em 3G lento, medido a 2026-12-26). Agora os woff2 variaveis saem do proprio
-   servidor (cache imutavel) e o `font-display: swap` mostra logo o texto com a
-   fonte do sistema, trocando para a fonte final quando chega. */
+   servidor (cache imutavel) e o `font-display: optional` evita o layout shift
+   da troca: se a fonte nao chegar no bloco inicial (~100 ms), fica a do sistema
+   nesse carregamento e a Manrope/Archivo entram na visita seguinte (cache). As
+   latinas sao pre-carregadas no index.html para chegarem dentro desse bloco. */
 @font-face {
   font-family: "Manrope";
   font-style: normal;
   font-weight: 400 800;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/manrope-latin-ext.v23.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -16,7 +18,7 @@
   font-family: "Manrope";
   font-style: normal;
   font-weight: 400 800;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/manrope-latin.v23.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -24,7 +26,7 @@
   font-family: "Archivo";
   font-style: normal;
   font-weight: 700 900;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/archivo-latin-ext.v25.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -32,7 +34,7 @@
   font-family: "Archivo";
   font-style: normal;
   font-weight: 700 900;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/archivo-latin.v25.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -1618,8 +1620,11 @@ h2 {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-size: cover;
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
   opacity: 0;
   transition: opacity 0.9s ease;
 }
@@ -1722,6 +1727,8 @@ h2 {
    2 linhas com reticencias. Assim, por muito grande que seja o titulo (comum nos
    animes), nunca empurra a info/botoes para fora da caixa. */
 .hero-title {
+  /* Nao encolher: em mobile/zoom o flex tirava altura ao titulo e cortava a 2.a linha. */
+  flex-shrink: 0;
   font-size: clamp(38px, 4.8vw, 68px);
   /* 0.98 cortava 1–3 px do texto (scrollHeight > clientHeight em todas as
      larguras medidas). 1.08 cabe a linha e mantem o titulo compacto. */
@@ -1904,29 +1911,43 @@ h2 {
 
 .hero-dots {
   position: absolute;
-  bottom: 18px;
-  right: 22px;
+  bottom: 8px;
+  right: 10px;
   z-index: 3;
   display: flex;
-  gap: var(--space-2);
+  gap: 0;
 }
 
+/* Alvo de toque 32x32; a bolinha visivel continua 9x9 (24x9 na ativa). */
 .hero-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 50%;
   border: none;
-  background: rgb(var(--overlay) / var(--alpha-35));
+  background: transparent;
   cursor: pointer;
+}
+
+.hero-dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(var(--overlay) / var(--alpha-35));
   transition: background 0.2s, width 0.2s;
 }
 
-.hero-dot:hover {
+.hero-dot:hover::before {
   background: rgb(var(--overlay) / var(--alpha-60));
 }
 
-.hero-dot.active {
+.hero-dot.active::before {
   width: 24px;
   border-radius: 999px;
   background: var(--text);
@@ -1954,6 +1975,9 @@ h2 {
   .hero-bg {
     transition: none;
   }
+  .hero-dot::before {
+    transition: none;
+  }
 }
 
 /* ===== Rows ===== */
@@ -1968,7 +1992,10 @@ h2 {
 }
 
 /* Home: as filas (continua a ver + restantes) revelam-se suavemente a medida que
-   entram no ecra ao fazer scroll, para uma transicao smooth a partir do hero. */
+   entram no ecra ao fazer scroll, para uma transicao smooth a partir do hero.
+   So' mexe no transform: a opacidade fica sempre a 1. Com opacity < 1 nas
+   linhas por revelar, o Lighthouse mobile acusava contraste em `.row-title` e
+   `.row-more` (medido a 2026-12-27). */
 .catalog-page.home .rows > * {
   animation: row-reveal 0.6s ease both;
   animation-timeline: view();
@@ -1977,11 +2004,9 @@ h2 {
 
 @keyframes row-reveal {
   from {
-    opacity: 0;
     transform: translateY(30px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -7670,7 +7695,10 @@ a.credito-link:hover strong {
     aspect-ratio: 2 / 3;
   }
   .hero {
-    height: clamp(280px, 44vh, 420px);
+    /* Altura minima, nao fixa: em ecras muito baixos (ex.: 200% de zoom) o
+       conteudo cresce em vez de esmagar o titulo. */
+    height: auto;
+    min-height: clamp(280px, 44vh, 420px);
     margin-top: 68px;
   }
   /* Em mobile os botoes do hero nao cabiam na largura util e o segundo era

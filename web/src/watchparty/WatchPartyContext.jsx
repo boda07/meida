@@ -62,7 +62,7 @@ export function WatchPartyProvider({ children }) {
   const [isHost, setIsHost] = useState(false);
   const [error, setError] = useState(null);
 
-  const esRef = useRef(null); // EventSource da sala
+  const ctrlRef = useRef(null); // controlador do stream da sala (abortar/reconectar)
   const openedRef = useRef(false); // a ligacao chegou a abrir?
   const idRef = useRef(Math.random().toString(36).slice(2)); // id deste cliente
   const roomRef = useRef(null); // codigo da sala sempre atualizado (para closures)
@@ -127,8 +127,14 @@ export function WatchPartyProvider({ children }) {
     [handleRemote]
   );
 
-  // Liga-se a uma sala (cria ou junta) via EventSource. A presenca e o proprio
-  // stream: fechar = sair. O EventSource religa sozinho se cair.
+  // Liga-se a uma sala (cria ou junta) via stream SSE com `fetch`. A presenca e
+  // o proprio stream: fechar = sair. A reconexao (3 s) e' feita aqui, como o
+  // EventSource fazia.
+  //
+  // **Nao se usa `EventSource`:** ele nao aceita cabecalhos e obrigava a passar
+  // o token da sessao na query (`?token=`), onde fica nos logs do servidor, do
+  // proxy e no historico. `fetch` com streaming leva `Authorization: Bearer`
+  // como as outras rotas; o token nunca aparece num URL.
   const connect = useCallback(
     (code, nickname, host) => {
       setError(null);
@@ -136,37 +142,77 @@ export function WatchPartyProvider({ children }) {
       roomRef.current = code;
       openedRef.current = false;
 
-      esRef.current?.close();
+      ctrlRef.current?.parar?.();
       setRoom(code);
       setNick(nickname);
       setIsHost(host);
       setMembers([]);
 
       const token = authToken();
-      const es = new EventSource(
-        fullUrl(
-          `/api/wp/stream?room=${encodeURIComponent(code)}&client=${encodeURIComponent(idRef.current)}&nick=${encodeURIComponent(nickname)}&token=${encodeURIComponent(token || "")}`
-        )
+      const ctrl = new AbortController();
+      const controlo = {
+        timer: null,
+        aviso: null,
+        parar() {
+          clearTimeout(this.timer);
+          clearTimeout(this.aviso);
+          ctrl.abort();
+        },
+      };
+      ctrlRef.current = controlo;
+
+      const url = fullUrl(
+        `/api/wp/stream?room=${encodeURIComponent(code)}&client=${encodeURIComponent(idRef.current)}&nick=${encodeURIComponent(nickname)}`
       );
-      es.onopen = () => {
-        openedRef.current = true;
-      };
-      es.onmessage = (e) => {
+
+      // Le o SSE linha a linha: cada bloco termina em linha vazia (\n\n) e os
+      // eventos vem em linhas `data: <json>`.
+      const abrir = async () => {
+        if (ctrl.signal.aborted) return;
         try {
-          handleStream(JSON.parse(e.data));
+          const r = await fetch(url, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            signal: ctrl.signal,
+            cache: "no-store",
+          });
+          if (!r.ok || !r.body) throw new Error("stream");
+          openedRef.current = true;
+          const leitor = r.body.getReader();
+          const dec = new TextDecoder();
+          let buffer = "";
+          for (;;) {
+            const { value, done } = await leitor.read();
+            if (done) break;
+            buffer += dec.decode(value, { stream: true });
+            let pos;
+            while ((pos = buffer.indexOf("\n\n")) >= 0) {
+              const bloco = buffer.slice(0, pos);
+              buffer = buffer.slice(pos + 2);
+              for (const linha of bloco.split("\n")) {
+                if (!linha.startsWith("data:")) continue;
+                try {
+                  handleStream(JSON.parse(linha.slice(5).trim()));
+                } catch {
+                  // mensagem malformada: ignora
+                }
+              }
+            }
+          }
         } catch {
-          // mensagem malformada: ignora
+          // caiu ou o servidor nao responde: tenta de novo abaixo
         }
-      };
-      es.onerror = () => {
+        if (ctrl.signal.aborted) return;
         // Se nunca chegou a ligar (server em baixo), avisa uma vez.
-        if (!openedRef.current) {
-          setTimeout(() => {
-            if (!openedRef.current) setError(t("Sem ligação ao Watch Party."));
+        if (!openedRef.current && !controlo.aviso) {
+          controlo.aviso = setTimeout(() => {
+            if (!openedRef.current && !ctrl.signal.aborted) {
+              setError(t("Sem ligação ao Watch Party."));
+            }
           }, 4000);
         }
+        controlo.timer = setTimeout(abrir, 3000);
       };
-      esRef.current = es;
+      abrir();
 
       if (!host) send("hello", {});
     },
@@ -195,8 +241,8 @@ export function WatchPartyProvider({ children }) {
   );
 
   const leave = useCallback(() => {
-    esRef.current?.close();
-    esRef.current = null;
+    ctrlRef.current?.parar?.();
+    ctrlRef.current = null;
     hostRef.current = false;
     roomRef.current = null;
     setRoom(null);

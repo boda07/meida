@@ -266,7 +266,7 @@ console.log("  7) gancho useEmbedSync");
     HOOK.includes("const inicio = Number(startAtRef.current)"));
   ok_("so' fala com o iframe depois do load (sem aviso de origin)",
     HOOK.includes("iframe.addEventListener(\"load\", aoCarregar)") &&
-      !/iframe\.addEventListener\(\"load\", aoCarregar\);\s*aoCarregar\(\);/s.test(HOOK) &&
+      !/iframe\.addEventListener\("load", aoCarregar\);\s*aoCarregar\(\);/s.test(HOOK) &&
       HOOK.includes("carregadoRef.current = true;") &&
       HOOK.includes("!carregadoRef.current"));
   ok_("so' aplica comandos remotos no VidRift",

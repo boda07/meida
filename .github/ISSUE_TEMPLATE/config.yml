@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Reportar vulnerabilidade (privado)
+    url: https://github.com/boda07/meida/security/advisories/new
+    about: Não abras uma issue pública para falhas de segurança. Lê a política em .github/SECURITY.md.
+  - name: Guia de contribuição
+    url: https://github.com/boda07/meida/blob/main/CONTRIBUTING.md
+    about: Ambiente de desenvolvimento, testes, estilo, decisões e processo de release.

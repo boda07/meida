@@ -19,7 +19,7 @@
 //
 // SO' INGLES E PORTUGUES de momento. Acrescentar uma terceira e' meter um bloco
 // novo em `traducoes.js` e o codigo do pais em `detectarIdioma` — mais nada.
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DICIONARIO, IDIOMAS, registarDicionarioIngles } from "./traducoes.js";
 // A MESMA funcao que o `api/client.js` usa para as mensagens de erro do
 // servidor. Importar em vez de reimplementar: se os dois divergissem, o `t()` e
@@ -82,7 +82,7 @@ export function I18nProvider({ children }) {
   // Na build o bloco EN sai do bundle principal: quem comeca em PT e troca
   // para EN nas Definicoes tem de carregar o chunk (ou usar a copia que o
   // servidor inlinou no HTML) antes de o React voltar a desenhar com EN.
-  async function garantirDicionarioIngles() {
+  const garantirDicionarioIngles = useCallback(async () => {
     const embutido = typeof window !== "undefined" ? window.__MEIDA_DICIONARIO_EN__ : null;
     if (embutido && typeof embutido === "object") {
       registarDicionarioIngles(embutido);
@@ -95,22 +95,25 @@ export function I18nProvider({ children }) {
     } catch {
       /* sem dicionario ingles: a chave PT fica como texto */
     }
-  }
+  }, []);
 
-  async function mudarIdioma(novo) {
-    if (!IDIOMAS.includes(novo)) return;
-    if (novo === "en") await garantirDicionarioIngles();
-    definirIdioma(novo);
-    try {
-      localStorage.setItem(CHAVE_IDIOMA, novo);
-    } catch {
-      /* modo privado sem localStorage: o idioma dura so' esta sessao */
-    }
-    // O `lang` do <html> e' o que o leitor de ecra usa para escolher a voz, e
-    // o que o browser usa para `spellcheck`. Sem isto, o texto english ficava
-    // com a pronuncia portuguesa.
-    document.documentElement.lang = novo;
-  }
+  const mudarIdioma = useCallback(
+    async (novo) => {
+      if (!IDIOMAS.includes(novo)) return;
+      if (novo === "en") await garantirDicionarioIngles();
+      definirIdioma(novo);
+      try {
+        localStorage.setItem(CHAVE_IDIOMA, novo);
+      } catch {
+        /* modo privado sem localStorage: o idioma dura so' esta sessao */
+      }
+      // O `lang` do <html> e' o que o leitor de ecra usa para escolher a voz, e
+      // o que o browser usa para `spellcheck`. Sem isto, o texto english ficava
+      // com a pronuncia portuguesa.
+      document.documentElement.lang = novo;
+    },
+    [garantirDicionarioIngles]
+  );
 
   // Apanha o idioma logo a abrir, antes do primeiro render util: sem este efeito
   // havia um instante com a interface em portugues e depois em ingles.
@@ -127,7 +130,7 @@ export function I18nProvider({ children }) {
     t.mudarIdioma = mudarIdioma;
     t.linguas = IDIOMAS;
     return t;
-  }, [idioma]);
+  }, [idioma, mudarIdioma]);
 
   return <I18nContext.Provider value={valor}>{children}</I18nContext.Provider>;
 }

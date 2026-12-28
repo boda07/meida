@@ -1,6 +1,22 @@
 # AGENTS.md — Memória do projeto MEIDA
 
 Instruções e contexto duradouro para assistentes de IA que trabalhem neste repo.
+O guia para pessoas está em `CONTRIBUTING.md`; este ficheiro guarda o que um agente
+precisa de saber para não repetir erros.
+
+## Documentos do projeto
+
+- **`README.md`** — visão geral, instalação, configuração e self-hosting.
+- **`CONTRIBUTING.md`** — como contribuir: ambiente, testes, estilo, PRs e release.
+- **`DECISIONS.md`** — escolhas duradouras com motivo e condição para revisitar.
+- **`SKILLS.md`** — runbooks prontos a correr (perfil/benchmark, testes, release, x86, segurança).
+- **`IDEIAS.md`** — ideias, dívida técnica e "decidido não fazer".
+- **`CHANGELOG.md`** e **`web/src/changelog.js`** — histórico técnico e o "o que mudou" da app.
+- **`deploy/SERVIDOR-PARTILHADO.md`** e **`.github/SECURITY.md`** — operação e segurança.
+
+Antes de decidir algo duradouro, consultar `DECISIONS.md`. Uma escolha nova ou revista
+regista-se lá com motivo e condição de revisão. Antes de uma tarefa repetível, ver em
+`SKILLS.md` se há um runbook para ela.
 
 ## Stack
 
@@ -82,9 +98,11 @@ O `7z t` num instalador NSIS diz sempre isso — **mesmo num instalador bom**, p
   node scripts/verificar-cjk.mjs <ficheiros>
   ```
   Ver também `\uFFFD` (UTF-8 partido).
-- **Usar sempre a ferramenta `edit`** para alterar ficheiros. `Set-Content -replace` corrompe UTF-8. Para reescrever um ficheiro de propósito, **fazer backup primeiro** (ver "Processo e ferramentas").
+- **Usar sempre a ferramenta de edição** para alterar ficheiros. `Set-Content -replace` corrompe UTF-8. Para reescrever um ficheiro de propósito, **fazer backup primeiro** (ver "Processo e ferramentas").
 - **Nunca `git push` sem o utilizador pedir.** Push autorizado ⇒ **obrigatório** bump de versão + changelog da app + `CHANGELOG.md` + release no GitHub com binários (`npm run app:publish`).
 - **A changelog da app (`web/src/changelog.js`) é obrigatória em toda a release** — é o "o que mudou" dentro da app. Confirmar antes de qualquer push.
+- **Mudanças de comportamento ou desempenho medem-se antes e depois**, com a mesma carga; usar o runbook de `SKILLS.md` e guardar os números no resumo.
+- **Uma decisão nova vai para `DECISIONS.md`**, não só para um comentário ou para o chat: escolha, motivo e quando faz sentido revisitar.
 
 ## Qualidade de código (SOLID)
 
@@ -133,7 +151,7 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 - **Contador de salas por IP:** o registo é do **criador** da sala; o `cleanup` tem de descontar com `room.ip`, não com o IP da ligação que sai. Sem isso o contador fica preso até reiniciar.
 - **SSRF:** IPv6 vem entre parênteses (`[::1]`) e `isIP` dá 0 — resolver com `dns.lookup(host, { all: true })` (usar `node:dns/promises`) e julgar **todos** os endereços; usar `net.BlockList` para CGNAT (`100.64.0.0/10`); **nunca** meter `::ffff:0:0/96` no BlockList (bloqueia todos os IPv4). O `/api/anime/megaplay` só aceita `origin === https://megaplay.buzz` e pathname `/stream/…`. `algumEnderecoBloqueado` é função pura testada com lista sintética (não há nome público com IP público e privado).
 - **Redirects do proxy:** seguir **um salto de cada vez**, validando cada destino com `alvoSeguro`; limite 5; o URL final é a base da `rewritePlaylist` e também decide `isPlaylist`/`isLegendas`. O `redirect: "manual"` sem `Location` era um beco sem saída; `follow` reintroduzia o SSRF.
-- **Assinatura do proxy:** válida **12 h** (uma sessão de vídeo, não um pedido), `ts` no futuro tolerado 5 min. O segredo deriva de `MEIDA_PROXY_SECRET` ou do `config.jwtSecret` com HMAC e contexto (`meida/proxy/hls/v1`) — nunca usar o segredo JWT tal e qual.
+- **Assinatura do proxy:** válida **6 h** (uma sessão de vídeo, não um pedido), `ts` no futuro tolerado 5 min. O segredo deriva de `MEIDA_PROXY_SECRET` ou do `config.jwtSecret` com HMAC e contexto (`meida/proxy/hls/v1`) — nunca usar o segredo JWT tal e qual. 6 h cobrem o filme mais longo com uma pausa e reduzem a janela de uma URL copiada.
 - **`timingSafeEqual` só depois de validar a FORMA:** `/^[0-9a-f]{64}$/i` garante 32 bytes. Comparar **bytes**, nunca caracteres (`admin.js` tinha o mesmo bug). Um `sig` inválido sem autenticação matava o servidor (DoS). A rede é `asyncRotas.js`, que leva rejeições de handlers `async` ao middleware de erro (Express 4 ignora a promessa) e respeita `res.headersSent`.
 - **react-router:** `npm audit fix` não resolve (precisa de 7.18+; é major que toca 29 ficheiros). A mitigação é validar o `path` antes do `navigate`, nos dois lados.
 - **Ganchos que desligam segurança** (`__ativarModoTeste`, `__permitirHostsNoTeste`) exigem `NODE_ENV=test` e **atiram** fora de testes. O `localhost` está bloqueado; o teste do redirect usa nomes exactos via `__permitirHostsNoTeste`.
@@ -146,6 +164,11 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 - **"Continua a ver" abria no episódio 1** porque o `StrictMode` consumia `takeResumeEpisode()` 2x; `loadedSeasonRef` aplica a retoma só na 1.ª carga da temporada.
 - **Auditor de i18n:** o scanner tem de reconhecer strings e regex (um `//` dentro de um URL ou regex cegava-o). Testar com fixtures que tenham texto **depois** do URL/regex. Unidade CSS (`184px`) não é texto; nomes próprios via `t()` com identidade; `// i18n` vale na linha de cima.
 - **Permissões do Electron:** `setPermissionRequestHandler` decide com `callback(true/false)`; o valor de retorno é ignorado. Sem isso, fullscreen e clipboard ficam pendentes para sempre.
+
+### Desempenho e cache
+
+- **Cache em disco não se lê por título em cada pedido.** O caminho quente usa memória primeiro e o disco só como recurso: o índice `tvidx` passa por `lerIndiceTitulo`/`garantirIndiceTitulo` (`server/src/services/tmdb/normalizar.js`); os metadados localizados (`tmeta`) lembram faltas 5 min (`localizacao.js`); as notas Letterboxd (`lb`) lembram faltas em memória (`ratingMiss` em `letterboxd.js`). Não voltar a meter `cacheGet`/`cacheSet` dentro do loop de títulos da biblioteca.
+- **Medido a 2026-12-27** (carga local de 18 rotas, base com 1700 títulos, cache aquecida): a biblioteca passou de ~45 para ~142 pedidos/s (~3,15x) só com estas caches em memória. O `rust-anything` não recomendou nenhuma porta para Rust (23% do tempo em código do backend, 0 candidatos `recommended`). Ver `DECISIONS.md` (D-20/D-21) e `SKILLS.md`.
 
 ### Testes (lições que valem para qualquer teste novo)
 
@@ -191,16 +214,12 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 - **`npm ci` e `electron`:** o `node-datachannel` não traz binário no tarball (o script descarrega); o `electron` também precisa do script. Usar `install:all` (`npm ci && node node_modules/electron/install.js && ...`) antes de empacotar; `install:all:update` só ao mexer em dependências.
 - **PowerShell:** `OK "texto " + $variavel` **não concatena** (passa 3 argumentos). Usar `OK ("texto " + $variavel)`.
 
-## Funcionalidades recentes
+## Regras do utilizador e do fluxo de trabalho
 
-- **Discord Rich Presence** (`electron/discord-presence.cjs`): protocolo RPC à mão sobre o Named Pipe, zero dependências; `client_id` 1556179310077804564 (`MEIDA_DISCORD_CLIENT_ID` sobrepõe). Três estados: `"a-ver"` (com `timestamps`), `"pausa"` (`timestamps.paused`) e `"sem-dados"` (**sem** `timestamps`, para não mentir nos iframes). O que separa "parou" de "nunca soube" é `viuProgressoRef` no `Details.jsx`. `buildActivity()` é pura e exportada; `MIN_UPDATE_MS = 15000`.
-- **Notas 0-100** (antes 1-10): UI, servidor, importações MAL/Letterboxd (`*10`), AniList nativo, migração `meta.scoreScale = 100` uma vez.
-- **Jogo "Compara as tuas notas"** (`/compare`) e **"Comparar avaliação"** (`web/src/components/CompareRating.jsx`); estilos `.compare-*`/`.cmp-btn`. No grid, a coluna central usa `align-self: stretch` e não se usa `order`.
-
-## O que o utilizador pediu
-
-- Redesenho de UI ("NOW/Sky") abandonado — `design_handoff_meida_home/` removido.
 - Sempre que terminar uma funcionalidade, perguntar se quer commit/push/release (ele costuma querer).
 - **NUNCA push sem autorização. Todo push ⇒ bump de versão + changelog + release no GitHub com assets.**
 - **A changelog da app é obrigatória em cada release** (`web/src/changelog.js`, primeiro).
-- **Ideias e melhorias vivem em `IDEIAS.md`** (raiz): consultar primeiro e acrescentar lá; marcar `[x]` e mover para "Feitas".
+- **Ideias e melhorias vivem em `IDEIAS.md`** (raiz): consultar primeiro e acrescentar lá; marcar `[x]` e mover para "Feitas". Ideias fechadas ficam em "Decidido não fazer" com o motivo.
+- **Decisões duradouras vivem em `DECISIONS.md`**: consultar antes de mudar arquitetura, segurança, dados ou processo; registar a escolha, o motivo e quando revisitar.
+- **Runbooks operacionais vivem em `SKILLS.md`**: ver o gatilho antes de correr um teste longo, benchmark, release ou verificação x86.
+- `README.md`, `CONTRIBUTING.md`, `DECISIONS.md`, `SKILLS.md`, `IDEIAS.md` e os changelogs são documentação viva; manter os links e os números medidos atualizados.

@@ -53,6 +53,11 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
   if (noCliente) ok_("e e' a mesma", noCliente[1] === (noServidor ? noServidor[1] : ""));
   ok_("o cliente valida ANTES do navigate",
     fonteCliente.includes("if (!navPathValido(path))") && /navigate\(path\)/.test(fonteCliente));
+  // O token da sessao nao pode ir no URL do stream: o cliente usa fetch com
+  // Authorization: Bearer (o EventSource nao aceitava cabecalhos).
+  ok_("o cliente ja' nao usa EventSource", !/new EventSource/.test(fonteCliente));
+  ok_("o cliente manda Authorization: Bearer no stream",
+    /Authorization: `Bearer \$\{token\}`/.test(fonteCliente) && !/\?token=\//.test(fonteCliente));
   // Ordem: a validacao tem de estar ANTES da chamada.
   const iValida = fonteCliente.indexOf("if (!navPathValido(path))");
   const iNavega = fonteCliente.indexOf("navigate(path)", iValida);
@@ -104,6 +109,22 @@ try {
     const leitor = stream.body.getReader();
     await dormir(400);
     await leitor.read(); // o snapshot conta como a ligacao estar viva
+
+    // O stream tambem aceita `Authorization: Bearer` (o cliente novo manda o
+    // token no cabecalho, nunca na query). Numa sala propria para nao mexer na
+    // contagem de membros da sala dos outros testes.
+    const ctrlBearer = new AbortController();
+    const streamBearer = await fetch(`${BASE}/api/wp/stream?room=BEARER&client=cb&nick=Bea`, {
+      headers: { authorization: "Bearer " + ana.token },
+      signal: ctrlBearer.signal,
+    });
+    ok_("o stream aceita Authorization: Bearer (sem token no URL)", streamBearer.status === 200, "status " + streamBearer.status);
+    if (streamBearer.ok) {
+      const lb = streamBearer.body.getReader();
+      await lb.read();
+    }
+    ctrlBearer.abort();
+    await dormir(150);
 
     const enviar = (u, corpo) =>
       pedir("/api/wp/send", {

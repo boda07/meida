@@ -63,7 +63,7 @@ Exemplos do que interessa:
 - **SSRF e o proxy de streams** (`server/src/services/proxy/`, `net.js`,
   `debrid.js`, `megaplayNativo.js`): fugir ao bloqueio de IPs privados, seguir
   um redirect para fora do que é permitido, ou reutilizar/forjar a assinatura
-  HMAC de 12 h do proxy.
+  HMAC de 6 h do proxy.
 - **Injeção e XSS**: SQL/JSON/HTML no backend, XSS na UI.
 - **Watch Party** (`server/src/routes/watchparty.js`): entrar numa sala sem ser
   membro, forjar `userId`, contornar o limite de 60 pedidos/10 s, ou um `path`

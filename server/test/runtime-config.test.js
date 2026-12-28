@@ -149,6 +149,18 @@ test("o index.html servido leva o runtime-config inline (poupa um RTT no arranqu
   }
 });
 
+test("pedirIngles escolhe o idioma com maior peso q (nao o primeiro)", async () => {
+  const { pedirIngles } = await import("../src/services/htmlIndex.js");
+  const com = (valor) => ({ headers: { "accept-language": valor } });
+  assert.equal(pedirIngles(com("en;q=0.9, pt;q=1.0")), false, "pt tem peso maior");
+  assert.equal(pedirIngles(com("pt;q=0.5, en;q=0.9")), true, "en tem peso maior");
+  assert.equal(pedirIngles(com("pt-BR,pt;q=0.9,en;q=0.8")), false, "pt vem primeiro e tem o maior peso");
+  assert.equal(pedirIngles(com("en;q=0, pt;q=0.5")), false, "q=0 nao conta");
+  assert.equal(pedirIngles(com("pt;q=0.5, en;q=0.5")), false, "empate fica com o primeiro (pt)");
+  assert.equal(pedirIngles(com("en;q=0.5, pt;q=0.5")), true, "empate fica com o primeiro (en)");
+  assert.equal(pedirIngles(com("")), false, "sem cabecalho fica PT");
+});
+
 test("o HTML leva o dicionario EN inline so' quando o browser pede ingles", async () => {
   const dir = mkdtempSync(join(tmpdir(), "meida-idx-en-"));
   const dist = join(dir, "dist");

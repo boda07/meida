@@ -236,9 +236,21 @@ console.log("  2) AniList: ficha e filmografia");
   });
   ok_(
     "a biografia remove tags mal formadas ou aninhadas",
-    comHtml.biography === "Antes forte e iptalerta fim" &&
+    comHtml.biography === "Antes forte e alerta fim" &&
       !/[<>]/.test(comHtml.biography),
     JSON.stringify(comHtml.biography)
+  );
+  // Texto legitimo com `<` ou `>` (comparacoes, matematica) NAO e' uma tag e
+  // tem de ficar: o varrimento antigo apagava tudo entre os dois sinais.
+  const comSinais = normalizarPessoaAnilist({
+    id: 10,
+    name: { full: "Teste" },
+    description: "a < b e c > d; 5<3>2 e x<y",
+  });
+  ok_(
+    "a biografia preserva `<` e `>` que nao sao etiquetas HTML",
+    comSinais.biography === "a < b e c > d; 5<3>2 e x<y",
+    JSON.stringify(comSinais.biography)
   );
   ok_("so' entram anime com id do MAL", p.filmography.length === 2, "n=" + p.filmography.length);
   ok_(
@@ -497,7 +509,7 @@ console.log("  4) rotas, ligacoes e interface");
   ok_(
     "a pagina de pessoa usa a filmografia com filtros e limpa os filtros ao mudar de pessoa",
     /FilmografiaPessoa/.test(person) &&
-      /key=\{\`\$\{person\.source\}-\$\{person\.id\}\`\}/.test(person) &&
+      /key=\{`\$\{person\.source\}-\$\{person\.id\}`\}/.test(person) &&
       /source=\{person\.source\}/.test(person) &&
       /id=\{person\.id\}/.test(person) &&
       /nextPage=\{person\.filmographyNextPage \?\? null\}/.test(person)

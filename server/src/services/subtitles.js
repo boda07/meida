@@ -1,4 +1,5 @@
 import { config } from "../config.js";
+import { log } from "./log.js";
 import { alvoSeguro, seguirRedirectos } from "./proxy.js";
 
 const OS = "https://api.opensubtitles.com/api/v1";
@@ -33,6 +34,70 @@ export function toVtt(text) {
 export function temPortugues(subtitles) {
   if (!Array.isArray(subtitles)) return false;
   return subtitles.some((s) => /^(pt(-|$)|pob$|pb$)/i.test(String(s?.lang || "").trim()));
+}
+
+// Faixa em PT-PT (e nao PT-BR) nas legendas da fonte. `pt` e `por` contam como
+// PT-PT; `pt-BR`, `pob` e `pb` sao do Brasil e nao servem de PT-PT.
+export function temPortuguesEuropeu(subtitles) {
+  if (!Array.isArray(subtitles)) return false;
+  return subtitles.some((s) => {
+    const l = String(s?.lang || "").trim().toLowerCase();
+    if (l === "pt-br" || l === "pt_br" || l === "pob" || l === "pb") return false;
+    return /^(pt|por)(-pt)?$/.test(l);
+  });
+}
+
+// Faixa em ingles (`en`, `eng`, `en-US`...).
+export function temIngles(subtitles) {
+  if (!Array.isArray(subtitles)) return false;
+  return subtitles.some((s) => /^en(-|$)|^eng$/i.test(String(s?.lang || "").trim()));
+}
+
+// O que falta numa fonte nativa para o utilizador ter PT-PT e EN.
+export function faltamIdiomas(subtitles) {
+  return {
+    pt: !temPortuguesEuropeu(subtitles),
+    en: !temIngles(subtitles),
+  };
+}
+
+// Completa com PT-PT e EN do OpenSubtitles o que a fonte nativa nao trouxer.
+//
+// Vale para todas as fontes nativas (Cinejoy, VidLink e MegaPlay): o PT-PT vem
+// primeiro e o EN depois, e so' se pede o idioma que falta. Nunca lanca: se o
+// OpenSubtitles falhar, o video fica com as faixas da fonte.
+export async function completarLegendasNativo({
+  existentes,
+  imdb,
+  season,
+  episode,
+  timeoutMs = 6000,
+  procurar = searchSubtitles,
+  habilitado = subtitlesEnabled(),
+} = {}) {
+  if (!imdb || !habilitado) return [];
+  const falta = faltamIdiomas(existentes);
+  if (!falta.pt && !falta.en) return [];
+
+  const [pt, en] = await Promise.all([
+    falta.pt
+      ? pesquisarPortugues({ imdb, season, episode, timeoutMs }, procurar).catch((e) => {
+          log.warn("subtitles", `PT-PT falhou: ${e.message}`);
+          return [];
+        })
+      : [],
+    falta.en
+      ? procurar({ imdb, season, episode, languages: "en", timeoutMs }).catch((e) => {
+          log.warn("subtitles", `EN falhou: ${e.message}`);
+          return [];
+        })
+      : [],
+  ]);
+
+  return [
+    ...entradasOpenSubtitles(pt).slice(0, 3),
+    ...entradasOpenSubtitles(en).slice(0, 3),
+  ];
 }
 
 // Lista do `searchSubtitles` -> entradas que o player entende. O URL e' o mesmo

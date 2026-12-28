@@ -1,0 +1,469 @@
+{
+  "modalFirstVisit": {
+    "close": false,
+    "dialog": null
+  },
+  "rowsBeforeScroll": [
+    {
+      "text": "Em tendência",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": 397
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": 398
+    },
+    {
+      "text": "Filmes populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "0.0424571",
+      "secAnimation": "row-reveal",
+      "top": 825
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "0.0424571",
+      "secAnimation": "row-reveal",
+      "top": 827
+    },
+    {
+      "text": "Séries populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "0",
+      "secAnimation": "row-reveal",
+      "top": 1226
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "0",
+      "secAnimation": "row-reveal",
+      "top": 1227
+    }
+  ],
+  "rowsAfterScroll": [
+    {
+      "text": "Em tendência",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": -38
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": -37
+    },
+    {
+      "text": "Filmes populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": 362
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "1",
+      "secAnimation": "row-reveal",
+      "top": 363
+    },
+    {
+      "text": "Séries populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "secOpacity": "0.29129",
+      "secAnimation": "row-reveal",
+      "top": 782
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "secOpacity": "0.29129",
+      "secAnimation": "row-reveal",
+      "top": 784
+    }
+  ],
+  "contrastBeforeScroll": [
+    {
+      "text": "Em tendência",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": 397,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": 398,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Filmes populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "0.0424571",
+      "animation": "row-reveal",
+      "top": 825,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "0.0424571",
+      "animation": "row-reveal",
+      "top": 827,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Séries populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "0",
+      "animation": "row-reveal",
+      "top": 1226,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "0",
+      "animation": "row-reveal",
+      "top": 1227,
+      "ratioOnBg": 20.14
+    }
+  ],
+  "contrastAfterScroll": [
+    {
+      "text": "Em tendência",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": -38,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": -37,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Filmes populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": 362,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "1",
+      "animation": "row-reveal",
+      "top": 363,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Séries populares",
+      "cls": "row-title",
+      "color": "rgb(255, 255, 255)",
+      "opacity": "0.29129",
+      "animation": "row-reveal",
+      "top": 782,
+      "ratioOnBg": 20.14
+    },
+    {
+      "text": "Ver todos",
+      "cls": "row-more",
+      "color": "rgba(255, 255, 255, 0.6)",
+      "opacity": "0.29129",
+      "animation": "row-reveal",
+      "top": 784,
+      "ratioOnBg": 20.14
+    }
+  ],
+  "targets": {
+    "total": 106,
+    "small": []
+  },
+  "keyboard": {
+    "stops": 30,
+    "visibleWithoutRing": [],
+    "hiddenStops": 1,
+    "first12": [
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "name": "Pesquisar",
+        "size": "38x38",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "INPUT",
+        "cls": "",
+        "name": "Títulos, pessoas, géneros",
+        "size": "0x19",
+        "visible": false,
+        "outline": "none 3px",
+        "shadow": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn ",
+        "name": "Watch Party",
+        "size": "38x38",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "name": "Conta",
+        "size": "38x38",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "nav-baixo-item on active",
+        "name": "Início",
+        "size": "75x56",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "nav-baixo-item",
+        "name": "Pesquisa",
+        "size": "75x56",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "nav-baixo-item",
+        "name": "Biblioteca",
+        "size": "75x56",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "nav-baixo-item",
+        "name": "Perfil",
+        "size": "75x56",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "nav-baixo-item",
+        "name": "Mais",
+        "size": "75x56",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "btn-play",
+        "name": "Reproduzir",
+        "size": "133x44",
+        "visible": true,
+        "outline": "solid 3px",
+        "shadow": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "btn-info",
+        "name": "Mais info",
+        "size": "119x44",
+        "visible": true,
+        "outline": "solid 3px",
+        "shadow": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "hero-arrow hero-arrow-left",
+        "name": "Anterior",
+        "size": "44x44",
+        "visible": true,
+        "outline": "solid 2px",
+        "shadow": "none"
+      }
+    ]
+  },
+  "ax": {
+    "nodes": 1227,
+    "rolesSample": {
+      "generic": 427,
+      "InlineTextBox": 260,
+      "StaticText": 181,
+      "image": 160,
+      "link": 90,
+      "heading": 85,
+      "button": 17,
+      "RootWebArea": 1,
+      "banner": 1,
+      "navigation": 1,
+      "main": 1,
+      "form": 1,
+      "textbox": 1,
+      "paragraph": 1
+    },
+    "headings": [
+      {
+        "level": 1,
+        "name": "Homem-Aranha: Um Novo Dia"
+      },
+      {
+        "level": 2,
+        "name": "Em tendência"
+      },
+      {
+        "level": 2,
+        "name": "Filmes populares"
+      },
+      {
+        "level": 2,
+        "name": "Séries populares"
+      },
+      {
+        "level": 2,
+        "name": "Filmes mais bem avaliados"
+      },
+      {
+        "level": 3,
+        "name": "Vingadores: Doomsday"
+      },
+      {
+        "level": 3,
+        "name": "Harry Potter"
+      },
+      {
+        "level": 3,
+        "name": "Duna: Parte Três"
+      }
+    ],
+    "namelessControls": 0,
+    "landmarks": [
+      "main",
+      "navigation",
+      "banner"
+    ]
+  },
+  "mobileErrors": [],
+  "reducedMotion": {
+    "activeBefore": 0,
+    "activeAfter": 0,
+    "avancou": false,
+    "rowAnimation": "none"
+  },
+  "viewports": {
+    "320x568": {
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "title": "Avatar Aang: O Último Airbender",
+      "titleClientH": 65,
+      "titleScrollH": 97,
+      "titleVisible": true,
+      "heroH": 422,
+      "rows": [
+        "Em tendência",
+        "Filmes populares",
+        "Séries populares",
+        "Filmes mais bem avaliados"
+      ]
+    },
+    "375x812": {
+      "overflowX": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "title": "Sozinho em Casa 2 - Perdido em Nova Iorque",
+      "titleClientH": 65,
+      "titleScrollH": 97,
+      "titleVisible": true,
+      "heroH": 370,
+      "rows": [
+        "Em tendência",
+        "Filmes populares",
+        "Séries populares",
+        "Filmes mais bem avaliados"
+      ]
+    },
+    "640x400": {
+      "overflowX": false,
+      "scrollWidth": 640,
+      "innerWidth": 640,
+      "title": "O Cavaleiro das Trevas",
+      "titleClientH": 37,
+      "titleScrollH": 37,
+      "titleVisible": true,
+      "heroH": 344,
+      "rows": [
+        "Em tendência",
+        "Filmes populares",
+        "Séries populares",
+        "Filmes mais bem avaliados"
+      ]
+    },
+    "1280x800": {
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "title": "Chainsaw Man - O Filme: Reze Arc",
+      "titleClientH": 100,
+      "titleScrollH": 100,
+      "titleVisible": true,
+      "heroH": 800,
+      "rows": [
+        "Em tendência",
+        "Filmes populares",
+        "Séries populares",
+        "Filmes mais bem avaliados"
+      ]
+    }
+  }
+}

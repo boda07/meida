@@ -3,13 +3,25 @@ import { Link } from "react-router-dom";
 import { imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLibrary } from "../library/LibraryContext.jsx";
+import { useSettings } from "../settings/SettingsContext.jsx";
 import { CheckIcon } from "./icons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+
+// `srcSet` para o TMDB: evita pedir w342 num cartao de 184 px em ecras 1x
+// (desktop) e manda w342/w780 quando o ecra tem 1,75x ou o cartao e' maior.
+// URLs externos (Jikan, por exemplo) ficam so com `src`.
+function srcSetTmdb(path, tamanhos) {
+  if (!path || /^https?:\/\//i.test(path)) return undefined;
+  return tamanhos
+    .map((tam) => `${imageUrl(path, tam)} ${Number(tam.slice(1))}w`)
+    .join(", ");
+}
 
 export default function MediaCard({ item, landscape = false }) {
   const t = useT();
   const { user } = useAuth();
   const lib = useLibrary();
+  const { settings } = useSettings();
   // Prefer the user's library state (se existir) — senão, o estado vem do catálogo.
   const entry = lib ? lib.getEntry(item.type, item.id) : null;
   const watched = entry?.watched ? true : item.watched;
@@ -43,6 +55,10 @@ export default function MediaCard({ item, landscape = false }) {
   const img = landscape
     ? imageUrl(item.backdrop, "w500")
     : imageUrl(item.poster, "w342");
+  const srcSet = landscape
+    ? srcSetTmdb(item.backdrop, ["w300", "w500", "w780"])
+    : srcSetTmdb(item.poster, ["w185", "w342", "w500"]);
+  const sizes = landscape ? "300px" : `${Math.max(1, Number(settings?.cardW) || 184)}px`;
   const [broken, setBroken] = useState(false);
 
   const subtitle = item.type === "tv" ? `${item.year || ""} · ${t("Série")}` : item.year;
@@ -61,7 +77,15 @@ export default function MediaCard({ item, landscape = false }) {
     >
       <div className="card-poster">
         {img && !broken ? (
-          <img src={img} alt={item.title} loading="lazy" onError={() => setBroken(true)} />
+          <img
+            src={img}
+            srcSet={srcSet}
+            sizes={srcSet ? sizes : undefined}
+            alt={item.title}
+            loading="lazy"
+            decoding="async"
+            onError={() => setBroken(true)}
+          />
         ) : (
           <div
             style={{

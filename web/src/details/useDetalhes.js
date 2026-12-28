@@ -87,6 +87,13 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
     if (animeEpsLoaded.current === details.malId) return;
     const r = resumeRef.current;
     const resumeEp = r.pending && r.episode ? r.episode : null;
+    // Le o episodio de retoma uma vez e marca-o como consumido. Sem consumir
+    // quando `resumeEp` existe, o `pending` ficava true e outro caminho voltava
+    // a aplicar a retoma (ou repetia-a se o efeito re-corresse).
+    const episodioInicial = () => {
+      const consumido = takeResumeEpisode();
+      return resumeEp || consumido;
+    };
     const fallback = () => {
       const n = details.episodeCount || 12;
       setAnimeSeasons([]);
@@ -97,8 +104,8 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
         }))
       );
       // Usa o episodio de retoma capturado de forma sincrona (resistente a
-      // re-invocacoes do efeito em StrictMode) em vez de consumir takeResumeEpisode.
-      setEpisode(resumeEp || takeResumeEpisode());
+      // re-invocacoes do efeito em StrictMode), mas consome-o na mesma.
+      setEpisode(episodioInicial());
     };
     api
       .animeEpisodes(details.malId)
@@ -118,7 +125,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
         const s = target || seasons[0];
         setSeason(s.seasonNumber);
         setEpisodes(s.episodes);
-        setEpisode(resumeEp || takeResumeEpisode());
+        setEpisode(episodioInicial());
       })
       .catch(() => fallback());
   }, [details, t, resumeRef, takeResumeEpisode]);

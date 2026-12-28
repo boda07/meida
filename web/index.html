@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <!-- As fontes latin sao as usadas acima da dobra; pre-carregar faz parte do
+         bloco inicial do `font-display: optional` e evita a troca com shift. -->
+    <link rel="preload" href="/fonts/manrope-latin.v23.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin.v25.woff2" as="font" type="font/woff2" crossorigin />
     <!-- PWA: permita instalar no iPhone (Safari) como app standalone. -->
     <link rel="manifest" href="/manifest.json" />
     <!-- O servidor troca este comentario por um <script> com o runtime-config

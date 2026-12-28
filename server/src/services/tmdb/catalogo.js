@@ -73,9 +73,9 @@ export async function getCatalog(opts = {}) {
   ]);
 
   return [
-    { id: "trending", title: "Em tendencia", items: trending },
+    { id: "trending", title: "Em tendência", items: trending },
     { id: "popular-movies", title: "Filmes populares", items: popularMovies },
-    { id: "popular-tv", title: "Series populares", items: popularTv },
+    { id: "popular-tv", title: "Séries populares", items: popularTv },
     { id: "top-rated", title: "Filmes mais bem avaliados", items: topRated },
   ];
 }
@@ -90,7 +90,7 @@ export async function getCategory(category, opts = {}) {
       tmdbList("/movie/now_playing", {}, opts),
     ]);
     return [
-      { id: "m-trending", title: "Em tendencia", items: trending },
+      { id: "m-trending", title: "Em tendência", items: trending },
       { id: "m-popular", title: "Filmes populares", items: popular },
       { id: "m-top", title: "Mais bem avaliados", items: top },
       { id: "m-now", title: "Agora nos cinemas", items: now },
@@ -105,8 +105,8 @@ export async function getCategory(category, opts = {}) {
       tmdbList("/tv/on_the_air", {}, opts),
     ]);
     return [
-      { id: "t-trending", title: "Em tendencia", items: trending },
-      { id: "t-popular", title: "Series populares", items: popular },
+      { id: "t-trending", title: "Em tendência", items: trending },
+      { id: "t-popular", title: "Séries populares", items: popular },
       { id: "t-top", title: "Mais bem avaliadas", items: top },
       { id: "t-air", title: "A passar agora", items: air },
     ];

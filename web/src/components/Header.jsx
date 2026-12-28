@@ -240,6 +240,7 @@ export default function Header() {
           <input
             ref={inputRef}
             type="text"
+            aria-label={t("Títulos, pessoas, géneros")}
             placeholder={t("Títulos, pessoas, géneros")}
             value={query}
             onChange={(e) => onChange(e.target.value)}

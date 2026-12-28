@@ -182,17 +182,24 @@ const ratingCache = new Map();
 // TTL do disco: notas valem 14 dias (o prune global limpa); "não tem nota" (null)
 // vale 24h — evita re-scraping a cada abertura de filmes sem página no Letterboxd.
 const ratingTtl = (value) => (value == null ? 24 * 60 * 60 * 1000 : 0);
+// Falta em disco lembrada em memoria: evita um `cacheGetTtl` por filme sem nota
+// em cada pedido a biblioteca. O scraping em segundo plano atualiza `ratingCache`.
+const ratingMiss = new Map();
 // Só o que já é conhecido (memória ou disco) — sem scraping. Serve para a lista
 // abrir já com as notas que temos e o resto vir em background.
 export function getCachedRating(tmdbId) {
   const key = Number(tmdbId);
   if (!key) return { rating: null, known: false };
   if (ratingCache.has(key)) return { rating: ratingCache.get(key), known: true };
+  const agora = Date.now();
+  if ((ratingMiss.get(key) || 0) > agora) return { rating: null, known: false };
   const hit = cacheGetTtl(`lb:${key}`, ratingTtl(null));
   if (hit.found) {
     ratingCache.set(key, hit.value);
+    ratingMiss.delete(key);
     return { rating: hit.value, known: true };
   }
+  ratingMiss.set(key, agora + ratingTtl(null));
   return { rating: null, known: false };
 }
 
@@ -230,6 +237,7 @@ export async function getRating(tmdbId) {
     /* ignora */
   }
   ratingCache.set(key, rating);
+  ratingMiss.delete(key);
   // Persiste sempre (nota ou "sem nota"): o sem-nota expira em 24h, por isso uma
   // falha temporaria do Letterboxd nao deixa o filme sem nota para sempre.
   cacheSet(`lb:${key}`, rating);

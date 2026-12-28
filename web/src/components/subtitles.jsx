@@ -43,19 +43,27 @@ function langScore(lang, pref) {
   return 0;
 }
 
-// Indice da melhor legenda que corresponde ao idioma preferido (-1 se nenhum).
-export function preferredIndex(subtitles, pref) {
-  if (pref === "off") return -1;
+function melhorIndice(subtitles, idioma) {
   let best = -1;
   let bestScore = 0;
-  subtitles.forEach((s, i) => {
-    const sc = langScore(s.lang, pref);
+  (subtitles || []).forEach((s, i) => {
+    const sc = langScore(s.lang, idioma);
     if (sc > bestScore) {
       bestScore = sc;
       best = i;
     }
   });
   return best;
+}
+
+// Indice da melhor legenda que corresponde ao idioma preferido (-1 se nenhum).
+// Com a preferencia em portugues, se nao houver faixa portuguesa cai para o
+// ingles — melhor uma legenda legivel do que o video sem legendas.
+export function preferredIndex(subtitles, pref) {
+  if (pref === "off") return -1;
+  const escolhida = melhorIndice(subtitles, pref);
+  if (escolhida >= 0 || pref !== "pt") return escolhida;
+  return melhorIndice(subtitles, "en");
 }
 
 // Faixas <track> para colocar dentro de um <video>.

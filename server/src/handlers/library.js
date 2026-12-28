@@ -32,6 +32,7 @@ import {
   getLocalizedMetaCached,
   localizarTitulos,
   preencherTitulosLocalizados,
+  garantirIndiceTitulo,
 } from "../services/tmdb.js";
 import { getAnimeRatingsBatch } from "../services/jikan.js";
 import {
@@ -59,7 +60,6 @@ import {
   getRatings as getLetterboxdRatings,
 } from "../services/letterboxd.js";
 import { isOnline, pMap } from "../services/net.js";
-import { cacheGet, cacheSet } from "../services/cache.js";
 
 // Estados que um item pode ter na coluna `status` da biblioteca. NULL = usa as
 // flags watched/watchlist (ver estadoDe() em server/src/store.js).
@@ -106,8 +106,7 @@ export async function listarBiblioteca({ userId, titleLang, genreLang, overviewL
   // aberto nao passaram pelo catalogo; a library tem o titulo guardado).
   for (const i of items) {
     if ((i.type === "movie" || i.type === "tv") && i.title) {
-      const idxKey = `tvidx:${i.type}:${i.tmdbId}`;
-      if (!cacheGet(idxKey)) cacheSet(idxKey, { title: i.title, year: "" });
+      garantirIndiceTitulo(i.type, i.tmdbId, i.title);
     }
   }
 

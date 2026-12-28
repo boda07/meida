@@ -53,6 +53,18 @@ const cols = db.prepare(`PRAGMA table_info(anikoto_series)`).all().map((c) => `$
 ok_("embed_ids e' TEXT (o JSON nao cabe num INTEGER)", cols.includes("embed_ids:TEXT"), cols.join(" "));
 ok_("ha os dois ids (mal_id e ani_id)", cols.includes("mal_id:INTEGER") && cols.includes("ani_id:INTEGER"));
 
+// estadoAnikoto le a coluna certa: a coluna e' `updated_at`, o alias da
+// consulta e' `actualizadoEm`; ler `r.actualizado_at` dava sempre null.
+{
+  db.prepare(
+    `INSERT INTO anikoto_series (anikoto_id, mal_id, ani_id, titulo, embed_ids, ultima_pagina, updated_at)
+     VALUES (?, ?, ?, ?, NULL, ?, ?)`
+  ).run(424242, null, null, "Teste estado", 1, "2026-12-27T00:00:00Z");
+  const e = estadoAnikoto();
+  ok_("estadoAnikoto le updated_at (actualizadoEm nao e' null)", e.actualizadoEm === "2026-12-27T00:00:00Z", JSON.stringify(e));
+  db.prepare(`DELETE FROM anikoto_series WHERE anikoto_id = 424242`).run();
+}
+
 // 2) Pedir uma serie que nao existe no catalogo tem de devolver [] e NAO
 // rebentar. E' o caminho mais comum no dia a dia (titulo raro).
 const vazio = await fontesAnikoto({ mal: 999999999, anilist: 999999999, episode: 1 });

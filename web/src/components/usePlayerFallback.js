@@ -36,6 +36,10 @@ export function usePlayerFallback({
 
   // "Ja carregou" e o timer em refs porque o load pode chegar antes do efeito correr.
   const carregouRef = useRef(false);
+  // Fonte para a qual `carregouRef` e' verdadeiro. Se o load chegar antes do
+  // efeito de timeout (cache/iframe rapido), o efeito nao pode apagar o
+  // "ja carregou" so' porque correu depois; so' reinicia quando a fonte muda.
+  const carregouChaveRef = useRef(null);
   const timerRef = useRef(null);
 
   // Primeiro embed "vivo" (nao em deadIds), ou o primeiro conhecido.
@@ -57,11 +61,17 @@ export function usePlayerFallback({
 
   // Fonte activa: calculada a partir do index, para o Player usar o mesmo que o hook gere.
   const active = lista?.[index];
+  // Identidade da fonte actual: o provider e o reloadKey (que sobe quando se
+  // troca de fonte ou se forca o reload).
+  const chaveFonte = active ? `${active.provider ?? ""}:${reloadKey}` : null;
+  const chaveRef = useRef(null);
+  chaveRef.current = chaveFonte;
 
   // O iframe carregou.
   const marcarCarregado = useCallback(() => {
     if (carregouRef.current) return;
     carregouRef.current = true;
+    carregouChaveRef.current = chaveRef.current;
     clearTimeout(timerRef.current);
     timerRef.current = null;
     setLoaded(true);
@@ -101,8 +111,13 @@ export function usePlayerFallback({
   // Timeout de fallback: 15s sem load -> proxima fonte.
   useEffect(() => {
     if (!active || !arrancado) return;
-    carregouRef.current = false;
-    setLoaded(false);
+    // So' reinicia quando e' outra fonte. Se o load ja chegou para esta (cache
+    // ou iframe rapido), o reset fazia o timer disparar o fallback com o video
+    // a dar.
+    if (carregouChaveRef.current !== chaveFonte) {
+      carregouRef.current = false;
+      setLoaded(false);
+    }
     timerRef.current = setTimeout(() => {
       if (carregouRef.current) return;
       carregouRef.current = true;
@@ -130,7 +145,7 @@ export function usePlayerFallback({
       clearTimeout(timerRef.current);
       timerRef.current = null;
     };
-  }, [active, lista, index, arrancado, manual]);
+  }, [active, lista, index, arrancado, manual, chaveFonte]);
 
   return {
     index,

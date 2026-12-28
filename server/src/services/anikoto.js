@@ -104,7 +104,9 @@ export function estadoAnikoto() {
     series: r.series,
     comEmbeds: r.comEmbeds,
     ultimaPagina: r.ultimaPagina || 0,
-    actualizadoEm: r.actualizado_at || null,
+    // A coluna e' `updated_at` e o alias da consulta e' `actualizadoEm`; ler
+    // `r.actualizado_at` (que nao existe) dava sempre null.
+    actualizadoEm: r.actualizadoEm || null,
   };
 }
 

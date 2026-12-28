@@ -1,94 +1,222 @@
 # MEIDA
 
-App pessoal tipo Stremio: catálogo TMDB + anime (Jikan/Tenrai) + manga, streams via
-providers embebidos e torrents, legendas, MyAnimeList e Letterboxd integrados.
-Existe como **app desktop (Electron)** e como **backend self-hosted** que serve o
-mesmo frontend no browser.
+Aplicação pessoal de filmes, séries e anime, inspirada no Stremio. Junta catálogo
+TMDB e anime (Jikan/Tenrai, AniList), fontes de streaming em embeds e leitor
+nativo, torrents com WebTorrent, legendas, biblioteca, histórico, estatísticas,
+perfil social, comentários, notificações e Watch Party.
+
+Existe em duas formas:
+
+- **App desktop (Electron, Windows x64)** — instalável; o leitor nativo, os
+  torrents e o Real-Debrid correm no PC. Os dados podem ficar neste computador
+  ou num servidor partilhado.
+- **Web/PWA** — interface no browser em <https://meida.onrender.com>,
+  instalável como app. Os dados ficam no servidor de dados e o leitor nativo da
+  web passa por esse servidor como relay.
+
+As novidades de cada versão estão em [`CHANGELOG.md`](CHANGELOG.md) (técnico),
+em [`web/src/changelog.js`](web/src/changelog.js) (dentro da app) e nas releases
+do GitHub.
+
+## Funcionalidades
+
+- **Catálogo** — filmes e séries pelo TMDB (com fallback TVMaze), anime pelo
+  Jikan/Tenrai e AniList; pesquisa, filtros, páginas de detalhe com elenco e
+  equipa, páginas de pessoa, coleções («Parte de X»), calendário de episódios,
+  «Escolhe por mim» e comparação de notas com outros utilizadores.
+- **Biblioteca e histórico** — watchlist, vistos, notas de 0 a 100, listas
+  pessoais, diário, histórico com tempo visto, estatísticas (incluindo gráfico
+  mensal) e conquistas.
+- **Conta e social** — conta local (JWT), perfis públicos, encontrar pessoas,
+  seguir e bloquear, feed de atividade, comentários com respostas, gostos e
+  menções, notificações no sino com preferências por tipo, exportar/importar
+  dados e importação das listas MyAnimeList, AniList e Letterboxd.
+- **Player** — fontes em embed (MoviesAPI, VidRift, VixSrc, VidLink, VidNest,
+  VidCore, entre outras) e leitor nativo para filmes/séries (Cinejoy) e anime
+  (MegaPlay); qualidade, velocidade, brilho, encaixe, saltos de 10 s, gestos,
+  mini-player, próximo episódio com autoplay e confirmação de maratona, menu de
+  fontes, retoma da posição e legendas (OpenSubtitles em PT-PT).
+- **Torrents** — WebTorrent (P2P) e Real-Debrid opcional para torrents que já
+  estejam em cache.
+- **Watch Party** — salas com código, sincronização de navegação e de
+  reprodução. Funciona com o leitor nativo, MegaPlay e VidRift; o VixSrc envia
+  progresso mas não aceita comandos remotos. Usa o próprio servidor (SSE e
+  `POST /api/wp/send`), sem serviço externo.
+- **Extras** — interface em português e inglês, PWA instalável, adblock dos
+  embeds no Electron e Discord Rich Presence no desktop.
 
 ## Arquitetura
 
 | Pasta | O que é |
 | --- | --- |
-| `server/` | Backend Express (Node ESM): catálogo, library, auth, MAL, manga, torrents (WebTorrent), streams, legendas, Letterboxd. Dados em `server/data/` (JSON + cache). |
-| `web/` | Frontend React + Vite. Em produção o Vite compila para `web/dist/`, que o backend serve. |
-| `electron/` | App desktop: janela Electron que arranca o backend com o Node embutido e carrega a UI. |
-| `build/` | Ícones e scripts de build (`make-icon.cjs`). |
-| `scripts/` | Scripts auxiliares (ex.: `prune-releases.mjs`). |
+| `server/` | API Express (Node ESM, Node 24+). Catálogo, contas, biblioteca, listas, progresso, histórico, estatísticas, conquistas, calendário, social, comentários, notificações, MAL/AniList/Letterboxd, leitor nativo, proxy de streams, torrents (WebTorrent), legendas e Watch Party (SSE). Guarda os dados em SQLite (`node:sqlite`) e cache em disco. Ouve na porta **5175**. |
+| `web/` | Frontend React 18 + Vite 6 + React Router. Compila para `web/dist/`; PWA com `vite-plugin-pwa`; PT/EN; CSS crítico, chunks adiados e fontes locais para redes lentas. |
+| `electron/` | App desktop: arranca o servidor local com o Node embutido (`SERVE_WEB=1`), abre a janela, faz atualização automática (`electron-updater`), adblock de embeds e Discord Rich Presence. |
+| `build/` | Ícones e recursos de build. |
+| `scripts/` | Testes de regressão, verificação de releases/x86, reparação de instalação e publicação (`publicar.cjs`). |
+| `deploy/` | Guia do servidor de dados partilhado (FadeHost). |
 
-Fluxo de pedidos: UI → `server` (porta **5175**) → APIs externas (TMDB, Jikan/Tenrai,
-MAL, OpenSubtitles, providers de stream, TVMaze como fallback de séries).
+Fluxo de pedidos: UI → servidor local (ou servidor de dados) → APIs externas
+(TMDB, Jikan/Tenrai, AniList, OpenSubtitles, TVMaze, provedores e CDNs de
+stream). No desktop, o vídeo, os torrents e o Real-Debrid continuam locais; só
+os dados leves vão para a nuvem quando o modo «dados na nuvem» está ligado.
+
+Modos de dados:
+
+- **Desktop local** — a base SQLite e o cache ficam no PC.
+- **Desktop com dados na nuvem** — o Electron usa o servidor indicado em
+  `electron/default-server.txt` (atualmente `https://meida.fadehost.app`) ou o
+  que estiver escolhido em **Definições → Servidor** para contas, biblioteca,
+  progresso, social e comentários. O vídeo continua no PC.
+- **Web/PWA** — o build lê `web/public/runtime-config.json`
+  (`VITE_REMOTE_DATA_BASE`, atualmente `https://meida.fadehost.app`). A variável
+  `MEIDA_REMOTE_DATA_BASE` no processo do servidor substitui esse endereço no
+  HTML e no `runtime-config` servido. Na web, o leitor nativo (`/api/nativo` e
+  `/api/anime/megaplay`) usa esse servidor de dados como relay, porque o Render
+  não alcança o CDN da Cinejoy; o tráfego de vídeo passa por lá.
 
 ## Requisitos
 
-- Node.js **18+** (testado com 24) e npm
-- Chave do TMDB (obrigatória): https://www.themoviedb.org/settings/api
+- **Node.js 24+** e npm (o backend usa `node:sqlite`; `engines` exige `>=24`).
+- Chave do TMDB (obrigatória para o catálogo):
+  <https://www.themoviedb.org/settings/api>.
+- Opcionais: chave do OpenSubtitles, apps OAuth do MAL e AniList, API do
+  Letterboxd, extractor Consumet e/ou aniwatch-api.
+- Para gerar o instalador desktop: Windows x64.
 
 ## Desenvolvimento
 
 ```bash
-npm run install:all          # instala raiz + server + web
-npm run dev                  # backend :5175 + frontend (Vite) :5173 com proxy para /api
-npm run app:dev              # igual + janela Electron (dev)
-npm run lint                 # ESLint (0 erros esperado)
-npm test                     # testes do backend (node:test, sem dependências)
-```
-
-- Em dev o frontend corre em `http://localhost:5173` e o backend em `http://localhost:5175`.
-- O backend recarrega sozinho em mudanças (`node --watch`); o Vite faz hot-reload.
-
-## Self-hosting
-
-Só o backend + frontend estático — sem Electron. A app inteira fica num processo
-Node e abre em qualquer browser.
-
-```bash
-# 1. Instalar e compilar o frontend
-npm run install:all
-npm run build
-
-# 2. Configurar (ver secao abaixo)
+npm run install:all          # npm ci na raiz + binário Electron + server + web
 cp server/.env.example server/.env   # preenche TMDB_API_KEY (e JWT_SECRET)
-
-# 3. Correr
-SERVE_WEB=1 npm --prefix server run start
+npm run dev                  # backend :5175 + Vite :5173 com proxy para /api
+npm run app:dev              # o mesmo + janela Electron em modo dev
+npm run build                # compila o frontend para web/dist
+npm run lint                 # ESLint
+npm test                     # backend (node:test) + testes de regressão
 ```
 
-Abre `http://localhost:5175` — o backend serve o `web/dist/` compilado e o
-fallback SPA (`/api/*` fica no backend). Para correr noutra porta, muda
-`PORT` no `.env`.
+- Em dev o frontend corre em `http://localhost:5173` e o backend em
+  `http://localhost:5175`; o backend recarrega com `node --watch` e o Vite faz
+  hot-reload.
+- O backend carrega `server/.env` independentemente da pasta de onde é
+  arrancado.
+- Sem chave TMDB o backend arranca, mas o catálogo devolve erros.
+- `npm test` é amplo: corre `server` e dezenas de scripts de regressão. Para
+  correr só os testes do backend: `npm --prefix server test`. Há atalhos
+  individuais como `npm run test:adblock`, `npm run test:player` ou
+  `npm run test:notificacoes`.
+- Para dependências atualizadas sem respeitar os lockfiles:
+  `npm run install:all:update`.
 
-Para um processo persistente, usa algo como `pm2`:
-
-```bash
-npm i -g pm2
-SERVE_WEB=1 pm2 start server/src/index.js --name meida
-```
-
-### Configuração (`server/.env`)
+## Configuração (`server/.env`)
 
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
-| `TMDB_API_KEY` ou `TMDB_ACCESS_TOKEN` | Sim | Chave v3 ou token v4 do TMDB (o token tem prioridade). |
-| `PORT` | Não | Porta do backend (default `5175`). |
-| `JWT_SECRET` | Sim (produção) | Segredo para assinar tokens de login. Gera um aleatório. |
-| `OPENSUBTITLES_API_KEY` | Não | Legendas do OpenSubtitles (grátis em https://www.opensubtitles.com/consumers). |
-| `EXTRACTOR_API_BASE` | Não | Extractor Consumet para streams sem anúncios (ver docker-compose abaixo). |
-| `ANIME_EXTRACTOR_BASE` | Não | Extrator de anime self-hosted (aniwatch-api) — player próprio com sub/dub. |
-| `MAL_CLIENT_ID` / `MAL_CLIENT_SECRET` | Não | MyAnimeList (app em https://myanimelist.net/apiconfig/create). |
-| `MAL_REDIRECT_URI` | Não | Redirect do OAuth do MAL (default `http://localhost:5175/api/mal/callback` — muda se alojares noutro host). |
-| `LETTERBOXD_API_KEY` / `LETTERBOXD_API_SECRET` | Não | API do Letterboxd (fechada, requer aprovação em https://letterboxd.com/api-beta/). A leitura do diário funciona sem chaves. |
+| `TMDB_API_KEY` ou `TMDB_ACCESS_TOKEN` | Sim (catálogo) | Chave v3 ou token v4 do TMDB; o token tem prioridade. |
+| `JWT_SECRET` | Sim em produção | Segredo para assinar tokens de login. Em `NODE_ENV=production` o servidor recusa o valor por omissão. Gera um aleatório. |
+| `PORT` | Não | Porta do backend (por omissão `5175`). |
+| `HOST` | Não | Interface onde escutar (por omissão `0.0.0.0`). O Electron liga o servidor local só a `127.0.0.1`. |
+| `TRUST_PROXY` | Não | Número de saltos de proxy à frente do servidor (por omissão `0`). Só aceita números; afeta limites por IP, bloqueio de login e Watch Party. No Render deve ficar `0`. |
+| `DB_DIR` / `DB_PATH` | Não | Pasta de dados (por omissão `server/data`; no desktop é a pasta do utilizador) / caminho completo da base (por omissão `<DB_DIR>/meida.db`). |
+| `ADMIN_TOKEN` | Sim no servidor partilhado | Protege `POST /api/admin/seed` e as operações de administração. Sem ele, a rota responde 404. |
+| `OPENSUBTITLES_API_KEY` | Não | Legendas em PT-PT pelo OpenSubtitles (<https://www.opensubtitles.com/consumers>). |
+| `MAL_CLIENT_ID` / `MAL_CLIENT_SECRET` / `MAL_REDIRECT_URI` | Não | Ligação e importação do MyAnimeList (app em <https://myanimelist.net/apiconfig/create>). |
+| `ANILIST_CLIENT_ID` / `ANILIST_CLIENT_SECRET` / `ANILIST_REDIRECT_URI` | Não | Importação da lista AniList (app em <https://anilist.co/api/v1/auth/developer>). |
+| `LETTERBOXD_API_KEY` / `LETTERBOXD_API_SECRET` | Não | Só para escrita (marcar visto) na API oficial do Letterboxd. A leitura do diário e das notas da comunidade funciona sem chaves. |
+| `EXTRACTOR_API_BASE` | Não | Extractor externo compatível com Consumet para streams sem anúncios. |
+| `ANIME_EXTRACTOR_BASE` | Não | Extractor de anime self-hosted (aniwatch-api) com sub/dub e legendas. |
+| `SERVE_WEB` / `WEB_DIST` | Não | Servir o frontend compilado (`web/dist`) no mesmo processo. Usado pelos scripts da raiz e pelo Electron. |
+| `MEIDA_REMOTE_DATA_BASE` | Não | Endereço do servidor de dados/relay injetado no HTML e no `runtime-config` servido (substitui `VITE_REMOTE_DATA_BASE` quando não está vazio). |
+| `MEIDA_PROXY_SECRET` | Não | Chave para assinar URLs do proxy de streams; se estiver vazia, usa `JWT_SECRET`. |
+| `MEIDA_DEFAULT_SERVER` | Não | Só desktop/dev: substitui o servidor predefinido de `electron/default-server.txt`. |
+| `MEIDA_REMOTE_DATA_URL` | Não | Definido automaticamente pelo Electron no servidor local em modo «dados na nuvem»; não precisas de o configurar. |
 
-### Watch Party (opcional)
+> No servidor de dados partilhado (só API) não definas `SERVE_WEB` nem `HOST`.
+> Os redirects OAuth do MAL/AniList têm de apontar para o endereço público desse
+> servidor.
 
-O Watch Party usa Supabase Realtime (só broadcast/presence, sem base de dados).
-Para o ativar, cria um projeto Supabase e define em `web/.env`:
+### Onde ficam os dados
 
+- Em desenvolvimento: `server/data/meida.db` (SQLite em modo WAL, com
+  `foreign_keys` ligado e `busy_timeout`) e `server/data/cache/` para respostas
+  de APIs em disco.
+- No app desktop: a pasta de dados é a do utilizador, `%APPDATA%\streamapp`
+  (lá ficam também `desktop-config.json`, `logs/` e `porta.txt`).
+- `DB_DIR` e `DB_PATH` permitem apontar a base para outro sítio.
+- Para copiar a base, faz a cópia com o servidor/app parado (WAL pode ter
+  alterações ainda não consolidadas no ficheiro principal).
+- Migração/exportação:
+  `npm --prefix server run export:json -- saida.json` exporta a base atual para
+  o formato JSON antigo; `npm --prefix server run import:json -- ficheiro.json`
+  importa uma base JSON antiga (`--force` substitui). Para semear o servidor
+  partilhado usa-se `POST /api/admin/seed` — ver o guia abaixo.
+
+## Self-hosting e versão web
+
+A versão web publicada está em <https://meida.onrender.com>. O Render gratuito
+hiberna quando ninguém usa: o primeiro pedido depois de um tempo parado pode
+demorar cerca de 50 s a acordar.
+
+O que a versão web **não** tem: Discord Rich Presence (é só desktop) e o adblock
+próprio do Electron (no browser depende das extensões que tiveres). O WebTorrent
+depende de WebRTC — Chrome, Edge e Brave suportam. Os dados ficam no servidor de
+dados, não no PC. O leitor nativo passa pelo relay desse servidor, por isso o
+vídeo consome tráfego e os limites do plano gratuito.
+
+### Correr localmente
+
+```bash
+npm run install:all
+npm run start:pwa        # compila o frontend e serve em http://localhost:5175
 ```
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...
+
+`start:pwa` compila o `web/dist` e arranca o backend com `SERVE_WEB=1`. Para um
+processo que só arranca (sem recompilar), usa `npm run serve:pwa` — é o comando
+de arranque do Render. Também podes usar
+`SERVE_WEB=1 npm --prefix server run start` depois de `npm run build`.
+
+### Runtime-config e dados numa instância própria
+
+`web/public/runtime-config.json` é copiado para o build com:
+
+```json
+{
+  "VITE_API_BASE": "",
+  "VITE_REMOTE_DATA_BASE": "https://meida.fadehost.app"
+}
 ```
 
-Depois recompila o frontend (`npm run build`).
+- Se quiseres uma instância **independente com dados no próprio servidor**,
+  muda `VITE_REMOTE_DATA_BASE` para `""` antes de `npm run build`. A UI passa a
+  usar a API da mesma origem e os dados ficam no teu `DB_DIR`.
+- Se quiseres dados num **servidor partilhado** teu, define
+  `VITE_REMOTE_DATA_BASE` (no build) ou `MEIDA_REMOTE_DATA_BASE` (no processo
+  do servidor, que substitui o valor no HTML/runtime-config) com o endereço
+  desse servidor.
+- Para o **leitor nativo funcionar no browser**, `VITE_REMOTE_DATA_BASE` (ou o
+  relay definido) tem de apontar para um servidor que consiga alcançar o CDN da
+  Cinejoy — pode ser o mesmo endereço público da tua instância se esse servidor
+  tiver acesso ao CDN. Se ficar vazio, a web fica limitada às fontes em embed.
+
+O blueprint `render.yaml` cria uma instância web+PWA: instala as dependências,
+compila o frontend e arranca com `npm run serve:pwa`, com disco persistente em
+`/data`. Sem o blueprint, configura no painel o Build Command
+`npm run install:all && npm run build` e o Start Command `npm run serve:pwa`
+(ou `SERVE_WEB=1 npm --prefix server run start` se o build já tiver sido feito).
+
+### Servidor de dados partilhado (FadeHost)
+
+O servidor partilhado é só API — não serve a interface e não precisa de
+compilar o `web`. Precisa de Node 24, `NODE_ENV=production`, `JWT_SECRET`,
+`DB_DIR=/data` e `ADMIN_TOKEN`, e arranca com `node server/src/index.js`.
+Confirmar com `GET /api/health` (deve responder
+`{"ok":true,"tmdbConfigured":true}`).
+
+O guia completo (criar a app, variáveis, semear dados com
+`POST /api/admin/seed`, ligar a app ao servidor predefinido, cópias de segurança
+e reposição de passwords/apagar contas com `scripts/admin-conta.mjs`) está em
+[`deploy/SERVIDOR-PARTILHADO.md`](deploy/SERVIDOR-PARTILHADO.md).
 
 ### Extractor de streams (Consumet, opcional)
 
@@ -98,118 +226,70 @@ docker compose up -d consumet
 EXTRACTOR_API_BASE=http://localhost:3000
 ```
 
-### Onde ficam os dados
+O `ANIME_EXTRACTOR_BASE` funciona do mesmo modo com uma instância própria de
+`aniwatch-api`.
 
-- `server/data/` — `data.json` (utilizadores, library, listas, progresso, definições),
-  `cache/` (respostas de APIs em disco para resilência offline).
-- No app desktop, a pasta de dados é a do utilizador (definida pelo Electron).
-- `DB_DIR` permite apontar a pasta de dados para outro sítio.
+### Watch Party
+
+O Watch Party não precisa de nenhum serviço externo: as salas, a presença e a
+sincronização passam pelo servidor da MEIDA (`POST /api/wp/send` e o stream SSE
+`/api/wp/stream`). É preciso ter sessão iniciada; os eventos são limitados por
+IP (60 pedidos em 10 s). Com o leitor nativo, MegaPlay e VidRift há
+sincronização nos dois sentidos; o VixSrc só envia o progresso para os outros.
 
 ## App desktop (Electron)
 
 ```bash
-npm run app:pack      # build + instalador NSIS em release/
-npm run app:publish   # build + release no GitHub (GH_TOKEN) + limpeza de releases antigas
+npm run app:pack      # build + instalador NSIS x64 em release/
+npm run app:pack:zip  # build + pacote ZIP x64
+npm run app:publish   # build + release no GitHub + limpeza de releases antigas
 ```
 
-Em produção o Electron arranca o backend com o Node embutido (`SERVER_WEB=1`,
-`WEB_DIST`), serve o frontend na porta 5175 e abre a janela. A atualização
-automática (electron-updater) está ligada às releases do GitHub.
+- `app:publish` precisa de `GH_TOKEN` (por exemplo `GH_TOKEN=$(gh auth token)`),
+  faz o build, publica a release com o instalador, o ZIP, `latest.yml` e os
+  ficheiros de atualização, e remove releases antigas. Antes de publicar, faz o
+  *bump* de versão em `package.json`, atualiza `CHANGELOG.md` e
+  `web/src/changelog.js`, segundo as regras em `AGENTS.md`.
+- Numa instalação nova, se `electron/default-server.txt` tiver um endereço, a
+  app liga-se a esse servidor para os dados; quem já tiver escolhido outro modo
+  mantém a escolha em **Definições → Servidor**. O vídeo continua sempre local.
+- Em produção o Electron arranca o servidor local com o Node embutido
+  (`SERVE_WEB=1`, `WEB_DIST`, `DB_DIR` na pasta do utilizador) e abre a janela
+  em cima desse servidor. A atualização automática (`electron-updater`) lê as
+  releases do GitHub.
+- O adblock de embeds e o Discord Rich Presence só existem no desktop.
 
-## Notas
+### Windows: aviso do «Windows protegeu o teu PC»
 
-- Sem chave TMDB, o backend arranca na mesma mas o catálogo devolve erros —
-  cria `server/.env` a partir de `server/.env.example`.
-- O anime usa o Jikan como fonte primária com mirror Tenrai; séries/filmes usam
-  TMDB com fallback para TVMaze quando o TMDB falha.
-- ESLint: `npm run lint` (config em `eslint.config.mjs`).
+O instalador não tem assinatura digital (falta certificado), por isso o Windows
+11 pode mostrar o aviso azul do SmartScreen. É esperado: clica em **Mais
+informações → Executar mesmo assim**.
 
-### Windows: aviso do "Windows protegeu o teu PC"
+O **Smart App Control** do Windows 11 pode bloquear executáveis sem assinatura
+sem mostrar o aviso, deixando a instalação a meio (pasta
+`%LOCALAPPDATA%\Programs\streamapp` quase vazia e atalho para um `MEIDA.exe`
+que não existe). Nesse caso:
 
-O instalador **não tem assinatura digital** (falta certificado), por isso o
-Windows 11 pode mostrar o aviso azul do SmartScreen. É esperado: clica em
-**Mais informações → Executar mesmo assim**.
+- Desliga o Smart App Control em **Definições → Privacidade e segurança →
+  Segurança do Windows → Controlo de aplicações e browser → Controlo de
+  Aplicações Inteligente → Desligar**. Repor a definição é possível nas
+  atualizações recentes do Windows, mas a app deixa de abrir enquanto estiver
+  ligado, porque continua sem assinatura.
+- Ou corre `scripts/reparar-instalacao.ps1`, que apaga a instalação partida,
+  volta a descarregar o instalador confirmando o `sha512` e instala.
 
-Há um caso mais chato: o **Smart App Control** (Windows 11) chega a bloquear
-executáveis sem assinatura sem sequer mostrar o aviso, e a instalação fica a
-meio — aparece a pasta
-`%LOCALAPPDATA%\Programs\streamapp` quase vazia e o atalho do Menu Iniciar
-aponta para um `MEIDA.exe` que não existe. Se isso acontecer:
+Enquanto a MEIDA não estiver assinada, o Windows 11 com Smart App Control ligado
+não a deixa instalar. Num PC com o controlo desligado instala e funciona, mas o
+PC fica menos protegido. Alternativa sem instalador: usar a versão web em
+<https://meida.onrender.com>.
 
-- **Definições → Privacidade e segurança → Segurança do Windows → Controlo de
-  aplicações e browser → Controlo de Aplicações Inteligente → Desligar.** É a
-  única forma de instalar sem certificado. Repor a definição é possível nas
-  atualizações recentes do Windows (sem reinstalar), **mas a app deixa de
-  abrir** assim que o voltar a ligar, porque continua sem assinatura e não há
-  forma de dar um aval só a uma aplicação.
-- Ou correr `scripts/reparar-instalacao.ps1`, que apaga a instalação partida,
-  volta a descarregar o instalador **confirmando o sha512**, e instala.
+### Diagnóstico e verificação x86
 
-Ou seja: enquanto a MEIDA não for assinada, no Windows 11 com Smart App Control
-ligado ela não instala. Num PC com o Controlo de Aplicações Inteligente desligado
-instala e funciona — mas o PC fica menos protegido.
-
-### Se não conseguires instalar: usa no browser
-
-A MEIDA também corre como aplicação web, sem instalador nenhum, e **já está
-publicada**:
-
-## <https://meida.onrender.com>
-
-Abre no Chrome, Edge ou Brave, entra com a tua conta e está feito. Não há
-instalador, não há assinatura, não se mexe no PC — é a via mais segura se o
-Windows te estiver a bloquear a app de desktop.
-
-> O Render free hiberna quando ninguém usa. O primeiro pedido depois de um
-> tempo parado pode demorar **uns 50 segundos** a acordar. Depois disso responde
-> normal. Não é erro, é só o servidor a acordar.
-
-O que a versão web **não** tem: Discord Presence (precisa do Electron) e
-players externos. O WebTorrent depende de WebRTC — Chrome, Edge e Brave
-suportam. Os dados ficam no servidor, não no PC.
-
-### Correr a versão web tu mesmo
-
-É o mesmo código da app desktop — o backend compila e serve o frontend na
-mesma porta (`SERVE_WEB=1`). Com Node e o repo clonado:
-
-```bash
-npm run install:all
-npm run start:pwa        # compila o frontend e serve em http://localhost:5175
-```
-
-`start:pwa` é `npm run build` seguido do backend com `SERVE_WEB=1`.
-
-Para pôr uma instância tua no ar, o `render.yaml` é o_blueprint_ pronto
-(`SERVE_WEB=1` e `npm run start:pwa` já lá estão). O servidor partilhado de
-dados é outra coisa e **não** serve a interface — ver
-[`deploy/SERVIDOR-PARTILHADO.md`](deploy/SERVIDOR-PARTILHADO.md).
-
-## Testar num PC x86 (o que falta confirmar)
-
-A app é construída num PC **Windows sobre ARM**, o que criou uma classe de bugs
-que só aparecem noutros computadores: programas nativos (`.node`/`.dll`) que vão
-com a arquitectura errada. Isso chegou a partir **todos os PC x86** (Intel/AMD).
-
-> **Existem duas máquinas de desenvolvimento:** este PC (ARM) e o desktop x86 do
-> Boda. O script abaixo dá um veredito **real** no desktop (x86 nativo) e só uma
-> emulação neste PC ARM. Corre-o **nos dois**.
-
-A correcção foi feita e verificada, mas **compensa confirmar num PC x86 a
-sério**. Se tens um, corre o script abaixo.
-
-### O que o script faz
-
-Não instala nada, não altera o PC, não manda nada para a net além de ler a
-release do GitHub. Ele olha para os ficheiros e diz o que está certo e o que
-está errado.
-
-Para o correr **sem clonar o repositório** (recomendado — assim testas
-exactamente o que o teu amigo vai instalar):
-
-```powershell
-iwr -useb https://gist.githubusercontent.com/boda07/7e23010eb543763de239ab1e7af0ffc0/raw -OutFile "$env:TEMP\verificar-x86.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\verificar-x86.ps1"
-```
+O pacote é publicado em x64. `scripts/verificar-x86.ps1` não altera o PC: lê a
+release mais recente no GitHub, confere a arquitetura dos binários nativos
+(`MEIDA.exe`, `node_datachannel.node`), arranca o servidor interno para testar
+`/api/health` e o WebTorrent, e mostra as últimas linhas do registo de arranque
+em `%APPDATA%\streamapp\logs\arranque-*.log`.
 
 Com o repositório clonado:
 
@@ -217,51 +297,27 @@ Com o repositório clonado:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verificar-x86.ps1
 ```
 
-### O que esperar
+Sem clonar:
 
-Cinco blocos. No fim, um veredicto: **TUDO CERTO**, **FUNCIONA, COM AVISOS**, ou
-**HÁ PROBLEMAS**.
+```powershell
+iwr -useb https://gist.githubusercontent.com/boda07/7e23010eb543763de239ab1e7af0ffc0/raw -OutFile "$env:TEMP\verificar-x86.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\verificar-x86.ps1"
+```
 
-Os blocos são:
+O teste manual que o script não substitui: abrir a MEIDA pelo Menu Iniciar
+(janela com catálogo, não preta), entrar na conta e reproduzir um torrent com
+seeders. O aviso `WebTorrent: uTP not supported Error: Cannot find module
+'utp-native'` no registo é normal e inofensivo — só falta o transporte uTP por
+UDP; o WebTorrent continua por TCP e WebRTC.
 
-1. **Este PC** — confirma que é x86 (num PC ARM avisa, e o teste do nativo não se aplica).
-2. **Os ficheiros na release** — qual é a versão mais recente no GitHub.
-3. **O programa dentro do pacote** — a parte importante. Lê o cabeçalho de
-   `MEIDA.exe` e do `node_datachannel.node` e diz se são do tipo certo, e
-   varre `server/node_modules` à procura de mais algum com o tipo errado.
-4. **O servidor interno** — arranca o servidor (sem abrir a janela), pergunta
-   `/api/health`, e carrega o programa nativo e o WebTorrent a sério.
-5. **O registo de arranque** — as últimas linhas de
-   `%APPDATA%\streamapp\logs\arranque-*.log`, se existirem.
+## Notas
 
-### Se der problemas
-
-Copia-me a saída. Os casos possíveis:
-
-| O que aparece | O que significa |
-| --- | --- |
-| `o programa nativo e' ARM64` | o pacote é do tipo errado — instala a release mais recente |
-| `o programa nativo NAO carrega` mas o bloco 3 está certo | outra coisa; a resposta do Node vem logo abaixo |
-| `o webtorrent nao arrancou` mas o nativo carregou | os torrents podem não funcionar, o resto da app sim |
-| `o servidor NAO arrancou` | é o bug do arranque; o bloco 5 mostra o erro |
-
-### Teste manual (o que o script não apanha)
-
-O script confirma que os ficheiros e o servidor estão bem. **Isto só se confirma
-a abrir a app:**
-
-1. Abre a MEIDA pelo ícone do Menu Iniciar. A janela tem de aparecer com o
-   catálogo — não uma janela preta.
-2. Entra na tua conta.
-3. Procura um filme e abre os **torrents**. Tenta reproduzir um que tenha
-   seeders. Se começar a carregar, os binários nativos estão certos.
-
-Se alguma das três falhar, diz-me o que vês e o que o bloco 5 do script
-mostrou.
-
-> O aviso `WebTorrent: uTP not supported Error: Cannot find module 'utp-native'`
-> no registo é **normal e inofensivo** — só falta o transporte uTP por UDP, e o
-> WebTorrent continua a funcionar por TCP e WebRTC.
+- O anime usa o Jikan como fonte primária com o mirror Tenrai; filmes e séries
+  usam o TMDB com fallback para o TVMaze quando o TMDB falha.
+- Sem TMDB configurado o catálogo não funciona; cria `server/.env` a partir de
+  `server/.env.example`.
+- ESLint: `npm run lint` (config em `eslint.config.mjs`).
+- O script de verificação de caracteres proibidos nos ficheiros do projeto:
+  `node scripts/verificar-cjk.mjs <ficheiros>`.
 
 ## Licença
 

@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "filesScanned": 3,
+  "unreadable": [],
+  "skipped": [],
+  "findings": [
+    {
+      "rule": "slop-gradient",
+      "family": "looks-generated",
+      "severity": "noticeable",
+      "file": "web\\src\\styles.css",
+      "line": 200,
+      "snippet": "radial-gradient(32% 42% at 18% 22%, rgba(120, 100, 255, 0.20), transparent 70%),",
+      "message": "Purple, indigo, or pink gradient: the default AI palette.",
+      "fix": "Use a flat surface from the theme. Keep a gradient only if it comes from the brand (logo, icon) and record that as a Keep line under Brand in .unslop-anything/chart.md."
+    },
+    {
+      "rule": "slop-gradient",
+      "family": "looks-generated",
+      "severity": "noticeable",
+      "file": "web\\src\\styles.css",
+      "line": 201,
+      "snippet": "radial-gradient(36% 46% at 82% 28%, rgba(255, 90, 150, 0.16), transparent 70%),",
+      "message": "Purple, indigo, or pink gradient: the default AI palette.",
+      "fix": "Use a flat surface from the theme. Keep a gradient only if it comes from the brand (logo, icon) and record that as a Keep line under Brand in .unslop-anything/chart.md."
+    },
+    {
+      "rule": "heavy-weight",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 272,
+      "snippet": "font-weight: 900;",
+      "message": "Black (900) font weight in an app screen (first one in this file).",
+      "fix": "Use the type scale's bold or semibold. Keep 900 for a brand wordmark, and record it under Brand in .unslop-anything/chart.md."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 293,
+      "snippet": "width: 7px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "glass-everywhere",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 333,
+      "snippet": "backdrop-filter: blur(20px);",
+      "message": "Blur and glass used on several surfaces in one file.",
+      "fix": "Keep system materials behind bars and sheets. Make content surfaces opaque."
+    },
+    {
+      "rule": "transition-all",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 435,
+      "snippet": "transition: all 0.2s;",
+      "message": "Transition on every property (first use in this file).",
+      "fix": "Name the properties: transition-colors, or transition-[transform,opacity]. Never animate width, height, top, or left."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 574,
+      "snippet": "transition: width 0.25s ease, padding 0.25s ease, opacity 0.15s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 603,
+      "snippet": "transition: width 0.25s ease, opacity 0.15s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 812,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "decorative-pulse",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 1836,
+      "snippet": ".hero-scroll-down {",
+      "message": "Pulsing or pinging element that is not a loading skeleton.",
+      "fix": "Animate only what is live or loading. Remove looping motion from badges, dots, and buttons."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 1934,
+      "snippet": "width: 9px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 1938,
+      "snippet": "transition: background 0.2s, width 0.2s;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2038,
+      "snippet": "transition: color 0.2s ease, gap 0.2s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2094,
+      "snippet": ".row-arrow:hover {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2128,
+      "snippet": ".card:hover {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2164,
+      "snippet": ".card-play:hover {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2281,
+      "snippet": "transition: width 0.3s;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2780,
+      "snippet": "width: 7px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 2996,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3204,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3466,
+      "snippet": ".pick-btn:hover:not(:disabled) {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3562,
+      "snippet": ".color-swatch:hover,",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3578,
+      "snippet": "width: 5px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3685,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 3695,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4295,
+      "snippet": ".card-remove:hover {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4743,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4759,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4804,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4880,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "token-sprawl",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 4968,
+      "snippet": "border-radius: 9px;",
+      "message": "Many one-off corner radii or font weights in one stylesheet instead of a few steps from a scale (where the count passes the limit).",
+      "fix": "Pick a short scale, such as three radii and four weights, keep it in custom properties, and use only those. Merge values a pixel or fifty weight apart."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 5086,
+      "snippet": "transition: height 0.12s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 5114,
+      "snippet": "transition: height 0.12s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 5209,
+      "snippet": "width: 12px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 5869,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "edge-stripe",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 6583,
+      "snippet": "border-left: 3px solid var(--accent);",
+      "message": "A thick colored border on one side of a card or panel: the generated accent stripe.",
+      "fix": "Drop the stripe. If the box needs to stand out, say why in its title or an icon with a label, or give the whole box one quiet border."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 6787,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7035,
+      "snippet": "width: 12px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7380,
+      "snippet": "transition: width 0.5s;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7568,
+      "snippet": ".avatar-opt:hover {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7842,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "hover-scale",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7934,
+      "snippet": ".cmp-btn:hover:not(:disabled) {",
+      "message": "Cards that grow on hover.",
+      "fix": "Show hover with a quick color or surface change. Keep scale for a small press-down on buttons."
+    },
+    {
+      "rule": "glow-shadow",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7957,
+      "snippet": "box-shadow: 0 6px 18px rgba(47, 158, 91, 0.4);",
+      "message": "Colored glow shadow.",
+      "fix": "Shadows carry depth, not color: use the platform elevation or a soft neutral shadow, or remove it."
+    },
+    {
+      "rule": "glow-shadow",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 7968,
+      "snippet": "box-shadow: 0 6px 18px rgba(201, 3, 3, 0.4);",
+      "message": "Colored glow shadow.",
+      "fix": "Shadows carry depth, not color: use the platform elevation or a soft neutral shadow, or remove it."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 8662,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    },
+    {
+      "rule": "animate-layout",
+      "family": "motion",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 8816,
+      "snippet": "transition: width 0.25s ease;",
+      "message": "Width, height, position, or spacing animated. The browser lays out the page again on every frame.",
+      "fix": "Animate transform and opacity instead: scaleX for a progress bar, translate for a slide, grid-template-rows from 0fr to 1fr for an accordion."
+    },
+    {
+      "rule": "status-dot",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 9709,
+      "snippet": "width: 10px;",
+      "message": "Small colored dot. Decorative dots next to labels are a common generated tell.",
+      "fix": "Keep it only if it shows a real status the user acts on, with a text label or shape, never color alone. Otherwise delete it."
+    },
+    {
+      "rule": "tracked-caps-label",
+      "family": "looks-generated",
+      "severity": "minor",
+      "file": "web\\src\\styles.css",
+      "line": 10384,
+      "snippet": "text-transform: uppercase;",
+      "message": "Small label in tracked capitals, the eyebrow above every section.",
+      "fix": "Use sentence case in the body face, one step smaller, without letter spacing. Or delete the label and let the heading carry the section."
+    }
+  ]
+}

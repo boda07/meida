@@ -20,6 +20,7 @@ import { tmdbFetch } from "./tmdb/base.js";
 import {
   entradasOpenSubtitles,
   pesquisarPortugues,
+  searchSubtitles,
   subtitlesEnabled,
 } from "./subtitles.js";
 import { log } from "./log.js";
@@ -191,7 +192,9 @@ export async function infoDoEmbed(meta, imdb) {
   return info;
 }
 
-export async function legendasPtAnime({ embedUrl, imdb } = {}) {
+// Procura um idioma nas legendas do anime. `buscar` recebe os mesmos
+// parametros do OpenSubtitles e devolve a lista crua.
+async function procurarLegendasAnime({ embedUrl, imdb } = {}, buscar) {
   if (!subtitlesEnabled()) return [];
   const meta = parseEmbedMegaplay(embedUrl);
   if (!meta || !meta.episode) return [];
@@ -211,10 +214,9 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
   const episode = ehFilme ? undefined : meta.episode;
   let lista = [];
 
-  // So' PT-PT: uma faixa do Brasil nao serve de recurso.
   try {
     if (info?.imdb) {
-      lista = await pesquisarPortugues({
+      lista = await buscar({
         imdb: info.imdb,
         season,
         episode,
@@ -222,7 +224,7 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
       });
     }
     if (!lista.length && info?.titulo) {
-      lista = await pesquisarPortugues({
+      lista = await buscar({
         query: info.titulo,
         year: info.ano,
         season,
@@ -232,7 +234,7 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
     }
     if (!lista.length && !info?.imdb && imdbValido(imdb)) {
       // Sem metadados da AniList, mas o cliente deu o IMDb: assume serie.
-      lista = await pesquisarPortugues({
+      lista = await buscar({
         imdb,
         season: 1,
         episode: meta.episode,
@@ -244,4 +246,14 @@ export async function legendasPtAnime({ embedUrl, imdb } = {}) {
   }
 
   return entradasOpenSubtitles(lista).slice(0, 3);
+}
+
+// PT-PT: uma faixa do Brasil nao serve de recurso.
+export async function legendasPtAnime(opts = {}) {
+  return procurarLegendasAnime(opts, (o) => pesquisarPortugues(o));
+}
+
+// Ingles: usado quando o MegaPlay nao traz nenhuma faixa (ele so' traz EN).
+export async function legendasEnAnime(opts = {}) {
+  return procurarLegendasAnime(opts, (o) => searchSubtitles({ ...o, languages: "en" }));
 }

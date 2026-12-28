@@ -83,6 +83,31 @@ ok("texto sem mencoes fica num so pedaco", p2.length === 1 && p2[0].tipo === "te
 const p3 = pedacosComMencoes("@ana e @bruno");
 ok("duas mencoes em cadeia", p3.filter((x) => x.tipo === "mencao").length === 2);
 
+// Ponto final: o servidor corta-o do nome ("@ana." -> ana) e o cliente tem de
+// concordar — linka a mencao "ana" e deixa o ponto como texto. Antes o cliente
+// tratava "@ana." todo como texto (sem link) enquanto o servidor notificava.
+const p4 = pedacosComMencoes("olá @ana.");
+ok(
+  "@ana. liga a mencao e deixa o ponto como texto",
+  p4[1].tipo === "mencao" && p4[1].texto === "ana" && p4[2].tipo === "texto" && p4[2].texto === ".",
+  JSON.stringify(p4)
+);
+const p5 = pedacosComMencoes("@joao.silva... fim");
+ok(
+  "ponto a meio fica no nome e os finais sao pontuacao",
+  p5[0].tipo === "mencao" && p5[0].texto === "joao.silva" && p5[1].texto === "...",
+  JSON.stringify(p5)
+);
+const doServidor = usernamesMencionados("olá @ana. e @joao.silva...");
+const doCliente = pedacosComMencoes("olá @ana. e @joao.silva...")
+  .filter((x) => x.tipo === "mencao")
+  .map((x) => x.texto);
+ok(
+  "cliente e servidor concordam nos nomes com ponto final",
+  JSON.stringify(doServidor) === JSON.stringify(doCliente),
+  JSON.stringify({ doServidor, doCliente })
+);
+
 // Nao pode perder nem um caractere, ou o texto muda.
 const frase = "olá @ana! e @bruno, mais nada";
 const reconstruido = pedacosComMencoes(frase).map((x) => (x.tipo === "mencao" ? "@" + x.texto : x.texto)).join("");

@@ -13,9 +13,9 @@ import { join } from "node:path";
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-conta-"));
 
 const store = await import("../src/store.js");
-const { login, register, resetPassword, deleteAccount, userFromToken } = await import(
-  "../src/services/auth.js"
-);
+const { login, register, resetPassword, deleteAccount, userFromToken, optionalAuth } =
+  await import("../src/services/auth.js");
+const { config } = await import("../src/config.js");
 const { db, closeDb } = await import("../src/db/index.js");
 
 after(() => {
@@ -166,4 +166,31 @@ test("apagar a conta limpa os dados e fecha a sessao", async () => {
   assert.equal(store.searchUsers("apagado", 20, b.user.id).length, 0);
   assert.equal(store.listNotifications(b.user.id).some((n) => n.actor?.id === a.user.id), false);
   assert.equal(store.listBlocked(c.user.id).length, 0);
+});
+
+test("optionalAuth reconhece um token remoto quando os dados estao na nuvem", async () => {
+  // Em modo remoto o JWT e' assinado pelo servidor da nuvem (outro segredo);
+  // `requireAuth` ja' caia para `localUserFromToken`, mas `optionalAuth` nao —
+  // os pedidos anonimos opcionais (comentarios, perfis) nunca viam o token.
+  config.remoteDataUrl = "https://exemplo.invalid";
+  try {
+    const payload = Buffer.from(JSON.stringify({ id: 4242 })).toString("base64url");
+    const token = `x.${payload}.y`;
+
+    let chamado = false;
+    const req = { headers: { authorization: `Bearer ${token}` } };
+    optionalAuth(req, {}, () => {
+      chamado = true;
+    });
+    assert.equal(chamado, true);
+    assert.equal(req.user?.id, 4242, "o token remoto tem de dar utilizador no optionalAuth");
+
+    // Sem o modo remoto o mesmo token (sem assinatura valida) nao vale.
+    config.remoteDataUrl = "";
+    const req2 = { headers: { authorization: `Bearer ${token}` } };
+    optionalAuth(req2, {}, () => {});
+    assert.equal(req2.user, null);
+  } finally {
+    config.remoteDataUrl = "";
+  }
 });

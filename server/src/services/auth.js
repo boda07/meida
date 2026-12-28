@@ -213,6 +213,11 @@ export function requireAuth(req, res, next) {
 export function optionalAuth(req, _res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-  req.user = token ? userFromToken(token) : null;
+  let user = token ? userFromToken(token) : null;
+  // Em modo remoto o JWT e' assinado pelo servidor da nuvem (outro segredo);
+  // sem este fallback os pedidos anonimos opcionais (comentarios, perfis)
+  // nunca reconheciam o token e o utilizador aparecia sempre como anonimo.
+  if (!user && token && config.remoteDataUrl) user = localUserFromToken(token);
+  req.user = user;
   next();
 }

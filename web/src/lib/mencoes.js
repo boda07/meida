@@ -97,12 +97,22 @@ export function pedacosComMencoes(body) {
     // O grupo 1 e' o separador, que pertence ao texto anterior.
     const inicio = m.index + m[1].length;
     if (inicio > ultimo) pedacos.push({ tipo: "texto", texto: body.slice(ultimo, inicio) });
-    const nome = m[2].slice(1);
-    // Uma mencao acabada em ponto e' pontuacao, nao parte do nome.
-    if (nome.endsWith(".")) {
-      pedacos.push({ tipo: "texto", texto: m[2] });
+    // Um ponto no fim e' pontuacao, nao parte do nome — a mesma regra do
+    // servidor (`usernamesMencionados` corta os pontos finais). Anes tratava
+    // "@ana." como texto (sem link) enquanto o servidor notificava a ana.
+    // Agora a mencao e' "ana" e o ponto fica como texto a seguir.
+    const bruto = m[2];
+    let nome = bruto.slice(1);
+    let pontos = "";
+    while (nome.endsWith(".")) {
+      nome = nome.slice(0, -1);
+      pontos += ".";
+    }
+    if (!nome) {
+      pedacos.push({ tipo: "texto", texto: bruto });
     } else {
       pedacos.push({ tipo: "mencao", texto: nome });
+      if (pontos) pedacos.push({ tipo: "texto", texto: pontos });
     }
     ultimo = inicio + m[2].length;
   }

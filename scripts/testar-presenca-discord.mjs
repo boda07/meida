@@ -69,6 +69,7 @@ ok('estado invalido conta (nao acusa pausa)', !("paused" in invalido.timestamps)
 const main = readFileSync(new URL("../electron/main.cjs", import.meta.url), "utf8");
 const bloco = main.slice(main.indexOf('ipcMain.handle("set-presence"'), main.indexOf('ipcMain.handle("clear-presence"'));
 ok("main.cjs repassa 'estado' ao processo principal", /estado:\s*data\?\.estado/.test(bloco));
+ok("main.cjs repassa 'position' ao processo principal", /position:\s*data\?\.position/.test(bloco));
 
 // ---- 6) O frontend tem os tres estados --------------------------------------------
 // Indiferente ao tipo de aspas: o que interessa e' que o estado exista, nao como

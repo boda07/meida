@@ -66,6 +66,9 @@ const notificacao = toApiNotification({
   actor_id: 1, actor_username: "fulano", actor_avatar: "data:image/png;base64,AAAA",
 });
 ok_("toApiNotification actor nao tem avatar", !("avatar" in notificacao.actor), JSON.stringify(notificacao.actor));
+// A tabela nao tem coluna `at`: o campo vinha sempre undefined. Passa a ser
+// `created_at`, como o contrato da API promete.
+ok_("toApiNotification at = created_at", notificacao.at === "2026-01-01", JSON.stringify(notificacao));
 
 // ---------- 3) servidor de verdade: listComments com 20 comentarios < 100 KB ----------
 console.log("");

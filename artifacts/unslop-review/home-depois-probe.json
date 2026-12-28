@@ -1,0 +1,54 @@
+{
+  "viewport": [
+    1280,
+    800
+  ],
+  "controls": 112,
+  "noName": [],
+  "small": [],
+  "positiveTabindex": 0,
+  "imgNoAlt": 0,
+  "h1": 1,
+  "dupNames": [
+    "A:Ver todos x4",
+    "A:Vingadores: Doomsday2026 x2",
+    "A:Harry Potter2026 · Série x2",
+    "A:Duna: Parte Três2026 x2",
+    "A:As Novas Desventuras de Cliff Booth2026 x2",
+    "A:Ray Gunn2026 x2",
+    "A:Homem-Aranha: Um Novo Dia2026 x2",
+    "A:A Odisseia2026 x2"
+  ],
+  "clickableNonControls": [],
+  "clipped": [],
+  "pageOverflow": 0,
+  "overflowOffenders": [
+    "div.card-poster right=1443 relative cut off",
+    "img right=1443 static cut off",
+    "div.card-scrim right=1443 absolute cut off",
+    "div.card-play right=1375 absolute cut off",
+    "svg right=1362 static cut off",
+    "path right=1358 static cut off",
+    "div.card-footer right=1443 absolute cut off",
+    "h3.card-title right=1431 static cut off"
+  ],
+  "meaningAlone": [],
+  "tooltips": {
+    "total": 0,
+    "onControl": 0,
+    "insideControl": 0
+  },
+  "sizes": {
+    "11": 80,
+    "14": 12,
+    "16": 83,
+    "21": 4,
+    "53.76": 1
+  },
+  "smallText": 80,
+  "contrastFailTotal": 0,
+  "contrastFails": [],
+  "contrastUnchecked": 160,
+  "copy": [],
+  "questionsInCopy": []
+}

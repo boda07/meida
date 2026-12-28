@@ -46,10 +46,13 @@ export function lerConfigRuntime(dist) {
 }
 
 // `Accept-Language` manda a mesma preferencia que o browser usa em
-// `navigator.languages`: o primeiro idioma suportado (pt/en) decide. Sem
-// cabecalho ou sem nenhum dos dois, fica PT (o default da app).
+// `navigator.languages`: o idioma suportado (pt/en) com MAIOR peso `q` decide.
+// Em empate ganha o que aparece primeiro. Sem cabecalho ou sem nenhum dos dois,
+// fica PT (o default da app).
 export function pedirIngles(req) {
   const bruto = String(req?.headers?.["accept-language"] || "");
+  let melhor = null;
+  let melhorPeso = -1;
   for (const parte of bruto.split(",")) {
     const [tag, ...params] = parte.trim().split(";");
     const curto = String(tag || "").trim().slice(0, 2).toLowerCase();
@@ -57,12 +60,18 @@ export function pedirIngles(req) {
     let peso = 1;
     for (const p of params) {
       const t = p.trim();
-      if (/^q=/i.test(t)) peso = Number.parseFloat(t.slice(2));
+      if (/^q=/i.test(t)) {
+        const q = Number.parseFloat(t.slice(2));
+        peso = Number.isFinite(q) ? q : 0;
+      }
     }
-    if (Number.isFinite(peso) && peso <= 0) continue;
-    return curto === "en";
+    if (peso <= 0) continue;
+    if (peso > melhorPeso) {
+      melhorPeso = peso;
+      melhor = curto;
+    }
   }
-  return false;
+  return melhor === "en";
 }
 
 const escaparScript = (texto) =>
@@ -140,7 +149,7 @@ export function paginaIndex(dist) {
   try {
     original = readFileSync(caminho, "utf8");
   } catch {
-    original = null;
+    /* sem dist: o middleware passa ao next() */
   }
   const cfg = lerConfigRuntime(dist);
   const dict = original == null ? null : lerDicionarioIngles(dist);

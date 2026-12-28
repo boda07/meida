@@ -5,6 +5,31 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.4",
+    items: [
+      "Melhorado: a página inicial está mais rápida no computador. O primeiro ecrã, o slideshow e os cartazes carregam menos dados e a página deixa de saltar enquanto abre. Medido no Lighthouse: 99 de desempenho no computador (era 86) e 95 no telemóvel (era 83).",
+      "Novo: o leitor nativo de filmes, séries e anime já escolhe as legendas em português de Portugal automaticamente. Quando não há PT-PT, liga as legendas em inglês. Funciona com a Cinejoy, a VidLink e o MegaPlay.",
+      "Novo: o estado do Discord mostra o minuto em que estás («23:02 / 1:01:21») e escreve «Pausado» quando pausas.",
+      "Corrigido: os botões de retroceder e avançar 10 segundos no leitor estavam com as setas trocadas.",
+      "Corrigido: o menu de legendas do anime já não mostra uma opção vazia.",
+      "Corrigido: guardar progresso, posições ou comentários com dados inválidos deixa de dar erro; o avatar até cerca de 200 KB volta a poder ser guardado; e a biografia das pessoas já não perde texto com os sinais «<» ou «>».",
+      "Corrigido: em comentários e perfis, a tua conta volta a ser reconhecida quando os dados estão na nuvem; um nome com ponto final («@ana.») é reconhecido e ligado da mesma forma no servidor e na app.",
+      "Corrigido: na Watch Party, o link da sala já não leva o teu código de sessão; o leitor deixa de mudar de fonte sozinho quando o vídeo já carregou e volta a guardar o progresso quando o vídeo é recriado.",
+      "Corrigido: as notificações passam a trazer a data certa, o estado do catálogo de anime volta a mostrar a última atualização e a escolha de inglês pelo idioma do browser respeita a ordem de preferência. Limpeza dos avisos do linter.",
+    ],
+    items_en: [
+      "Improved: the home page is faster on desktop. The first screen, slideshow and posters load less data, and the page no longer jumps while it opens. Measured with Lighthouse: 99 performance on desktop (was 86) and 95 on mobile (was 83).",
+      "New: the native film, series and anime reader now picks European Portuguese subtitles automatically. When there is no PT-PT, it turns on English subtitles. Works with Cinejoy, VidLink and MegaPlay.",
+      "New: the Discord status shows your position in the video (“23:02 / 1:01:21”) and says “Paused” when you pause.",
+      "Fixed: the 10-second back and forward buttons in the player had the arrows swapped.",
+      "Fixed: the anime subtitle menu no longer shows an empty option.",
+      "Fixed: saving progress, positions or comments with invalid values no longer causes errors; avatars up to about 200 KB can be saved again; and people's biographies no longer lose text with “<” or “>” signs.",
+      "Fixed: in comments and profiles, your account is recognised again when data is in the cloud; a name ending in a dot (“@ana.”) is recognised and linked the same way on the server and in the app.",
+      "Fixed: in Watch Party, the room link no longer carries your session code; the player no longer switches source by itself when the video has loaded and saves progress again when the video is recreated.",
+      "Fixed: notifications now carry the right date, the anime catalogue status shows its last update again, and English selection from the browser language follows the preference order. Linter warnings cleaned up.",
+    ],
+  },
+  {
     version: "1.9.3",
     items: [
       "Melhorado: a app abre mais depressa em redes lentas. O visual do primeiro ecrã vem logo com a página; o resto do visual, o leitor de vídeo e as partes que ainda não abriste (como o assistente de primeiros passos, o feed, o sino e o mini-player) só são descarregados quando são precisos. A preparação offline só começa depois de a página estar pronta.",

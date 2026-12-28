@@ -13,16 +13,14 @@ import {
 } from "../services/megaplayNativo.js";
 import { extrairVidlinkNativo } from "../services/vidlinkNativo.js";
 import { extrairCinejoyNativo } from "../services/cinejoyNativo.js";
-import { legendasPtAnime } from "../services/animeLegendas.js";
+import { legendasPtAnime, legendasEnAnime } from "../services/animeLegendas.js";
 import { buildProxyUrl, buildSubtitleVttUrl, assinaturaValida, alvoSeguro } from "../services/proxy.js";
 import {
   searchSubtitles,
   fetchSubtitleAsVtt,
   subtitlesEnabled,
   getSubtitleVttCached,
-  temPortugues,
-  entradasOpenSubtitles,
-  pesquisarPortugues,
+  completarLegendasNativo,
 } from "../services/subtitles.js";
 
 // O extrator de anime (player proprio) esta configurado?
@@ -77,6 +75,17 @@ export async function megaplay({ url, audio, imdb }) {
       };
     }
 
+    // O MegaPlay traz as faixas em ingles. Sem nenhuma, procura-se EN no
+    // OpenSubtitles, como o PT-PT ja' e' procurado em paralelo.
+    const faixas = tracksParaSubtitulos(r.tracks);
+    let extrasEn = [];
+    if (!faixas.length) {
+      extrasEn = await legendasEnAnime({ embedUrl: String(url), imdb }).catch((e) => {
+        log.warn("megaplay", `legendas en falharam: ${e.message}`);
+        return [];
+      });
+    }
+
     return {
       native: true,
       audio: r.audio,
@@ -86,11 +95,12 @@ export async function megaplay({ url, audio, imdb }) {
       // exige e que reescreve os segmentos da playlist tambem por aqui.
       sources: [{ isM3U8: true, url: buildProxyUrl(r.m3u8, "https://megaplay.buzz/") }],
       subtitles: [
-        ...tracksParaSubtitulos(r.tracks).map((s) => ({
+        ...faixas.map((s) => ({
           ...s,
           url: buildProxyUrl(s.url, "https://megaplay.buzz/"),
         })),
         ...extras,
+        ...extrasEn,
       ],
     };
   } catch (e) {
@@ -133,19 +143,16 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
       };
     }
 
-    // A Cinejoy nem sempre traz portugues. Quando nao traz, completa-se com o
-    // OpenSubtitles — a mesma integracao do botao de legendas. So' PT-PT: o
-    // PT-BR nao entra. Falhar aqui nao pode estragar o video: fica com as
-    // faixas que a fonte deu.
-    const extras = [];
-    if (provider === "cinejoy" && !temPortugues(r.subtitles) && imdb && subtitlesEnabled()) {
-      try {
-        const lista = await pesquisarPortugues({ imdb, season, episode });
-        extras.push(...entradasOpenSubtitles(lista).slice(0, 3));
-      } catch (e) {
-        log.warn("cinejoy", `OpenSubtitles falhou: ${e.message}`);
-      }
-    }
+    // A fonte nativa nem sempre traz PT-PT e EN. O que faltar vai buscar-se ao
+    // OpenSubtitles, igual para Cinejoy e VidLink. So' PT-PT: o PT-BR nao
+    // entra. Falhar aqui nao pode estragar o video: fica com as faixas que a
+    // fonte deu.
+    const extras = await completarLegendasNativo({
+      existentes: r.subtitles,
+      imdb,
+      season,
+      episode,
+    });
 
     return {
       native: true,

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { settingsStore } from "../api/client.js";
 import { t } from "../i18n/traduzir.js";
 import {
@@ -62,7 +62,11 @@ export function SettingsProvider({ children }) {
 
   // Aplica o estilo de fundo (padrao/imagem/simples). O padrao escolhido e feito
   // em CSS via [data-bg]; a imagem personalizada vai numa variavel.
-  useEffect(() => {
+  // `useLayoutEffect` e nao `useEffect`: em `[data-bg="none"]` o hero passa a
+  // ocupar o ecra todo (altura e margem diferentes). Aplicar o atributo depois
+  // da primeira pintura mudava o hero do esqueleto para o real e dava CLS de
+  // 0,196 no desktop (medido a 2026-12-27).
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const style = settings.bgStyle || "none";
     root.dataset.bg = style;
@@ -74,8 +78,9 @@ export function SettingsProvider({ children }) {
   }, [settings.bgStyle, settings.bgImage]);
 
   // Aplica o tamanho dos cartazes: largura, e a proporcao (largura/altura) que
-  // mantem a forma sem esticar (object-fit: cover no poster).
-  useEffect(() => {
+  // mantem a forma sem esticar (object-fit: cover no poster). Tambem em
+  // `useLayoutEffect` para os cartoes nao mudarem de tamanho depois de pintar.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const w = settings.cardW || 184;
     const h = settings.cardH || 272;

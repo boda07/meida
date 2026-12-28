@@ -17,6 +17,10 @@ import {
 } from "../server/src/services/cinejoyNativo.js";
 import {
   temPortugues,
+  temPortuguesEuropeu,
+  temIngles,
+  faltamIdiomas,
+  completarLegendasNativo,
   entradasOpenSubtitles,
   parametrosBusca,
   pesquisarPortugues,
@@ -30,6 +34,7 @@ import {
   parteDoTitulo,
   temporadaDoTitulo,
 } from "../server/src/services/animeLegendas.js";
+import { tracksParaSubtitulos } from "../server/src/services/megaplayNativo.js";
 import { buildEmbedSources } from "../server/src/services/providers.js";
 
 let falhas = 0;
@@ -258,7 +263,7 @@ const cdnBom = (u) => {
   const capturados = [];
   const r = await comFetchCinejoy(
     redeCinejoy({
-      porServidor: (path, payload) =>
+      porServidor: (path) =>
         path === "/Solara/series"
           ? {
               status: 200,
@@ -560,7 +565,121 @@ function fetchPendura() {
   ok(atirou, "o erro chega a quem pediu");
 }
 
-// 12) Ao vivo (best-effort): Frieren ep 1 tem de trazer PT-PT do OpenSubtitles.
+// 12b) Legendas PT-PT e EN automaticas em todos os casos. O que a fonte
+// nativa nao trouxer vai buscar-se ao OpenSubtitles; o que ja' la' esta' nao
+// se repete. PT-PT vem sempre antes de EN.
+{
+  ok(temPortuguesEuropeu([{ lang: "pt" }]) === true, "pt conta como PT-PT");
+  ok(temPortuguesEuropeu([{ lang: "pt-PT" }]) === true, "pt-PT conta como PT-PT");
+  ok(temPortuguesEuropeu([{ lang: "por" }]) === true, "por conta como PT-PT");
+  ok(temPortuguesEuropeu([{ lang: "pt-BR" }]) === false, "pt-BR nao conta como PT-PT");
+  ok(temPortuguesEuropeu([{ lang: "pob" }]) === false, "pob (Brasil) nao conta como PT-PT");
+  ok(temIngles([{ lang: "en" }]) === true, "en conta como ingles");
+  ok(temIngles([{ lang: "eng" }]) === true, "eng conta como ingles");
+  ok(temIngles([{ lang: "en-US" }]) === true, "en-US conta como ingles");
+  ok(temIngles([{ lang: "pt-PT" }]) === false, "pt-PT nao conta como ingles");
+  ok(temIngles(null) === false, "null nao tem ingles");
+
+  const faltaPTBR = faltamIdiomas([{ lang: "pt-BR" }]);
+  ok(faltaPTBR.pt === true && faltaPTBR.en === true, "so' pt-BR pede PT-PT e EN", JSON.stringify(faltaPTBR));
+  const completo = faltamIdiomas([{ lang: "pt-PT" }, { lang: "en" }]);
+  ok(completo.pt === false && completo.en === false, "PT-PT e EN ja' la' nao pedem nada");
+
+  // Fonte so' com EN: pede PT-PT e nao volta a pedir EN.
+  const pedidos = [];
+  const falso = async (o) => {
+    pedidos.push(o.languages);
+    return o.languages === "pt-pt"
+      ? [{ fileId: 1, lang: "pt-PT", label: "PT-PT · a" }]
+      : [{ fileId: 2, lang: "en", label: "EN · b" }];
+  };
+  const soPT = await completarLegendasNativo({
+    existentes: [{ lang: "en" }],
+    imdb: "tt0137523",
+    season: 1,
+    procurar: falso,
+    habilitado: true,
+  });
+  ok(pedidos.join(",") === "pt-pt", "fonte com EN so' pede PT-PT", pedidos.join(","));
+  ok(soPT.length === 1 && soPT[0].lang === "pt-PT", "traz a faixa PT-PT", JSON.stringify(soPT));
+  ok(soPT[0]?.url === "/api/subtitles/download/1", "a faixa PT-PT tem o URL do download", soPT[0]?.url);
+
+  // Fonte so' com PT-BR: pede PT-PT e EN, por esta ordem.
+  const pedidos2 = [];
+  const falso2 = async (o) => {
+    pedidos2.push(o.languages);
+    return o.languages === "pt-pt"
+      ? [{ fileId: 11, lang: "pt-PT", label: "PT-PT · c" }]
+      : [{ fileId: 12, lang: "en", label: "EN · d" }];
+  };
+  const dois = await completarLegendasNativo({
+    existentes: [{ lang: "pt-BR" }],
+    imdb: "tt0137523",
+    procurar: falso2,
+    habilitado: true,
+  });
+  ok(pedidos2.includes("pt-pt") && pedidos2.includes("en"), "PT-BR pede PT-PT e EN", pedidos2.join(","));
+  ok(dois.some((e) => e.lang === "pt-PT") && dois.some((e) => e.lang === "en"), "traz PT-PT e EN", JSON.stringify(dois));
+  ok(
+    dois.findIndex((e) => e.lang === "pt-PT") < dois.findIndex((e) => e.lang === "en"),
+    "PT-PT vem antes de EN"
+  );
+
+  // Fonte completa: nao pede nada e nao chama o OpenSubtitles.
+  let chamou = false;
+  const nenhum = await completarLegendasNativo({
+    existentes: [{ lang: "pt-PT" }, { lang: "en" }],
+    imdb: "tt0137523",
+    procurar: async () => {
+      chamou = true;
+      return [];
+    },
+    habilitado: true,
+  });
+  ok(!chamou && nenhum.length === 0, "com PT-PT e EN nao pede nada");
+
+  // Sem IMDb ou com o OpenSubtitles desligado nao pede nem lanca.
+  const semImdb = await completarLegendasNativo({ existentes: [], habilitado: true });
+  ok(semImdb.length === 0, "sem imdb nao pede nada");
+  let desligadoChamou = false;
+  const desligado = await completarLegendasNativo({
+    existentes: [],
+    imdb: "tt0137523",
+    procurar: async () => {
+      desligadoChamou = true;
+      return [];
+    },
+    habilitado: false,
+  });
+  ok(!desligadoChamou && desligado.length === 0, "desligado nao pede nada");
+
+  // Uma falha num idioma nao impede o outro.
+  const meio = await completarLegendasNativo({
+    existentes: [],
+    imdb: "tt0137523",
+    habilitado: true,
+    procurar: async (o) => {
+      if (o.languages === "pt-pt") throw new Error("429");
+      return [{ fileId: 21, lang: "en", label: "EN · e" }];
+    },
+  });
+  ok(meio.length === 1 && meio[0].lang === "en", "falha no PT-PT deixa o EN", JSON.stringify(meio));
+
+  // A faixa de miniaturas do MegaPlay (sem label) nao e' uma legenda: nao pode
+  // entrar no menu como um botao vazio.
+  const faixas = tracksParaSubtitulos([
+    { label: "English", kind: "captions", file: "https://ex/en.vtt" },
+    { kind: "thumbnails", file: "https://ex/thumbs.vtt" },
+    { label: "Sem ficheiro", kind: "captions" },
+  ]);
+  ok(
+    faixas.length === 1 && faixas[0].label === "English",
+    "a faixa de thumbnails nao entra como legenda",
+    JSON.stringify(faixas)
+  );
+}
+
+// 12c) Ao vivo (best-effort): Frieren ep 1 tem de trazer PT-PT do OpenSubtitles.
 // Se a rede ou a cota falharem, avisa mas nao falha o teste — a regra pura ja'
 // foi provada acima; este grupo e' a prova de que a cadeia real funciona.
 {
@@ -620,6 +739,6 @@ if (falhas) {
   process.exitCode = 1;
 } else {
   console.log(
-    "  cinejoy nativo ok: 12 grupos (selo, filme/serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, portugues, ao vivo)."
+    "  cinejoy nativo ok: 13 grupos (selo, filme/serie, legendas, pt, open-subtitles, imdb, prazo, proximo servidor, anime, parametros, portugues, legendas automaticas, ao vivo)."
   );
 }
