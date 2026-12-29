@@ -728,6 +728,55 @@ async function principal() {
       verificar("Home mostra pelo menos uma linha do catalogo", catalogoOk);
     }
 
+    // ── 2b) Comparar notas: os botoes ↑/↓ atualizam o par mostrado ─────────
+    if (entrou) {
+      const abriuComparar = await navegarAte(`${base}/compare`);
+      const temComparar =
+        abriuComparar &&
+        (await esperar(
+          '!!document.querySelector(".cmp-left .compare-mine") && !!document.querySelector(".compare-center input") && !!document.querySelector(".compare-center .cmp-up") && !!document.querySelector(".compare-center .cmp-down")',
+          15000
+        ));
+      verificar("/compare mostra o par com os botoes de subir e baixar", Boolean(temComparar));
+      if (temComparar) {
+        const antes = await js(`(() => {
+          const input = document.querySelector(".compare-center input");
+          const nota = document.querySelector(".cmp-left .compare-mine");
+          return { input: input ? Number(input.value) : null, texto: nota ? nota.textContent.trim() : "" };
+        })()`);
+        const clicouUp = await clicar(".compare-center .cmp-up");
+        const subiu =
+          clicouUp &&
+          (await esperar(
+            `(() => { const i = document.querySelector(".compare-center input"); return !!i && Number(i.value) === ${antes.input + 1}; })()`,
+            6000
+          ));
+        const textoUp = await js(
+          'document.querySelector(".cmp-left .compare-mine")?.textContent.trim() || ""'
+        );
+        verificar(
+          "botao ↑ aumenta a nota da esquerda e atualiza o cartao",
+          Boolean(subiu && textoUp.includes(`${antes.input + 1}/100`)),
+          `antes=${JSON.stringify(antes)} depois=${JSON.stringify(textoUp)}`
+        );
+        const clicouDown = await clicar(".compare-center .cmp-down");
+        const desceu =
+          clicouDown &&
+          (await esperar(
+            `(() => { const i = document.querySelector(".compare-center input"); return !!i && Number(i.value) === ${antes.input}; })()`,
+            6000
+          ));
+        const textoDown = await js(
+          'document.querySelector(".cmp-left .compare-mine")?.textContent.trim() || ""'
+        );
+        verificar(
+          "botao ↓ baixa a nota da esquerda de volta",
+          Boolean(desceu && textoDown.includes(`${antes.input}/100`)),
+          `depois=${JSON.stringify(textoDown)}`
+        );
+      }
+    }
+
     // ── 3) Ficha + player ──────────────────────────────────────────────────
     if (entrou) {
       const abriuFicha = await navegarAte(`${base}/details/movie/550`);
@@ -740,6 +789,43 @@ async function principal() {
       const titulo = tituloOk ? await js('document.querySelector(".details h1").textContent.trim()') : "";
       verificar("ficha /details/movie/550 mostra o titulo", tituloOk, titulo);
       verificar("ficha sem aviso de erro", !(await js('!!document.querySelector(".status.error")')));
+
+      // Modal "Comparar avaliação": ↑ também ajusta a nota do título atual.
+      const botaoComparar = await js(`(() => {
+        const b = [...document.querySelectorAll("button")].find((x) => x.textContent.includes("Comparar avaliação"));
+        if (!b) return false;
+        b.click();
+        return true;
+      })()`);
+      const modalOk =
+        botaoComparar &&
+        (await esperar(
+          '!!document.querySelector(".compare-modal .compare-center input") && !!document.querySelector(".compare-modal .compare-side .compare-mine")',
+          10000
+        ));
+      verificar("ficha abre o modal Comparar avaliação", Boolean(modalOk));
+      if (modalOk) {
+        const antesModal = await js(`(() => {
+          const input = document.querySelector(".compare-modal .compare-center input");
+          const nota = document.querySelector(".compare-modal .compare-side .compare-mine");
+          return { input: input ? Number(input.value) : null, texto: nota ? nota.textContent.trim() : "" };
+        })()`);
+        await clicar(".compare-modal .compare-center .cmp-up");
+        const subiuModal = await esperar(
+          `(() => { const i = document.querySelector(".compare-modal .compare-center input"); return !!i && Number(i.value) === ${antesModal.input + 1}; })()`,
+          8000
+        );
+        const textoModal = await js(
+          'document.querySelector(".compare-modal .compare-side .compare-mine")?.textContent.trim() || ""'
+        );
+        verificar(
+          "modal Comparar avaliação: botão ↑ atualiza a nota",
+          Boolean(subiuModal && textoModal.includes(`${antesModal.input + 1}/100`)),
+          `antes=${JSON.stringify(antesModal)} depois=${JSON.stringify(textoModal)}`
+        );
+        await clicar(".compare-modal .modal-close");
+        await esperar('!document.querySelector(".compare-modal")', 5000);
+      }
 
       if (tituloOk) {
         const fonteOk = await esperar(

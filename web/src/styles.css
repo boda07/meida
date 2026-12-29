@@ -5669,14 +5669,17 @@ a.credito-link:hover strong {
    onde a barra de controlos se sobrepoe. Quando a barra esta' visível, desvia a
    caixa de legendas para cima (64 px ~= altura da barra) para a primeira linha
    nao cruzar a barra de progresso e a segunda nao ficar sob o gradiente. Quando
-   a barra se esconde, a caixa volta ao lugar normal. */
+   a barra se esconde, a caixa volta ao lugar normal.
+
+   A posicao escolhida no menu entra em `--sub-posicao` (percentagem da altura
+   do video; negativa = sobe). O desvio da barra soma-se a essa posicao. */
 .player video::-webkit-media-text-track-container {
   transition: transform 0.25s;
-  transform: none;
+  transform: translateY(var(--sub-posicao, 0%));
 }
 
 .player:has(.pc-barra:not(.escondida)) video::-webkit-media-text-track-container {
-  transform: translateY(-64px);
+  transform: translateY(calc(var(--sub-posicao, 0%) - 64px));
 }
 
 .player video.legenda-fonte video::cue {

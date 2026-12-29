@@ -16,9 +16,21 @@ import {
   OPACIDADE_DEF,
   DELAY_MIN,
   DELAY_MAX,
+  POSICAO_MIN,
+  POSICAO_MAX,
+  POSICAO_DEF,
 } from "./legendasOpcoes.js";
 
-export { OPACIDADE_MIN, OPACIDADE_MAX, OPACIDADE_DEF, DELAY_MIN, DELAY_MAX };
+export {
+  OPACIDADE_MIN,
+  OPACIDADE_MAX,
+  OPACIDADE_DEF,
+  DELAY_MIN,
+  DELAY_MAX,
+  POSICAO_MIN,
+  POSICAO_MAX,
+  POSICAO_DEF,
+};
 
 // O tamanho e' um ESCALA do tamanho que o browser escolhe, nao pixels: o
 // tamanho nativo das legendas depende do tamanho do video, e um valor fixo em
@@ -214,6 +226,13 @@ export function formatarAtraso(segundos) {
   return sinal + corpo + " s";
 }
 
+/** A posicao vertical como se escreve no menu: "0%", "↑ 20%" ou "↓ 10%". */
+export function formatarPosicao(valor) {
+  const p = Math.round(limitar(valor, POSICAO_MIN, POSICAO_MAX, POSICAO_DEF));
+  if (p === 0) return "0%";
+  return p > 0 ? `↑ ${p}%` : `↓ ${Math.abs(p)}%`;
+}
+
 /** O tamanho escolhido, em escala. Desconhecido -> 1. */
 export function tamanhoEscala(valor) {
   const achado = TAMANHOS.find((t) => t.id === valor);
@@ -302,9 +321,13 @@ export function cssLegendas({
   contorno = "sombra",
   corTexto = "branco",
   corFundo = "preto",
+  posicao = POSICAO_DEF,
 } = {}) {
   const escala = tamanhoEscala(tamanho);
   const pilha = fontePilha(fonte);
+  // Positivo no menu sobe; no CSS `translateY` negativo e' que sobe.
+  const altura = Math.round(limitar(posicao, POSICAO_MIN, POSICAO_MAX, POSICAO_DEF));
+  const deslocamento = altura === 0 ? 0 : -altura;
   return {
     // O `font-size` do `::cue` e' uma percentagem da ALTURA do video. O 5% e' o
     // valor por omissao do Chrome, para que "normal" seja o que era antes.
@@ -313,6 +336,7 @@ export function cssLegendas({
     "--sub-cor": corTextoHex(corTexto),
     "--sub-fundo": fundoRgba(corFundo, opacidade),
     "--sub-sombra": sombraContorno(contorno),
+    "--sub-posicao": `${deslocamento}%`,
     ...(pilha ? { "--sub-fonte": pilha } : {}),
   };
 }

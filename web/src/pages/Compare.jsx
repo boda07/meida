@@ -194,12 +194,12 @@ export default function Compare() {
         rating: it.rating ?? null,
         score,
       });
-      // Atualiza o item em memória para refletir a nova nota.
-      setItems((prev) =>
-        prev.map((x) =>
-          x.tmdbId === it.tmdbId && x.type === it.type ? { ...x, score: d.item.score } : x
-        )
-      );
+      // Atualiza a biblioteca e o par mostrado (pair é estado próprio; sem isto
+      // os controlos e o cartão ficam com a nota antiga).
+      const comNota = (x) =>
+        x.tmdbId === it.tmdbId && x.type === it.type ? { ...x, score: d.item.score } : x;
+      setItems((prev) => prev.map(comNota));
+      setPair((prev) => (prev ? prev.map(comNota) : prev));
     } catch (e) {
       setMsg(e.message);
     } finally {

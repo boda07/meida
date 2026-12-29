@@ -159,6 +159,7 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 
 ### Dados e UI
 
+- **Comparar notas: guardar a nota tem de atualizar o par, não só a biblioteca.** Em `/compare` o par é estado próprio (`pair`); se só se atualizar `items`, o cartão e os controlos ficam com a nota antiga e ↑/↓ repetem sempre o mesmo valor. Regressão no fumo do browser (↑/↓ em `/compare`).
 - **PWA auto-update:** com `injectRegister: false`, o VitePWA não aplica os defaults do `autoUpdate`; o SW novo precisa de `clientsClaim: true` (`web/vite.config.js`) e o listener `controlling` fora do `waiting` (`web/src/components/useRegistarServiceWorker.js`, só recarrega se `isUpdate`) para reclamar a página aberta e recarregar. Regressão em `scripts/testar-pwa-atualizacao.mjs` (Edge/Chrome headless, sem rede externa).
 
 - **Dias locais:** `dayOf` é partilhado e recebe `?tz` em `/api/stats` **e** `/api/achievements`; o heatmap desenha dias locais. Usar um `Intl.DateTimeFormat` em cache (1,19 µs contra 45,96 µs por chamada; o `dayOf` corre por linha). `computeStreak` é exportada e recebe `agora`.

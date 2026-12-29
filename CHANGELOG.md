@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.7
+
+Posição vertical das legendas no leitor nativo, correção dos botões ↑/↓ em `/compare`, remoção do botão «Biblioteca» do player e fecho limpo do `testar-proxy.mjs`.
+
+- **Legendas — posição (menu do leitor)** — novo `subPosicao` em `DEFAULT_SETTINGS` (`web/src/storage/settings.js`, -10 a +40 %, omissão 0); constantes `POSICAO_MIN`/`POSICAO_MAX`/`POSICAO_DEF` em `legendasOpcoes.js`; `formatarPosicao` e `cssLegendas({ posicao })` em `legendas.js` geram `--sub-posicao` (positivo sobe, `translateY` negativo); `useSubtitlePreferences.js` lê e limita o valor; `subtitles.jsx` ganhou o slider «Posição», a pré-visualização e a reposição; CSS `.player video::-webkit-media-text-track-container` usa `var(--sub-posicao)` e soma o desvio da barra (`calc(var(--sub-posicao) - 64px)`). Tradução PT/EN em `traducoes.js`. Testes em `scripts/testar-legendas.mjs` (176 OK).
+- **Comparar notas (`/compare`)** — `saveScore` atualiza também `pair` além de `items` (`web/src/pages/Compare.jsx`), senão o cartão e os controlos ficavam com a nota antiga e ↑/↓ repetiam o mesmo valor. Regressão no fumo do browser (`scripts/testar-fumo-browser.mjs`: ↑/↓ em `/compare` e modal «Comparar avaliação» da ficha; 24/24 OK) e regra registada em `AGENTS.md`.
+- **Botão «Biblioteca» fora do player** — `Player.jsx` e `HlsPlayer.jsx` já não montam `PlayerLibraryMenu`/`.player-ferramentas` no leitor nativo; `Details.jsx` deixou de passar `ficha`/`onMarcarEpisodio` ao `Player`. As ações de biblioteca continuam na ficha. Teste de `scripts/testar-player-melhorias.mjs` atualizado (215 OK).
+- **Teste do proxy** — `scripts/testar-proxy.mjs` fecha o servidor de teste (`closeAllConnections` + `close`) e sai com `process.exitCode` em vez de `process.exit()`, evitando o aborto aleatório do Windows (`UV_HANDLE_CLOSING`); `IDEIAS.md` marca o item como feito.
+
 ## 1.9.6
 
 Sugestões «Podias gostar» na Home, legendas nativas mínimas com prazo e recurso a inglês, host da Watch Party herdado pelo membro mais antigo, atualização PWA automática, conquistas/Discord no idioma da interface, erros de cliente no log do servidor e ferramentas de teste (fixtures, mutações, browser, PWA e skill/hook).

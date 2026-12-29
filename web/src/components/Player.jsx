@@ -8,7 +8,6 @@ import { useNativeVideoSource } from "./useNativeVideoSource.js";
 import { useEmbedSync } from "./useEmbedSync.js";
 import { adicionarInicioNoEmbed } from "../lib/embedSync.js";
 import { mensagemNativo, mensagemNativoFilme } from "./mensagemNativo.js";
-import PlayerLibraryMenu from "./PlayerLibraryMenu.jsx";
 import { noBrowser } from "../lib/web.js";
 import { baseNativo } from "../lib/nativoWeb.js";
 
@@ -54,8 +53,6 @@ export default function Player({
   onEscolherFonte, // (embed, tempoAtual) => void — trocar de fonte no player nativo
   onFonteAtiva, // (embed) => void — a fonte ativa mudou (inclui auto-fallback)
   onMiniInfo, // (info) => void — estado para o mini-player global
-  ficha = null, // ficha completa (acoes de biblioteca dentro do player)
-  onMarcarEpisodio, // () => Promise<boolean> — concluir o episodio atual
   temProximo = false,
   pedirConfirmacao = false, // no fim, pergunta "Ainda estás a ver?" em vez de contar
   onProximo, // (auto) => void — ir para o episodio seguinte
@@ -232,15 +229,6 @@ export default function Player({
           titulo={title}
           provedor={active?.provider || ""}
           onMiniInfo={onMiniInfo}
-          ferramentas={
-            ficha ? (
-              <PlayerLibraryMenu
-                ficha={ficha}
-                episodio={episode}
-                onMarcarEpisodio={onMarcarEpisodio}
-              />
-            ) : null
-          }
           temProximo={temProximo}
           pedirConfirmacao={pedirConfirmacao}
           onProximo={onProximo}

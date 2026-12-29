@@ -36,6 +36,7 @@ export const DEFAULT_SETTINGS = {
   subContorno: "sombra", // "" (nenhum) | "sombra" | "contorno" | "realcado"
   subFonte: "", // "" (a do sistema) | "sistema" | "serifada" | "monoespacada"
   subDelay: 0, // -10 a +10 segundos
+  subPosicao: 0, // -10 a +40 % da altura do video; positivo sobe a legenda
   // Um preset de legendas guardado com "Guardar atual". Guarda os SEIS valores,
   // e nao uma referencia: mudar a lista de presets nao muda o que a pessoa
   // escolheu.

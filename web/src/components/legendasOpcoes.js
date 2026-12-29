@@ -19,3 +19,9 @@ export const OPACIDADE_DEF = 0.6;
 export const DELAY_MIN = -10;
 export const DELAY_MAX = 10;
 export const DELAY_DEF = 0;
+
+// Posicao vertical das legendas, em % da altura do video. Positivo sobe a
+// legenda (afasta-a do fundo); negativo desce. 0 e' o lugar normal.
+export const POSICAO_MIN = -10;
+export const POSICAO_MAX = 40;
+export const POSICAO_DEF = 0;

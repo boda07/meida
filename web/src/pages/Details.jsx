@@ -549,8 +549,6 @@ export default function Details() {
                 onEscolherFonte={escolherFonte}
                 onFonteAtiva={setActiveFonte}
                 onMiniInfo={aoMiniInfo}
-                ficha={details}
-                onMarcarEpisodio={markFinished}
                 temProximo={temProximo}
                 pedirConfirmacao={pedirConfirmacao}
                 onProximo={irParaProximoEpisodio}
@@ -631,8 +629,6 @@ export default function Details() {
                 onEscolherFonte={escolherFonte}
                 onFonteAtiva={setActiveFonte}
                 onMiniInfo={aoMiniInfo}
-                ficha={details}
-                onMarcarEpisodio={markFinished}
                 temProximo={temProximo}
                 pedirConfirmacao={pedirConfirmacao}
                 onProximo={irParaProximoEpisodio}

@@ -47,7 +47,6 @@ export default function HlsPlayer({
   titulo = "", // titulo do conteudo (para o mini-player)
   provedor = "", // provider da fonte (para o progresso no mini-player)
   onMiniInfo, // (info) => void — entrega a fonte atual ao mini-player
-  ferramentas = null, // acoes dentro do player (ex.: biblioteca)
   mini = false, // modo compacto do mini-player
   temProximo = false,
   pedirConfirmacao = false, // no fim, pergunta "Ainda estás a ver?" em vez de contar
@@ -405,7 +404,7 @@ export default function HlsPlayer({
           if (gestos.foiToque()) return;
           if (
             e.target.closest(
-              "button, input, select, .pc-seek, .pc-pop, .player-ferramentas, .player-bib, .player-proximo, .player-erro"
+              "button, input, select, .pc-seek, .pc-pop, .player-proximo, .player-erro"
             )
           )
             return;
@@ -426,7 +425,6 @@ export default function HlsPlayer({
             aria-hidden="true"
           />
         )}
-        {ferramentas && <div className="player-ferramentas">{ferramentas}</div>}
         {erroFonte && (
           <div className="player-erro" role="alert">
             <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>

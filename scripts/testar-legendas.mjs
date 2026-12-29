@@ -223,6 +223,7 @@ console.log("  7) O CSS das legendas");
   const normal = cliente.cssLegendas({});
   ok_("normal = escala 1", normal["--sub-tamanho"] === "1");
   ok_("sem fonte nao poe a variavel", normal["--sub-fonte"] === undefined);
+  ok_("posicao normal = 0%", normal["--sub-posicao"] === "0%", normal["--sub-posicao"]);
   // A opacidade deixou de ser do TEXTO: se a variavel antiga voltasse, o texto
   // apagava-se em vez de a caixa aliviar.
   ok_("a opacidade antiga do texto ja nao existe", !("--sub-opacidade" in normal));
@@ -254,6 +255,24 @@ console.log("  7) O CSS das legendas");
   ok_("contorno desconhecido nao poe sombra", lixo["--sub-sombra"] === "none");
   ok_("valor NaN nao parte", cliente.cssLegendas({ opacidade: NaN })["--sub-fundo"] === "rgba(0, 0, 0, 0.6)");
   ok_("a opacidade e' arredondada a 2 casas", cliente.cssLegendas({ opacidade: 0.3333 })["--sub-fundo"] === "rgba(0, 0, 0, 0.33)");
+
+  const sobe = cliente.cssLegendas({ posicao: 20 });
+  ok_("posicao positiva sobe a legenda", sobe["--sub-posicao"] === "-20%", sobe["--sub-posicao"]);
+  const desce = cliente.cssLegendas({ posicao: -10 });
+  ok_("posicao negativa desce a legenda", desce["--sub-posicao"] === "10%", desce["--sub-posicao"]);
+  ok_(
+    "posicao fora do limite e' cortada",
+    cliente.cssLegendas({ posicao: 999 })["--sub-posicao"] === "-40%" &&
+      cliente.cssLegendas({ posicao: -999 })["--sub-posicao"] === "10%"
+  );
+  ok_("posicao invalida da 0%", cliente.cssLegendas({ posicao: "abc" })["--sub-posicao"] === "0%");
+  ok_(
+    "posicao escreve-se com seta",
+    cliente.formatarPosicao(0) === "0%" &&
+      cliente.formatarPosicao(20) === "↑ 20%" &&
+      cliente.formatarPosicao(-10) === "↓ 10%",
+    cliente.formatarPosicao(20) + " " + cliente.formatarPosicao(-10)
+  );
 }
 
 console.log("");
@@ -269,6 +288,12 @@ console.log("  8) O `::cue` consome as variaveis certas");
   ok_("o fundo vem de --sub-fundo", /background:\s*var\(--sub-fundo/.test(regra));
   ok_("o texto ja nao segue a opacidade", !/var\(--sub-opacidade/.test(regra));
   ok_("o contorno vem de --sub-sombra", /text-shadow:\s*var\(--sub-sombra/.test(regra));
+  const regraTrack = (css.split(".player video::-webkit-media-text-track-container {")[1] || "").split("}")[0];
+  ok_("a posicao vertical usa --sub-posicao", regraTrack.includes("var(--sub-posicao"), regraTrack.trim());
+  ok_(
+    "com a barra a' vista a legenda sobe 64 px sobre a posicao",
+    /calc\(var\(--sub-posicao[^)]*\)\s*-\s*64px\)/.test(css)
+  );
 }
 
 console.log("");
@@ -298,6 +323,7 @@ console.log("  9) A opacidade guardada antes desta versao e' convertida UMA vez"
   ok_("opacidade 1 da versao antiga vira 0.6 (o aspeto de antes)", primeira.subOpacidade === 0.6, String(primeira.subOpacidade));
   ok_("as opcoes novas ficam com o omissao", primeira.subCorFundo === "preto" && primeira.subCorTexto === "branco" && primeira.subContorno === "sombra");
   ok_("o que estava guardado nao se perde", primeira.subTamanho === "grande");
+  ok_("a posicao comeca em 0", primeira.subPosicao === 0);
   const segunda = settingsMod.settingsStore.get();
   ok_("a conversao nao volta a correr", segunda.subOpacidade === 0.6, String(segunda.subOpacidade));
   delete globalThis.localStorage;
@@ -338,6 +364,10 @@ console.log("  11) As teclas, o adiamento e o aviso estao ligados");
 
   const menu = ler("web/src/components/subtitles.jsx");
   ok_("o menu usa o valor formatado", menu.includes("<em>{formatarAtraso(delay)}</em>"));
+  ok_(
+    "o menu tem o slider da posicao",
+    menu.includes('updateSubtitles("subPosicao"') && menu.includes('t("Posição")')
+  );
   ok_("o aviso existe", menu.includes("export function AtrasoLegendaAviso"));
   ok_("o aviso mostra o atraso traduzido", menu.includes('t("Atraso das legendas: {valor}", { valor: formatarAtraso(segundos) })'));
 

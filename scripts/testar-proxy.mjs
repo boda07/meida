@@ -64,10 +64,10 @@ const CIMA = http.createServer((req, res) => {
 });
 await new Promise((r) => CIMA.listen(0, "127.0.0.1", r));
 const porta = CIMA.address().port;
-// O `unref` e' para o servidor de teste NAO segurar o event loop: nas
-// sub-testes de mutacao o `process.exit` da cauda acontece com o servidor ainda
-// aberto, e sem isto o Node rebenta com "Assertion failed: !(handle->flags &
-// UV_HANDLE_CLOSING)" ao sair. Era o teste que rebentava, nao o codigo.
+// O `unref` e' para o servidor de teste NAO segurar o event loop: os
+// sub-testes de mutacao saem com `process.exitCode` sem esperar pelo fecho do
+// socket (o `process.exit()` antigo abortava o Windows com
+// "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)").
 CIMA.unref();
 
 // ---- chamar o handler com req/res falsos -----------------------------------
@@ -203,9 +203,11 @@ function fonteDo(ficheiro) {
 }
 
 const CAUDA = `
+CIMA.closeAllConnections?.();
+CIMA.close();
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;
 `;
 
 // A copia tem de reproduzir a arvore a serio: o `proxy.js` e' a fachada e o
@@ -266,7 +268,8 @@ for (const mutacao of MUTACOES) {
   fs.rmSync(dirMut, { recursive: true, force: true });
 }
 
+CIMA.closeAllConnections?.();
 CIMA.close();
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;

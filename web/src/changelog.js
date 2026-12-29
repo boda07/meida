@@ -5,6 +5,19 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.7",
+    items: [
+      "Novo: a opção «Posição» no menu de legendas do leitor nativo. Podes subir ou descer as legendas e voltar ao lugar normal com «Repor».",
+      "Corrigido: na página «Comparar notas», guardar uma nota atualiza logo o cartão e os botões ↑/↓ passam a usar o valor novo.",
+      "Mudado: o botão de marcador «Biblioteca» saiu do canto superior direito do vídeo. A biblioteca continua disponível na ficha do título.",
+    ],
+    items_en: [
+      "New: a “Position” option in the native player's subtitle menu. You can move subtitles up or down and reset them to the normal place with “Reset”.",
+      "Fixed: on the “Compare ratings” page, saving a rating now updates the card straight away and the ↑/↓ buttons use the new value.",
+      "Changed: the “Library” bookmark button is no longer in the top right corner of the video. The library is still available on the title page.",
+    ],
+  },
+  {
     version: "1.9.6",
     items: [
       "Novo: a linha «Podias gostar» na página inicial. Quando tens pelo menos dois títulos com nota 80 ou mais, a app sugere filmes, séries e anime dos mesmos géneros que ainda não estão na tua biblioteca.",

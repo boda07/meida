@@ -6,6 +6,9 @@ import {
   OPACIDADE_MIN,
   OPACIDADE_MAX,
   OPACIDADE_DEF,
+  POSICAO_MIN,
+  POSICAO_MAX,
+  POSICAO_DEF,
   limitar,
 } from "./legendas.js";
 import { valoresDeLegenda } from "./subPresets.js";
@@ -35,6 +38,9 @@ export function useSubtitlePreferences() {
     settings.subContorno === undefined ? "sombra" : String(settings.subContorno);
   const subCorTexto = settings.subCorTexto || "branco";
   const subCorFundo = settings.subCorFundo || "preto";
+  const subPosicao = Math.round(
+    limitar(Number(settings.subPosicao ?? POSICAO_DEF), POSICAO_MIN, POSICAO_MAX, POSICAO_DEF)
+  );
 
   const updateSubtitles = useCallback(
     (campo, valor) => {
@@ -70,6 +76,7 @@ export function useSubtitlePreferences() {
     subContorno,
     subCorTexto,
     subCorFundo,
+    subPosicao,
     updateSubtitles,
     aplicarPreset,
     presetGuardado,

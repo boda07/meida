@@ -5,6 +5,7 @@ import {
   cssLegendas,
   faixaAtiva,
   formatarAtraso,
+  formatarPosicao,
   urlComAtraso,
   ROTULO_TAMANHO,
   ROTULO_FONTE,
@@ -21,6 +22,9 @@ import {
   OPACIDADE_DEF,
   DELAY_MIN,
   DELAY_MAX,
+  POSICAO_MIN,
+  POSICAO_MAX,
+  POSICAO_DEF,
 } from "./legendas.js";
 import { useSubtitlePreferences } from "./useSubtitlePreferences.js";
 import { PRESETS_SUB } from "./subPresets.js";
@@ -193,6 +197,7 @@ export function SubtitleMenu({
     subContorno,
     subCorTexto,
     subCorFundo,
+    subPosicao,
     updateSubtitles,
     aplicarPreset,
     presetGuardado,
@@ -215,12 +220,13 @@ export function SubtitleMenu({
       contorno: subContorno,
       corTexto: subCorTexto,
       corFundo: subCorFundo,
+      posicao: subPosicao,
     });
     for (const [k, v] of Object.entries(vars)) video.style.setProperty(k, v);
     // A fonte precisa de uma classe porque nao da para meter uma pilha com
     // virgulas numa variavel e usa-la em `font-family` sem a classe.
     video.classList.toggle("legenda-fonte", Boolean(vars["--sub-fonte"]));
-  }, [videoRef, subTamanho, subOpacidade, subFonte, subContorno, subCorTexto, subCorFundo]);
+  }, [videoRef, subTamanho, subOpacidade, subFonte, subContorno, subCorTexto, subCorFundo, subPosicao]);
 
   // Clicar fora fecha o popup. Sem isto ficava aberto por cima do video.
   // O Escape nao e' tratado aqui: tem de devolver o foco ao botao, e' o que
@@ -248,6 +254,7 @@ export function SubtitleMenu({
     subContorno !== "sombra" ||
     subCorTexto !== "branco" ||
     subCorFundo !== "preto" ||
+    subPosicao !== POSICAO_DEF ||
     delay !== 0;
 
   return (
@@ -283,6 +290,7 @@ export function SubtitleMenu({
               contorno: subContorno,
               corTexto: subCorTexto,
               corFundo: subCorFundo,
+              posicao: subPosicao,
             })}
           >
             <span>{t("Exemplo de legenda")}</span>
@@ -462,6 +470,19 @@ export function SubtitleMenu({
             </label>
 
             <label className="pc-pop-linha pc-pop-linha-slider">
+              <span>{t("Posição")}</span>
+              <input
+                type="range"
+                min={POSICAO_MIN}
+                max={POSICAO_MAX}
+                step="1"
+                value={subPosicao}
+                onChange={(e) => updateSubtitles("subPosicao", Number(e.target.value))}
+              />
+              <em>{formatarPosicao(subPosicao)}</em>
+            </label>
+
+            <label className="pc-pop-linha pc-pop-linha-slider">
               <span>{t("Atraso")}</span>
               <input
                 type="range"
@@ -488,6 +509,7 @@ export function SubtitleMenu({
                   updateSubtitles("subContorno", "sombra");
                   updateSubtitles("subCorTexto", "branco");
                   updateSubtitles("subCorFundo", "preto");
+                  updateSubtitles("subPosicao", POSICAO_DEF);
                   // O atraso e' POR TITULO: o "Repor" APAGA o desta fonte e
                   // titulo (volta ao global). Gravar 0 fixava-o em 0.
                   onDelay(null);

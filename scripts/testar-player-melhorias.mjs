@@ -214,7 +214,7 @@ const MAIN = LER("web/src/main.jsx");
 const MINIBARRA = LER("web/src/components/MiniBarra.jsx");
 ok_("Details guarda a posicao da troca e usa startAtEfetivo", details.includes("posicaoTroca") && details.includes("startAt={startAtEfetivo}") && details.includes("function escolherFonte(e, tempoAtual)") && details.includes("setPosicaoTroca(pos)"));
 ok_("Details entrega o mini-player so ao sair da ficha", details.includes("abrirMiniRef.current?.({ ...info, tempo })") && details.includes('startsWith("/details/")'));
-ok_("Player passa onMiniInfo e o menu de biblioteca ao HlsPlayer", player.includes("onMiniInfo={onMiniInfo}") && player.includes("<PlayerLibraryMenu") && player.includes("onMarcarEpisodio={onMarcarEpisodio}"));
+ok_("Player passa onMiniInfo e nao monta o botao de biblioteca", player.includes("onMiniInfo={onMiniInfo}") && !player.includes("PlayerLibraryMenu") && !player.includes("ferramentas="));
 ok_("HlsPlayer tem modo mini com MiniBarra", hls.includes("if (mini)") && hls.includes("<MiniBarra videoRef={videoRef} />") && MINIBARRA.includes("useVideoState(videoRef)"));
 ok_("HlsPlayer faz a contagem e cancela o proximo episodio", hls.includes('t("Próximo episódio em {n} s"') && hls.includes('t("Cancelar")') && hls.includes("onProximoRef.current?.()"));
 ok_("maratona: Details conta os avancos automaticos e pede confirmacao", details.includes("LIMITE_AUTOPLAY = 3") && details.includes("setAutoplaySeguidos((n) => n + 1)") && details.includes("const pedirConfirmacao = autoplaySeguidos >= LIMITE_AUTOPLAY") && (details.match(/pedirConfirmacao=\{pedirConfirmacao\}/g) || []).length >= 2);
