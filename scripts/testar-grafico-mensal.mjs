@@ -10,7 +10,7 @@
 // SVG verifica-se renderizando o componente, como no `testar-comentarios-render`.
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 const RAIZ = resolve(process.argv[2] || ".");
@@ -97,6 +97,14 @@ ok("com mudanca de ano o rotulo leva o ano", /^[A-Za-zç]+ \d{2}$/.test(comAno),
 /* ---------- 2) O desenho: renderizar e ler o SVG ---------- */
 
 const dir = mkdtempSync(join(tmpdir(), "meida-gm-"));
+// A pasta sai sempre no fim, mesmo que um teste rebente a meio.
+process.once("exit", () => {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 const entrada = join(dir, "e.mjs");
 const saida = join(dir, "s.cjs");
 
@@ -241,4 +249,4 @@ ok("cada grafico usa o seu proprio clipPath", (dois.match(/url\(#/g) || []).leng
    "usos: " + (dois.match(/url\(#/g) || []).length);
 
 console.log(mau ? `\n  ${mau} FALHA(S)` : `\n  ${n} verificacoes passam`);
-process.exit(mau ? 1 : 0);
+process.exitCode = mau ? 1 : 0;

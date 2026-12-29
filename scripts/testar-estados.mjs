@@ -142,6 +142,6 @@ ok("detalheStats conta os estados e diz quantos tem nota", () => {
 
 const { closeDb } = await import(mod("server/src/db/index.js"));
 closeDb?.();
-rmSync(dir, { recursive: true, force: true });
+rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
 console.log(mau ? `\n  ${mau} FALHA(S)` : `\n  ${n} verificacoes passam`);
-process.exit(mau ? 1 : 0);
+process.exitCode = mau ? 1 : 0;

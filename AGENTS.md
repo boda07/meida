@@ -10,6 +10,7 @@ precisa de saber para não repetir erros.
 - **`CONTRIBUTING.md`** — como contribuir: ambiente, testes, estilo, PRs e release.
 - **`DECISIONS.md`** — escolhas duradouras com motivo e condição para revisitar.
 - **`SKILLS.md`** — runbooks prontos a correr (perfil/benchmark, testes, release, x86, segurança).
+- **`skills/`** — três skills locais do repo (`abrir-app-local`, `triagem-provider-player`, `revisao-antes-commit`), revistas com o SkillSpector (runbook 11 e 15).
 - **`IDEIAS.md`** — ideias, dívida técnica e "decidido não fazer".
 - **`CHANGELOG.md`** e **`web/src/changelog.js`** — histórico técnico e o "o que mudou" da app.
 - **`deploy/SERVIDOR-PARTILHADO.md`** e **`.github/SECURITY.md`** — operação e segurança.
@@ -157,6 +158,8 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 - **Ganchos que desligam segurança** (`__ativarModoTeste`, `__permitirHostsNoTeste`) exigem `NODE_ENV=test` e **atiram** fora de testes. O `localhost` está bloqueado; o teste do redirect usa nomes exactos via `__permitirHostsNoTeste`.
 
 ### Dados e UI
+
+- **PWA auto-update:** com `injectRegister: false`, o VitePWA não aplica os defaults do `autoUpdate`; o SW novo precisa de `clientsClaim: true` (`web/vite.config.js`) e o listener `controlling` fora do `waiting` (`web/src/components/useRegistarServiceWorker.js`, só recarrega se `isUpdate`) para reclamar a página aberta e recarregar. Regressão em `scripts/testar-pwa-atualizacao.mjs` (Edge/Chrome headless, sem rede externa).
 
 - **Dias locais:** `dayOf` é partilhado e recebe `?tz` em `/api/stats` **e** `/api/achievements`; o heatmap desenha dias locais. Usar um `Intl.DateTimeFormat` em cache (1,19 µs contra 45,96 µs por chamada; o `dayOf` corre por linha). `computeStreak` é exportada e recebe `agora`.
 - **ETag do avatar:** era o `length` (dois emojis diferentes davam 8). Agora é o SHA-1 do valor, com memo por utilizador, e `Cache-Control: public, max-age=300, must-revalidate` (sem `immutable`).

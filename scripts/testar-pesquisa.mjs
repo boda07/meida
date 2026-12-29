@@ -129,7 +129,8 @@ console.log("  5) o `Header.jsx` usa as funcoes e nao repete a regra");
   // Ao fechar tem de largar o foco, senao o teclado do telefone fica aberto a
   // escrever para um campo de 0 px.
   ok_("fecha o foco ao fechar (o teclado do telefone)", /document\.activeElement === el\) el\.blur\(\)/.test(h));
-  ok_("e `submitSearch` fecha a barra", /navigate\(`\/search\?q=\$\{encodeURIComponent\(q\)\}`\);\s*\n\s*\/\/ Fecha para o menu voltar aos botoes[\s\S]{0,200}?setSearchOpen\(false\);/.test(h));
+  ok_("e `submitSearch` fecha a barra", /navigate\(rotaPesquisa\(q\)\);\s*\n\s*\/\/ Fecha para o menu voltar aos botoes[\s\S]{0,200}?setSearchOpen\(false\);/.test(h));
+  ok_("a barra usa rotaPesquisa (um substituto isolado nao rebenta)", /import \{ rotaPesquisa \} from "\.\/paleta\.js"/.test(h) && /navigate\(rotaPesquisa\(q\), \{ replace: true \}\)/.test(h) && !/encodeURIComponent/.test(h));
   ok_("e NAO limpa o query ao fechar (e' o que permite acertar depois)", !/setQuery\(""\)/.test(h));
 
   // Navegar no menu tambem fecha. O `blur` devia chegar para isto, mas depende

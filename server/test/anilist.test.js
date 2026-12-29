@@ -1,11 +1,27 @@
 // Testes do servico AniList (GraphQL). Sem deps: mock do fetch global.
-import { test, beforeEach, afterEach } from "node:test";
+import { test, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-anilist-test-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 // Credenciais para o servico detetar que o AniList esta "configurado".
 process.env.ANILIST_CLIENT_ID = "test-client-id";

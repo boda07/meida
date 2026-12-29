@@ -20,7 +20,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODULO = path.join(RAIZ, "web/src/details/proximoEpisodio.js");
 const PROGRESSO = path.join(RAIZ, "web/src/details/useProgresso.js");
 const DIARIO = path.join(RAIZ, "web/src/details/useDiario.js");
-const PKG = path.join(RAIZ, "package.json");
+const MANIFESTO = path.join(RAIZ, "scripts", "testar.mjs");
 const ESTE = fileURLToPath(import.meta.url);
 
 let ok = 0;
@@ -203,8 +203,11 @@ console.log("  2) quem chama trata o null como 'nao sei'");
     /nextEpisode: avancar \? next\.episode : incerto \? episode : null/.test(diario)
   );
 
-  const pkg = fs.readFileSync(PKG, "utf8");
-  ok_("o teste entra no npm test", pkg.includes("node scripts/testar-proximo-episodio.mjs"));
+  const manifesto = fs.readFileSync(MANIFESTO, "utf8");
+  ok_(
+    "o teste entra no test:completo (manifesto do runner)",
+    manifesto.includes('"testar-proximo-episodio.mjs"')
+  );
 }
 
 /* ---------- 5. Mutacoes ---------- */

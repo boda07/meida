@@ -26,9 +26,10 @@ export class ErroProxy extends Error {
  * o URL final e' o que serve de base a `rewritePlaylist`, porque os segmentos
  * de uma playlist sao quase sempre relativos.
  */
-export async function seguirRedirectos(urlInicial, headers) {
+export async function seguirRedirectos(urlInicial, headers, signal) {
   let url = urlInicial;
-  let resposta = await fetch(url, { headers, redirect: "manual" });
+  // `signal` (opcional) aborta o fetch pendente quando o cliente desiste.
+  let resposta = await fetch(url, { headers, redirect: "manual", signal });
 
   for (let salto = 0; salto < MAX_SALTOS_REDIRECT; salto++) {
     if (!ESTADOS_REDIRECT.has(resposta.status)) return { resposta, url };
@@ -57,7 +58,7 @@ export async function seguirRedirectos(urlInicial, headers) {
     url = destino;
     // O corpo do 3xx nao interessa e fica preso na ligacao se nao for solto.
     try { await resposta.body?.cancel(); } catch { /* ja fechado */ }
-    resposta = await fetch(url, { headers, redirect: "manual" });
+    resposta = await fetch(url, { headers, redirect: "manual", signal });
   }
 
   if (ESTADOS_REDIRECT.has(resposta.status)) {

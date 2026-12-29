@@ -13,9 +13,9 @@
 // que o BOM estraga o `JSON.parse`, nao que a rota o tratasse. Aqui monta-se a
 // rota exportada num Express minimo e faz-se um pedido HTTP a serio, por isso
 // mutar a rota faz este teste falhar (confirmado em 2026-10-10).
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createServer } from "node:http";
@@ -34,6 +34,26 @@ const CONFIG = {
 // guarda no fim do `index.js`) e a base de dados vai para um sitio temporario.
 process.env.MEIDA_NO_LISTEN = "1";
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-rc-db-"));
+const TEMP_DIRS = [process.env.DB_DIR];
+
+// Fechar o SQLite antes de apagar e remover todas as pastas `dist` criadas nos
+// testes: no Windows um ficheiro aberto da' EPERM e as pastas ficavam em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  for (const dir of TEMP_DIRS) {
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+    } catch {
+      /* ja foi */
+    }
+  }
+});
+
 const { rotaRuntimeConfig } = await import("../src/index.js");
 
 /**
@@ -42,6 +62,7 @@ const { rotaRuntimeConfig } = await import("../src/index.js");
  */
 async function pedirRuntimeConfig(comBom) {
   const dir = mkdtempSync(join(tmpdir(), "meida-rc-"));
+  TEMP_DIRS.push(dir);
   const dist = join(dir, "dist");
   mkdirSync(dist, { recursive: true });
   const corpo = Buffer.from(JSON.stringify(CONFIG, null, 2), "utf8");
@@ -105,6 +126,7 @@ test("a rota devolve a base de dados remota QUANDO O FICHEIRO TEM BOM (o bug rea
 
 test("o index.html servido leva o runtime-config inline (poupa um RTT no arranque)", async () => {
   const dir = mkdtempSync(join(tmpdir(), "meida-idx-"));
+  TEMP_DIRS.push(dir);
   const dist = join(dir, "dist");
   mkdirSync(dist, { recursive: true });
   writeFileSync(join(dist, "runtime-config.json"), Buffer.from(JSON.stringify(CONFIG, null, 2), "utf8"));
@@ -163,6 +185,7 @@ test("pedirIngles escolhe o idioma com maior peso q (nao o primeiro)", async () 
 
 test("o HTML leva o dicionario EN inline so' quando o browser pede ingles", async () => {
   const dir = mkdtempSync(join(tmpdir(), "meida-idx-en-"));
+  TEMP_DIRS.push(dir);
   const dist = join(dir, "dist");
   mkdirSync(dist, { recursive: true });
   writeFileSync(join(dist, "runtime-config.json"), Buffer.from(JSON.stringify(CONFIG), "utf8"));

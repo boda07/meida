@@ -11,7 +11,9 @@
 //      uma entrada partida nao pode dar `/details/undefined/...`.
 //   5. O store avisa quem subscreve uma vez por mudanca, e desligar a
 //      subscricao para de avisar.
-//   6. A componente, o cabecalho, a folha "Mais" e o App estao ligados.
+//   6. A paleta e' so' atalho (sem botao no cabecalho nem entrada no menu), o
+//      App tem um boundary proprio para ela e o texto invalido nao rebenta o
+//      render (o ecra em branco reportado a 2026-12-29).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -116,6 +118,12 @@ console.log("  4) pesquisa: quando pedir e para onde ir");
   ok_("rota com espacos e' codificada", rotaPesquisa("a b") === "/search?q=a%20b", rotaPesquisa("a b"));
   ok_("rota normal", rotaPesquisa("matrix") === "/search?q=matrix");
   ok_("rota sem consulta vai para /search", rotaPesquisa("") === "/search" && rotaPesquisa(null) === "/search");
+  // O ecra em branco: `encodeURIComponent` lancava `URIError` no render com um
+  // substituto isolado (input "\uD800x"). A rota tem de sobreviver.
+  ok_("substituto isolado no meio nao rebenta", rotaPesquisa("a\uD800b") === "/search?q=a%EF%BF%BDb", rotaPesquisa("a\uD800b"));
+  ok_("substituto isolado no fim nao rebenta", rotaPesquisa("x\uDFFF") === "/search?q=x%EF%BF%BD", rotaPesquisa("x\uDFFF"));
+  ok_("par valido (emoji) fica inteiro", rotaPesquisa("a😀") === "/search?q=a%F0%9F%98%80", rotaPesquisa("a😀"));
+  ok_("por omissao e' /search, nao rebenta", rotaPesquisa(undefined) === "/search");
 }
 
 console.log("");
@@ -140,6 +148,8 @@ console.log("  5) resultados do /api/search -> opcoes");
   ok_("o tipo fica cru para o JSX traduzir", op[0].tipo === "movie" && op[2].tipo === "anime");
   ok_("sem id nem titulo fica a chave", resultadosParaOpcoes([{ type: "tv", tmdbId: 5, name: "" }])[0].rotulo === "tv:5");
   ok_("aceita tmdbId/malId como id", resultadosParaOpcoes([{ type: "tv", tmdbId: 77, title: "X" }])[0].to === "/details/tv/77");
+  const idMau = resultadosParaOpcoes([{ type: "movie", id: "a\uD800b", title: "X" }]);
+  ok_("id com substituto isolado nao rebenta no render", idMau.length === 1 && idMau[0].to === "/details/movie/a%EF%BF%BDb", JSON.stringify(idMau));
 
   const muitos = Array.from({ length: 12 }, (_, i) => ({ type: "movie", id: i + 1, title: "T" + i }));
   ok_("no maximo MAX_RESULTADOS", resultadosParaOpcoes(muitos).length === MAX_RESULTADOS, String(resultadosParaOpcoes(muitos).length));
@@ -175,7 +185,7 @@ console.log("  6) store: abrir/fechar avisa uma vez");
 }
 
 console.log("");
-console.log("  7) a componente, o cabecalho, o telefone e o App");
+console.log("  7) a componente, o atalho e o App");
 {
   const ler = (...p) => fs.readFileSync(path.join(RAIZ, ...p), "utf8");
   const comp = ler("web", "src", "components", "PaletaComandos.jsx");
@@ -184,6 +194,7 @@ console.log("  7) a componente, o cabecalho, o telefone e o App");
   const nav = ler("web", "src", "components", "NavBaixo.jsx");
   const app = ler("web", "src", "App.jsx");
   const css = ler("web", "src", "styles.css");
+  const boundary = ler("web", "src", "components", "ErrorBoundary.jsx");
 
   ok_("a componente e' um dialog com aria-modal", /role="dialog"/.test(comp) && /aria-modal="true"/.test(comp));
   ok_("o campo e' uma combobox ligada a lista", /role="combobox"/.test(comp) && /aria-controls="paleta-lista"/.test(comp) && /role="listbox"/.test(comp));
@@ -212,17 +223,19 @@ console.log("  7) a componente, o cabecalho, o telefone e o App");
   ok_("nenhum id de pagina se repete", new Set(PAGINAS.map((p) => p.id)).size === PAGINAS.length);
   ok_("nenhuma rota se repete", new Set(PAGINAS.map((p) => p.to)).size === PAGINAS.length);
 
-  ok_("o Header importa abrirPaleta e tem o gatilho", /import \{ abrirPaleta \} from "\.\/paletaStore\.js"/.test(header) && /className="paleta-gatilho"/.test(header) && /onClick=\{\(\) => abrirPaleta\(\)\}/.test(header));
-  ok_("o gatilho tem nome acessivel e dica do atalho", /aria-label=\{t\("Abrir a paleta de comandos"\)\}/.test(header) && /title=\{t\("Paleta de comandos \(Ctrl\+K\)"\)\}/.test(header));
-  ok_("a folha Mais do telefone abre a paleta", /import \{ abrirPaleta \} from "\.\/paletaStore\.js"/.test(nav) && /comandos: t\("Comandos"\)/.test(nav) && /abrirPaleta\(\);/.test(nav));
+  ok_("o Header ja nao tem gatilho da paleta (so' atalho)", !/abrirPaleta/.test(header) && !/paleta-gatilho/.test(header) && !/CommandIcon/.test(header));
+  ok_("o Header usa rotaPesquisa para nao rebentar com texto invalido", /import \{ rotaPesquisa \} from "\.\/paleta\.js"/.test(header) && /navigate\(rotaPesquisa\(q\)/.test(header) && !/encodeURIComponent/.test(header));
+  ok_("a folha Mais do telefone ja nao tem Comandos", !/abrirPaleta/.test(nav) && !/rotulo\.comandos/.test(nav) && !/t\("Comandos"\)/.test(nav));
   ok_("o App monta a paleta", /import PaletaComandos from "\.\/components\/PaletaComandos\.jsx"/.test(app) && /<PaletaComandos \/>/.test(app));
+  ok_("o App protege a paleta com um boundary proprio (fallback nulo)", /<ErrorBoundary fallback=\{null\}>\s*<PaletaComandos \/>\s*<\/ErrorBoundary>/.test(app));
+  ok_("o ErrorBoundary aceita fallback", /this\.props\.fallback !== undefined/.test(boundary));
   const iPaleta = app.indexOf("<PaletaComandos />");
   const iBoundary = app.indexOf("<ErrorBoundary>");
-  ok_("e fica fora do ErrorBoundary (navegacao)", iPaleta > 0 && iPaleta < iBoundary, "paleta=" + iPaleta + " boundary=" + iBoundary);
+  ok_("e fica fora do ErrorBoundary das paginas (navegacao)", iPaleta > 0 && iPaleta < iBoundary, "paleta=" + iPaleta + " boundary=" + iBoundary);
 
   ok_("o CSS tem o overlay por cima dos modais", /\.paleta-overlay\s*\{[^}]*z-index:\s*200/.test(css));
   ok_("o CSS destaca a opcao com --accent na barra lateral", /\.paleta-op\.on\s*\{[^}]*var\(--accent\)/.test(css));
-  ok_("o gatilho do cabecalho esconde-se no telefone", /@media \(max-width: 720px\)\s*\{[\s\S]*?\.paleta-gatilho\s*\{[^}]*display:\s*none/.test(css));
+  ok_("o CSS ja nao tem o gatilho do cabecalho", !/\.paleta-gatilho/.test(css));
 }
 
 console.log("");
@@ -285,6 +298,7 @@ console.log("  9) mutacoes (o teste tem de falhar com o codigo partido)");
     m.resultadosParaOpcoes(resultadosTeste).length === 3,
     m.podePesquisar("a") === false,
     m.atalhoPaleta({ key: "k" }) === false,
+    m.rotaPesquisa("a\uD800b") === "/search?q=a%EF%BF%BDb",
   ];
   const mutacoes = [
     ["as setas deixam de dar a volta", "return (((base + passo) % total) + total) % total;", "return Math.min(total - 1, Math.max(0, base + passo));"],
@@ -292,6 +306,7 @@ console.log("  9) mutacoes (o teste tem de falhar com o codigo partido)");
     ["resultados com tipo invalido voltam a entrar", "if (!r || !TIPOS.has(r.type)) continue;", "if (!r) continue;"],
     ["a pesquisa comeca com uma letra", "return normalizar(consulta).length >= MIN_LETRAS_PESQUISA;", "return normalizar(consulta).length >= 1;"],
     ["o atalho dispara sem Ctrl/Cmd", "if (!e || !(e.ctrlKey || e.metaKey) || e.altKey) return false;", "if (!e || e.altKey) return false;"],
+    ["o encode volta a rebentar com substituto isolado", "return encodeURIComponent(seguro);", "return encodeURIComponent(s);"],
   ];
   for (const [nome, de, para] of mutacoes) {
     if (!fonte.includes(de)) {

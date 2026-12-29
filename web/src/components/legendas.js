@@ -107,6 +107,78 @@ export const ROTULO_CONTORNO = {
   realcado: "Realçado", // i18n: rotulo de contorno de legenda
 };
 
+// Normaliza codigos de idioma variados (pt, pt-BR, por, en, eng...).
+// Devolve 0 (nao corresponde), 1 (corresponde) ou 2 (corresponde em
+// portugues de Portugal / ingles exato) para a preferencia dada.
+function langScore(lang, pref) {
+  const l = String(lang || "").toLowerCase().trim();
+  if (pref === "pt") {
+    if (l === "pt" || l === "por" || l === "pt-pt" || l === "por-pt") return 2;
+    if (l.startsWith("pt") || l.startsWith("por") || l.startsWith("pob") || l.startsWith("pb")) return 1;
+    return 0;
+  }
+  if (pref === "en") {
+    if (l === "en" || l === "eng") return 2;
+    if (l.startsWith("en") || l.startsWith("eng")) return 1;
+    return 0;
+  }
+  return 0;
+}
+
+function melhorIndice(subtitles, idioma) {
+  let best = -1;
+  let bestScore = 0;
+  (subtitles || []).forEach((s, i) => {
+    const sc = langScore(s.lang, idioma);
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = i;
+    }
+  });
+  return best;
+}
+
+// Indice da melhor legenda que corresponde ao idioma preferido (-1 se nenhum).
+// Com a preferencia em portugues, se nao houver faixa portuguesa cai para o
+// ingles — melhor uma legenda legivel do que o video sem legendas.
+export function preferredIndex(subtitles, pref) {
+  if (pref === "off") return -1;
+  const escolhida = melhorIndice(subtitles, pref);
+  if (escolhida >= 0 || pref !== "pt") return escolhida;
+  return melhorIndice(subtitles, "en");
+}
+
+/**
+ * A escolha automatica tendo em conta as faixas que ja' falharam.
+ *
+ * Se a preferida falhar (Cinejoy: o `pt` existe na lista mas o `.vtt` nao
+ * responde), tenta o ingles se existir e tambem nao tiver falhado. Se nenhuma
+ * servir devolve -1 (desligadas). `off` nunca liga nada sozinho.
+ */
+export function indiceAutomatico(subtitles, preferencia, falhados = []) {
+  const falhou = (i) => Array.isArray(falhados) && falhados.includes(i);
+  const preferida = preferredIndex(subtitles, preferencia);
+  if (preferida < 0 || !falhou(preferida)) return preferida;
+  if (preferencia === "off") return -1;
+  const ingles = preferredIndex(subtitles, "en");
+  if (ingles >= 0 && ingles !== preferida && !falhou(ingles)) return ingles;
+  return -1;
+}
+
+/**
+ * O que fazer quando a faixa `indice` falha ao carregar.
+ *
+ * - Escolha manual: limpa o estado (-1), sem trocar de legenda sozinho.
+ * - Escolha automatica: guarda a falha e tenta o ingles (ver
+ *   `indiceAutomatico`); se nao houver, devolve -1 (limpa).
+ */
+export function indiceDepoisDeFalha(subtitles, preferencia, indice, { manual = false, falhados = [] } = {}) {
+  const atuais = Array.isArray(falhados) ? [...falhados] : [];
+  if (manual) return { indice: -1, falhados: atuais };
+  if (!atuais.includes(indice)) atuais.push(indice);
+  return { indice: indiceAutomatico(subtitles, preferencia, atuais), falhados: atuais };
+}
+
 /** Limita um numero ao intervalo [min, max]. Devolve `porOmissao` se nao for numero. */
 export function limitar(valor, min, max, porOmissao) {
   const n = Number(valor);
@@ -192,6 +264,22 @@ export function sombraContorno(valor) {
  * O `atraso` vai como parametro do nosso proxy, nao como fragmento: e' o
  * servidor que desloca os tempos. Um `#` seria perdido no pedido HTTP.
  */
+/**
+ * A unica faixa que o `<video>` deve montar: a escolhida.
+ *
+ * Montar as 20 e poucas `<track>` de uma vez fazia o browser pedir todos os
+ * `.vtt` ao mesmo tempo; numa fonte cujos outros idiomas nao respondem, esses
+ * pedidos pendurados prendiam as ligacoes e o video (HLS) ficava sem rede.
+ * Devolve `null` quando o indice nao existe (ou esta' desligada).
+ */
+export function faixaAtiva(subtitles, selecionada) {
+  if (!Array.isArray(subtitles)) return null;
+  if (selecionada === null || selecionada === undefined || selecionada === "") return null;
+  const i = Number(selecionada);
+  if (!Number.isInteger(i) || i < 0 || i >= subtitles.length) return null;
+  return subtitles[i];
+}
+
 export function urlComAtraso(url, atraso) {
   const base = String(url || "");
   const s = Number(atraso);

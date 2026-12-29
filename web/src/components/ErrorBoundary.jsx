@@ -1,5 +1,6 @@
 import { Component } from "react";
 import { I18nContext } from "../i18n/I18nContext.jsx";
+import { reportarErroCliente } from "../clientErros.js";
 
 // Error boundary a nivel da app: se uma pagina/componente lancar um erro de
 // render, mostra uma mensagem com opcao de recarregar em vez de ficar um ecra
@@ -33,6 +34,12 @@ export default class ErrorBoundary extends Component {
     return { error };
   }
 
+  // O boundary apanha o erro antes de ele chegar a `window.onerror`; sem este
+  // aviso, um ecrã em branco por erro de render ficava invisível no servidor.
+  componentDidCatch(error) {
+    reportarErroCliente(error, { tipo: "react" });
+  }
+
   // O boundary NUNCA pode lancar. Se lancar, o React desmonta tudo e o
   // utilizador fica com um ecra vazio sem nenhuma forma de sair — que e'
   // exactamente o pior resultado possivel. Sem provider do i18n (ou com um
@@ -47,6 +54,9 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (this.state.error) {
+      // `fallback` permite um boundary silencioso (ex.: a paleta de comandos):
+      // o erro fica contido e o resto da app continua no ecra.
+      if (this.props.fallback !== undefined) return this.props.fallback;
       const detalhe = String(this.state.error?.message || this.state.error || "");
       return (
         <div className="error-boundary">

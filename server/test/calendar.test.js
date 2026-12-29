@@ -7,13 +7,29 @@
 //   * o TMDB sem hora fica marcado `dateOnly`; o AniList leva o instante;
 //   * a consulta ao AniList e' publica, em lote, e a segunda chamada vem da
 //     cache (o servidor adormecido nao pode repetir tudo).
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-calendario-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const { candidatosDe, montarItens, LIMITE_CANDIDATOS } = await import(
   "../src/services/calendar.js"

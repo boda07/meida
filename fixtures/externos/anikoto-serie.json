@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "provider": "anikoto",
+    "metodo": "GET",
+    "url": "https://anikotoapi.site/series/11382",
+    "anikotoId": 11382,
+    "gravadoEm": "2026-12-28T23:45:32.323Z",
+    "status": 200
+  },
+  "corpo": {
+    "ok": true,
+    "anikoto_domains": [
+      "anikototv.to",
+      "anikoto.cz"
+    ],
+    "data": {
+      "anime": {
+        "id": 11382,
+        "title": "Gumihodyeon: Yeonui Sijag",
+        "alternative": "Tale of the Nine Tailed: The Beginning of Love",
+        "titles": "Tale of the Nine Tailed: The Beginning of Love",
+        "native": "구미호뎐: 연의 시작",
+        "slug": "gumihodyeon-yeonui-sijag-d3e2d",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/2c37f97b1a73f3cc47f89e16dc1c671e.jpg",
+        "is_sub": 4,
+        "description": "The 'Mountain God' is said to rule over all creation and protect humans and nature from evil spirits. The nine-tailed fox 'Yi Yeon', the great horned owl 'Hong Ju', and the Baekdu Mountain tiger 'Mu Young' live together, nurturing the same dream of becoming a Mountain God. Meanwhile, the wicked nine-tailed fox 'Eun Cho' devises a plan to torment Yi Yeon. Where will the fate of the trio of Yi Yeon, Hong Ju, and Mu Young ultimately lead? (Source: Namu Wiki)",
+        "aired": "Dec 28, 2026",
+        "season": "fall",
+        "year": 2026,
+        "duration": "Unknown",
+        "status": "Currently Airing",
+        "mal_id": "65818",
+        "episodes": "4",
+        "ani_id": "",
+        "source": "other",
+        "s_id": 992163,
+        "background_image": "",
+        "updated_at": "2026-12-28 18:39:25",
+        "terms_by_type": {
+          "genre": [
+            "Fantasy",
+            "Romance"
+          ],
+          "type": [
+            "ONA"
+          ]
+        }
+      },
+      "episodes": [
+        {
+          "id": 150367,
+          "title": "Episode 1",
+          "jp_title": "Episode 1",
+          "number": 1,
+          "episode_embed_id": "959485",
+          "embed_url": {
+            "sub": "https://megaplay.buzz/stream/s-2/959485/sub"
+          },
+          "updated_at": "2026-12-28 18:22:21"
+        },
+        {
+          "id": 150368,
+          "title": "Episode 2",
+          "jp_title": "Episode 2",
+          "number": 2,
+          "episode_embed_id": "249905",
+          "embed_url": {
+            "sub": "https://megaplay.buzz/stream/s-2/249905/sub"
+          },
+          "updated_at": "2026-12-28 18:22:33"
+        },
+        {
+          "id": 150369,
+          "title": "Episode 3",
+          "jp_title": "Episode 3",
+          "number": 3,
+          "episode_embed_id": "596727",
+          "embed_url": {
+            "sub": "https://megaplay.buzz/stream/s-2/596727/sub"
+          },
+          "updated_at": "2026-12-28 18:22:42"
+        },
+        {
+          "id": 150370,
+          "title": "Episode 4",
+          "jp_title": "Episode 4",
+          "number": 4,
+          "episode_embed_id": "526544",
+          "embed_url": {
+            "sub": "https://megaplay.buzz/stream/s-2/526544/sub"
+          },
+          "updated_at": "2026-12-28 18:27:06"
+        }
+      ]
+    }
+  }
+}

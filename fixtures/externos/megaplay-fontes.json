@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "provider": "megaplay",
+    "metodo": "GET",
+    "url": "https://megaplay.buzz/stream/getSources?id=7827",
+    "dataId": "7827",
+    "gravadoEm": "2026-12-28T23:45:32.123Z",
+    "status": 200
+  },
+  "corpo": {
+    "tracks": [
+      {
+        "file": "https://ow13u.mysubsplay.com/anime/35716b82c3e8cb70a2c72c39316c1c05/f6997424a8205b4b715255b54ab6a7ef/subtitles/2bed09965fb8185b61d6b0b7f411ca23.vtt",
+        "label": "English",
+        "kind": "captions",
+        "default": true
+      },
+      {
+        "file": "https://yaf6t.emeralddrift.world/anime/35716b82c3e8cb70a2c72c39316c1c05/f6997424a8205b4b715255b54ab6a7ef/preview/thumbnails.vtt",
+        "kind": "thumbnails"
+      }
+    ],
+    "t": 1,
+    "intro": {
+      "start": 140,
+      "end": 229
+    },
+    "outro": {
+      "start": 0,
+      "end": 0
+    },
+    "server": 4,
+    "image": "https://yaf6t.emeralddrift.world/anime/35716b82c3e8cb70a2c72c39316c1c05/f6997424a8205b4b715255b54ab6a7ef/preview/thumbnail.jpg",
+    "enc": "wdeBruh3qqn_i5wUNnyaPeszCWOSwpWUeahtm-fVxGbPl4Z580tK_ntWZBdBVA1-BdKxjdLmcvm3oHLiJ4LiUlML3x9Ync7l4ERg5NeWOqZyfnUfMqypzGjI6sDr-csfmriaoMNLyzHBqmAQ14S75uwfBos0SDenhRNpOmjQ_jk"
+  }
+}

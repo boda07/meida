@@ -1,0 +1,853 @@
+{
+  "meta": {
+    "provider": "anikoto",
+    "metodo": "GET",
+    "url": "https://anikotoapi.site/recent-anime?page=1&per_page=20",
+    "gravadoEm": "2026-12-28T23:45:32.323Z",
+    "status": 200
+  },
+  "corpo": {
+    "ok": true,
+    "anikoto_domains": [
+      "anikototv.to",
+      "anikoto.cz"
+    ],
+    "data": [
+      {
+        "id": 11382,
+        "title": "Gumihodyeon: Yeonui Sijag",
+        "alternative": "Tale of the Nine Tailed: The Beginning of Love",
+        "titles": "Tale of the Nine Tailed: The Beginning of Love",
+        "native": "구미호뎐: 연의 시작",
+        "slug": "gumihodyeon-yeonui-sijag-d3e2d",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/2c37f97b1a73f3cc47f89e16dc1c671e.jpg",
+        "is_sub": 4,
+        "description": "The 'Mountain God' is said to rule over all creation and protect humans and nature from evil spirits. The nine-tailed fox 'Yi Yeon', the great horned owl 'Hong Ju', and the Baekdu Mountain tiger 'Mu Young' live together, nurturing the same dream of becoming a Mountain God. Meanwhile, the wicked nine-tailed fox 'Eun Cho' devises a plan to torment Yi Yeon. Where will the fate of the trio of Yi Yeon, Hong Ju, and Mu Young ultimately lead? (Source: Namu Wiki)",
+        "aired": "Dec 28, 2026",
+        "season": "fall",
+        "year": 2026,
+        "duration": "Unknown",
+        "status": "Currently Airing",
+        "mal_id": "65818",
+        "episodes": "4",
+        "ani_id": "",
+        "source": "other",
+        "s_id": 992163,
+        "background_image": "",
+        "updated_at": "2026-12-28 18:39:25",
+        "terms_by_type": {
+          "genre": [
+            "Fantasy",
+            "Romance"
+          ],
+          "type": [
+            "ONA"
+          ]
+        }
+      },
+      {
+        "id": 9855,
+        "title": "AOTU World Reborn",
+        "alternative": "AOTU Shijie Reborn",
+        "titles": "AOTU World Reborn",
+        "native": "\u51f9\u51f8\u4e16\u754c Reborn",
+        "slug": "aotu-world-reborn-82748",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/48dbbdd8d57b8e507441bcd39cd54081.jpg",
+        "is_sub": 7,
+        "description": "The Creator of Aotu World is a reckless God who created a universe full of inequality, but also gave the people a chance to change their destiny- Just participate in the \"Aotu Tournament\" and utilize the \"Special Abilities\" granted by the system. Pass rounds of cruel tests and strive for the ultimate victory! Now, the tournament, which has been suspended for 100 years, has been reopened. Our protagonist, King, decides to enter the tournament in order to change the fate of his planet, Dengru, and find his sister...",
+        "aired": "Mar 14, 2025 to ?",
+        "season": "winter",
+        "year": 2025,
+        "duration": "25 min.",
+        "status": "Currently Airing",
+        "mal_id": "61214",
+        "episodes": "",
+        "ani_id": "188036",
+        "source": "manga",
+        "s_id": 842506,
+        "background_image": "",
+        "updated_at": "2026-12-28 18:02:32",
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Adventure",
+            "Fantasy",
+            "Sci-Fi",
+            "Suspense"
+          ],
+          "type": [
+            "ONA"
+          ]
+        }
+      },
+      {
+        "id": 9118,
+        "title": "Spare Me, Great Lord! Season 3",
+        "alternative": "Da Wang Rao Ming 3",
+        "titles": "Spare Me, Great Lord! 3rd Season, Master's Mercy 3",
+        "native": "\u5927\u738b\u9976\u547d \u7b2c\u4e09\u5b63",
+        "slug": "spare-me-great-lord-season-3-6eaab",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/8c6594d2d26eea0921bbed5007c3211a.jpg",
+        "is_sub": 16,
+        "description": "The Great Demon King Lü Shu returns from the ruins of Qingzhou and goes to the capital to report on his duties. A new overseas adventure awaits him. Together with the Tianluo Diwang organization, Lü Shu travels to Thailand and Japan to begin a new cultivation journey. (Source: Tencent, translated)",
+        "aired": "Oct 3, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "24 min. per ep.",
+        "status": "Finished Airing",
+        "score": "7.28",
+        "mal_id": "60597",
+        "episodes": "16",
+        "ani_id": "199353",
+        "source": "other",
+        "s_id": 462486,
+        "background_image": "https://media.themoviedb.org/t/p/w1066_and_h600_face/wa4LiAGYZteR43SWOe4FcCqyfYF.jpg",
+        "updated_at": "2026-12-28 17:46:30",
+        "next_air_schedule_time": 1796436000,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Adventure",
+            "Comedy",
+            "Fantasy"
+          ],
+          "producers": [
+            "China Literature Limited",
+            "Tencent Animation & Comics",
+            "Tencent Video"
+          ],
+          "studios": [
+            "Big Firebird Culture"
+          ],
+          "type": [
+            "ONA"
+          ]
+        }
+      },
+      {
+        "id": 9050,
+        "title": "Psyren",
+        "alternative": "PSYЯEN",
+        "titles": "Siren",
+        "native": "PSYЯEN -\u30b5\u30a4\u30ec\u30f3-",
+        "slug": "psyren-9e5bb",
+        "rating": "",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/c55a26472f8223cd7717aa736f09dffc.jpg",
+        "is_dub": 7,
+        "is_sub": 10,
+        "description": "Ageha Yoshina is a self-confident high school student who helps others for a fee. On his way back from a job, he finds a strange calling card with the word \"Psyren\" imprinted left behind in a phone booth and decides to keep it, unaware of its purpose. The very next day, Ageha discovers that his classmate Sakurako Amamiya has the exact same calling card in her possession. When he questions her, Sakurako asks him to save her, signaling the day his troubles begin. Confused by the circumstances of this encounter, Ageha realizes something is wrong when Sakurako goes missing. In an attempt to figure out what is happening, he decides to call the number provided on the calling card and is asked a series of questions by a mysterious voice, ending with a final, cryptic question: \"Would you like to go to Psyren?\" Thus begins two teenagers' participation in a game of life or death within a strange world inhabited by monsters called Taboo. Granted the ability to use psychic powers known as PSI, the duo fight to return to the place they call home.",
+        "aired": "Oct 5, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "7.11",
+        "mal_id": "63098",
+        "episodes": "10",
+        "ani_id": "204011",
+        "source": "manga",
+        "s_id": 206299,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/204011-hBOwte9MzykA.jpg",
+        "updated_at": "2026-12-28 14:40:45",
+        "next_air_schedule_time": 1798466400,
+        "next_air_ep": 10,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Romance",
+            "Sci-Fi",
+            "Supernatural",
+            "Suspense"
+          ],
+          "producers": [
+            "REMOW"
+          ],
+          "studios": [
+            "Satelight"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 7619,
+        "title": "Koupen-chan",
+        "alternative": "Koupen-chan",
+        "titles": "Koupen-chan, \u30b3\u30a6\u30da\u30f3\u3061\u3083\u3093",
+        "native": "Koupen-chan",
+        "slug": "koupen-chan-ln1xa",
+        "rating": "G",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/a93c7100f7f6f9815964812e831054e5.jpg",
+        "is_sub": 88,
+        "description": "A baby emperor penguin, Koupen-chan, always makes sure everyone feels included. As it meets its newest friend, Koupen-chan wishes to spend as much time as possible with them and brighten up their day.",
+        "aired": "Apr 06, 2025",
+        "season": "Spring",
+        "year": 2025,
+        "duration": "1 min",
+        "status": "Currently Airing",
+        "score": "7.52",
+        "mal_id": "60534",
+        "episodes": "",
+        "ani_id": "185646",
+        "s_id": 19647,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/185646-69FyAu3rfhEC.jpg",
+        "updated_at": "2026-12-28 11:06:58",
+        "next_air_schedule_time": 1798930800,
+        "next_air_ep": 91,
+        "terms_by_type": {
+          "genre": [
+            "Kids"
+          ],
+          "producers": [
+            "Stay Luck"
+          ],
+          "studios": [
+            "Lesprit"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 107,
+        "title": "Chiikawa",
+        "alternative": "Chiikawa",
+        "titles": "Chiikawa, \u3061\u3044\u304b\u308f",
+        "native": "\u3061\u3044\u304b\u308f",
+        "slug": "chiikawa-pxt1t",
+        "rating": "G",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/6563f4cdc1f2ef1ad710ad6772ea022b.jpg",
+        "is_dub": 38,
+        "is_sub": 382,
+        "description": "The sometimes happy, sometimes sad, and a tad stressful daily life of \"some sort of small, cute creature\" known as Chiikawa. Chiikawa enjoys delicious food with bees and rabbits, toils hard every day for the rewards of work, and still maintains a smile.",
+        "aired": "Apr 4, 2022 to ?",
+        "season": "Spring",
+        "year": 2022,
+        "duration": "1m",
+        "status": "Currently Airing",
+        "score": "8.55",
+        "mal_id": "50250",
+        "episodes": "",
+        "ani_id": "140842",
+        "source": "manga",
+        "s_id": 18003,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/140842-kXw5xtsCy8QT.jpg",
+        "updated_at": "2026-12-27 19:36:09",
+        "next_air_schedule_time": 1798756800,
+        "next_air_ep": 382,
+        "terms_by_type": {
+          "genre": [
+            "Comedy"
+          ],
+          "producers": [
+            "unknown"
+          ],
+          "studios": [
+            "Doga Kobo"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9083,
+        "title": "Ace of Diamond Act II Season 2 Part 2",
+        "alternative": "Diamond no Ace: Act II Second Season Part 2",
+        "titles": "Diamond no Ace: Act II Second Season Part 2 season 4",
+        "native": "\u30c0\u30a4\u30e4\u306eA actⅡ Second Season \u7b2c2\u30af\u30fc\u30eb",
+        "slug": "ace-of-diamond-act-ii-season-2-part-2-eaa66",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/b36e9b52a7a04c83dcdfbec4276eb288.jpg",
+        "is_sub": 12,
+        "description": "Part two of Diamond no Ace: Act II Second Season.",
+        "aired": "Oct 11, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "7.74",
+        "mal_id": "64505",
+        "episodes": "12",
+        "ani_id": "213658",
+        "source": "manga",
+        "s_id": 269959,
+        "background_image": "",
+        "updated_at": "2026-12-27 16:56:42",
+        "next_air_schedule_time": 1798360200,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Sports"
+          ],
+          "studios": [
+            "OLM"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9086,
+        "title": "Hotel Inhumans Season 2",
+        "alternative": "Hotel Inhumans 2nd Season",
+        "titles": "",
+        "native": "\u30db\u30c6\u30eb\u30fb\u30a4\u30f3\u30d2\u30e5\u30fc\u30de\u30f3\u30ba \u7b2c2\u671f",
+        "slug": "hotel-inhumans-season-2-4d9fe",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/f8d93755875bbc5423355a5afa8b5774.jpg",
+        "is_sub": 13,
+        "description": "Second season of Hotel Inhumans.",
+        "aired": "Oct 4, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Currently Airing",
+        "score": "6.92",
+        "mal_id": "62590",
+        "episodes": "13",
+        "ani_id": "199426",
+        "source": "manga",
+        "s_id": 326942,
+        "background_image": "",
+        "updated_at": "2026-12-27 16:26:06",
+        "next_air_schedule_time": 1798382700,
+        "next_air_ep": 13,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Drama"
+          ],
+          "studios": [
+            "Aisle",
+            "Bridge"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9040,
+        "title": "Dragon Ball Super: Beerus",
+        "alternative": "Dragon Ball Super: Beerus",
+        "titles": "",
+        "native": "\u30c9\u30e9\u30b4\u30f3\u30dc\u30fc\u30eb\u8d85 \u30d3\u30eb\u30b9",
+        "slug": "dragon-ball-super-beerus-353c1",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/980a4b7efc13f21e486a24b330c4e227.jpg",
+        "is_dub": 7,
+        "is_sub": 12,
+        "description": "Dragon Ball Super: Beerus, a project that was started a few years ago, is the newly ENHANCED edition of the anime Dragon Ball Super. ENHANCED by the latest visual expression, every scene, especially the battle scenes, is even more immersive, providing a more faithful and detailed reproduction of the original work by Akira Toriyama, and it will deliver a quality that is sure to fully satisfy audiences. (Source: Official website)",
+        "aired": "Oct 11, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Currently Airing",
+        "score": "8.31",
+        "mal_id": "63367",
+        "episodes": "",
+        "ani_id": "206814",
+        "source": "other",
+        "s_id": 869510,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/206814-ARuwrZJAGONN.jpg",
+        "updated_at": "2026-12-27 16:20:41",
+        "next_air_schedule_time": 1798380900,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Adventure",
+            "Fantasy"
+          ],
+          "studios": [
+            "Toei Animation"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9074,
+        "title": "Full Clearing Another World under a Goddess with Zero Believers",
+        "alternative": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+        "titles": "Clear the World Like a Game with the Zero Believer Goddess",
+        "native": "\u4fe1\u8005\u30bc\u30ed\u306e\u5973\u795e\u30b5\u30de\u3068\u59cb\u3081\u308b\u7570\u4e16\u754c\u653b\u7565",
+        "slug": "full-clearing-another-world-under-a-goddess-with-zero-believers-e35bd",
+        "rating": "None",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/83fedd9f4ba7ba74e4774b0ab142b915.jpg",
+        "is_dub": 9,
+        "is_sub": 12,
+        "description": "High school student and video game-lover Makoto Takatsuki dies in an accident and awakens in another world beside his classmates. However, he gains no cheat-like abilities, so he decides to become a \"Magic Apprentice.\" Then Noa, a minor goddess, appears before him. After she pleads and begs him, he decides to become her first believer. The weakest boy in the class becomes the strongest alongside the minor goddess in this another world fantasy! (Source: Overlap, translated)",
+        "aired": "Oct 11, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "6.63",
+        "mal_id": "63292",
+        "episodes": "12",
+        "ani_id": "205896",
+        "source": "light_novel",
+        "s_id": 119999,
+        "background_image": "",
+        "updated_at": "2026-12-27 14:42:15",
+        "next_air_schedule_time": 1798381800,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Fantasy",
+            "Romance"
+          ],
+          "producers": [
+            "DAX Production",
+            "Hakuhodo DY Music & Pictures"
+          ],
+          "studios": [
+            "HORNETS"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9051,
+        "title": "Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship!",
+        "alternative": "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
+        "titles": "Saikyosoubi, \u3081\u3056\u3081\u3056",
+        "native": "\u76ee\u899a\u3081\u305f\u3089\u6700\u5f37\u88c5\u5099\u3068\u5b87\u5b99\u8239\u6301\u3061\u3060\u3063\u305f\u306e\u3067\u3001\u4e00\u6238\u5efa\u3066\u76ee\u6307\u3057\u3066\u50ad\u5175\u3068\u3057\u3066\u81ea\u7531\u306b\u751f\u304d\u305f\u3044",
+        "slug": "reborn-as-a-space-mercenary-i-woke-up-piloting-the-strongest-starship-8e842",
+        "rating": "None",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/310131b9f017befa2f65a09ef54bfb8a.jpg",
+        "is_dub": 13,
+        "is_sub": 13,
+        "description": "Sato Takahiro was an ordinary office worker and hobbyist gamer until the day he woke up on a spaceship–one that strangely resembled a craft from a favorite space-shooter game. With a decked-out ship, a crew full of babes, and a fantastic universe to explore, he's going to make the most of his good luck and create the life he's always dreamed of! (Source: Seven Seas Entertainment)",
+        "aired": "Oct 4, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "6.91",
+        "mal_id": "60948",
+        "episodes": "13",
+        "ani_id": "186541",
+        "source": "light_novel",
+        "s_id": 908939,
+        "background_image": "https://media.themoviedb.org/t/p/w1066_and_h600_face/jw3lE0QlWWswA2tkimGnThk0ABF.jpg",
+        "updated_at": "2026-12-27 14:12:29",
+        "next_air_schedule_time": 1798374600,
+        "next_air_ep": 13,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "producers": [
+            "Hayate",
+            "Magic Capsule"
+          ],
+          "studios": [
+            "Studio A-CAT"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9031,
+        "title": "Umayuru: Full Gate!",
+        "alternative": "Umayuru: Full Gate!",
+        "titles": "Umayuru: Full Gate!, Umayuru season 3",
+        "native": "\u3046\u307e\u3086\u308b\u3075\u308b\u3052\u301c\u3068!",
+        "slug": "umayuru-full-gate-41717",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/d28273290a6359ced47be12d21b710d8.jpg",
+        "is_sub": 13,
+        "description": "A new Umayuru season.",
+        "aired": "Sep 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "3 min. per ep.",
+        "status": "Currently Airing",
+        "score": "6.63",
+        "mal_id": "64867",
+        "episodes": "26",
+        "ani_id": "215835",
+        "source": "video_game",
+        "s_id": 631270,
+        "background_image": "",
+        "updated_at": "2026-12-27 12:51:31",
+        "next_air_schedule_time": 1798977600,
+        "next_air_ep": 14,
+        "terms_by_type": {
+          "genre": [
+            "Comedy"
+          ],
+          "studios": [
+            "AtoriE"
+          ],
+          "type": [
+            "ONA"
+          ]
+        }
+      },
+      {
+        "id": 11380,
+        "title": "Spirit Circle",
+        "alternative": "Spirit Circle",
+        "titles": "",
+        "native": "\u30b9\u30d4\u30ea\u30c3\u30c8\u30b5\u30fc\u30af\u30eb",
+        "slug": "spirit-circle-518b1",
+        "rating": "",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/dab482ba003bebf631f842a810143a4f.jpg",
+        "is_sub": 7,
+        "description": "Fuuta Okeya, a 14-year-old student, can see ghosts and wears a bandage on his left cheek to hide his striking birthmark. One day, a girl with a scar on her forehead named Kouko Ishigami, accompanied by a ghost of a tall and friendly man, transfers into his class. Fuuta quickly takes a liking to Kouko, wondering if it might be love at first sight. After waking up crying from a strange dream involving her, he feels a nostalgic connection to Kouko and becomes determined to befriend her. However, a chain of events forces Fuuta to reveal his birthmark to Kouko, to which she declares him to be the enemy of her life. A furious Kouko explains that the two are bound by reincarnation, and that Fuuta's birthmark is a curse she engraved on him in one of their past lives to recognize and eventually defeat him. Kouko brings out a circular object made of flames known as the \"spirit circle\" and attacks Fuuta, pushing him off a flight of stairs. As he falls, Fuuta is thrown back into the insight of one of his previous lives.",
+        "aired": "Dec 27, 2026 to ?",
+        "season": "winter",
+        "year": 2027,
+        "duration": "",
+        "status": "Currently Airing",
+        "mal_id": "65323",
+        "episodes": "18",
+        "ani_id": "219548",
+        "source": "manga",
+        "s_id": 197554,
+        "background_image": "",
+        "updated_at": "2026-12-27 10:32:50",
+        "next_air_schedule_time": 1799418600,
+        "next_air_ep": 8,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Adventure",
+            "Comedy",
+            "Drama",
+            "Romance",
+            "Supernatural"
+          ],
+          "producers": [
+            "Fujipacific Music",
+            "Twin Engine"
+          ],
+          "studios": [
+            "EOTA",
+            "Nagomi"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9062,
+        "title": "Mission: Yozakura Family Season 2 Part 2",
+        "alternative": "Yozakura-san Chi no Daisakusen 2nd Season Part 2",
+        "titles": "Mission: Yozakura Family Season 2 Part 2",
+        "native": "\u591c\u685c\u3055\u3093\u3061\u306e\u5927\u4f5c\u6226 \u7b2c2\u671f2\u30af\u30fc\u30eb",
+        "slug": "mission-yozakura-family-season-2-part-2-3e97b",
+        "rating": "PG",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/95a9255bc895bff70d46f3fa35ce0bfc.jpg",
+        "is_sub": 12,
+        "description": "Part two of Yozakura-san Chi no Daisakusen 2nd Season.",
+        "aired": "Oct 11, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "7.49",
+        "mal_id": "64503",
+        "episodes": "12",
+        "ani_id": "213657",
+        "source": "manga",
+        "s_id": 394873,
+        "background_image": "",
+        "updated_at": "2026-12-27 08:39:24",
+        "next_air_schedule_time": 1798358400,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Comedy"
+          ],
+          "studios": [
+            "Silver Link."
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 8853,
+        "title": "Blue Box Season 2",
+        "alternative": "Ao no Hako Season 2",
+        "titles": "Ao no Hako 2nd Season, \u30a2\u30aa\u306e\u30cf\u30b3 \u7b2c2\u671f",
+        "native": "\u30a2\u30aa\u306e\u30cf\u30b3 Season\uff12",
+        "slug": "blue-box-season-2",
+        "rating": "",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/6defda14c531dd74b2bab5102478163a.jpg",
+        "is_dub": 12,
+        "is_sub": 12,
+        "description": "The second season of Ao no Hako.",
+        "aired": "2026-10-04",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "8.18",
+        "mal_id": "61323",
+        "episodes": "12",
+        "ani_id": "189123",
+        "source": "manga",
+        "s_id": 999357,
+        "background_image": "https://media.themoviedb.org/t/p/w1066_and_h600_face/8p39Ud6ZKMixBQ7R4frg2o3idzc.jpg",
+        "updated_at": "2026-12-27 08:12:15",
+        "next_air_schedule_time": 1798356600,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Romance",
+            "Slice of Life",
+            "Sports"
+          ],
+          "studios": [
+            "Electric Circus"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 8630,
+        "title": "Star Detective Precure!",
+        "alternative": "Meitantei Precure!",
+        "titles": "Star Detective Precure!, TanPre \u540d\u63a2\u5075\u30d7\u30ea\u30ad\u30e5\u30a2\uff01 Meitantei Precure!; Star Detective Precure!, Meitantei Precure!, \u540d\u63a2\u5075\u30d7\u30ea\u30ad\u30e5\u30a2\uff01, TanPuri",
+        "native": "Meitantei Precure!",
+        "slug": "star-detective-precure-jjsd0",
+        "rating": "G",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/7f7959e1567f278cff8c64602c15f494.jpg",
+        "is_sub": 47,
+        "description": "The 23rd installment of the series.",
+        "aired": "Feb 1, 2026 to ?",
+        "season": "Winter",
+        "year": 2026,
+        "duration": "23",
+        "status": "Currently Airing",
+        "score": "7.56",
+        "mal_id": "63042",
+        "episodes": "51",
+        "ani_id": "202957",
+        "source": "original",
+        "s_id": 20481,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/202957-B9U0hNv2Dqap.jpg",
+        "updated_at": "2026-12-27 01:39:02",
+        "next_air_schedule_time": 1799537400,
+        "next_air_ep": 48,
+        "terms_by_type": {
+          "genre": [
+            "Mystery",
+            "Shoujo"
+          ],
+          "producers": [
+            "ABC Animation",
+            "ADK Emotions",
+            "TV Asahi"
+          ],
+          "studios": [
+            "Toei Animation"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9039,
+        "title": "Even the Student Council Has Its Holes!",
+        "alternative": "Seitokai ni mo Ana wa Aru!",
+        "titles": "\u751f\u7a74\u308b, NamaAnaru",
+        "native": "\u751f\u5f92\u4f1a\u306b\u3082\u7a74\u306f\u3042\u308b\uff01",
+        "slug": "there-is-also-a-hole-in-the-student-organization-7b321",
+        "rating": "",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/417b9a1db323983d0fc9248db739e882.jpg",
+        "is_dub": 9,
+        "is_sub": 12,
+        "description": "Ume Mizunoe, a first-year student at the prestigious Fujinari Academy, excels in Japanese literature but struggles so badly in science that his chances of advancing are at risk. Hoping to boost his academic record, he joins the student council—only to find himself surrounded by a cast of quirky characters: a charismatic yet secretly shy president, a kind but intimidating treasurer, an adorably cheeky boy, and a tiny, stray-cat-like secretary. Thrown into a whirlwind of chaotic daily life, Ume's school days are about to get a lot more unpredictable—and a lot more lively! (Source: MAL News)",
+        "aired": "Oct 4, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "7.67",
+        "mal_id": "61578",
+        "episodes": "12",
+        "ani_id": "191656",
+        "source": "manga",
+        "s_id": 732402,
+        "background_image": "https://media.themoviedb.org/t/p/w1066_and_h600_face/mDlSrssXO7O7AiieZ3YZk2XpFsa.jpg",
+        "updated_at": "2026-12-26 19:26:04",
+        "next_air_schedule_time": 1798299000,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Comedy"
+          ],
+          "producers": [
+            "Aniplex"
+          ],
+          "studios": [
+            "Passione"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9077,
+        "title": "Horror Collector",
+        "alternative": "Kyoufu Collector",
+        "titles": "Horror Collector",
+        "native": "\u6050\u6016\u30b3\u30ec\u30af\u30bf\u30fc",
+        "slug": "horror-collector-b794c",
+        "rating": "None",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/8500cd4427ccbc38d536e34f1014924f.jpg",
+        "is_dub": 9,
+        "is_sub": 12,
+        "description": "The internet is full of creepypastas, cryptid sightings, tales of paranormal activity, and unsolved disappearances. These are mostly rumors and pranks fueled by trolls—entertainment. But the unlucky few learn the hard way that some legends are true. Many of these unfortunate souls are doomed, but their luck may change if they cross paths with the boy in the red hood. He roams from town to town and appears wherever strange things occur. Is he a light in the dark? Or living proof that monsters are all too real...? (Source: Yen Press)",
+        "aired": "Oct 10, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Currently Airing",
+        "score": "5.91",
+        "mal_id": "63053",
+        "episodes": "12",
+        "ani_id": "203473",
+        "source": "other",
+        "s_id": 578867,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/203473-KCGlCZL2ApjB.jpg",
+        "updated_at": "2026-12-26 17:27:27",
+        "next_air_schedule_time": 1798296300,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Horror",
+            "Mystery",
+            "Supernatural"
+          ],
+          "producers": [
+            "NHK",
+            "NHK Enterprises"
+          ],
+          "studios": [
+            "Studio Palette"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 8839,
+        "title": "Black Clover Season 2",
+        "alternative": "Black Clover 2nd Season",
+        "titles": "",
+        "native": "\u30d6\u30e9\u30c3\u30af\u30af\u30ed\u30fc\u30d0\u30fc \u7b2c2\u671f",
+        "slug": "black-clover-season-2",
+        "rating": "",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/e7093313bd18aab07f36fbb18a54fdf7.jpg",
+        "is_dub": 10,
+        "is_sub": 13,
+        "description": "The second season of Black Clover.",
+        "aired": "2026",
+        "season": "unknown",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "7.84",
+        "mal_id": "61967",
+        "episodes": "13",
+        "ani_id": "195604",
+        "source": "manga",
+        "s_id": 148778,
+        "background_image": "https://cdn.anipixcdn.co/background/613d30a2d49fbe14_1791067142.webp",
+        "updated_at": "2026-12-26 15:34:29",
+        "next_air_schedule_time": 1798293600,
+        "next_air_ep": 13,
+        "terms_by_type": {
+          "genre": [
+            "Action",
+            "Adventure",
+            "Comedy",
+            "Fantasy"
+          ],
+          "studios": [
+            "Studio Pierrot"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      },
+      {
+        "id": 9069,
+        "title": "#I'm Looking For a Zombie",
+        "alternative": "#Zombie Sagashitemasu",
+        "titles": "Zommasu, \u30be\u30f3\u307e\u3059",
+        "native": "#\u30be\u30f3\u30d3\u3055\u304c\u3057\u3066\u307e\u3059",
+        "slug": "i-m-looking-for-a-zombie-6220a",
+        "rating": "None",
+        "poster": "https://cdn.anipixcdn.co/thumbnail/7083cb21e7257ca11b805a9bf4f70be4.jpg",
+        "is_dub": 12,
+        "is_sub": 12,
+        "description": "Set in a world where 90% of humanity has contracted and died from a deadly, virulent disease, only to rise again as attacking zombies, thirteen years have passed since the \"Red Day\" of societal collapse. The surviving humans now live away from the big cities, still hoping to reclaim them one day. An entirely new generation, unaware of the pre-Red Day world, is coming into its own. The story begins when Aki, who has no memories of the world before its fall, escapes her village with her close friends Haru and Natsuki to search for her missing father. As they venture into the outside world, they find themselves surrounded by zombies on all sides! Along the way, they rescue Yuu and Sakura and take refuge in a home improvement store. They regroup, and now the counterattack begins—!! (Source: Kadokawa, edited)",
+        "aired": "Oct 3, 2026 to ?",
+        "season": "fall",
+        "year": 2026,
+        "duration": "",
+        "status": "Finished Airing",
+        "score": "6.63",
+        "mal_id": "62524",
+        "episodes": "12",
+        "ani_id": "199007",
+        "source": "manga",
+        "s_id": 276855,
+        "background_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/199007-seU9pV28B6HZ.jpg",
+        "updated_at": "2026-12-26 15:13:32",
+        "next_air_schedule_time": 1798295400,
+        "next_air_ep": 12,
+        "terms_by_type": {
+          "genre": [
+            "Adventure"
+          ],
+          "producers": [
+            "Kadokawa"
+          ],
+          "studios": [
+            "Studio Comet"
+          ],
+          "type": [
+            "TV"
+          ]
+        }
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 20,
+      "total": 11196,
+      "total_pages": 560
+    }
+  }
+}

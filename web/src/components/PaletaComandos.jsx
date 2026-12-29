@@ -2,8 +2,8 @@
 // ou abrir um titulo do catalogo sem tirar as maos do teclado.
 //
 // O estado e o atalho vivem no `usePaletaComandos` (e no `paletaStore`); a
-// lista e a seleccao com as setas vivem aqui. Abre pelo atalho, pelo botao do
-// cabecalho ou pela folha "Mais" do telefone — todos chamam `abrirPaleta()`.
+// lista e a seleccao com as setas vivem aqui. Abre so' pelo atalho global
+// (Ctrl/Cmd+K), que chama `alternarPaleta()`.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { imageUrl } from "../api/client.js";

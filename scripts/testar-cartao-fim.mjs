@@ -87,14 +87,21 @@ async function esperaSaudavel(limiteMs = 40000) {
   return false;
 }
 
-const parar = () => {
+const parar = async () => {
   try {
     filho.kill();
   } catch {
     // Ja morreu.
   }
+  if (filho.exitCode === null && filho.signalCode === null) {
+    await Promise.race([
+      new Promise((r) => filho.once("exit", r)),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
+  }
+  try { filho.stdout?.destroy(); filho.stderr?.destroy(); filho.removeAllListeners(); filho.unref(); } catch { /* ja fechado */ }
   try {
-    fs.rmSync(DIR, { recursive: true, force: true });
+    fs.rmSync(DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   } catch {
     // A pasta temporaria pode estar presa por um ficheiro aberto.
   }
@@ -106,9 +113,9 @@ const arrancou = await esperaSaudavel();
 if (!arrancou) {
   console.log("  FALHA o servidor nao arrancou (saiu com " + morreu + ")");
   console.log("        " + (saida.split("\n").find((l) => /Error|error/.test(l)) || saida).trim().slice(0, 140));
-  parar();
-  process.exit(1);
-}
+  await parar();
+  process.exitCode = 1;
+} else {
 ok_("`/api/health` responde 200", true);
 ok_("as migracoes correram", /migracao \d+/.test(saida));
 
@@ -177,9 +184,10 @@ try {
   falhou++;
   console.log("  FALHA o teste rebentou: " + e.message);
 } finally {
-  parar();
+  await parar();
 }
 
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;
+}

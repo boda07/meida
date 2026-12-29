@@ -39,7 +39,7 @@ export default function VideoPlayer({
   // (ou do slider) recarregava o .vtt. O menu e o aviso mostram `atraso` (o
   // imediato); so' o URL espera pelo fim do gesto.
   const atrasoAplicado = useValorAdiado(atraso, 250);
-  const { selecionada, selecionar } = useSubtitleSelection({
+  const { selecionada, selecionar, aoFalhar } = useSubtitleSelection({
     videoRef,
     subtitles,
     delay: atrasoAplicado,
@@ -104,7 +104,7 @@ export default function VideoPlayer({
           playsInline
           onError={() => setErr(true)}
         >
-          <SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} />
+          <SubtitleTracks subtitles={subtitles} delay={atrasoAplicado} selecionada={selecionada} onFalha={aoFalhar} />
         </video>
         {avisoAtraso !== null && <AtrasoLegendaAviso segundos={avisoAtraso} />}
         {/* O ecra inteiro ja vem na barra (ultimo botao), por isso o

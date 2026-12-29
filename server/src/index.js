@@ -29,6 +29,7 @@ import { watchPartyRouter } from "./routes/watchparty.js";
 import { adminRouter } from "./routes/admin.js";
 import { notificationsRouter } from "./routes/notifications.js";
 import { statsRouter } from "./routes/stats.js";
+import { clientErrorsRouter } from "./routes/clientErrors.js";
 import { log } from "./services/log.js";
 import { comprimirJson, estaticosComprimidos } from "./services/compressao.js";
 import { lerConfigRuntime, paginaIndex } from "./services/htmlIndex.js";
@@ -99,6 +100,10 @@ app.get("/api/health", (req, res) => {
     tmdbConfigured: Boolean(config.tmdb.apiKey || config.tmdb.accessToken),
   });
 });
+
+// Erros do cliente (público, com rate limit): tem de vir antes dos routers com
+// login global para uma exceção no login/onboarding também chegar ao log.
+app.use("/api", clientErrorsRouter);
 
 // Semeia a base remota (migracao inicial). Sem ADMIN_TOKEN responde 404.
 app.use("/api", adminRouter);

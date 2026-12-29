@@ -1,0 +1,59 @@
+name: Sonda de APIs externas
+
+# Compara todos os dias as respostas reais de TMDB, Jikan/Tenrai, AniList,
+# OpenSubtitles, MegaPlay, Anikoto e dos players com as fixtures de
+# `fixtures/externos/`. Se um provider mudar ou morrer, abre (ou actualiza)
+# uma issue com o relatorio.
+#
+# NAO precisa do servidor acordado, nao chama o FadeHost e nao corre `npm ci`:
+# o script `scripts/sondar-externos.mjs` so' usa Node 24 e `fetch`, e importa
+# apenas modulos sem dependencias (`providers.js`, `providerRegras.js`).
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sonda-externos
+  cancel-in-progress: false
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+      OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Sonda
+        id: sonda
+        continue-on-error: true
+        run: node scripts/sondar-externos.mjs --relatorio sonda-relatorio.json --markdown sonda-relatorio.md
+      - name: Abrir ou actualizar issue
+        if: always() && steps.sonda.outputs.avisos != '' && steps.sonda.outputs.avisos != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          titulo="Sonda de APIs externas: provider mudou ou morreu"
+          numero=$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            echo "A actualizar a issue #$numero"
+            gh issue comment "$numero" --body-file sonda-relatorio.md
+          else
+            gh issue create --title "$titulo" --body-file sonda-relatorio.md
+          fi
+      - name: Falhar se houver problemas
+        if: steps.sonda.outcome == 'failure'
+        run: |
+          echo "A sonda encontrou providers que mudaram ou morreram. Ver a issue."
+          exit 1

@@ -133,6 +133,91 @@ console.log("  6) O cliente leva a preferencia ate ao servidor");
 }
 
 console.log("");
+console.log("  6.1) So' a faixa escolhida fica montada");
+{
+  // O browser pedia TODAS as <track> ao mesmo tempo. Numa fonte com 20 idiomas
+  // em que so' alguns respondem, os pedidos pendurados esgotavam as ligacoes e
+  // o HLS ficava sem rede ("She-Hulk S1E1 nao corre no nativo").
+  const legendas = [
+    { url: "/a.vtt", lang: "en", label: "Ingles" },
+    { url: "/b.vtt", lang: "pt", label: "Portugues" },
+  ];
+  ok_("indice escolhido devolve a faixa certa", cliente.faixaAtiva(legendas, 1) === legendas[1]);
+  ok_("indice 0 devolve a primeira", cliente.faixaAtiva(legendas, 0) === legendas[0]);
+  ok_("desligada devolve null", cliente.faixaAtiva(legendas, -1) === null);
+  ok_("indice fora da lista devolve null", cliente.faixaAtiva(legendas, 2) === null);
+  ok_("indice negativo devolve null", cliente.faixaAtiva(legendas, -5) === null);
+  ok_("sem selecao devolve null", cliente.faixaAtiva(legendas, undefined) === null && cliente.faixaAtiva(legendas, null) === null);
+  ok_("lista invalida devolve null", cliente.faixaAtiva(null, 0) === null);
+  ok_("indice de texto funciona", cliente.faixaAtiva(legendas, "1") === legendas[1]);
+  ok_("lixo devolve null", cliente.faixaAtiva(legendas, "abc") === null && cliente.faixaAtiva(legendas, 1.5) === null);
+
+  const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
+  const sub = ler("web/src/components/subtitles.jsx");
+  const bloco = (sub.split("export function SubtitleTracks")[1] || "").split("export function AtrasoLegendaAviso")[0];
+  ok_("SubtitleTracks escolhe so' a faixa ativa", bloco.includes("faixaAtiva(subtitles, selecionada)"));
+  ok_("SubtitleTracks nao faz map de todas as faixas", !bloco.includes("subtitles.map"));
+  ok_("SubtitleTracks avisa a falha (so' se nao foi cancelada)", bloco.includes("if (!cancelado) onFalhaRef.current?.(selecionada);"));
+  ok_("SubtitleTracks tem um so' `<track>`", (bloco.match(/<track\s+ref=/g) || []).length === 1);
+  ok_(
+    "o `.vtt` e' buscado antes de montar o `<track>`",
+    bloco.includes("obterTextoLegenda(url, { signal: ctrl.signal })")
+  );
+  const clienteApi = ler("web/src/api/client.js");
+  ok_(
+    "o helper do client usa fetch com signal e confirma o estado",
+    clienteApi.includes("export async function obterTextoLegenda(url, { signal } = {})") &&
+      clienteApi.includes("if (!res.ok) throw")
+  );
+  ok_("a busca desiste com prazo (nao prende o arranque do video)", bloco.includes("AbortController") && bloco.includes("ESPERA_LEGENDA_MS"));
+  ok_("o `<track>` usa um `blob:` e nao o URL pendurado", bloco.includes("URL.createObjectURL") && bloco.includes("src={src}"));
+  ok_("o `blob:` e' libertado", bloco.includes("URL.revokeObjectURL"));
+  ok_("a track carregada e' ligada sozinha", /el\.track\.mode = "showing"/.test(bloco));
+  const selecao = ler("web/src/components/useSubtitleSelection.js");
+  ok_("ao aplicar, a unica track montada fica visivel", /tracks\[k\]\.mode = idx >= 0 \? "showing" : "disabled"/.test(selecao));
+  ok_("um indice de outro titulo nao renderiza faixa", selecao.includes("assinaturaRef.current !== assinatura") && selecao.includes("selecionada >= quantidade"));
+  ok_("a selecao tenta o ingles e limpa quando falha", selecao.includes("indiceDepoisDeFalha(") && selecao.includes("indiceAutomatico("));
+  ok_("escolha manual que falha fica desligada", selecao.includes("if (manual) escolhida.current = -1;"));
+  for (const f of ["HlsPlayer.jsx", "VideoPlayer.jsx"]) {
+    const src = ler("web/src/components/" + f);
+    ok_(f + ": passa a faixa selecionada as <track>", /<SubtitleTracks[^>]*selecionada=\{selecionada\}/.test(src));
+    ok_(f + ": avisa a escolha quando a legenda falha", /<SubtitleTracks[^>]*onFalha=\{aoFalhar\}/.test(src));
+  }
+}
+
+console.log("");
+console.log("  6.2) Falha da preferida: ingles, depois limpa");
+{
+  const lista = [{ lang: "cs" }, { lang: "en" }, { lang: "pt" }];
+  const cs = 0;
+  const en = 1;
+  const pt = 2;
+  ok_("preferredIndex continua a escolher pt", cliente.preferredIndex(lista, "pt") === pt);
+  ok_("preference off nao escolhe nada", cliente.preferredIndex(lista, "off") === -1);
+  ok_("automatica escolhe pt", cliente.indiceAutomatico(lista, "pt", []) === pt);
+  ok_("pt falhado cai para o ingles", cliente.indiceAutomatico(lista, "pt", [pt]) === en);
+  ok_("pt e en falhados ficam desligados (-1)", cliente.indiceAutomatico(lista, "pt", [pt, en]) === -1);
+  ok_("preferencia en falhada nao repete en", cliente.indiceAutomatico(lista, "en", [en]) === -1);
+  ok_("preferencia off nunca cai para en", cliente.indiceAutomatico(lista, "off", []) === -1);
+  ok_("pt falhado sem en fica desligado", cliente.indiceAutomatico([{ lang: "cs" }, { lang: "pt" }], "pt", [1]) === -1);
+  ok_("sem pt, preferredIndex ja' escolhe en", cliente.indiceAutomatico([{ lang: "es" }, { lang: "en" }], "pt", []) === 1);
+  ok_("e se esse en falhar fica desligado", cliente.indiceAutomatico([{ lang: "es" }, { lang: "en" }], "pt", [1]) === -1);
+  ok_("variantes de idioma contam (pt-BR/en-US)", cliente.indiceAutomatico([{ lang: "pt-BR" }, { lang: "en-US" }, { lang: "pt" }], "pt", [2]) === 1);
+  ok_("cs nunca e' escolhido como recurso", cliente.indiceAutomatico([{ lang: "cs" }, { lang: "pt" }], "pt", [1]) === -1 && cs === 0);
+  const falha = cliente.indiceDepoisDeFalha(lista, "pt", pt, { manual: false, falhados: [] });
+  ok_("falha automatica devolve en e guarda a falha", falha.indice === en && falha.falhados.length === 1 && falha.falhados[0] === pt);
+  const falha2 = cliente.indiceDepoisDeFalha(lista, "pt", en, { manual: false, falhados: falha.falhados });
+  ok_("falha do en limpa o indice", falha2.indice === -1 && falha2.falhados.length === 2);
+  const manual = cliente.indiceDepoisDeFalha(lista, "pt", pt, { manual: true, falhados: [] });
+  ok_("escolha manual que falha limpa o estado", manual.indice === -1 && manual.falhados.length === 0);
+  const base = [pt];
+  cliente.indiceDepoisDeFalha(lista, "pt", en, { manual: false, falhados: base });
+  ok_("nao muta a lista de falhas recebida", base.length === 1);
+  ok_("lista invalida nao rebenta", cliente.indiceAutomatico(null, "pt", []) === -1);
+  ok_("opcoes em falta nao rebentam", cliente.indiceDepoisDeFalha(lista, "pt", pt).indice === en);
+}
+
+console.log("");
 console.log("  7) O CSS das legendas");
 {
   const normal = cliente.cssLegendas({});
@@ -265,7 +350,7 @@ console.log("  11) As teclas, o adiamento e o aviso estao ligados");
     // este teste garante e' que o atraso ADIADO chega as <track>.
     ok_(
       f + ": as <track> levam o atraso adiado",
-      /<SubtitleTracks subtitles=\{[^}]+\} delay=\{atrasoAplicado\} \/>/.test(src)
+      /<SubtitleTracks subtitles=\{[^}]+\} delay=\{atrasoAplicado\} selecionada=\{selecionada\} onFalha=\{aoFalhar\} \/>/.test(src)
     );
     ok_(f + ": mostra o valor no ecra", src.includes("<AtrasoLegendaAviso segundos={avisoAtraso} />"));
   }

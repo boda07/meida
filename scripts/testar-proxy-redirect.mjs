@@ -12,6 +12,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import http from "node:http";
+import { EventEmitter } from "node:events";
 import { pathToFileURL } from "node:url";
 
 const RAIZ = process.cwd();
@@ -41,10 +42,20 @@ function ok_(nome, cond, extra = "") {
 const pedidos = [];
 let laco = 0;
 let portaInterna = 0;
+let penduradoPedidos = 0;
+let penduradoFechado = false;
 const servidor = http.createServer((req, res) => {
   pedidos.push(req.url);
   const u = new URL(req.url, "http://localhost");
   switch (u.pathname) {
+    // Fica pendurado: o teste de aborto espera que o proxy desista do fetch.
+    case "/pendurado.vtt": {
+      penduradoPedidos++;
+      res.on("close", () => {
+        if (!res.writableEnded) penduradoFechado = true;
+      });
+      return;
+    }
     case "/redirect.m3u8":
       res.writeHead(302, { Location: "/final.m3u8" });
       return res.end();
@@ -69,6 +80,27 @@ const servidor = http.createServer((req, res) => {
     case "/c":
       res.writeHead(200, { "content-type": "application/vnd.apple.mpegurl" });
       return res.end("#EXTM3U\n#EXTINF:4,\nx.ts\n");
+
+    // Limite de saltos: `/seis/N` encadeia 6 redirecionamentos ate' `/final-seis`.
+    // Com MAX_SALTOS_REDIRECT = 5 o 6.o nao e' seguido (502); a mutacao `<=`
+    // segue-o e devolve 200. `/cinco/N` encadeia exactamente 5 (tem de dar 200).
+    case "/seis/0": res.writeHead(302, { Location: "/seis/1" }); return res.end();
+    case "/seis/1": res.writeHead(302, { Location: "/seis/2" }); return res.end();
+    case "/seis/2": res.writeHead(302, { Location: "/seis/3" }); return res.end();
+    case "/seis/3": res.writeHead(302, { Location: "/seis/4" }); return res.end();
+    case "/seis/4": res.writeHead(302, { Location: "/seis/5" }); return res.end();
+    case "/seis/5": res.writeHead(302, { Location: "/final-seis.m3u8" }); return res.end();
+    case "/final-seis.m3u8":
+      res.writeHead(200, { "content-type": "application/vnd.apple.mpegurl" });
+      return res.end("#EXTM3U\n#EXTINF:4,\nseg1.ts\n");
+    case "/cinco/0": res.writeHead(302, { Location: "/cinco/1" }); return res.end();
+    case "/cinco/1": res.writeHead(302, { Location: "/cinco/2" }); return res.end();
+    case "/cinco/2": res.writeHead(302, { Location: "/cinco/3" }); return res.end();
+    case "/cinco/3": res.writeHead(302, { Location: "/cinco/4" }); return res.end();
+    case "/cinco/4": res.writeHead(302, { Location: "/final-cinco.m3u8" }); return res.end();
+    case "/final-cinco.m3u8":
+      res.writeHead(200, { "content-type": "application/vnd.apple.mpegurl" });
+      return res.end("#EXTM3U\n#EXTINF:4,\nseg1.ts\n");
 
     // Video normal (nao e' playlist).
     case "/video":
@@ -230,6 +262,22 @@ console.log("  5) laco de redirecionamentos nao corre para sempre");
 
 // ---------------------------------------------------------------------------
 console.log("");
+console.log("  5b) o limite de saltos e' exactamente 5 (o 5.o anda, o 6.o da 502)");
+{
+  const antesSeis = pedidos.filter((p) => p === "/final-seis.m3u8").length;
+  const seis = await perguntar(`${BASE}/seis/0`);
+  ok_("6 redirecionamentos dao 502", seis.estado === 502, "veio " + seis.estado);
+  ok_("e diz que foram demasiados", /demasiados redirecionamentos/.test(msg(seis)), msg(seis));
+  const depoisSeis = pedidos.filter((p) => p === "/final-seis.m3u8").length;
+  ok_("e o 6.o destino NAO chegou a ser buscado", depoisSeis === antesSeis, "foi buscado " + (depoisSeis - antesSeis) + " vez(es)");
+
+  const cinco = await perguntar(`${BASE}/cinco/0`);
+  ok_("5 redirecionamentos chegam a 200", cinco.estado === 200, "veio " + cinco.estado);
+  ok_("e a playlist final vem reescrita", (cinco.corpo || "").includes("/api/proxy?url="), JSON.stringify((cinco.corpo || "").slice(0, 80)));
+}
+
+// ---------------------------------------------------------------------------
+console.log("");
 console.log("  6) um 3xx sem Location e' devolvido tal e qual (nao ha nada a fazer)");
 {
   const r = await perguntar(`${BASE}/sem-destino`);
@@ -264,9 +312,13 @@ console.log("  8) higiene");
 // antigo num comentario), por isso contar `/fetch\(/` dava 4 contra 3 e esta
 // verificacao falhava sem o codigo ter nada de errado. Conta-se a forma exacta.
 const nFetch = (t.match(/await fetch\(/g) || []).length;
-const nManual = (t.match(/await fetch\(url, \{ headers, redirect: "manual" \}\)/g) || []).length;
+const nManual = (t.match(/await fetch\(url, \{ headers, redirect: "manual", signal \}\)/g) || []).length;
 ok_("todo o fetch segue os redirecionamentos a mao (nenhum em automatico)",
   nFetch === nManual, "await fetch=" + nFetch + " com manual=" + nManual);
+ok_("e o fetch recebe o signal que o cliente aborta",
+  /seguirRedirectos\(target, headers, ctrl\.signal\)/.test(
+    fs.readFileSync(path.join(RAIZ, "server/src/services/proxy/handler.js"), "utf8")
+  ));
   ok_("e o limite de saltos existe", /MAX_SALTOS_REDIRECT = \d+/.test(t));
 }
 
@@ -293,7 +345,51 @@ console.log("  9) a legenda externa (subtitles.js) tambem revalida cada salto");
   ok_("uma legenda redireccionada no mesmo host passa", /^WEBVTT/.test(String(vtt)), String(vtt).slice(0, 60));
 }
 
+// ---------------------------------------------------------------------------
+console.log("");
+console.log("  10) cliente aborta: o fetch pendente do proxy e' cancelado");
+{
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const evReq = new EventEmitter();
+  const evRes = new EventEmitter();
+  const completo = new URL("http://x" + buildProxyUrl(`${BASE}/pendurado.vtt`, "https://megaplay.buzz/"));
+  const req = {
+    query: Object.fromEntries(completo.searchParams),
+    headers: {},
+    once: (evento, fn) => evReq.once(evento, fn),
+  };
+  const r = { estado: 200, corpo: undefined, cabecalhos: {}, writableEnded: false };
+  const res = resFalso(r);
+  res.once = (evento, fn) => evRes.once(evento, fn);
+  let respondeu = false;
+  res.json = (c) => { respondeu = true; r.corpo = c; return res; };
+  res.send = (c) => { respondeu = true; r.corpo = c; return res; };
+  res.end = () => { respondeu = true; return res; };
+
+  const antesPedidos = penduradoPedidos;
+  const promessa = handleProxy(req, res);
+  let esperou = false;
+  for (let i = 0; i < 100 && !esperou; i++) {
+    if (penduradoPedidos > antesPedidos) esperou = true;
+    else await dormir(20);
+  }
+  ok_("o proxy comecou o fetch pendente", esperou, "pedidos=" + penduradoPedidos);
+
+  // O cliente desiste: o browser fecha a resposta e o pedido aborta.
+  evReq.emit("aborted");
+  evRes.emit("close");
+  const resultado = await Promise.race([
+    promessa.then(() => "resolveu"),
+    dormir(2000).then(() => "pendurou"),
+  ]);
+  ok_("o handler termina quando o cliente aborta", resultado === "resolveu", resultado);
+  ok_("e nao tenta responder a um cliente que ja' nao esta' la'", respondeu === false);
+  for (let i = 0; i < 100 && !penduradoFechado; i++) await dormir(20);
+  ok_("o fetch ao upstream foi abortado (o upstream ve o fecho)", penduradoFechado);
+}
+
 servidor.close();
+servidor.closeAllConnections?.();
 interno.close();
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");

@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "provider": "player",
+    "id": "vidnest",
+    "nome": "VidNest (filmes/series)",
+    "tipo": "movie",
+    "url": "https://vidnest.pro/movie/550",
+    "status": 200,
+    "estado": "vivo",
+    "motivo": null,
+    "titulo": "VidNext",
+    "bytes": 654,
+    "truncado": false,
+    "gravadoEm": "2026-12-28T23:45:32.587Z"
+  },
+  "corpo": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>VidNext</title>\n    <meta name=\"vp\" content=\"gzG8vzWjrd10LU8lpstBFw,1798523132\" />\n\n    <script data-cfasync=\"false\" async type=\"text/javascript\" src=\"//cr.palledanswer.com/rbpbhyVWUqxK4Nk5/164269\"></script>\n\n\n    <script type=\"module\" crossorigin src=\"/assets/index-C8vsDBmc.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-BGoi2gDv.css\">\n  </head>\n  <body>\n    <div id=\"root\"></div>\n  \n  </body>\n</html>\n"
+}

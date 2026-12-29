@@ -110,9 +110,13 @@ export default function App() {
       <BackButton />
       <AppFullscreen />
       <ChangelogAdiado />
-      {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary, como a
-          barra: e' navegacao e tem de funcionar mesmo com uma pagina em erro. */}
-      <PaletaComandos />
+      {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary das paginas,
+          como a barra: e' navegacao e tem de funcionar mesmo com uma pagina em
+          erro. Mas tem um boundary proprio (fallback nulo): um erro dentro da
+          paleta nao pode desmontar a app inteira e deixar so' o fundo. */}
+      <ErrorBoundary fallback={null}>
+        <PaletaComandos />
+      </ErrorBoundary>
       <Header />
       {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
           rebenta nao pode levar a navegacao com ela. So se ve abaixo de

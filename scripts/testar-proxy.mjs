@@ -54,6 +54,9 @@ const CIMA = http.createServer((req, res) => {
   } else if (req.url === "/proibido.m3u8") {
     res.writeHead(403, { "content-type": "application/vnd.apple.mpegurl" });
     res.end("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nproibido720.m3u8\n");
+  } else if (req.url === "/legendas.vtt") {
+    res.writeHead(200, { "content-type": "text/vtt" });
+    res.end("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nOla\n");
   } else {
     res.writeHead(500);
     res.end("erro interno");
@@ -127,6 +130,32 @@ console.log("  4) Um 404 tem de ser dito logo, nao mais tarde");
   // muito mais tarde, sem dizer nada. Um 404 e' dito logo — e' a razao do bug.
   const falso = await perguntar("/falso.m3u8");
   ok_("nao ha' nenhum caminho que transforme um 404 em 200", falso.estado === 404, "veio " + falso.estado);
+}
+
+console.log("");
+console.log("  5) O atraso das legendas e' aplicado no handler (+ atraso=0 intacto)");
+{
+  const limpa = await perguntar("/legendas.vtt");
+  ok_("sem atraso: 200 e text/vtt", limpa.estado === 200 && /text\/vtt/.test(limpa.cabecalhos["content-type"] || ""), "estado " + limpa.estado);
+  ok_("sem atraso: tempos intactos", limpa.corpo.includes("00:00:01.000 --> 00:00:03.000"), JSON.stringify(limpa.corpo));
+
+  const zero = await perguntar("/legendas.vtt", { atraso: "0" });
+  ok_("atraso=0: tempos intactos", zero.corpo.includes("00:00:01.000 --> 00:00:03.000"), JSON.stringify(zero.corpo));
+
+  // A mutacao real e' `atraso !== 0` -> `atraso !== 1`: com atraso=1 o handler
+  // tem de deslocar a legenda, senao a mutacao passa despercebida. (Com
+  // atraso=0 `deslocarVtt(texto, 0)` devolve o texto na mesma, por isso o caso
+  // que mata a mutacao e' o atraso=1.)
+  const um = await perguntar("/legendas.vtt", { atraso: "1" });
+  ok_("atraso=1: 200", um.estado === 200, "estado " + um.estado);
+  ok_("atraso=1: desloca +1s", um.corpo.includes("00:00:02.000 --> 00:00:04.000"), JSON.stringify(um.corpo));
+  ok_("atraso=1: nao devolve os tempos originais", !um.corpo.includes("00:00:01.000 --> 00:00:03.000"), JSON.stringify(um.corpo));
+
+  const meio = await perguntar("/legendas.vtt", { atraso: "1.5" });
+  ok_("atraso=1.5: desloca +1,5s", meio.corpo.includes("00:00:02.500 --> 00:00:04.500"), JSON.stringify(meio.corpo));
+
+  const invalido = await perguntar("/legendas.vtt", { atraso: "abc" });
+  ok_("atraso invalido conta como 0 (tempos intactos)", invalido.estado === 200 && invalido.corpo.includes("00:00:01.000 --> 00:00:03.000"), JSON.stringify(invalido.corpo));
 }
 
 /* ---------- MUTACOES ---------- */

@@ -19,6 +19,8 @@ a tabela, escolhe a skill certa e segue a condição de paragem.
 | 11. Auditar skills/MCP de terceiros | instalar skill, plugin ou servidor MCP de terceiros | `skillspector scan ... --no-llm` + revisão manual |
 | 12. Avaliar API pública externa | procurar API gratuita para uma funcionalidade | catálogo `public-apis` + checklist de integração |
 | 13. Qualidade web, performance e acessibilidade | revisão de UI/WCAG, Core Web Vitals ou carregamento lento no frontend | `web-quality-skills` + Lighthouse/Chrome DevTools |
+| 14. Abrir a app local para teste manual | ver um ecrã/fluxo no browser com conta, sem tocar na base real nem no FadeHost | `npm run abrir:local` (`scripts/abrir-app-local.mjs`) |
+| 15. Skills locais do repo | escolher/editar uma skill em `skills/` | `skills/*/SKILL.md` + SkillSpector (runbook 11) |
 
 ---
 
@@ -109,13 +111,35 @@ ao mesmo tempo (a carga da máquina muda os números).
 migração, cache, segurança).
 
 ```bash
-npm --prefix server test                      # 141 testes atuais, rápido
+npm run test:rapido                           # camada local pura/estática (~30 s a 1 min, 74 passos)
+npm run test:servidor                         # node --test + integração local (SQLite/HTTP temporários, 23 passos)
+npm run test:lento                            # rede externa + fumo/PWA no browser (5 passos)
+npm run test:completo                         # suite completa: as três camadas (102 passos, o que a CI corre)
+npm test                                      # o mesmo que test:completo
+
+npm --prefix server test                      # só os testes do servidor (node --test)
 node --test server/test/store.test.js         # um ficheiro
-node scripts/testar-idioma-titulos.mjs       # regressão de localização de títulos
-node scripts/testar-proxy-seguranca.mjs      # regressão de SSRF/proxy
-npm test                                      # suite completa antes de PR/release
+node scripts/testar-idioma-titulos.mjs        # regressão de localização de títulos
+node scripts/testar-proxy-seguranca.mjs       # regressão de SSRF/proxy
+node scripts/testar.mjs rapido --continuar    # não parar na primeira falha
+npm run test:mutacoes                        # mutações automáticas (fora do npm test)
+npm run test:mutacoes -- --alvos gostos,metas --lista  # só listar as mutações de alguns alvos
 ```
 
+- O runner `scripts/testar.mjs` mostra o tempo de cada passo, esconde a saída
+  dos que passam e lista só as falhas (com a cauda da saída). Por omissão para
+  na primeira falha; `--continuar` corre o resto e `--lista` mostra os passos.
+  O `completo` corre `rapido` + `servidor` + `lento`; a CI corre
+  `npm run test:completo`. Um teste novo entra no manifesto do runner.
+- **Mutações automáticas:** `npm run test:mutacoes` (`scripts/mutar-critico.mjs`)
+  gera mutações de sinal (`+`/`-`), limite (±1 em constantes/limites) e condição
+  (`>=`/`>`, `===`/`!==`, `&&`/`||`, ...) nos ficheiros-chave de gostos/
+  recomendações, metas, Watch Party e proxy; corre primeiro os testes de base e
+  depois confirma que cada mutação faz algum teste falhar. O ficheiro é
+  restaurado em `finally`, nos sinais e no `exit`, e comparado byte a byte no
+  fim. Sai com 1 se houver sobreviventes (buracos) e 2 se o restauro falhar;
+  não corre no `npm test` (mexe nos ficheiros e leva ~2 min). Opções:
+  `--alvos`, `--max-por-alvo`, `--timeout` e `--lista`.
 - Usa uma base temporária (`DB_DIR` ou `mkdtempSync`), nunca `server/data/`.
 - Testes que importam o servidor devem pôr `MEIDA_NO_LISTEN=1` antes do import
   ou arrancar o servidor real numa porta temporária e esperar pelo fecho.
@@ -141,6 +165,10 @@ npm test                                      # suite completa antes de PR/relea
 ```bash
 node scripts/verificar-cjk.mjs ficheiro1 ficheiro2 ...
 git diff --check
+
+# Opcional: hook de pre-commit so' nos ficheiros em stage (diff --check, CJK, ESLint)
+npm run hooks:instalar
+node scripts/instalar-ganchos.mjs --remover
 ```
 
 - Não pode haver caracteres CJK (`U+2E80–U+9FFF`, `U+3000–U+303F`,
@@ -180,7 +208,7 @@ node scripts/auditar-pt-por-traduzir.cjs
   não verificaste visualmente.
 - O `npm run lint` e o build completo precisam das dependências da raiz/web
   (`npm run install:all`); em CI só `server` e `web` são instalados e o
-  `npm test` é que corre.
+  `npm run test:completo` é que corre.
 
 ---
 
@@ -318,8 +346,10 @@ apareceu uma ideia que não vais implementar agora.
 
 **Quando usar:** antes de instalar uma skill de agente (Claude Code, Codex,
 Gemini CLI), um plugin com skills ou um servidor MCP escrito por terceiros.
-O MEIDA não tem `SKILL.md` nem MCP próprios; isto é uma proteção opcional para
-a máquina, não uma dependência do projeto nem parte da CI.
+O MEIDA tem três skills locais próprias em `skills/` (ver runbook 15), já
+passadas pelo SkillSpector; não tem MCPs próprios (política em D-45). O scanner
+continua a ser uma proteção opcional para skills/MCP de terceiros, não uma
+dependência do projeto nem parte da CI.
 
 **O que faz:** scanner da NVIDIA (Apache-2.0;
 <https://github.com/NVIDIA/SkillSpector>) que analisa `SKILL.md`, pastas,
@@ -526,3 +556,90 @@ estiverem corrigidos e re-medidos nas mesmas condições; não perseguir um scor
 100 nem perfilhar sem carga representativa. Se só houver código e nenhuma
 página a correr, tratar tudo como hipótese estática e não como regressão
 medida.
+
+---
+
+## 14. Abrir a app local para teste manual
+
+**Quando usar:** ver um ecrã ou fluxo no browser com uma conta, testar UI à mão
+ou reproduzir um bug, sem tocar na base real (`server/data`) nem no servidor de
+dados partilhado (FadeHost). Para a verificação automática no browser, usar
+`npm run test:fumo` (`scripts/testar-fumo-browser.mjs`).
+
+**Comando:**
+
+```bash
+npm run abrir:local
+# ou
+node scripts/abrir-app-local.mjs
+```
+
+Opções: `--sem-build` (reutiliza `web/dist` em vez de construir), `--sem-abrir`
+(não abre o browser), `--username=...` e `--password=...` (credenciais à
+escolha). Por omissão constrói a web, abre o browser em `/login` e cria uma
+conta `fumo_xxxxxx` com password `senha-fumo-123`.
+
+**O que o script faz:**
+
+1. Constrói a web (`vite build`) e copia `web/dist` para
+   `%TEMP%/meida-teste-manual-*/dist`, com um `runtime-config.json` vazio
+   (`VITE_API_BASE` e `VITE_REMOTE_DATA_BASE`). O browser fala só com o
+   servidor temporário; login, biblioteca e comentários não vão para o
+   FadeHost.
+2. Arranca `server/src/index.js` com `DB_DIR` na mesma pasta temporária,
+   `SERVE_WEB=1`, `HOST=127.0.0.1` e uma porta livre nova. Porta nova é origem
+   nova: não apanha um service worker com um bundle antigo em cache.
+3. Semeia a conta com `scripts/semear-conta-teste.mjs` (4 títulos com nota
+   ≥ 80, 3 na watchlist, 2 no «Continua a ver» e avatar) e imprime URL, login,
+   utilizador e password.
+4. Fica à espera até Ctrl+C (SIGINT) ou SIGTERM. Ao sair, para o servidor e
+   apaga a pasta temporária. Se o servidor morrer sozinho, imprime as últimas
+   linhas de erro e limpa na mesma. Sem TMDB configurado avisa, mas arranca.
+
+**Regras:**
+
+- Não usar `npm run dev:server` para testes que criam dados: o dev server usa a
+  base real (`server/data`).
+- Não servir o `web/dist` do repo sem trocar o `runtime-config.json`: o
+  ficheiro do repo aponta para o FadeHost (dados em produção).
+- Não reutilizar uma porta antiga de um teste anterior: o service worker do
+  browser pode servir um bundle velho. A 2026-12-28 a linha «Podias gostar» só
+  apareceu numa origem nova.
+- O script fica preso ao terminal enquanto corre. Para um teste automático no
+  browser, usar `npm run test:fumo`; para um agente testar manualmente, correr
+  este script em background e ler a URL e as credenciais da saída.
+
+**Condição de paragem:** a URL e as credenciais estão impressas e a app
+respondeu em `/api/health`. No fim, Ctrl+C e confirmar que a porta fechou e que
+não ficou nenhuma pasta `meida-teste-manual-*` em `%TEMP%`.
+
+---
+
+## 15. Skills locais do repo
+
+**Quando usar:** um agente novo precisa de comandos fixos para abrir a app
+local, triar um provider/player ou rever antes de commit; ou quando se altera
+uma dessas skills.
+
+```
+skills/abrir-app-local/SKILL.md         # npm run abrir:local, opções e regras
+skills/triagem-provider-player/SKILL.md # fonte -> health -> nativo -> player
+skills/revisao-antes-commit/SKILL.md    # diff --check, CJK, ESLint, testes
+```
+
+- As skills são curtas e apontam para os runbooks deste ficheiro; não duplicam
+  números nem comandos longos sem necessidade.
+- **Rever com o SkillSpector sempre que mudarem** (runbook 11, modo estático):
+  ```bash
+  skillspector scan ./skills --recursive --max-skills 100 --no-llm --fail-on-findings --fail-on-incomplete
+  ```
+  Confirmar no relatório `analysis_completeness.is_complete`, `risk_recommendation`
+  e `findings`; não basta o exit 0. Registo de 2026-12-29: 3 skills, score 0,
+  `SAFE`, 100% completo, 0 findings (v2.14.0). A primeira passagem apanhou um
+  falso positivo RP1 por `npx eslint` sem versão; usa-se o ESLint local.
+- O scanner e as skills não são dependências do projeto: não entram no
+  `package.json` nem na CI.
+
+**Condição de paragem:** as três skills existem, o scan é completo e sem
+findings por rever, e qualquer alteração de comportamento ficou refletida no
+runbook correspondente.

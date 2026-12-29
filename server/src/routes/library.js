@@ -5,6 +5,7 @@
 // `handlers/library.js`.
 import { Router } from "express";
 import { requireAuth } from "../services/auth.js";
+import { sugestoesBiblioteca } from "../handlers/recomendacoes.js";
 import {
   listarBiblioteca,
   obterItem,
@@ -42,6 +43,12 @@ libraryRouter.get("/library", async (req, res) => {
       overviewLang: req.query.overviewLang,
     })
   );
+});
+
+// "Podias gostar": sugestoes a partir dos generos dos titulos com notas altas,
+// fora da biblioteca. A regra vive em `services/recomendacoes.js`.
+libraryRouter.get("/library/suggestions", async (req, res) => {
+  responder(res, await sugestoesBiblioteca({ userId: req.user.id, query: req.query }));
 });
 
 // Estado de um titulo (para a pagina de detalhe saber visto/nota atuais).

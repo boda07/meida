@@ -1,12 +1,28 @@
 // Testes dos episódios de anime por temporada: agrupamento por cour (13 eps)
 // com quebra por pausa longa, e getAnimeEpisodes com o fetch mockado.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-test-anime-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const { groupEpisodesBySeason, getAnimeEpisodes } = await import(
   "../src/services/jikan.js"
@@ -90,13 +106,5 @@ test("getAnimeEpisodes: fetch real (mock) e agrupa por temporada", async () => {
     assert.ok(seasons[0].episodes[0].aired > 0, "tem data de estreia");
   } finally {
     globalThis.fetch = realFetch;
-  }
-});
-
-process.on("exit", () => {
-  try {
-    rmSync(process.env.DB_DIR, { recursive: true, force: true });
-  } catch {
-    /* ignora */
   }
 });

@@ -2,6 +2,7 @@
 // Arranca o servidor com `MEIDA_PROXY_SECRET` fixo e usa o mesmo segredo no
 // teste para assinar URLs — igual ao que `buildSubtitleVttUrl` faz no servidor.
 import path from "node:path";
+import os from "node:os";
 import { pathToFileURL } from "node:url";
 import fs from "node:fs";
 
@@ -30,7 +31,7 @@ function vttUrl(targetUrl, adulterarSig = false, ts = String(Date.now())) {
 
 const { portaTemporaria } = await import("./porta-livre.mjs");
 const PORTA = await portaTemporaria();
-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-subtitles-"));
+const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-subtitles-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
   cwd: RAIZ,
@@ -84,13 +85,21 @@ try {
   // UV_HANDLE_CLOSING)` do libuv: o processo sai com handles do filho ainda a
   // fechar. Vi isto acontecer uma vez em cinco corridas.
   try { filho.kill(); } catch { /* ja parado */ }
-  await Promise.race([
-    new Promise((r) => filho.once("exit", r)),
-    new Promise((r) => setTimeout(r, 5000)),
-  ]);
+  const jaSaiu = () => filho.exitCode !== null || filho.signalCode !== null;
+  if (!jaSaiu()) {
+    await Promise.race([
+      new Promise((r) => filho.once("exit", r)),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
+  }
   try { fs.rmSync(dbDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* ja foi */ }
+  // Esperar pelo `exit` nao chega: os pipes do filho ainda estao a fechar e o
+  // `process.exit()` a seguir faz o Windows abortar com `Assertion failed:
+  // !(handle->flags & UV_HANDLE_CLOSING)` do libuv. Por isso: destruir os
+  // pipes, largar o filho e sair com `exitCode`.
+  try { filho.stdout?.destroy(); filho.stderr?.destroy(); filho.removeAllListeners(); filho.unref(); } catch { /* ja fechado */ }
 }
 
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;

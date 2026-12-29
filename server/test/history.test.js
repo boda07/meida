@@ -5,13 +5,29 @@
 // A regra dos meses e' a que mais se engana — o mes de um episodio e' o mes
 // LOCAL de quem o viu, e nao o de UTC — por isso o teste usa Sao Paulo (UTC-3)
 // e um episodio a 1 de fevereiro as 00:30 UTC, que localmente ainda e' janeiro.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-history-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const store = await import("../src/store.js");
 const { erro } = await import("../src/services/erros.js");

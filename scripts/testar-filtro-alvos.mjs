@@ -263,6 +263,46 @@ console.log("  8) o gancho de teste esta' desligado por omissao");
 
 // ---------------------------------------------------------------------------
 console.log("");
+console.log("  8b) cache DNS: TTL de 60 s (a soma do cache em ssrf.js)");
+// Dois pedidos ao mesmo host novo = 1 resolucao DNS; passado o TTL (60 s), volta
+// a resolver. A mutacao `Date.now() + CACHE_TTL_MS` -> `-` faz a entrada nascer
+// expirada e o segundo pedido resolver outra vez (e a mutacao sobrevive).
+{
+  const dns = (await import("node:dns/promises")).default;
+  const lookupReal = dns.lookup;
+  const agoraReal = Date.now;
+  let agora = 1_700_000_000_000;
+  let resolucoes = 0;
+  const host = `cache-ttl-${Date.now()}.example`;
+  dns.lookup = async (nome) => {
+    if (nome === host) {
+      resolucoes++;
+      return [{ address: "93.184.216.34", family: 4 }];
+    }
+    return lookupReal(nome, { all: true, verbatim: true });
+  };
+  Date.now = () => agora;
+  try {
+    const r1 = await alvoSeguro(`https://${host}/a`);
+    const r2 = await alvoSeguro(`https://${host}/b`);
+    ok_("o host publico passa nas duas chamadas", r1.ok === true && r2.ok === true, JSON.stringify([r1, r2]));
+    ok_("duas chamadas ao mesmo host = 1 resolucao DNS", resolucoes === 1, "foram " + resolucoes);
+
+    agora += 59_000;
+    await alvoSeguro(`https://${host}/c`);
+    ok_("aos 59 s ainda esta' no cache (continua 1)", resolucoes === 1, "foram " + resolucoes);
+
+    agora += 1_001;
+    await alvoSeguro(`https://${host}/d`);
+    ok_("passados 60 s o cache expira e resolve outra vez", resolucoes === 2, "foram " + resolucoes);
+  } finally {
+    dns.lookup = lookupReal;
+    Date.now = agoraReal;
+  }
+}
+
+// ---------------------------------------------------------------------------
+console.log("");
 console.log("  9) higiene");
 const proxy = fs.readFileSync(path.join(RAIZ, "server", "src", "services", "proxy.js"), "utf8");
 const subs = fs.readFileSync(path.join(RAIZ, "server", "src", "services", "subtitles.js"), "utf8");

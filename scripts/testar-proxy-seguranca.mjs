@@ -4,6 +4,7 @@
 // passou a ser derivada, os dois testes que a reimplementavam partiram ao
 // mesmo tempo sem dar erro).
 import path from "node:path";
+import os from "node:os";
 import { pathToFileURL } from "node:url";
 import fs from "node:fs";
 
@@ -32,7 +33,7 @@ function proxyUrl(targetUrl, adulterarSig = false, ts = String(Date.now())) {
 
 const { portaTemporaria } = await import("./porta-livre.mjs");
 const PORTA = await portaTemporaria();
-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-proxy-"));
+const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-proxy-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
   cwd: RAIZ,
@@ -118,9 +119,20 @@ try {
   }
 } finally {
   try { filho.kill(); } catch { /* ja parado */ }
-  try { fs.rmSync(dbDir, { recursive: true, force: true }); } catch { /* ja foi */ }
+  // Matar, esperar pela saida, destruir os pipes e so' entao apagar. Sair com
+  // `process.exit()` enquanto o filho/pipes fecham aborta o Windows com
+  // `Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)` do libuv.
+  const jaSaiu = () => filho.exitCode !== null || filho.signalCode !== null;
+  if (!jaSaiu()) {
+    await Promise.race([
+      new Promise((r) => filho.once("exit", r)),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
+  }
+  try { filho.stdout?.destroy(); filho.stderr?.destroy(); filho.removeAllListeners(); filho.unref(); } catch { /* ja fechado */ }
+  try { fs.rmSync(dbDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* ja foi */ }
 }
 
 console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;

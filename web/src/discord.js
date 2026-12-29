@@ -41,7 +41,8 @@ function posterUrl(poster, size = "w342") {
 
 // `phase` = "tv" | "anime" | "movie"; devolve a linha de baixo do Discord.
 // `estado` = "a-ver" | "pausa" | "sem-dados".
-function subLine(phase, season, episode, position, duration, estado) {
+// `idioma` = "pt" | "en": a palavra da pausa segue o idioma da interface.
+function subLine(phase, season, episode, position, duration, estado, idioma) {
   const bits = [];
   if ((phase === "tv" || phase === "anime") && episode) {
     bits.push(season ? `S${season}E${episode}` : `E${episode}`);
@@ -50,7 +51,8 @@ function subLine(phase, season, episode, position, duration, estado) {
   // congelado. O Discord ja escreve "Pausado" no contador, mas a linha de baixo
   // tambem deve dizer-o (o utilizador pode nao olhar para o contador).
   if (estado === "pausa") {
-    return bits.length ? `Pausado · ${bits.join(" · ")}` : "Pausado";
+    const pausado = idioma === "en" ? "Paused" : "Pausado";
+    return bits.length ? `${pausado} · ${bits.join(" · ")}` : pausado;
   }
   if (position != null && duration > 0) {
     bits.push(`${clock(position)} / ${clock(duration)}`);
@@ -70,7 +72,7 @@ function subLine(phase, season, episode, position, duration, estado) {
  *
  * @param {{title?:string, type?:string, season?:number, episode?:number,
  *          position?:number, duration?:number, poster?:string,
- *          estado?:string}} media
+ *          estado?:string, idioma?:string}} media
  */
 export function showPresence(media) {
   const api = bridge();
@@ -79,7 +81,7 @@ export function showPresence(media) {
     const estado = media.estado || "a-ver";
     api.setPresence({
       details: media.title,
-      state: subLine(media.type, media.season, media.episode, media.position, media.duration, estado),
+      state: subLine(media.type, media.season, media.episode, media.position, media.duration, estado, media.idioma),
       largeImage: posterUrl(media.poster),
       largeText: media.title,
       estado,

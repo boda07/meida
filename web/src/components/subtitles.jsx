@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
+import { obterTextoLegenda } from "../api/client.js";
 import {
   cssLegendas,
+  faixaAtiva,
   formatarAtraso,
   urlComAtraso,
   ROTULO_TAMANHO,
@@ -25,75 +27,103 @@ import { PRESETS_SUB } from "./subPresets.js";
 import { useClickOutside } from "./useClickOutside.js";
 import { useTeclaEsc } from "./useTeclaEsc.js";
 
-// Normaliza codigos de idioma variados (pt, pt-BR, por, en, eng...).
-// Devolve 0 (nao corresponde), 1 (corresponde) ou 2 (corresponde em
-// portugues de Portugal / ingles exato) para a preferencia dada.
-function langScore(lang, pref) {
-  const l = String(lang || "").toLowerCase().trim();
-  if (pref === "pt") {
-    if (l === "pt" || l === "por" || l === "pt-pt" || l === "por-pt") return 2;
-    if (l.startsWith("pt") || l.startsWith("por") || l.startsWith("pob") || l.startsWith("pb")) return 1;
-    return 0;
-  }
-  if (pref === "en") {
-    if (l === "en" || l === "eng") return 2;
-    if (l.startsWith("en") || l.startsWith("eng")) return 1;
-    return 0;
-  }
-  return 0;
-}
+// `preferredIndex` passou para o modulo puro `legendas.js` (para o teste o
+// poder importar sem JSX); continua a sair daqui para quem ja' o importava.
+export { preferredIndex } from "./legendas.js";
 
-function melhorIndice(subtitles, idioma) {
-  let best = -1;
-  let bestScore = 0;
-  (subtitles || []).forEach((s, i) => {
-    const sc = langScore(s.lang, idioma);
-    if (sc > bestScore) {
-      bestScore = sc;
-      best = i;
-    }
-  });
-  return best;
-}
+// Quanto se espera por um `.vtt` antes de desistir. As legendas boas respondem
+// em ~100 ms; uma que nao responde (Cinejoy: `pt`, `es`...) ficava 20 s a segurar
+// o `<track>` e, com ele, o arranque do video. Desistir cedo e' o que mantem o
+// player a dar.
+const ESPERA_LEGENDA_MS = 4000;
 
-// Indice da melhor legenda que corresponde ao idioma preferido (-1 se nenhum).
-// Com a preferencia em portugues, se nao houver faixa portuguesa cai para o
-// ingles — melhor uma legenda legivel do que o video sem legendas.
-export function preferredIndex(subtitles, pref) {
-  if (pref === "off") return -1;
-  const escolhida = melhorIndice(subtitles, pref);
-  if (escolhida >= 0 || pref !== "pt") return escolhida;
-  return melhorIndice(subtitles, "en");
-}
-
-// Faixas <track> para colocar dentro de um <video>.
+// Faixa <track> para colocar dentro de um <video>: SO' a escolhida, e so'
+// depois de o `.vtt` chegar.
+//
+// Antes montavam-se TODAS as faixas de uma vez. Numa fonte com 20 idiomas em
+// que so' alguns respondem (Cinejoy: os `.vtt` de `pt`, `es`, etc. ficam
+// pendurados), o browser pedia todos em paralelo, esgotava as ligacoes e o
+// video HLS nao conseguia carregar os segmentos. Mas so' mostrar uma faixa nao
+// chegava: um unico `<track>` pendurado ainda prendia o arranque do video
+// (medido: 20 s parado a espera do 522 do `pt`). Por isso o `.vtt` e' buscado
+// aqui, com prazo, e o `<track>` so' nasce com um `blob:` quando o texto chega.
+// A lista do menu (`SubtitleMenu`) continua a mostrar todas.
 //
 // O `delay` (atraso) entra no URL: quem desloca os tempos e' o servidor
 // (`server/src/services/legendas.js`), porque o `<track>` do browser nao deixa
-// mexer neles. O `delay` entra na `key` para o React trocar o elemento quando o
-// atraso muda — se nao entrasse, reutilizava o <track> antigo e a legenda ficava
-// igual.
+// mexer neles. Mudar o atraso muda o URL e volta a buscar o `.vtt`.
 //
 // Quem chama ja' traz o atraso ADIADO (`useValorAdiado`): o menu mostra o valor
-// de agora, mas o URL espera pelo fim do gesto. Quem reaplica a faixa escolhida
+// de agora, mas o URL espera pelo fim do gesto. Quem liga a faixa escolhida
 // depois desta troca e' o `useSubtitleSelection`.
-export function SubtitleTracks({ subtitles = [], delay = 0 }) {
+export function SubtitleTracks({ subtitles = [], delay = 0, selecionada = -1, onFalha = null }) {
   const t = useT();
+  const ativa = faixaAtiva(subtitles, selecionada);
+  const propria = Boolean(ativa?.propria);
+  const url = ativa ? (propria ? ativa.url : urlComAtraso(ativa.url, delay)) : "";
+  // `carregada` guarda o URL pedido e o `blob:` resultante: quando a escolha
+  // muda, `carregada.url !== url` esconde logo a legenda antiga.
+  const [carregada, setCarregada] = useState({ url: "", src: "" });
+  const src = carregada.url === url ? carregada.src : "";
+  const trackRef = useRef(null);
+  const onFalhaRef = useRef(onFalha);
+  onFalhaRef.current = onFalha;
+
+  useEffect(() => {
+    if (!url) return undefined;
+    // Legenda propria e' um `blob:` local: nao ha' rede nem atraso para
+    // aplicar, por isso entra direta.
+    if (propria) {
+      setCarregada({ url, src: url });
+      return undefined;
+    }
+    let cancelado = false;
+    let blobUrl = "";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ESPERA_LEGENDA_MS);
+    obterTextoLegenda(url, { signal: ctrl.signal })
+      .then((texto) => {
+        if (cancelado) return;
+        blobUrl = URL.createObjectURL(new Blob([texto], { type: "text/vtt" }));
+        setCarregada({ url, src: blobUrl });
+      })
+      .catch(() => {
+        // Sem legenda (timeout, 522, rede): avisa a escolha para tentar o
+        // ingles ou limpar o estado, e o video continua a dar.
+        if (!cancelado) onFalhaRef.current?.(selecionada);
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      cancelado = true;
+      clearTimeout(timer);
+      ctrl.abort();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
+  }, [url, propria, selecionada]);
+
+  // A `<track>` criada com o `blob:` nasce desligada; liga-se quando o elemento
+  // existe. Sem isto a legenda carregava mas nao aparecia sem voltar ao menu.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || !src) return undefined;
+    const mostrar = () => {
+      if (el.track) el.track.mode = "showing";
+    };
+    mostrar();
+    const id = requestAnimationFrame(mostrar);
+    return () => cancelAnimationFrame(id);
+  }, [src]);
+
+  if (!ativa || !src) return null;
   return (
-    <>
-      {subtitles.map((s, i) => (
-        <track
-          key={`${s.url}-${delay}-${i}`}
-          kind="subtitles"
-          // O atraso e' aplicado pelo servidor no URL. Uma legenda propria e' um
-          // `blob:` local: meter-lhe `?atraso=` dava um URL invalido e a faixa
-          // desaparecia. O atraso nao se aplica a estas (o ficheiro e' local).
-          src={s.propria ? s.url : urlComAtraso(s.url, delay)}
-          srcLang={s.lang}
-          label={t(s.label)}
-        />
-      ))}
-    </>
+    <track
+      ref={trackRef}
+      key={src}
+      kind="subtitles"
+      src={src}
+      srcLang={ativa.lang}
+      label={t(ativa.label)}
+    />
   );
 }
 

@@ -3034,6 +3034,22 @@ h2 {
   font-weight: 600;
 }
 
+/* Quem manda na sala (o host). Quando ele sai, o papel passa ao membro mais
+   antigo e a etiqueta muda de nome sozinha. */
+.wp-member-host {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-text);
+}
+
+.wp-host-tag {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
 /* Botao destrutivo "limpar watchlist" na barra de filtros. */
 /* Paginacao da "minha lista". */
 .lib-pager {
@@ -10741,49 +10757,11 @@ a.credito-link:hover strong {
   gap: var(--space-1);
 }
 
-/* Gatilho no cabecalho (rato/teclado). No telefone esconde-se: a paleta abre
-   pela folha "Mais" da barra de baixo, que e' onde o dedo chega. */
-.paleta-gatilho {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 38px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--neutral-600);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: rgb(var(--overlay) / var(--alpha-60));
-  font-family: inherit;
-  font-size: var(--text-12);
-  cursor: pointer;
-}
-
-.paleta-gatilho:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
-  color: var(--text);
-}
-
-.paleta-gatilho svg {
-  width: 15px;
-  height: 15px;
-  stroke: currentColor;
-  fill: none;
-}
-
-.paleta-gatilho kbd {
-  font-family: inherit;
-  font-size: var(--text-12);
-}
-
 .set-perfil-link {
   margin-top: var(--space-3);
 }
 
 @media (max-width: 720px) {
-  .paleta-gatilho {
-    display: none;
-  }
-
   .paleta-overlay {
     padding-top: 8vh;
   }

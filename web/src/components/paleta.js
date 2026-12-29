@@ -87,10 +87,37 @@ export function podePesquisar(consulta) {
   return normalizar(consulta).length >= MIN_LETRAS_PESQUISA;
 }
 
+// `encodeURIComponent` lanca `URIError` com um substituto isolado (uma metade
+// de par que ficou sozinha, ex.: depois de um corte a meio de um emoji). A
+// paleta chamava isto DURANTE o render e o erro subia ate' a raiz, deixando a
+// app inteira em branco. Troca-se so' o substituto isolado por U+FFFD e os
+// pares validos (emojis) ficam inteiros.
+function codificarUrl(texto) {
+  const s = String(texto ?? "");
+  let seguro = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const prox = s.charCodeAt(i + 1);
+      if (prox >= 0xdc00 && prox <= 0xdfff) {
+        seguro += s[i] + s[i + 1];
+        i++;
+      } else {
+        seguro += "\uFFFD";
+      }
+    } else if (c >= 0xdc00 && c <= 0xdfff) {
+      seguro += "\uFFFD";
+    } else {
+      seguro += s[i];
+    }
+  }
+  return encodeURIComponent(seguro);
+}
+
 /** URL da pesquisa completa (o "Ver todos os resultados"). */
 export function rotaPesquisa(consulta) {
   const q = String(consulta ?? "").trim();
-  return q ? `/search?q=${encodeURIComponent(q)}` : "/search";
+  return q ? `/search?q=${codificarUrl(q)}` : "/search";
 }
 
 const TIPOS = new Set(["movie", "tv", "anime"]); // i18n: nomes de tipo da API
@@ -118,7 +145,7 @@ export function resultadosParaOpcoes(resultados, max = MAX_RESULTADOS) {
       rotulo: String(r.title || r.name || "").trim() || chave,
       ano: r.year ? String(r.year) : "",
       poster: r.poster || null,
-      to: `/details/${r.type}/${encodeURIComponent(String(id))}`,
+      to: `/details/${r.type}/${codificarUrl(String(id))}`,
     });
   }
   return saida;

@@ -10,6 +10,14 @@ import { extrairVidlinkNativo } from "./vidlinkNativo.js";
 import { extrairCinejoyNativo } from "./cinejoyNativo.js";
 import { cacheGet, cacheSet } from "./cache.js";
 import { log } from "./log.js";
+import {
+  AD_MARKERS,
+  AD_MIN_HITS,
+  motivoDePaginaMorta,
+  resultadoDeErroHttp,
+} from "./providerRegras.js";
+
+export { motivoDePaginaMorta, resultadoDeErroHttp };
 
 // Titulos de teste: populares e presentes em todos os providers.
 const TEST_MOVIE = 550; // Fight Club
@@ -26,52 +34,6 @@ const CACHE_KEY = "provider-health-3";
 // Medidos: o MegaEmbed dava ~2.3s vs ~0.2s dos restantes.
 const SLOW_MS = 2500;
 
-// Marcadores fortes de pagina de erro (ignoram-se "not found"/"404" soltos:
-// muitos sites tem isso no JS para mostrar fora de iframe).
-const DEAD_HINTS = [
-  "media unavailable",
-  "title not found",
-  "video not found",
-  "movie not found",
-  "episode not found",
-  "no longer available",
-  "the content you are looking for",
-  "this video is not available",
-  // O VidAPI (2026-11-07) devolvia HTTP 200 com esta pagina para TODOS os
-  // titulos, incluindo os exemplos do proprio site. Tem de ser o texto exacto
-  // (com o travessao): "page not found" solto aparece no JavaScript de players
-  // que funcionam.
-  "404 — page not found",
-];
-
-// Redes de anuncios / scripts de popunder que aparecem no HTML do player. Um
-// provider que os traz e' pior que nao ter provider: enche o ecra de anuncios.
-// Medido a 2026-10-04: o megavid.buzz trazia "teniacites" + "histats"; o
-// vidnest.fun e o vidapi.xyz nao traziam nenhum.
-//
-// De proposito NAO entram ferramentas de analise (googletagmanager,
-// google-analytics, etc.): aparecem em players perfeitamente decentes e nao
-// dizem nada sobre anuncios. Exige-se 2 marcadores DISTINTOS para marcar como
-// nao-ok, para nao cair em falsos positivos.
-const AD_MARKERS = [
-  "teniacites",
-  "histats",
-  "adsbygoogle",
-  "doubleclick.net",
-  "googlesyndication.com/pagead",
-  "onclickpopunder",
-  "propellerads",
-  "adsterra",
-  "popcash",
-  "exoclick",
-  "adcash",
-  "mgid.com",
-  "taboola",
-  "outbrain",
-  "trafficjunky",
-  "juicyads",
-];
-const AD_MIN_HITS = 2;
 
 let memory = null; // { at, providers: [...] } com o ultimo resultado
 let checking = null; // Promise do check em curso
@@ -89,40 +51,6 @@ function refererFor(url) {
   }
 }
 
-// Procura na pagina um marcador de erro que o status HTTP nao denuncia (ha'
-// providers que devolvem 200 com a pagina de erro dentro). Exportada para o
-// teste poder passar HTML real, sem fazer pedidos de rede.
-export function motivoDePaginaMorta(text) {
-  const low = String(text || "").toLowerCase();
-  return DEAD_HINTS.find((hint) => low.includes(hint)) || null;
-}
-
-// Hostname exato de um URL (sem regex sobre o URL inteiro, que aceitaria
-// `embed.vidrift.net.exemplo.pt` ou `exemplo.pt/embed.vidrift.net`).
-function hostDe(url) {
-  try {
-    return new URL(url).hostname.toLowerCase();
-  } catch {
-    return "";
-  }
-}
-
-// Resposta HTTP de erro (>= 400). Devolve null quando o status nao e' erro.
-// A unica excecao e' o 403 do proprio VidRift a dizer que so' funciona em
-// iframe — e so' no dominio EXATO `embed.vidrift.net`; qualquer outro 403
-// continua a marcar o provider como morto. Exportada para o teste poder
-// chamar sem rede.
-export function resultadoDeErroHttp(url, status, text, ms) {
-  if (!(status >= 400)) return null;
-  if (
-    status === 403 &&
-    hostDe(url) === "embed.vidrift.net" &&
-    /embed this page in an iframe/i.test(String(text || ""))
-  ) {
-    return { ok: true, status, error: "só funciona em iframe", ms };
-  }
-  return { ok: false, status, error: `HTTP ${status}`, ms };
-}
 
 // Testa um URL: devolve ok=false + motivo se falhar, vier com anuncios ou for
 // demasiado lento, true se responder bem (rapido e limpo).

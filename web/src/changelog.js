@@ -5,6 +5,27 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.6",
+    items: [
+      "Novo: a linha «Podias gostar» na página inicial. Quando tens pelo menos dois títulos com nota 80 ou mais, a app sugere filmes, séries e anime dos mesmos géneros que ainda não estão na tua biblioteca.",
+      "Melhorado: as legendas do leitor nativo carregam só a faixa escolhida, por isso o vídeo arranca mais depressa. Se a legenda preferida falhar, a app tenta a inglesa ou desliga as legendas sem prender o vídeo.",
+      "Melhorado: na Watch Party, se quem criou a sala sair ou perder a ligação, o papel de host passa para o membro mais antigo e a sala continua sincronizada. O painel marca quem é o host.",
+      "Melhorado: quando a app falha, guarda um registo técnico do erro para ser corrigido, sem guardar pesquisas, nomes de utilizador nem texto que escrevas.",
+      "Corrigido: a app atualiza-se sozinha para a versão nova. O build novo é ativado, a página recarrega e o cache antigo é limpo.",
+      "Corrigido: as conquistas e o estado do Discord passam a seguir o idioma da interface. A paleta de comandos e a pesquisa já não deixam a app em branco com caracteres inválidos.",
+      "Mudado: a paleta de comandos abre só com Ctrl+K (ou Cmd+K no Mac); o botão do cabeçalho e a entrada «Comandos» no menu do telemóvel saíram.",
+    ],
+    items_en: [
+      "New: a “You might like” row on the home page. When you have at least two titles rated 80 or higher, the app suggests films, series and anime from the same genres that are not in your library yet.",
+      "Improved: subtitles in the native player load only the selected track, so the video starts faster. If the preferred subtitle fails, the app tries English or turns subtitles off without holding up the video.",
+      "Improved: in Watch Party, if the room creator leaves or loses connection, the host role goes to the longest-standing member and the room stays in sync. The panel marks who the host is.",
+      "Improved: when the app fails, it keeps a technical error record so it can be fixed, without storing searches, usernames or text you type.",
+      "Fixed: the app updates itself to the new version. The new build is activated, the page reloads and the old cache is cleared.",
+      "Fixed: achievements and Discord status now follow the interface language. The command palette and search no longer leave the app blank with invalid characters.",
+      "Changed: the command palette opens only with Ctrl+K (or Cmd+K on Mac); the header button and the “Commands” entry in the phone menu are gone.",
+    ],
+  },
+  {
     version: "1.9.5",
     items: [
       "Novo: paleta de comandos com Ctrl+K (ou Cmd+K no Mac). Pesquisa títulos, páginas e ações e abre tudo sem largares o teclado.",

@@ -63,7 +63,11 @@ async function entrar(token, sala, client, nick, ip) {
   const ctrl = new AbortController();
   const r = await fetch(`${BASE}/api/wp/stream?room=${sala}&client=${client}&nick=${nick}&token=${token}`,
     { signal: ctrl.signal, headers: { "x-forwarded-for": ip } });
-  if (r.status !== 200) return { status: r.status, sair: () => {} };
+  if (r.status !== 200) {
+    let corpo = null;
+    try { corpo = await r.json(); } catch { /* sem corpo */ }
+    return { status: r.status, corpo, sair: () => {} };
+  }
   const leitor = r.body.getReader();
   await leitor.read();
   return { status: 200, sair: () => ctrl.abort() };
@@ -174,7 +178,40 @@ try {
 
     // -----------------------------------------------------------------------
     console.log("");
-    console.log("  5) o codigo diz o que tem de dizer");
+    console.log("  5) o limite global de salas (MAX_ROOMS_GLOBAL = 500)");
+    {
+      // 500 salas de IPs distintos (o limite por IP fica em 10): a 501.a tem de
+      // dar 429. Antes de abrir, espera que as salas das seccoes anteriores
+      // acabem de fechar e saiam de `rooms`.
+      await dormir(400);
+      const abertas = [];
+      let criadas = 0;
+      let recusadas = 0;
+      for (let n = 1; n <= 500; n++) {
+        const sala = "G" + String(n).padStart(5, "0") + "X";
+        const ip = `10.1.${Math.floor((n - 1) / 250)}.${((n - 1) % 250) + 1}`;
+        const r = await entrar(tokenA, sala, "c1", "Ana", ip);
+        if (r.status === 200) criadas++;
+        else recusadas++;
+        abertas.push(r);
+      }
+      ok_("as 500 primeiras salas abrem com IPs distintos",
+        criadas === 500 && recusadas === 0, `criadas=${criadas} recusadas=${recusadas}`);
+      const mais = await entrar(tokenA, "G00501X", "c1", "Ana", "10.1.2.1");
+      ok_("a 501.a sala e' recusada com 429", mais.status === 429, "status " + mais.status);
+      ok_("e a mensagem diz que o limite e' global", /Limite de salas atingido/.test(String(mais.corpo?.error)), JSON.stringify(mais.corpo));
+      mais.sair();
+      for (const a of abertas) a.sair();
+      await dormir(500);
+      const depois = await entrar(tokenA, "GPOSLIM", "c1", "Ana", "10.1.2.2");
+      ok_("e depois de fechar todas, volta a abrir", depois.status === 200, "status " + depois.status);
+      depois.sair();
+      await dormir(300);
+    }
+
+    // -----------------------------------------------------------------------
+    console.log("");
+    console.log("  6) o codigo diz o que tem de dizer");
     {
       const f = fs.readFileSync(path.join(RAIZ, "server", "src", "routes", "watchparty.js"), "utf8");
       ok_("o cleanup usa room.ip", /decRoomIp\(room\.ip, code\)/.test(f));
@@ -189,7 +226,7 @@ try {
         chamadas.length > 0 && chamadas.every((m) => m[1].trim() === "room.ip, code"),
         chamadas.map((m) => m[1].trim()).join(" | "));
       ok_("o incRoomIp usa o ip de quem cria", /incRoomIp\(ip, code\)/.test(f));
-      ok_("e a sala guarda o ip de quem criou", /room = \{ members: new Map\(\), ip \}/.test(f));
+      ok_("e a sala guarda o ip de quem criou", /room = \{ members: new Map\(\), ip, host: client \}/.test(f));
     }
   }
 } finally {

@@ -90,7 +90,7 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
   // contexto, sem chegar ao `useWatchPartySync` (a sessao nunca era enviada).
   ok_("o hello/sync-request iniciais so' saem depois de o stream abrir",
     !/if \(!host\) send\("hello", \{\}\);\s*\n\s*\},/.test(fonteCliente) &&
-      /openedRef\.current = true;[\s\S]{0,1000}if \(!host\) \{\s*send\("hello", \{\}\);\s*send\("sync-request", \{\}\);\s*\}/.test(fonteCliente));
+      /openedRef\.current = true;[\s\S]{0,1000}if \(!hostRef\.current\) \{\s*send\("hello", \{\}\);\s*send\("sync-request", \{\}\);\s*\}/.test(fonteCliente));
   ok_("o hello segue para os subscritores (a sessao e' enviada em resposta)",
     /if \(payload\.kind === "hello"\) \{[\s\S]{0,600}if \(hostRef\.current\) send\("nav", \{ path: pathRef\.current \}\);\s*\}\s*for \(const h of handlersRef\.current\) h\(payload\);/.test(fonteCliente));
 
@@ -106,6 +106,27 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
     /if \(p\.kind === "hello"\) \{\s*\/\/ Membro novo entrou: o host manda a sessao onde esta agora\.\s*if \(host\) party\.send\("session"/.test(fonteSessao) &&
       /if \(!party\?\.active \|\| !isHost\) return;/.test(fonteSessao) &&
       /if \(p\.kind !== "session"\) return;\s*\/\/ O host nao obedece a sessao de um convidado\.\s*if \(host\) return;/.test(fonteSessao));
+
+  // Quando o host sai ou perde a ligacao, o papel passa ao membro mais antigo
+  // que fica. O servidor e' quem sabe quem e' o host: manda `youAreHost` a cada
+  // cliente (diferente por destinatario) e marca `host` em cada membro, sem
+  // expor ids de cliente (o id e' a chave da ligacao).
+  const fonteEmbed = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "useEmbedSync.js"), "utf8");
+  const fontePainel = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "WatchPartyPainel.jsx"), "utf8");
+  ok_("o servidor guarda o host e promove o membro mais antigo que fica",
+    /room = \{ members: new Map\(\), ip, host: client \}/.test(fonteServidor) &&
+      /function membersList\(room\) \{[\s\S]{0,500}return \[\.\.\.room\.members\.entries\(\)\]\.map\(\(\[id, m\]\) => \(\{\s*nick: m\.nick,\s*host: id === room\.host,\s*\}\)\);/.test(fonteServidor) &&
+      !/nick: m\.nick,\s*client\b/.test(fonteServidor) &&
+      /type: "members", members: membersList\(room\), youAreHost: forClient === room\.host/.test(fonteServidor) &&
+      /if \(room\.host === client\) \{\s*room\.host = room\.members\.keys\(\)\.next\(\)\.value;\s*\}/.test(fonteServidor));
+  ok_("o cliente aceita o papel de host que o servidor manda",
+    /if \(msg\.type === "members"\) \{[\s\S]{0,500}const souHost = Boolean\(msg\.youAreHost\);\s*const eraHost = hostRef\.current;\s*hostRef\.current = souHost;\s*setIsHost\(souHost\);/.test(fonteCliente));
+  ok_("quem perdeu o papel de host pede a sessao e o estado ao novo host",
+    /if \(eraHost && !souHost\) \{[\s\S]{0,400}send\("hello", \{\}\);\s*send\("sync-request", \{\}\);/.test(fonteCliente));
+  ok_("o novo host publica o estado atual (video e VidRift)",
+    /if \(isHost && video\.readyState >= 1\) \{\s*send\("playback"/.test(fonteVideo) &&
+      /if \(partyIsHost && tempoRef\.current != null && typeof pausadoRef\.current === "boolean"\) \{\s*send\("playback"/.test(fonteEmbed));
+  ok_("o painel marca quem e' o host", /m\.host \?/.test(fontePainel) && /\{t\("host"\)\}/.test(fontePainel));
 }
 
 // ---------------------------------------------------------------------------
@@ -325,7 +346,82 @@ try {
     }
 
     console.log("");
-    console.log("  6) o /wp/send tem limite de pedidos");
+    console.log("  6) quando o host sai, o membro mais antigo herda o papel");
+    {
+      const carla = await utilizador("carla");
+      const salaH = "HOSTHP";
+      const abrirSala = async (u, client, nick) => {
+        const c = new AbortController();
+        const r = await fetch(`${BASE}/api/wp/stream?room=${salaH}&client=${client}&nick=${nick}&token=${u.token}`, { signal: c.signal });
+        const leitorH = r.body.getReader();
+        const snap = await esperarEvento(leitorH, (m) => m.type === "members");
+        return { c, leitor: leitorH, snap };
+      };
+
+      const anaH = await abrirSala(ana, "h1", "Ana");
+      ok_("quem cria a sala fica host (youAreHost)",
+        anaH.snap?.youAreHost === true && anaH.snap?.members?.[0]?.host === true,
+        JSON.stringify(anaH.snap));
+      ok_("a lista nao expoe ids de cliente",
+        !JSON.stringify(anaH.snap?.members || []).includes("\"client\""));
+
+      const brunoH = await abrirSala(bruno, "h2", "Bruno");
+      ok_("o membro que entra nao e' host", brunoH.snap?.youAreHost === false);
+      ok_("  e ve a Ana como host", brunoH.snap?.members?.find((m) => m.nick === "Ana")?.host === true);
+      const anaVe2 = await esperarEvento(anaH.leitor, (m) => m.type === "members" && m.members.length === 2);
+      ok_("a Ana ve o Bruno entrar e continua host", anaVe2?.youAreHost === true);
+
+      const carlaH = await abrirSala(carla, "h3", "Carla");
+      ok_("a Carla entra como convidada",
+        carlaH.snap?.youAreHost === false && carlaH.snap?.members?.length === 3);
+      // Consumir o members da entrada da Carla nos outros dois leitores.
+      await esperarEvento(anaH.leitor, (m) => m.type === "members" && m.members.length === 3);
+      await esperarEvento(brunoH.leitor, (m) => m.type === "members" && m.members.length === 3);
+
+      // O host fecha a aba / perde a ligacao: o Bruno (entrou antes da Carla) herda.
+      anaH.c.abort();
+      const promoBruno = await esperarEvento(brunoH.leitor, (m) => m.type === "members" && m.youAreHost === true);
+      ok_("o Bruno (mais antigo) passa a host quando a Ana sai",
+        promoBruno?.youAreHost === true && promoBruno?.members?.find((m) => m.nick === "Bruno")?.host === true,
+        JSON.stringify(promoBruno));
+      const promoCarla = await esperarEvento(carlaH.leitor, (m) => m.type === "members" && m.members.length === 2);
+      ok_("a Carla continua convidada e ve o Bruno como host",
+        promoCarla?.youAreHost === false &&
+          promoCarla?.members?.find((m) => m.nick === "Bruno")?.host === true &&
+          promoCarla?.members?.find((m) => m.nick === "Carla")?.host === false,
+        JSON.stringify(promoCarla));
+
+      // A antiga host volta com o mesmo cliente: ja' nao e' host.
+      const anaVolta = await abrirSala(ana, "h1", "Ana");
+      ok_("quando a antiga host volta, ja' nao e' host",
+        anaVolta.snap?.youAreHost === false &&
+          anaVolta.snap?.members?.find((m) => m.nick === "Bruno")?.host === true,
+        JSON.stringify(anaVolta.snap));
+      await esperarEvento(brunoH.leitor, (m) => m.type === "members" && m.members.length === 3);
+      await esperarEvento(carlaH.leitor, (m) => m.type === "members" && m.members.length === 3);
+
+      // O Bruno sai: a Carla (que entrou antes da Ana) herda.
+      brunoH.c.abort();
+      const carlaHost = await esperarEvento(carlaH.leitor, (m) => m.type === "members" && m.youAreHost === true);
+      ok_("quando o Bruno sai, a Carla passa a host", carlaHost?.youAreHost === true);
+      const anaVeCarla = await esperarEvento(anaVolta.leitor, (m) => m.type === "members" && m.members.length === 2);
+      ok_("e a Ana, que voltou depois, nao passa a host",
+        anaVeCarla?.youAreHost === false &&
+          anaVeCarla?.members?.find((m) => m.nick === "Carla")?.host === true,
+        JSON.stringify(anaVeCarla));
+
+      // Sala vazia: o codigo e' libertado e quem entrar primeiro e' host.
+      carlaH.c.abort();
+      anaVolta.c.abort();
+      await dormir(250);
+      const renasce = await abrirSala(bruno, "h4", "Bruno");
+      ok_("sala vazia: quem entra primeiro cria-a e e' host", renasce.snap?.youAreHost === true);
+      renasce.c.abort();
+      await dormir(150);
+    }
+
+    console.log("");
+    console.log("  7) o /wp/send tem limite de pedidos");
     {
       let barrados = 0;
       for (let i = 0; i < 90; i++) {

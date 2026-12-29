@@ -22,6 +22,13 @@ export default defineConfig({
       // o precache competia com a API do catalogo na primeira visita.
       injectRegister: false,
       workbox: {
+        // Com `injectRegister: false` o VitePWA nao aplica os defaults do
+        // autoUpdate (`skipWaiting`/`clientsClaim`). O `useRegistarServiceWorker`
+        // pede SKIP_WAITING quando ha um SW em espera; sem `clientsClaim` o SW
+        // novo ativava mas nao apanhava a pagina aberta, por isso o evento
+        // `controlling` nao disparava e o build novo so' aparecia com um reload
+        // a mao. O teste `scripts/testar-pwa-atualizacao.mjs` cobre isto.
+        clientsClaim: true,
         // Os chunks do player (hls.js ~525 KB, HlsPlayer ~21 KB, Player ~15 KB,
         // Extract/AnimeExtract) e a changelog (~113 KB) sao lazy: nao entram no
         // precache do service worker (senao eram descarregados logo na primeira

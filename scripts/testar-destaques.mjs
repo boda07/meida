@@ -15,7 +15,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODULO = path.join(RAIZ, "web/src/home/destaques.js");
 const HOME = path.join(RAIZ, "web/src/pages/Home.jsx");
 const CATEGORIA = path.join(RAIZ, "web/src/pages/Category.jsx");
-const PKG = path.join(RAIZ, "package.json");
+const MANIFESTO = path.join(RAIZ, "scripts", "testar.mjs");
 const ESTE = fileURLToPath(import.meta.url);
 
 let ok = 0;
@@ -155,8 +155,11 @@ console.log("  2) a Home volta a abrir com o slideshow");
   );
   ok_("e ja' nao tem a copia", !/function pickHeroes/.test(categoria));
 
-  const pkg = fs.readFileSync(PKG, "utf8");
-  ok_("o teste entra no npm test", pkg.includes("node scripts/testar-destaques.mjs"));
+  const manifesto = fs.readFileSync(MANIFESTO, "utf8");
+  ok_(
+    "o teste entra no test:completo (manifesto do runner)",
+    manifesto.includes('"testar-destaques.mjs"')
+  );
 }
 
 console.log("  3) mutacoes");

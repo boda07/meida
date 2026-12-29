@@ -6,15 +6,31 @@
 // nenhum — apenas um numero mayor do que devia. E a regra do salto e' o oposto
 // do que se espera a primeira vista (saltar para a frente NAO conta), por isso
 // vale a pena fixa-la em codigo.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Base isolada por ficheiro de teste (o `node --test` corre cada um num
 // processo). Tem de estar ANTES do import do store.
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-stats-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const store = await import("../src/store.js");
 const { statsFor } = await import("../src/stats.js");

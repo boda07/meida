@@ -46,6 +46,19 @@ export async function handleProxy(req, res) {
   }
   if (req.headers.range) headers.Range = req.headers.range;
 
+  // O cliente abortou (troca de legenda, fecho do player, timeout do `.vtt`):
+  // desiste do fetch pendente ao upstream. Sem isto o servidor ficava 20 s a
+  // segurar uma ligacao mesmo depois de o browser ter desistido.
+  const ctrl = new AbortController();
+  const abortar = () => ctrl.abort();
+  if (typeof res?.once === "function") {
+    res.once("close", () => {
+      if (!res.writableEnded) abortar();
+    });
+  }
+  if (typeof req?.once === "function") req.once("aborted", abortar);
+  if (req?.aborted) abortar();
+
   // Segue os redirecionamentos um a um, revalidando cada destino. Antes disto
   // era um unico `fetch(..., { redirect: "manual" })` que devolvia um 302 **sem
   // `Location`** ao cliente — um beco sem saida, porque a resposta so' copiava
@@ -54,10 +67,23 @@ export async function handleProxy(req, res) {
   let upstream;
   let urlFinal;
   try {
-    ({ resposta: upstream, url: urlFinal } = await seguirRedirectos(target, headers));
+    ({ resposta: upstream, url: urlFinal } = await seguirRedirectos(target, headers, ctrl.signal));
   } catch (e) {
+    if (ctrl.signal.aborted) return;
     return res.status(e.status || 502).json({ error: `proxy falhou: ${e.message}` });
   }
+  if (ctrl.signal.aborted) return;
+
+  // Ler o corpo tambem pode ser abortado (o signal do fetch cancela o stream).
+  // Devolve `null` quando o cliente ja' nao esta' la' para o receber.
+  const lerTexto = async () => {
+    try {
+      return await upstream.text();
+    } catch (e) {
+      if (ctrl.signal.aborted) return null;
+      throw e;
+    }
+  };
 
   const contentType = upstream.headers.get("content-type") || "";
 
@@ -71,11 +97,14 @@ export async function handleProxy(req, res) {
     // a pagina de erro do fornecedor (HTML) e' passada tal e qual, com o status
     // que o site deu, sem a reescrever como playlist.
     if (!upstream.ok) {
+      const corpo = await lerTexto();
+      if (corpo === null) return;
       res.setHeader("Access-Control-Allow-Origin", "*");
-      return res.send(await upstream.text());
+      return res.send(corpo);
     }
 
-    const text = await upstream.text();
+    const text = await lerTexto();
+    if (text === null) return;
     // **O URL final, nao o pedido.** Os segmentos de uma playlist sao quase
     // sempre relativos (`seg1.ts`); resolvidos contra o URL que redirected
     // dariam o caminho errado.
@@ -87,7 +116,8 @@ export async function handleProxy(req, res) {
 
   if (isLegendas(target, contentType) || isLegendas(urlFinal, contentType)) {
     const atraso = limitarAtraso(req.query.atraso);
-    let text = await upstream.text();
+    let text = await lerTexto();
+    if (text === null) return;
     if (atraso !== 0) text = deslocarVtt(text, Math.round(atraso * 1000));
     res.status(upstream.status);
     res.setHeader("Content-Type", "text/vtt; charset=utf-8");

@@ -19,6 +19,7 @@ import { motivoDePaginaMorta } from "../server/src/services/providerHealth.js";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SERVICOS = path.join(RAIZ, "server", "src", "services");
 const HEALTH = fs.readFileSync(path.join(SERVICOS, "providerHealth.js"), "utf8");
+const REGRAS = fs.readFileSync(path.join(SERVICOS, "providerRegras.js"), "utf8");
 const PROVIDERS_SRC = fs.readFileSync(path.join(SERVICOS, "providers.js"), "utf8");
 
 let ok = 0;
@@ -132,22 +133,22 @@ console.log("  5) mutacoes (partir o codigo de proposito)");
   const mutacoes = [
     {
       nome: "o marcador do VidAPI desaparece",
-      ficheiro: "providerHealth.js",
-      fonte: HEALTH,
+      ficheiro: "providerRegras.js",
+      fonte: REGRAS,
       mutar: (s) => s.replace(/[ \t]*"404 — page not found",\r?\n/, ""),
       veredito: (mod) => mod.motivoDePaginaMorta(PAGINA_VIDAPI) === null,
     },
     {
       nome: "o marcador fica solto ('page not found') e apanha uma pagina boa",
-      ficheiro: "providerHealth.js",
-      fonte: HEALTH,
+      ficheiro: "providerRegras.js",
+      fonte: REGRAS,
       mutar: (s) => s.replace('"404 — page not found"', '"page not found"'),
       veredito: (mod) => mod.motivoDePaginaMorta(PAGINA_BOA) !== null,
     },
     {
       nome: "o travessao vira hifen e a pagina real deixa de ser apanhada",
-      ficheiro: "providerHealth.js",
-      fonte: HEALTH,
+      ficheiro: "providerRegras.js",
+      fonte: REGRAS,
       mutar: (s) => s.replace('"404 — page not found"', '"404 - page not found"'),
       veredito: (mod) => mod.motivoDePaginaMorta(PAGINA_VIDAPI) === null,
     },

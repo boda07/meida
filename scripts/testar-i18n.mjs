@@ -190,6 +190,10 @@ const IGUAIS_ESPERADOS = new Set([
   "Ctrl K",
   "Esc",
   "Enter",
+  // Papel na sala do Watch Party: a palavra e' a mesma em PT e EN.
+  "host",
+  // Nome do badge de anime: "Otaku" e' usado tal e qual em ingles.
+  "Otaku",
 ]);
 
 const semMudar = chavesPt.filter(
@@ -407,6 +411,41 @@ for (const x of T_TAPADOS) console.log("        " + x);
   const app = readFileSync(join(RAIZ, "web/src/App.jsx"), "utf8");
   const dentro = /<ErrorBoundary>[\s\S]*?<Header/.test(app);
   ok("o Header fica FORA do ErrorBoundary", !dentro);
+}
+
+// --------------------------------------------------------------- As conquistas
+// O servidor manda `label` e `desc` em portugues (ver `BADGES` em
+// `server/src/routes/achievements.js`); a pagina tem de traduzir os DOIS e as
+// 28 chaves tem de existir nos dois idiomas. Sem isto, quem usa a app em ingles
+// via os titulos das conquistas em portugues.
+{
+  const rota = readFileSync(join(RAIZ, "server/src/routes/achievements.js"), "utf8");
+  const bloco = rota.slice(rota.indexOf("const BADGES = ["), rota.indexOf("// O dia de cada instante"));
+  const textos = [...bloco.matchAll(/\b(?:label|desc):\s*"([^"]+)"/g)].map((m) => m[1]);
+  const faltam = textos.filter(
+    (k) => typeof DICIONARIO.pt[k] !== "string" || typeof DICIONARIO.en[k] !== "string"
+  );
+  const iguais = textos.filter(
+    (k) => k !== "Otaku" && DICIONARIO.pt[k] === DICIONARIO.en[k]
+  );
+  ok(
+    "as 14 conquistas (label + desc) estao nos dois idiomas",
+    textos.length === 28 && faltam.length === 0,
+    `encontrados ${textos.length}; faltam: ${faltam.slice(0, 5).join(" | ")}`
+  );
+  ok(
+    "as descricoes das conquistas estao traduzidas em ingles",
+    iguais.length === 0,
+    iguais.slice(0, 5).join(" | ")
+  );
+  const pagina = readFileSync(join(RAIZ, "web/src/pages/Achievements.jsx"), "utf8");
+  ok(
+    "Achievements.jsx passa label e desc por t() (incluindo o title)",
+    /t\(b\.label\)/.test(pagina) &&
+      pagina.includes('<p className="ach-desc muted">{t(b.desc)}</p>') &&
+      /title=\{b\.unlocked \? undefined : t\(b\.desc\)\}/.test(pagina),
+    "algum texto da conquista ficou sem t()"
+  );
 }
 
 // --------------------------------------------------------------- O changelog

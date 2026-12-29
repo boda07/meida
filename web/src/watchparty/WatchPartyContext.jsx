@@ -58,7 +58,7 @@ export function WatchPartyProvider({ children }) {
 
   const [room, setRoom] = useState(null); // codigo da sala (null = sem sala)
   const [nick, setNick] = useState("");
-  const [members, setMembers] = useState([]); // [{nick}]
+  const [members, setMembers] = useState([]); // [{nick, host}]
   const [isHost, setIsHost] = useState(false);
   const [error, setError] = useState(null);
 
@@ -69,7 +69,7 @@ export function WatchPartyProvider({ children }) {
   const handlersRef = useRef(new Set()); // subscritores de eventos
   const suppressNavRef = useRef(false); // evita reenviar nav aplicada do remoto
   const pathRef = useRef(location.pathname + location.search);
-  const hostRef = useRef(false); // se este cliente e o host (estavel no canal)
+  const hostRef = useRef(false); // se este cliente e o host (o servidor confirma em cada members)
 
   // Envia um evento para a sala (POST ao servidor, que difunde aos outros).
   const send = useCallback((kind, data) => {
@@ -123,10 +123,28 @@ export function WatchPartyProvider({ children }) {
   // Cada mensagem do SSE.
   const handleStream = useCallback(
     (msg) => {
-      if (msg.type === "members") setMembers(msg.members || []);
-      else handleRemote(msg);
+      if (msg.type === "members") {
+        setMembers(msg.members || []);
+        // O papel de host vem do servidor: e' o cliente que criou a sala ou o
+        // membro mais antigo que fica quando o host sai (ou perde a ligacao).
+        // Antes ficava so' em quem clicou "Criar sala": se esse fechasse a
+        // aba, ninguem respondia a `sync-request` nem mandava a sessao.
+        const souHost = Boolean(msg.youAreHost);
+        const eraHost = hostRef.current;
+        hostRef.current = souHost;
+        setIsHost(souHost);
+        if (eraHost && !souHost) {
+          // A ligacao caiu e o servidor ja' promoveu outro: volta a pedir a
+          // sessao e o estado ao novo host. O hello/sync-request do `abrir`
+          // nao sairam, porque nessa altura ainda se julgava host.
+          send("hello", {});
+          send("sync-request", {});
+        }
+        return;
+      }
+      handleRemote(msg);
     },
-    [handleRemote]
+    [handleRemote, send]
   );
 
   // Liga-se a uma sala (cria ou junta) via stream SSE com `fetch`. A presenca e
@@ -184,7 +202,7 @@ export function WatchPartyProvider({ children }) {
           // levavam 403 (o erro era engolido) e o host nunca respondia com a
           // rota, a sessao nem o estado da reproducao. Repete-se em cada
           // (re)ligacao para recuperar o estado depois de uma queda.
-          if (!host) {
+          if (!hostRef.current) {
             send("hello", {});
             send("sync-request", {});
           }

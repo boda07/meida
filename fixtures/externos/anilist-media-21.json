@@ -1,0 +1,2447 @@
+{
+  "meta": {
+    "provider": "anilist",
+    "metodo": "POST",
+    "url": "https://graphql.anilist.co",
+    "variaveis": {
+      "id": 21
+    },
+    "gravadoEm": "2026-12-28T23:45:31.589Z",
+    "status": 200
+  },
+  "corpo": {
+    "data": {
+      "Media": {
+        "id": 21,
+        "idMal": 21,
+        "title": {
+          "romaji": "ONE PIECE",
+          "english": "ONE PIECE",
+          "native": "ONE PIECE"
+        },
+        "description": "Gold Roger was known as the Pirate King, the strongest and most infamous being to have sailed the Grand Line. The capture and death of Roger by the World Government brought a change throughout the world. His last words before his death revealed the location of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece (which promises an unlimited amount of riches and fame), and quite possibly the most coveted of titles for the person who found it, the title of the Pirate King.<br><br>\nEnter Monkey D. Luffy, a 17-year-old boy that defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate who ransacks villages for fun, Luffy’s reason for being a pirate is one of pure wonder; the thought of an exciting adventure and meeting new and intriguing people, along with finding One Piece, are his reasons of becoming a pirate. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach One Piece.<br><br>\n<b>*This includes the following special episodes:</b><br>\n- Chopperman to the Rescue! Protect the TV Station by the Shore! (Episode 336)<br>\n- The Strongest Tag-Team! Luffy and Toriko's Hard Struggle! (Episode 492)<br>\n- Team Formation! Save Chopper (Episode 542)<br>\n- History's Strongest Collaboration vs. Glutton of the Sea (Episode 590)<br>\n- 20th Anniversary! Special Romance Dawn (Episode 907)",
+        "coverImage": {
+          "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-ELSYx3yMPcKM.jpg",
+          "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+        },
+        "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
+        "startDate": {
+          "year": 1999
+        },
+        "averageScore": 87,
+        "meanScore": 87,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Comedy",
+          "Drama",
+          "Fantasy"
+        ],
+        "episodes": null,
+        "duration": 24,
+        "format": "TV",
+        "staff": {
+          "edges": [
+            {
+              "role": "Original Creator",
+              "node": {
+                "id": 96881,
+                "name": {
+                  "full": "Eiichirou Oda"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96881-Cyv6wFJxpDw7.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96881-Cyv6wFJxpDw7.png"
+                }
+              }
+            },
+            {
+              "role": "Director (eps 1-278)",
+              "node": {
+                "id": 100162,
+                "name": {
+                  "full": "Kounosuke Uda"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100162-JuVs6OqdYknv.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100162-JuVs6OqdYknv.png"
+                }
+              }
+            },
+            {
+              "role": "Character Design (eps 385-891)",
+              "node": {
+                "id": 103798,
+                "name": {
+                  "full": "Kazuya Hisada"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n103798-LdEfvPnDnoWo.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n103798-LdEfvPnDnoWo.png"
+                }
+              }
+            },
+            {
+              "role": "Character Design (eps 1-425)",
+              "node": {
+                "id": 102679,
+                "name": {
+                  "full": "Noboru Koizumi"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102679-vtVFFvIUzvsy.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102679-vtVFFvIUzvsy.png"
+                }
+              }
+            },
+            {
+              "role": "Editing (eps 204-345)",
+              "node": {
+                "id": 101596,
+                "name": {
+                  "full": "Masahiro Gotou"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101596-2Lr3xZ2xBnGU.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101596-2Lr3xZ2xBnGU.png"
+                }
+              }
+            },
+            {
+              "role": "Music",
+              "node": {
+                "id": 101055,
+                "name": {
+                  "full": "Kouhei Tanaka"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101055-3QNbr0raaApy.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101055-3QNbr0raaApy.jpg"
+                }
+              }
+            },
+            {
+              "role": "Music",
+              "node": {
+                "id": 102689,
+                "name": {
+                  "full": "Shirou Hamaguchi"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/7689.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/7689.jpg"
+                }
+              }
+            },
+            {
+              "role": "Theme Song Performance (OP1, OP15, OP22, OP26)",
+              "node": {
+                "id": 111779,
+                "name": {
+                  "full": "Hiroshi Kitadani"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n111779-AOuFPUXTcETb.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n111779-AOuFPUXTcETb.jpg"
+                }
+              }
+            },
+            {
+              "role": "Theme Song Performance (OP4)",
+              "node": {
+                "id": 104523,
+                "name": {
+                  "full": "Bon Bon Blanco"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n104523-nAbKXEXcU5Ds.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n104523-nAbKXEXcU5Ds.png"
+                }
+              }
+            },
+            {
+              "role": "Script",
+              "node": {
+                "id": 122478,
+                "name": {
+                  "full": "Tomohiro Nakayama"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/default.jpg"
+                }
+              }
+            },
+            {
+              "role": "Script",
+              "node": {
+                "id": 100163,
+                "name": {
+                  "full": "Junki Takegami"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100163-gyQMbVmrXDsY.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100163-gyQMbVmrXDsY.png"
+                }
+              }
+            },
+            {
+              "role": "Script",
+              "node": {
+                "id": 122441,
+                "name": {
+                  "full": "Jin Tanaka"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/default.jpg"
+                }
+              }
+            },
+            {
+              "role": "Script",
+              "node": {
+                "id": 100165,
+                "name": {
+                  "full": "Ryouta Yamaguchi"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100165-fjyEWHG6kzmn.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100165-fjyEWHG6kzmn.png"
+                }
+              }
+            },
+            {
+              "role": "Script",
+              "node": {
+                "id": 100170,
+                "name": {
+                  "full": "Yoshiyuki Suga"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100170-znhdDCa8kmcd.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100170-znhdDCa8kmcd.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 101823,
+                "name": {
+                  "full": "Daisuke Nishio"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101823-qvTzxofo7G48.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101823-qvTzxofo7G48.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director (eps 50, 161, 171, 179, 189, 204, 212, 221, 226, 235, 242, 249, 269, 297, 305, 312, 323, 332, 340, 346, 355, 389, 396, 400, 409, 416, 421, 428, 434, 441, 450, 456, 464, 475, 485, 494, 502, 508, 516, 525, 535, 574, 586, 632, 637, 645, 652)",
+              "node": {
+                "id": 101934,
+                "name": {
+                  "full": "Katsumi Tokoro"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101934-HqWGfix59vCz.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101934-HqWGfix59vCz.jpg"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 115058,
+                "name": {
+                  "full": "Junji Shimizu"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n115058-nyYPKXvuQ3XF.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n115058-nyYPKXvuQ3XF.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 103698,
+                "name": {
+                  "full": "Yukio Kaizawa"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n103698-JikZfa4IVWNN.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n103698-JikZfa4IVWNN.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 105377,
+                "name": {
+                  "full": "Harume Kosaka"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n105377-v3nbBWRcFIu6.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n105377-v3nbBWRcFIu6.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 100162,
+                "name": {
+                  "full": "Kounosuke Uda"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100162-JuVs6OqdYknv.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100162-JuVs6OqdYknv.png"
+                }
+              }
+            },
+            {
+              "role": "Episode Director",
+              "node": {
+                "id": 132478,
+                "name": {
+                  "full": "Hiroaki Miyamoto"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n132478-PaxxL5ijiFYz.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n132478-PaxxL5ijiFYz.jpg"
+                }
+              }
+            },
+            {
+              "role": "Animation Director",
+              "node": {
+                "id": 104171,
+                "name": {
+                  "full": "Atsuko Kawamura"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/default.jpg"
+                }
+              }
+            },
+            {
+              "role": "Animation Director (eps 290, 298, 309, 317, 342, 353, 401, 419, 437, 447, 457, 464, 476, 486, 497, 511, 525, 538, 551, 561, 572, 583, 594, 1062, 1093, 1122, 1125, 1129, 1144)",
+              "node": {
+                "id": 103815,
+                "name": {
+                  "full": "Katsumi Ishizuka"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n103815-8NrEBoEBJvFr.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n103815-8NrEBoEBJvFr.jpg"
+                }
+              }
+            },
+            {
+              "role": "Animation Director",
+              "node": {
+                "id": 102679,
+                "name": {
+                  "full": "Noboru Koizumi"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102679-vtVFFvIUzvsy.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102679-vtVFFvIUzvsy.png"
+                }
+              }
+            },
+            {
+              "role": "Animation Director (eps 118, 133, 139, 145, 151, 173, 180, 186, 191, 198, 204, 287, 294, 301, 308, 316, 324, 332, 389, 397, 405, 415, 423, 432, 441, 449, 458, 469, 480, 531, 546, 556, 564, 574)",
+              "node": {
+                "id": 103802,
+                "name": {
+                  "full": "Masayuki Takagi"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/default.jpg"
+                }
+              }
+            }
+          ]
+        },
+        "characters": {
+          "edges": [
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 40,
+                "name": {
+                  "full": "Luffy Monkey"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b40-MNypXsxSRb1R.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95075,
+                  "name": {
+                    "full": "Mayumi Tanaka"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95075-1qD4TeW1ON92.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95075-1qD4TeW1ON92.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95472,
+                  "name": {
+                    "full": "Colleen Clinkenbeard"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95472-fznpewUW95vm.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95472-fznpewUW95vm.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96163,
+                  "name": {
+                    "full": "Renato Novara"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96163-YaGjTo1XM8qd.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96163-YaGjTo1XM8qd.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 96267,
+                  "name": {
+                    "full": "Luigi Rosa"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96267-I6paUN1vrxxA.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96267-I6paUN1vrxxA.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 100138,
+                  "name": {
+                    "full": "Vagner Fagundes"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100138-5aMzO7vjUu0J.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100138-5aMzO7vjUu0J.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 100143,
+                  "name": {
+                    "full": "Daniel Schlauch"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100143-47anXO76XYj9.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100143-47anXO76XYj9.png"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 101616,
+                  "name": {
+                    "full": "Jaime Roca"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101616-mFdztsGP2m3Z.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101616-mFdztsGP2m3Z.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 101906,
+                  "name": {
+                    "full": "Erica Schroeder"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101906-Cul50rrR8cSA.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101906-Cul50rrR8cSA.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 108265,
+                  "name": {
+                    "full": "Karina Altamirano"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n108265-KZaM6BEWkV4V.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n108265-KZaM6BEWkV4V.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109027,
+                  "name": {
+                    "full": "Pepa Agudo"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n109027-595auORx3i7S.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n109027-595auORx3i7S.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109753,
+                  "name": {
+                    "full": "Su-Jin Kang"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n109753-qqOQlkfARIzX.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n109753-qqOQlkfARIzX.jpg"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 115498,
+                  "name": {
+                    "full": "Chuck Powers"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20498.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20498.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 116407,
+                  "name": {
+                    "full": "Stéphane Excoffier"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21407.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21407.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 117333,
+                  "name": {
+                    "full": "Mireya Mendoza"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n117333-VonyVJRONHA7.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n117333-VonyVJRONHA7.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 180472,
+                  "name": {
+                    "full": "Carol Valença"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n180472-5L4cJwC0une2.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n180472-5L4cJwC0une2.png"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 185888,
+                  "name": {
+                    "full": "Ma Zink"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n185888-oSOPvwG9FS4o.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n185888-oSOPvwG9FS4o.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 188407,
+                  "name": {
+                    "full": "Vinícius Fagundes"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n188407-iY9xR1cCqcmk.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n188407-iY9xR1cCqcmk.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 202447,
+                  "name": {
+                    "full": "Diana Pérez"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n202447-nYFZVZlyafE4.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n202447-nYFZVZlyafE4.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 304186,
+                  "name": {
+                    "full": "Vincent Barazzoni"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n304186-Y3klj71Fys6S.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n304186-Y3klj71Fys6S.jpg"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 61,
+                "name": {
+                  "full": "Robin Nico"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b61-ywXUyyocEEqt.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b61-ywXUyyocEEqt.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95130,
+                  "name": {
+                    "full": "Yuriko Yamaguchi"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95130-GoO41ve3YWQw.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95130-GoO41ve3YWQw.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95475,
+                  "name": {
+                    "full": "Stephanie Young"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95475-QV9KFgsYrsPb.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95475-QV9KFgsYrsPb.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95905,
+                  "name": {
+                    "full": "Veronica Taylor"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95905-X3mxkcZkmmKN.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95905-X3mxkcZkmmKN.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95983,
+                  "name": {
+                    "full": "Yuuko Kobayashi"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95983-lqRFYTojbkRi.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95983-lqRFYTojbkRi.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 96275,
+                  "name": {
+                    "full": "Patrizia Scianca"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96275-K5vy1UBZWPA0.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96275-K5vy1UBZWPA0.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 100178,
+                  "name": {
+                    "full": "Samira Fernandes"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/5178.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/5178.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 100881,
+                  "name": {
+                    "full": "Simone Brahmann"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/5881.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/5881.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 101729,
+                  "name": {
+                    "full": "Jad Saxton"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101729-tga5Umgm17Mj.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101729-tga5Umgm17Mj.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 106637,
+                  "name": {
+                    "full": "Angélica Santos"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106637-rabolg9O12Mn.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106637-rabolg9O12Mn.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 107011,
+                  "name": {
+                    "full": "Natasha Parker"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n107011-kf5aXlTCoYG9.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n107011-kf5aXlTCoYG9.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 108961,
+                  "name": {
+                    "full": "Rosa Campillo"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/13961.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/13961.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109865,
+                  "name": {
+                    "full": "So-Yeon"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n109865-MYklOuRucAAZ.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n109865-MYklOuRucAAZ.jpg"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 111463,
+                  "name": {
+                    "full": "Anzu Nagai"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/16463.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/16463.jpg"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 116347,
+                  "name": {
+                    "full": "Marcha Van Boven"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21347.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21347.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 116893,
+                  "name": {
+                    "full": "Marie Nonnenmacher"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21893.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21893.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 158831,
+                  "name": {
+                    "full": "Céline Melloul"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n158831-18d3bDPeV6MB.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n158831-18d3bDPeV6MB.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 165055,
+                  "name": {
+                    "full": "Fabienne Loriaux"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n165055-N54AkVkhuhm2.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n165055-N54AkVkhuhm2.png"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 182238,
+                  "name": {
+                    "full": "Kerygma Flores"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n182238-a9oJUDFGbga1.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n182238-a9oJUDFGbga1.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 244870,
+                  "name": {
+                    "full": "Gigi Patta"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n244870-j6jxmsibglgI.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n244870-j6jxmsibglgI.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 62,
+                "name": {
+                  "full": "Zoro Roronoa"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b62-S7oAeA9WInjV.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95123,
+                  "name": {
+                    "full": "Kazuya Nakai"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95123-54LrTiD9kGwY.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95123-54LrTiD9kGwY.jpg"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95253,
+                  "name": {
+                    "full": "Christopher Sabat"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95253-Z7Yqog73M7E8.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95253-Z7Yqog73M7E8.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95659,
+                  "name": {
+                    "full": "Brina Palencia"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/659.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/659.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95851,
+                  "name": {
+                    "full": "Cynthia Cranz"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/851.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/851.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96268,
+                  "name": {
+                    "full": "Patrizio Prata"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96268-zO83Agjsj8HU.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96268-zO83Agjsj8HU.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 96418,
+                  "name": {
+                    "full": "Marc Diraison"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96418-YX8M20y11AMs.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96418-YX8M20y11AMs.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96423,
+                  "name": {
+                    "full": "Marcelo Campos"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96423-YaAvwaxG5fNk.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96423-YaAvwaxG5fNk.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 100144,
+                  "name": {
+                    "full": "Philipp Brammer"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/5144.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/5144.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 100200,
+                  "name": {
+                    "full": "Andrew Rannells"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100200-QHK44gRDbWfm.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100200-QHK44gRDbWfm.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 101663,
+                  "name": {
+                    "full": "Megumi Urawa"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101663-0ioQAduoHX8j.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101663-0ioQAduoHX8j.jpg"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 104937,
+                  "name": {
+                    "full": "Tony Beck"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n104937-yzBT4LiZik5C.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n104937-yzBT4LiZik5C.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 106637,
+                  "name": {
+                    "full": "Angélica Santos"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106637-rabolg9O12Mn.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106637-rabolg9O12Mn.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 106997,
+                  "name": {
+                    "full": "Yoram Yosefsberg"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/11997.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/11997.jpg"
+                  },
+                  "languageV2": "Hebrew"
+                },
+                {
+                  "id": 108959,
+                  "name": {
+                    "full": "Jorge Saudinós"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/13959.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/13959.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109819,
+                  "name": {
+                    "full": "Seung-Jun Kim"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n109819-5416YOKyJakW.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n109819-5416YOKyJakW.png"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 115080,
+                  "name": {
+                    "full": "Christophe Hespel"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20080.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20080.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 115080,
+                  "name": {
+                    "full": "Christophe Hespel"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20080.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20080.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 115510,
+                  "name": {
+                    "full": "Brian Zimmerman"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20510.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20510.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 137255,
+                  "name": {
+                    "full": "Uwe Thomsen"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n137255-VENasn8Wz0qW.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n137255-VENasn8Wz0qW.png"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 160134,
+                  "name": {
+                    "full": "Antoine Nouel"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n160134-kEdUN6diom3U.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n160134-kEdUN6diom3U.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 173664,
+                  "name": {
+                    "full": "Patrick Noérie"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n173664-zCZt2JLYEk9m.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n173664-zCZt2JLYEk9m.png"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 175197,
+                  "name": {
+                    "full": "Glauco Marques"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n175197-FAzvLubyXgZS.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n175197-FAzvLubyXgZS.png"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 182237,
+                  "name": {
+                    "full": "Alfredo Gabriel Basurto"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n182237-scOnaYXrFlmO.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n182237-scOnaYXrFlmO.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 185306,
+                  "name": {
+                    "full": "Marina Santana"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n185306-FjbOFoJBDXUe.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n185306-FjbOFoJBDXUe.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 189429,
+                  "name": {
+                    "full": "Dafnis Fernández"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n189429-VZlwmEbKeDYt.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n189429-VZlwmEbKeDYt.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 199500,
+                  "name": {
+                    "full": "Jared Mendoza"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n199500-U9MWNn2d69Ip.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n199500-U9MWNn2d69Ip.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 255349,
+                  "name": {
+                    "full": "Alain Eloy"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n255349-IeoskT6jSoAs.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n255349-IeoskT6jSoAs.jpg"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 64,
+                "name": {
+                  "full": "Franky"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/n64-ChX6ZzHHjXqA.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/n64-ChX6ZzHHjXqA.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95131,
+                  "name": {
+                    "full": "Kazuki Yao"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95131-TCVTgxb08tfE.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95131-TCVTgxb08tfE.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95277,
+                  "name": {
+                    "full": "Junko Noda"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95277-hcE9l52SPjNP.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95277-hcE9l52SPjNP.jpg"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95340,
+                  "name": {
+                    "full": "Patrick Seitz"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95340-W5PAwurtgtXs.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95340-W5PAwurtgtXs.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96025,
+                  "name": {
+                    "full": "Bruno Magne"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96025-FBV94GDI70gg.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96025-FBV94GDI70gg.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 101797,
+                  "name": {
+                    "full": "Riccardo Rovatti"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/6797.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/6797.jpg"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 104078,
+                  "name": {
+                    "full": "Terri Doty"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/9078.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/9078.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 107480,
+                  "name": {
+                    "full": "Subaru Kimura"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n107480-h2RgLXNP7hcj.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n107480-h2RgLXNP7hcj.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 108977,
+                  "name": {
+                    "full": "Miguel Angel Perez"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/13977.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/13977.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109855,
+                  "name": {
+                    "full": "Ju-Chang Lee"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/14855.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/14855.jpg"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 111673,
+                  "name": {
+                    "full": "Manuel Campuzano"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n111673-WnvtApo3SNny.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n111673-WnvtApo3SNny.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 155789,
+                  "name": {
+                    "full": "Frank Engelhardt"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n155789-mgjPoIKpwai0.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n155789-mgjPoIKpwai0.png"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 176909,
+                  "name": {
+                    "full": "Victor Hugo Fernandes"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n176909-CY6S11WOIUmF.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n176909-CY6S11WOIUmF.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 183844,
+                  "name": {
+                    "full": "Duda Ribeiro"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n183844-GHoFDgxQDljn.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n183844-GHoFDgxQDljn.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 272524,
+                  "name": {
+                    "full": "Martin Spinhayer"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n272524-bTE6Cb1IgESS.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n272524-bTE6Cb1IgESS.png"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 305,
+                "name": {
+                  "full": "Sanji"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b305-6lisPmHtCnLT.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b305-6lisPmHtCnLT.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95125,
+                  "name": {
+                    "full": "Hiroaki Hirata"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95125-NeFFiJupoDVj.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95125-NeFFiJupoDVj.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95128,
+                  "name": {
+                    "full": "Ikue Ootani"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95128-9YWpE1d2U8Sj.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95128-9YWpE1d2U8Sj.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95312,
+                  "name": {
+                    "full": "Eric Vale"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95312-lixmVhwE8AXE.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95312-lixmVhwE8AXE.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95509,
+                  "name": {
+                    "full": "Christine Auten"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95509-fSwGUErqAkmA.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95509-fSwGUErqAkmA.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95575,
+                  "name": {
+                    "full": "Paul Pistore"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/575.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/575.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95905,
+                  "name": {
+                    "full": "Veronica Taylor"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95905-X3mxkcZkmmKN.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95905-X3mxkcZkmmKN.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96239,
+                  "name": {
+                    "full": "Lorenzo Scattorin"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96239-P3XLQtzk2cGc.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96239-P3XLQtzk2cGc.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 96830,
+                  "name": {
+                    "full": "Wendel Bezerra"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96830-z4QYyXcQgjHB.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96830-z4QYyXcQgjHB.png"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 100867,
+                  "name": {
+                    "full": "David Moo"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100867-aJelgyhB3Ipc.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100867-aJelgyhB3Ipc.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 102228,
+                  "name": {
+                    "full": "Diana Torres"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102228-wJ4LMWvbwJ0n.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102228-wJ4LMWvbwJ0n.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 102964,
+                  "name": {
+                    "full": "Hubertus von Lerchenfeld"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102964-OF7rN1qtFSA3.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102964-OF7rN1qtFSA3.png"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 104936,
+                  "name": {
+                    "full": "Sophie Landresse"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n104936-YEpfu4hWDUjo.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n104936-YEpfu4hWDUjo.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 108975,
+                  "name": {
+                    "full": "Alfredo Martínez"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n108975-wHCCR3U7SwGg.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n108975-wHCCR3U7SwGg.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 109775,
+                  "name": {
+                    "full": "Seok-Jeong Yang"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/14775.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/14775.jpg"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 109829,
+                  "name": {
+                    "full": "Il Kim"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/14829.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/14829.jpg"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 115512,
+                  "name": {
+                    "full": "Joseph Murray"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20512.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20512.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 116393,
+                  "name": {
+                    "full": "Julie Basecqz"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21393.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21393.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 116929,
+                  "name": {
+                    "full": "Olivier Cuvellier"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n116929-XrbxXTBb23uC.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n116929-XrbxXTBb23uC.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 160134,
+                  "name": {
+                    "full": "Antoine Nouel"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n160134-kEdUN6diom3U.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n160134-kEdUN6diom3U.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 184292,
+                  "name": {
+                    "full": "Noé Velázquez"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n184292-0mGBl2DhLAg4.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n184292-0mGBl2DhLAg4.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 184301,
+                  "name": {
+                    "full": "Oliver Díaz"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n184301-vbfTwBcD7ZfF.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n184301-vbfTwBcD7ZfF.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 188229,
+                  "name": {
+                    "full": "Gabriel Martins"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n188229-fPtPCwHrnz9j.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n188229-fPtPCwHrnz9j.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 309,
+                "name": {
+                  "full": "Chopper Tony Tony"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b309-H64NhbJ2ywIQ.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b309-H64NhbJ2ywIQ.jpg"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95128,
+                  "name": {
+                    "full": "Ikue Ootani"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95128-9YWpE1d2U8Sj.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95128-9YWpE1d2U8Sj.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95420,
+                  "name": {
+                    "full": "Kazue Ikura"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95420-or3epAZNwUdi.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95420-or3epAZNwUdi.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95659,
+                  "name": {
+                    "full": "Brina Palencia"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/659.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/659.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95783,
+                  "name": {
+                    "full": "Lisa Ortiz"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95783-B8D6v4SFpgA7.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95783-B8D6v4SFpgA7.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 96108,
+                  "name": {
+                    "full": "Fábio Lucindo"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96108-MuX1nYAfR6za.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96108-MuX1nYAfR6za.png"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 96291,
+                  "name": {
+                    "full": "Federica Valenti"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/1291.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/1291.jpg"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 100892,
+                  "name": {
+                    "full": "Florian Halm"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/5892.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/5892.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 100908,
+                  "name": {
+                    "full": "Emlyn Morinelli"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100908-8cGadyzbHqPb.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100908-8cGadyzbHqPb.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 106624,
+                  "name": {
+                    "full": "Nallely Solís"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106624-TCp0L7Dtj3B4.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106624-TCp0L7Dtj3B4.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 108323,
+                  "name": {
+                    "full": "Affonso Amajones"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n108323-gPvXawqV6veh.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n108323-gPvXawqV6veh.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 109025,
+                  "name": {
+                    "full": "Luis Vicente Ivars"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/default.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 116185,
+                  "name": {
+                    "full": "Agatha Paulita"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n116185-uOcvnPm5MgUJ.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n116185-uOcvnPm5MgUJ.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 176644,
+                  "name": {
+                    "full": "Marie Van Ermengem"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n176644-oJwjDwSASPgp.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n176644-oJwjDwSASPgp.jpg"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 723,
+                "name": {
+                  "full": "Nami"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b723-vp5hPptgnNEC.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b723-vp5hPptgnNEC.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95076,
+                  "name": {
+                    "full": "Akemi Okamura"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95076-itRGy8F3x5Em.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95076-itRGy8F3x5Em.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95189,
+                  "name": {
+                    "full": "Luci Christian"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95189-M2IkMNRzHYcF.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95189-M2IkMNRzHYcF.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 95496,
+                  "name": {
+                    "full": "Wakana Yamazaki"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95496-PAwWafRnHtEf.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95496-PAwWafRnHtEf.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 96090,
+                  "name": {
+                    "full": "Emanuela Pacotto"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96090-UnDifVZ6rNS2.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96090-UnDifVZ6rNS2.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 96442,
+                  "name": {
+                    "full": "Tatiane Keplmair"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96442-gv5GmEg0qPEK.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96442-gv5GmEg0qPEK.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 100178,
+                  "name": {
+                    "full": "Samira Fernandes"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/5178.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/5178.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 102198,
+                  "name": {
+                    "full": "Bárbara Lourenço"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102198-qFzQycDGzdVT.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102198-qFzQycDGzdVT.png"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 102228,
+                  "name": {
+                    "full": "Diana Torres"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n102228-wJ4LMWvbwJ0n.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n102228-wJ4LMWvbwJ0n.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 103812,
+                  "name": {
+                    "full": "Mi-Sook Jeong"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n103812-Zim0JLIuWLRC.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n103812-Zim0JLIuWLRC.png"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 104626,
+                  "name": {
+                    "full": "Kerry Williams"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n104626-rYyoJ56ceVky.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n104626-rYyoJ56ceVky.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 105717,
+                  "name": {
+                    "full": "Stephanie Kellner"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/10717.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/10717.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 107400,
+                  "name": {
+                    "full": "Georgina Sánchez"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n107400-peQnahDFhfOc.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n107400-peQnahDFhfOc.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 115506,
+                  "name": {
+                    "full": "Alison Lester"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20506.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20506.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 116403,
+                  "name": {
+                    "full": "Delphine Moriau"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21403.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21403.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 116429,
+                  "name": {
+                    "full": "Kelly Marot"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n116429-ReY8eVw4K6HL.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n116429-ReY8eVw4K6HL.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 116645,
+                  "name": {
+                    "full": "Chio Su Ping"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21645.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21645.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 116647,
+                  "name": {
+                    "full": "Cindy Creekmore"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21647.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21647.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 144437,
+                  "name": {
+                    "full": "Naïké Fauveau"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n144437-ZS2odLEey7Xm.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n144437-ZS2odLEey7Xm.png"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 179915,
+                  "name": {
+                    "full": "Luiza Porto"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n179915-S5jn7QUR1bb3.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n179915-S5jn7QUR1bb3.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 724,
+                "name": {
+                  "full": "Usopp"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b724-GFGgI9AJQkfy.jpg",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b724-GFGgI9AJQkfy.jpg"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95067,
+                  "name": {
+                    "full": "Kappei Yamaguchi"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95067-hqIpNxMfAuN2.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95067-hqIpNxMfAuN2.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 95360,
+                  "name": {
+                    "full": "Sonny Strait"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/360.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/360.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 100084,
+                  "name": {
+                    "full": "Rodrigo Andreatto"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100084-6eGQQuuH1O8P.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100084-6eGQQuuH1O8P.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 101865,
+                  "name": {
+                    "full": "Jason Griffith"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n101865-a2aLqk5TBKjo.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101865-a2aLqk5TBKjo.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 104926,
+                  "name": {
+                    "full": "Dirk Meyer"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/9926.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/9926.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 106920,
+                  "name": {
+                    "full": "Luca Bottale"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n106920-pIJQfJ0oF9Wi.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106920-pIJQfJ0oF9Wi.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 108965,
+                  "name": {
+                    "full": "Pepe Carabias"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/13965.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/13965.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 110097,
+                  "name": {
+                    "full": "In-Seong O"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n110097-ExgvykCuWUxl.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n110097-ExgvykCuWUxl.png"
+                  },
+                  "languageV2": "Korean"
+                },
+                {
+                  "id": 112501,
+                  "name": {
+                    "full": "Gilad Kletter"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/17501.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/17501.jpg"
+                  },
+                  "languageV2": "Hebrew"
+                },
+                {
+                  "id": 115498,
+                  "name": {
+                    "full": "Chuck Powers"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/20498.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20498.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 116713,
+                  "name": {
+                    "full": "Jean-Pierre Denuit"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21713.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21713.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 155420,
+                  "name": {
+                    "full": "Marco Aurélio Campos"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n155420-H1c1nJDrXXDn.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n155420-H1c1nJDrXXDn.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 160134,
+                  "name": {
+                    "full": "Antoine Nouel"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n160134-kEdUN6diom3U.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n160134-kEdUN6diom3U.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 181960,
+                  "name": {
+                    "full": "Adrian Tatini"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n181960-bieoqYlBMJAt.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n181960-bieoqYlBMJAt.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 182229,
+                  "name": {
+                    "full": "Alejandro Orozco"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n182229-45duKmz9Eupa.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n182229-45duKmz9Eupa.png"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 272731,
+                  "name": {
+                    "full": "Marc Bretonnière"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n272731-AWE1yVxnRouI.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n272731-AWE1yVxnRouI.jpg"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 5627,
+                "name": {
+                  "full": "Brook"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b5627-av8oD3zhKvDl.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b5627-av8oD3zhKvDl.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95898,
+                  "name": {
+                    "full": "Choo"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95898-XHSESV65G8Jv.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95898-XHSESV65G8Jv.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 96099,
+                  "name": {
+                    "full": "Guilherme Briggs"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n96099-n1wxTRslU9gj.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n96099-n1wxTRslU9gj.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 104087,
+                  "name": {
+                    "full": "Ian Sinclair"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n104087-3g10GTeSoeuW.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n104087-3g10GTeSoeuW.jpg"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 115236,
+                  "name": {
+                    "full": "Daniele Demma"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n115236-G5CVh07TSnt3.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n115236-G5CVh07TSnt3.png"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 116395,
+                  "name": {
+                    "full": "Maxime Donnay"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21395.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21395.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 116421,
+                  "name": {
+                    "full": "Benedikt Gutjan"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/21421.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/21421.jpg"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 164443,
+                  "name": {
+                    "full": "Alessandro Zurla"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n164443-oPViuyFa0v03.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n164443-oPViuyFa0v03.jpg"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 187679,
+                  "name": {
+                    "full": "Arnaud Léonard"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n187679-OwIoSXYrrY4u.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n187679-OwIoSXYrrY4u.jpg"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 189454,
+                  "name": {
+                    "full": "Óscar Flores"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n189454-PJYePcOETBIb.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n189454-PJYePcOETBIb.jpg"
+                  },
+                  "languageV2": "Spanish"
+                }
+              ]
+            },
+            {
+              "role": "MAIN",
+              "node": {
+                "id": 18938,
+                "name": {
+                  "full": "Jinbe"
+                },
+                "image": {
+                  "large": "https://s4.anilist.co/file/anilistcdn/character/large/b18938-yZANEfjsVhW4.png",
+                  "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b18938-yZANEfjsVhW4.png"
+                }
+              },
+              "voiceActors": [
+                {
+                  "id": 95744,
+                  "name": {
+                    "full": "Daisuke Gouri"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n95744-Iu1p0eNvShfN.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95744-Iu1p0eNvShfN.jpg"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 100033,
+                  "name": {
+                    "full": "Pietro Ubaldi"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100033-5fxwDSy15XvA.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100033-5fxwDSy15XvA.jpg"
+                  },
+                  "languageV2": "Italian"
+                },
+                {
+                  "id": 100317,
+                  "name": {
+                    "full": "Katsuhisa Houki"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n100317-8qR7ph0AKfXu.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100317-8qR7ph0AKfXu.png"
+                  },
+                  "languageV2": "Japanese"
+                },
+                {
+                  "id": 143481,
+                  "name": {
+                    "full": "Daniel Baugh"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n143481-NV49Oo4oLZBG.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n143481-NV49Oo4oLZBG.png"
+                  },
+                  "languageV2": "English"
+                },
+                {
+                  "id": 145882,
+                  "name": {
+                    "full": "Willi Röbke"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n145882-GGJfLkdXmRgC.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n145882-GGJfLkdXmRgC.png"
+                  },
+                  "languageV2": "German"
+                },
+                {
+                  "id": 180569,
+                  "name": {
+                    "full": "Mauro Ramos"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n180569-d5ctTE6UNLfi.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n180569-d5ctTE6UNLfi.jpg"
+                  },
+                  "languageV2": "Portuguese"
+                },
+                {
+                  "id": 189457,
+                  "name": {
+                    "full": "Víctor Hugo Aguilar"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n189457-d47vqp8WOyht.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n189457-d47vqp8WOyht.jpg"
+                  },
+                  "languageV2": "Spanish"
+                },
+                {
+                  "id": 286062,
+                  "name": {
+                    "full": "Michel de Warzée"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n286062-coNtqLs7ApBd.png",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n286062-coNtqLs7ApBd.png"
+                  },
+                  "languageV2": "French"
+                },
+                {
+                  "id": 304184,
+                  "name": {
+                    "full": "Sylvain Lemarié"
+                  },
+                  "image": {
+                    "large": "https://s4.anilist.co/file/anilistcdn/staff/large/n304184-c5ecfKJK9iMm.jpg",
+                    "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n304184-c5ecfKJK9iMm.jpg"
+                  },
+                  "languageV2": "French"
+                }
+              ]
+            }
+          ]
+        },
+        "studios": {
+          "edges": [
+            {
+              "isMain": true,
+              "node": {
+                "id": 18,
+                "name": "Toei Animation"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 102,
+                "name": "Funimation"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 169,
+                "name": "Fuji TV"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 2524,
+                "name": "4Kids Entertainment"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 416,
+                "name": "TAP"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 142,
+                "name": "Asatsu DK"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 207,
+                "name": "Magic Bus"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 68,
+                "name": "Mushi Production"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 6291,
+                "name": "Studio Guts"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 406,
+                "name": "Asahi Production"
+              }
+            },
+            {
+              "isMain": false,
+              "node": {
+                "id": 6429,
+                "name": "Avex Pictures"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

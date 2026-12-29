@@ -192,6 +192,17 @@ export function useEmbedSync({ iframeRef, active, startAt, onProgress, reloadKey
       for (const msg of cmds) enviar(msg);
     });
 
+    // Herdou o papel de host (o anterior saiu) ou entrou como host com o
+    // estado ja' conhecido: publica-o para os convidados alinharem com este
+    // player. O VixSrc nao reporta estado (`tempoRef.current` fica null), por
+    // isso so' o VidRift publica aqui.
+    if (partyIsHost && tempoRef.current != null && typeof pausadoRef.current === "boolean") {
+      send("playback", {
+        action: pausadoRef.current ? "pause" : "play",
+        time: tempoRef.current,
+      });
+    }
+
     // O convidado pergunta o estado ao host (varias vezes, porque o player do
     // host pode ainda nao estar montado). Igual ao `useVideoSync`.
     const timers = [];

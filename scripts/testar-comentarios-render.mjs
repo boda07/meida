@@ -16,7 +16,7 @@
 //   - a citacao do pai aparece, e diz quem e'
 //   - a indentacao para depois do limite, para o texto nao espremer
 //   - um fio de 40 nao prende o browser
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -41,6 +41,14 @@ function ok(rotulo, cond, extra = "") {
 // Monta o componente de teste: importa o CommentItem ja transformado e devolve
 // uma funcao que produz o HTML de um fio.
 const dir = mkdtempSync(join(tmpdir(), "meida-render-"));
+// A pasta sai sempre no fim, mesmo que um teste rebente a meio.
+process.once("exit", () => {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 const entrada = join(dir, "entrada.mjs");
 // CJS e' obrigatorio: o `react-dom/server` e' CJS e faz `require("stream")`.
 // Embutido num bundle ESM o esbuild substitui esse require por um_dynamic require
@@ -223,4 +231,4 @@ try {
 ok(`NIVEL_MAXIMO e' grande o suficiente (${NIVEL_MAXIMO})`, NIVEL_MAXIMO > NIVEL_INDENTA);
 
 console.log(mau ? `\n  ${mau} FALHA(S)` : `\n  ${n} verificacoes passam`);
-process.exit(mau ? 1 : 0);
+process.exitCode = mau ? 1 : 0;

@@ -36,19 +36,19 @@ function extrairDecisao(webDir, { forcar = false } = {}) {
       "if (semBuild) {",
       "if (true) { console.log('DECISAO:' + (motivo || 'NAO CONSTRUIR')); process.exit(0); } else if (semBuild) {"
     );
-  // A pasta tem de existir: no Windows limpo (a CI) o `%TEMP%\opencode` nao
-  // existe e o `writeFileSync` morria com ENOENT — aqui passava porque alguem
-  // ja a tinha criado. Nome proprio para nao depender de nada instalado.
-  const tmpDir = path.join(os.tmpdir(), "meida-start-pwa");
-  fs.mkdirSync(tmpDir, { recursive: true });
-  const tmp = path.join(tmpDir, "decisao-" + Math.random().toString(36).slice(2) + ".cjs");
+  // Pasta propria por chamada, apagada no fim: no Windows limpo (a CI) o
+  // `%TEMP%` existe mas nao pode ficar com restos entre corridas.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-start-pwa-"));
+  const tmp = path.join(tmpDir, "decisao.cjs");
   fs.writeFileSync(tmp, modificado, "utf8");
   const env = { ...process.env };
   if (forcar) env.MEIDA_FORCE_BUILD = "1";
   const r = spawnSync(process.execPath, [tmp], { cwd: RAIZ, encoding: "utf8", env });
-  fs.rmSync(tmp, { force: true });
-  const m = /DECISAO:(.*)/.exec(r.stdout || "");
-  return { decisao: m ? m[1].trim() : "(sem saida)", stdout: r.stdout || "", stderr: r.stderr || "" };
+  const stdout = r.stdout || "";
+  const stderr = r.stderr || "";
+  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  const m = /DECISAO:(.*)/.exec(stdout);
+  return { decisao: m ? m[1].trim() : "(sem saida)", stdout, stderr };
 }
 
 console.log("");

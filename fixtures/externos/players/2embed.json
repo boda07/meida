@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "provider": "player",
+    "id": "2embed",
+    "nome": "2Embed",
+    "tipo": "movie",
+    "url": "https://www.2embed.cc/embed/550",
+    "status": 403,
+    "estado": "morto",
+    "motivo": "HTTP 403",
+    "titulo": "403 Forbidden",
+    "bytes": 303,
+    "truncado": false,
+    "gravadoEm": "2026-12-28T23:45:32.675Z"
+  },
+  "corpo": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n<hr>\n<address>Apache Server at www.2embed.cc Port 443</address>\n</body></html>\n"
+}

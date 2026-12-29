@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "provider": "player",
+    "id": "vidrift",
+    "nome": "VidRift",
+    "tipo": "movie",
+    "url": "https://embed.vidrift.net/embed/movie/550?sub=pt",
+    "status": 403,
+    "estado": "vivo",
+    "motivo": null,
+    "titulo": null,
+    "bytes": 29,
+    "truncado": false,
+    "gravadoEm": "2026-12-28T23:45:32.618Z"
+  },
+  "corpo": "Embed this page in an iframe."
+}

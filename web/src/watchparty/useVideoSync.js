@@ -98,6 +98,18 @@ export function useVideoSync(videoRef) {
       applyState(action, time);
     });
 
+    // Chegou a ser host (criou a sala, ou herdou o papel quando o anterior
+    // saiu): publica o estado atual para os convidados alinharem com este
+    // video. So' com o video carregado — antes disso o tempo ainda e' 0 e
+    // isso mandava-os para o inicio. Sem isto, o novo host so' responderia
+    // no proximo `sync-request`.
+    if (isHost && video.readyState >= 1) {
+      send("playback", {
+        action: video.paused ? "pause" : "play",
+        time: video.currentTime,
+      });
+    }
+
     // O convidado pede o estado atual ao host. Varias vezes, porque o player do
     // host pode ainda nao estar montado quando entramos (o pedido perder-se-ia).
     const reqTimers = [];

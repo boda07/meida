@@ -78,7 +78,7 @@ export default function HlsPlayer({
   // (ou do slider) recarregava o .vtt. O menu e o aviso mostram `atraso` (o
   // imediato); so' o URL espera pelo fim do gesto.
   const atrasoAplicado = useValorAdiado(atraso, 250);
-  const { selecionada, selecionar } = useSubtitleSelection({
+  const { selecionada, selecionar, aoFalhar } = useSubtitleSelection({
     videoRef,
     subtitles: todasAsLegendas,
     delay: atrasoAplicado,
@@ -369,7 +369,7 @@ export default function HlsPlayer({
         }}
       >
         <video ref={videoRef} autoPlay crossOrigin="anonymous" playsInline>
-          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} />
+          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} selecionada={selecionada} onFalha={aoFalhar} />
         </video>
         {erroFonte && (
           <div className="player-erro" role="alert">
@@ -417,7 +417,7 @@ export default function HlsPlayer({
       >
         {/* SEM `controls`: a barra e' nossa (ver `PlayerControls.jsx`). */}
         <video ref={videoRef} autoPlay={settings.autoplay} crossOrigin="anonymous" playsInline>
-          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} />
+          <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} selecionada={selecionada} onFalha={aoFalhar} />
         </video>
         {gestos.brilho < 1 && (
           <div

@@ -1,10 +1,10 @@
 // O estado "aberta/fechada" da paleta de comandos, fora do React.
 //
-// Porque um store e nao um contexto: o atalho vive na window, o botao do
-// cabecalho e a folha "Mais" do telefone abrem a mesma paleta. Com um contexto
+// Porque um store e nao um contexto: o atalho vive na window e e' a unica porta
+// da paleta (nao ha botao no cabecalho nem entrada no menu). Com um contexto
 // no App, cada tecla escrita na paleta voltava a desenhar o Header e o resto;
-// aqui so' quem subscreve (a propria paleta) e' avisado, e o Header chama
-// `abrirPaleta()` sem re-render nenhum.
+// aqui so' quem subscreve (a propria paleta) e' avisado, e o atalho chama
+// `alternarPaleta()` sem re-render nenhum do Header.
 let aberta = false;
 const ouvintes = new Set();
 

@@ -46,8 +46,9 @@ export default function WatchPartyPainel() {
           </div>
           <div className="wp-members">
             {party.members.map((m, i) => (
-              <span className="wp-member" key={i}>
+              <span className={`wp-member${m.host ? " wp-member-host" : ""}`} key={`${m.nick}-${i}`}>
                 {m.nick}
+                {m.host && <span className="wp-host-tag">{t("host")}</span>}
               </span>
             ))}
           </div>

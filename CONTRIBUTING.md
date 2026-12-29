@@ -118,6 +118,16 @@ Corre sempre o teste mais pequeno que cobre a alteração e, antes de um PR ou
 release, a suite relevante completa:
 
 ```bash
+# Camadas do runner (scripts/testar.mjs) — para iterar sem correr tudo
+npm run test:rapido            # verificações locais puras/estáticas (~30 s a 1 min, 74 passos)
+npm run test:servidor          # node --test + integração local (SQLite/HTTP temporários, 23 passos)
+npm run test:lento             # rede externa + fumo/PWA no browser (5 passos)
+
+# Suite completa: rapido + servidor + lento (102 passos; é o que a CI corre)
+npm test                       # = npm run test:completo
+node scripts/testar.mjs rapido --continuar   # não parar na primeira falha
+node scripts/testar.mjs --lista              # ver os passos de cada camada
+
 # Backend (node:test) — rápido, não precisa de chaves externas
 npm --prefix server test
 
@@ -129,13 +139,26 @@ node scripts/testar-idioma-titulos.mjs
 node scripts/testar-proxy-seguranca.mjs
 node scripts/testar-rate-limit.mjs
 
-# Suite completa (backend + dezenas de scripts de regressão)
-npm test
+# Mutações automáticas no código crítico (fora do npm test; sai 1 se houver buracos)
+npm run test:mutacoes
+npm run test:mutacoes -- --alvos gostos,metas
+npm run test:mutacoes -- --lista
 
 # Frontend / qualidade
 npm run lint
 npm run build
 node scripts/auditar-pt-por-traduzir.cjs
+
+# Opcional: hook de pre-commit (diff --cached --check, CJK e ESLint só em stage)
+npm run hooks:instalar
+node scripts/instalar-ganchos.mjs --remover
+
+# Resumo dos erros de cliente no log do servidor
+npm run logs:cliente
+node scripts/resumir-erros-cliente.mjs --todos --json
+
+# Skills locais do projeto (ver SKILLS.md, runbook 15)
+ls skills/*/SKILL.md
 ```
 
 Regras para testes novos ou alterados:
@@ -144,7 +167,10 @@ Regras para testes novos ou alterados:
   mesmo quando o comportamento está partido. Quando o texto for inevitável, não
   afrouxes a asserção para o código passar.
 - **Testes com mutação:** parte o código de propósito e confirma que o teste
-  apanha a falha. Uma mutação que não aplica não testa nada.
+  apanha a falha. Uma mutação que não aplica não testa nada. O runner
+  automático é `npm run test:mutacoes` (`scripts/mutar-critico.mjs`): corre os
+  testes de base, muda um sinal/limite/condição em cada ficheiro-chave,
+  restaura sempre o original e lista os buracos que os testes não apanharam.
 - **Rede externa:** usa `AbortSignal.timeout(...)`, servidores falsos com tecto
   de pedidos e dados sintéticos. Testes que dependem de APIs de terceiros devem
   saltar com aviso quando a rede falha, não falhar por causa do site externo.
@@ -153,8 +179,18 @@ Regras para testes novos ou alterados:
   pelo fecho antes de apagar pastas temporárias.
 - **Datas e limites:** usa valores produzidos pelo próprio código (por exemplo
   `Number(ts)`) com margens de minutos, nunca um `Date.now()` separado.
-- **CI:** `.github/workflows/testes.yml` corre `npm test` em `windows-latest`
-  com Node 24. Um PR só está pronto quando a CI passa.
+- **Runner e camadas:** `scripts/testar.mjs` corre as camadas por ordem, mostra
+  o tempo de cada passo e lista só as falhas (com a cauda da saída). Por omissão
+  para na primeira falha; `--continuar` corre o resto. Um teste novo entra no
+  manifesto do runner na camada certa (`rapido`, `servidor` ou `lento`), nunca
+  só num alias.
+- **APIs externas:** os testes offline usam as fixtures reais de
+  `fixtures/externos/` (ver o README dessa pasta) e não chamam a rede. Para
+  regravar: `node scripts/sondar-externos.mjs --gravar`. A sonda diária
+  `.github/workflows/sonda-externos.yml` compara-as com as APIs reais.
+- **CI:** `.github/workflows/testes.yml` corre `npm run test:completo` em
+  `windows-latest` com Node 24 — as três camadas, os 102 passos. Um PR só está
+  pronto quando a CI passa.
 
 ## Performance
 

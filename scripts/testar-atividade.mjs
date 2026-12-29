@@ -369,7 +369,7 @@ try {
     return s.replace(/&amp;/g, "&");
   }
 } finally {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
 }
 
 console.log(mau ? `\n  ${mau} FALHA(S)` : `\n  ${n} verificacoes passam`);

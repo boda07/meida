@@ -5,12 +5,20 @@
 // rejeita e, sem um limite local, a app inteira desaparecia. Aqui o componente
 // adiado esconde-se e o resto da app continua a funcionar.
 import { Component } from "react";
+import { reportarErroCliente } from "../clientErros.js";
 
 export default class LimiteAdiado extends Component {
   state = { falhou: false };
 
   static getDerivedStateFromError() {
     return { falhou: true };
+  }
+
+  // Uma falha de chunk (ou um erro no componente adiado) era engolida em
+  // silêncio; agora vai para o log do servidor (o "chunk" é classificado no
+  // relator pelo texto do erro).
+  componentDidCatch(error) {
+    reportarErroCliente(error, { tipo: "react" });
   }
 
   render() {

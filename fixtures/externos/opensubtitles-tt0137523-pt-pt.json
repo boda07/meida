@@ -1,0 +1,2345 @@
+{
+  "meta": {
+    "provider": "opensubtitles",
+    "metodo": "GET",
+    "url": "https://api.opensubtitles.com/api/v1/subtitles?imdb_id=0137523&languages=pt-pt",
+    "imdb": "tt0137523",
+    "languages": "pt-pt",
+    "gravadoEm": "2026-12-28T23:45:31.919Z",
+    "status": 200
+  },
+  "corpo": {
+    "total_pages": 1,
+    "total_count": 41,
+    "per_page": 50,
+    "page": 1,
+    "data": [
+      {
+        "id": "9711189",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "9711189",
+          "language": "pt-PT",
+          "download_count": 863,
+          "new_download_count": 991,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2024-12-20T13:00:44Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-1999-1080p-bluray-x265-10bit-tigole-pt-pt",
+          "thanks": 6,
+          "machine_translated": false,
+          "release": "Fight Club (1999) (1080p BluRay x265 10bit Tigole)",
+          "comments": "",
+          "legacy_subtitle_id": 12895854,
+          "legacy_uploader_id": 1596508,
+          "uploader": {
+            "uploader_id": 257534,
+            "name": "carecapt",
+            "rank": "Silver Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-1999-1080p-bluray-x265-10bit-tigole-pt-pt",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-1999-1080p-bluray-x265-10bit-tigole-pt-pt",
+              "img_url": "https://s8.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 10621652,
+              "cd_number": 1,
+              "file_name": "Fight Club (1999) (1080p BluRay x265 10bit Tigole)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7820129",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "7820129",
+          "language": "pt-PT",
+          "download_count": 120,
+          "new_download_count": 81,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2024-06-14T03:35:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club_portuguese-7517",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "fight-club_portuguese-7517",
+          "comments": "Imported from subscene.com/subtitles/fight-club/portuguese/7517",
+          "legacy_subtitle_id": 10079996,
+          "legacy_uploader_id": 10030650,
+          "uploader": {
+            "uploader_id": null,
+            "name": "Anonymous",
+            "rank": "anonymous"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club_portuguese-7517",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club_portuguese-7517",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 8743234,
+              "cd_number": 1,
+              "file_name": "fight-club_portuguese-7517"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7820127",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "7820127",
+          "language": "pt-PT",
+          "download_count": 447,
+          "new_download_count": 31,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2024-06-14T03:26:16Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club_portuguese-5050",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "fight-club_portuguese-5050",
+          "comments": "Imported from subscene.com/subtitles/fight-club/portuguese/5050",
+          "legacy_subtitle_id": 10079107,
+          "legacy_uploader_id": 10030650,
+          "uploader": {
+            "uploader_id": null,
+            "name": "Anonymous",
+            "rank": "anonymous"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club_portuguese-5050",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club_portuguese-5050",
+              "img_url": "https://s5.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 8743231,
+              "cd_number": 1,
+              "file_name": "fight-club_portuguese-5050"
+            }
+          ]
+        }
+      },
+      {
+        "id": "272677",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "272677",
+          "language": "pt-PT",
+          "download_count": 5824,
+          "new_download_count": 224,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2018-05-17T21:48:08Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "7364873-fight-club-10th-anniversary-edition-1999-720p-brrip-x264-yify",
+          "thanks": 12,
+          "machine_translated": false,
+          "release": "Fight.Club.10th.Anniversary.Edition.1999.720p.BrRip.x264.YIFY",
+          "comments": "Ripadas e sincronizadas.",
+          "legacy_subtitle_id": 7364873,
+          "legacy_uploader_id": 6251152,
+          "uploader": {
+            "uploader_id": 119465,
+            "name": "os_robot",
+            "rank": "Trusted member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/7364873-fight-club-10th-anniversary-edition-1999-720p-brrip-x264-yify",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/7364873-fight-club-10th-anniversary-edition-1999-720p-brrip-x264-yify",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 291288,
+              "cd_number": 1,
+              "file_name": "Fight.Club.10th.Anniversary.Edition.1999.720p.BrRip.x264.YIFY"
+            }
+          ]
+        }
+      },
+      {
+        "id": "272610",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "272610",
+          "language": "pt-PT",
+          "download_count": 2882,
+          "new_download_count": 570,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2017-11-18T17:09:29Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "7163827-fight-club-1999-bluray-1080p-dts-x264-dxva-eureka",
+          "thanks": 13,
+          "machine_translated": false,
+          "release": "Fight.Club.1999.BluRay.1080p.DTS.x264.dxva-EuReKA",
+          "comments": "Servem para\r\nFight.Club.10th.Anniversary.Edition.1999.720p.BrRip.x264.YIFY\r\nFight.Club.1999.BluRay.1080p.DTS.x264.dxva-EuReKA",
+          "legacy_subtitle_id": 7163827,
+          "legacy_uploader_id": 6003365,
+          "uploader": {
+            "uploader_id": 81838,
+            "name": "Cristinamdr",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/7163827-fight-club-1999-bluray-1080p-dts-x264-dxva-eureka",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/7163827-fight-club-1999-bluray-1080p-dts-x264-dxva-eureka",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7335986,
+              "cd_number": 1,
+              "file_name": "Fight.Club.1999.BluRay.1080p.DTS.x264"
+            }
+          ]
+        }
+      },
+      {
+        "id": "271537",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "271537",
+          "language": "pt-PT",
+          "download_count": 966,
+          "new_download_count": 18,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2014-12-28T12:22:55Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-2004-eng-ac3-5-1-dvdrip-m333-flawl3ss-25fps",
+          "thanks": 6,
+          "machine_translated": false,
+          "release": "FIGHT CLUB [2004][ENG][AC3 5.1][DVDRIP-M333]- FLAWL3SS-25fps",
+          "comments": "",
+          "legacy_subtitle_id": 5980814,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-2004-eng-ac3-5-1-dvdrip-m333-flawl3ss-25fps",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-2004-eng-ac3-5-1-dvdrip-m333-flawl3ss-25fps",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7335585,
+              "cd_number": 1,
+              "file_name": "FIGHT CLUB [2004][ENG][AC3 5"
+            }
+          ]
+        }
+      },
+      {
+        "id": "269677",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "269677",
+          "language": "pt-PT",
+          "download_count": 904,
+          "new_download_count": 17,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2013-04-12T16:50:51Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-1999-cd2-dvdrip-xvid-ac3-yyddr",
+          "thanks": 2,
+          "machine_translated": false,
+          "release": "Fight.Club.1999.CD2.DVDrip.Xvid.AC3-YYddr",
+          "comments": "",
+          "legacy_subtitle_id": 4928278,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-1999-cd2-dvdrip-xvid-ac3-yyddr",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-1999-cd2-dvdrip-xvid-ac3-yyddr",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 287916,
+              "cd_number": 1,
+              "file_name": "Fight.Club.1999.CD2.DVDrip.Xvid"
+            }
+          ]
+        }
+      },
+      {
+        "id": "269083",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "269083",
+          "language": "pt-PT",
+          "download_count": 8235,
+          "new_download_count": 358,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 25,
+          "votes": 1,
+          "ratings": 10,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2012-10-19T23:12:33Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "4692768-fight-club-1999-1080p-10th-ann-edt-bluray-dts-x264-d-z0n3",
+          "thanks": 29,
+          "machine_translated": false,
+          "release": "Fight.Club.1999.1080p.10th.Ann.Edt.BluRay.DTS.x264.D-Z0N3",
+          "comments": "",
+          "legacy_subtitle_id": 4692768,
+          "legacy_uploader_id": 2409329,
+          "uploader": {
+            "uploader_id": 68795,
+            "name": "nowinder",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/4692768-fight-club-1999-1080p-10th-ann-edt-bluray-dts-x264-d-z0n3",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/4692768-fight-club-1999-1080p-10th-ann-edt-bluray-dts-x264-d-z0n3",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 287220,
+              "cd_number": 1,
+              "file_name": "Fight.Club.1999.1080p.10th.Ann.Edt.BluRay.DTS.x264.D-Z0N3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "267470",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "267470",
+          "language": "pt-PT",
+          "download_count": 954,
+          "new_download_count": 19,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2012-03-07T00:14:41Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "fighta",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "fighta",
+          "comments": "",
+          "legacy_subtitle_id": 4485044,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fighta",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fighta",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 285394,
+              "cd_number": 1,
+              "file_name": "fighta"
+            },
+            {
+              "file_id": 285401,
+              "cd_number": 2,
+              "file_name": "fighta"
+            }
+          ]
+        }
+      },
+      {
+        "id": "264419",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "264419",
+          "language": "pt-PT",
+          "download_count": 856,
+          "new_download_count": 33,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2011-01-21T09:51:33Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "4061098-fight-club",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "fight club",
+          "comments": "",
+          "legacy_subtitle_id": 4061098,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/4061098-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/4061098-fight-club",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 282107,
+              "cd_number": 1,
+              "file_name": "fight club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "262811",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "262811",
+          "language": "pt-PT",
+          "download_count": 9653,
+          "new_download_count": 71,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2010-09-21T22:27:24Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-1999-720p-bdrip-xvid-ac3-vision",
+          "thanks": 15,
+          "machine_translated": false,
+          "release": "Fight.Club.1999.720p.BDRip.XviD.AC3-ViSiON",
+          "comments": "",
+          "legacy_subtitle_id": 3842863,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-1999-720p-bdrip-xvid-ac3-vision",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-1999-720p-bdrip-xvid-ac3-vision",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 280227,
+              "cd_number": 1,
+              "file_name": "Fight.Club.1999.720p.BDRip.XviD.AC3-ViSiON.por"
+            }
+          ]
+        }
+      },
+      {
+        "id": "262357",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "262357",
+          "language": "pt-PT",
+          "download_count": 562,
+          "new_download_count": 14,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2010-09-03T05:04:57Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-parte-2-__www-piratatuga-net",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (parte 2)__WWW.PIRATATUGA.NET",
+          "comments": "",
+          "legacy_subtitle_id": 3800768,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-parte-2-__www-piratatuga-net",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-parte-2-__www-piratatuga-net",
+              "img_url": "https://s9.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 279685,
+              "cd_number": 1,
+              "file_name": "Fight Club (parte 2)__WWW.PIRATATUGA.NET"
+            }
+          ]
+        }
+      },
+      {
+        "id": "261026",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "261026",
+          "language": "pt-PT",
+          "download_count": 3862,
+          "new_download_count": 17,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2010-05-13T18:27:25Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3676545-fight-club-1999-dvdrip-eng-stealthmaster",
+          "thanks": 2,
+          "machine_translated": false,
+          "release": "Fight Club[1999]DvDrip[Eng]-Stealthmaster",
+          "comments": "",
+          "legacy_subtitle_id": 3676545,
+          "legacy_uploader_id": 1199864,
+          "uploader": {
+            "uploader_id": 54272,
+            "name": "franciscomb",
+            "rank": "Gold member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3676545-fight-club-1999-dvdrip-eng-stealthmaster",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3676545-fight-club-1999-dvdrip-eng-stealthmaster",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 278131,
+              "cd_number": 1,
+              "file_name": "Fight Club[1999]DvDrip[Eng]-Stealthmaster"
+            }
+          ]
+        }
+      },
+      {
+        "id": "261018",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "261018",
+          "language": "pt-PT",
+          "download_count": 12359,
+          "new_download_count": 98,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 1,
+          "ratings": 10,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2010-05-12T16:05:37Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3676094-fight-club-1999-dvdrip-eng-stealthmaster",
+          "thanks": 10,
+          "machine_translated": false,
+          "release": "Fight Club[1999]DvDrip[Eng]-Stealthmaster",
+          "comments": "",
+          "legacy_subtitle_id": 3676094,
+          "legacy_uploader_id": 1199864,
+          "uploader": {
+            "uploader_id": 54272,
+            "name": "franciscomb",
+            "rank": "Gold member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3676094-fight-club-1999-dvdrip-eng-stealthmaster",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3676094-fight-club-1999-dvdrip-eng-stealthmaster",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 278125,
+              "cd_number": 1,
+              "file_name": "Fight Club[1999]DvDrip[Eng]-Stealthmaster"
+            }
+          ]
+        }
+      },
+      {
+        "id": "260584",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "260584",
+          "language": "pt-PT",
+          "download_count": 12492,
+          "new_download_count": 92,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2010-01-10T21:08:34Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3621662-fight-club-1999-720p-hdtv-x264-thor",
+          "thanks": 2,
+          "machine_translated": false,
+          "release": "Fight.Club.1999.720p.HDTV.x264-THOR",
+          "comments": "",
+          "legacy_subtitle_id": 3621662,
+          "legacy_uploader_id": 1115749,
+          "uploader": {
+            "uploader_id": 53089,
+            "name": "yoannez",
+            "rank": "Gold member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3621662-fight-club-1999-720p-hdtv-x264-thor",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3621662-fight-club-1999-720p-hdtv-x264-thor",
+              "img_url": "https://s2.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 277630,
+              "cd_number": 1,
+              "file_name": "Fight.Club.1999.720p.HDTV.x264-THOR"
+            }
+          ]
+        }
+      },
+      {
+        "id": "259518",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "259518",
+          "language": "pt-PT",
+          "download_count": 3225,
+          "new_download_count": 19,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2009-06-25T04:52:23Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "259518",
+          "thanks": 2,
+          "machine_translated": false,
+          "release": "fight.club",
+          "comments": "",
+          "legacy_subtitle_id": 3527792,
+          "legacy_uploader_id": 1015966,
+          "uploader": {
+            "uploader_id": 51179,
+            "name": "overblue",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/259518",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/259518",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 276429,
+              "cd_number": 1,
+              "file_name": "fight.club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "258377",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "258377",
+          "language": "pt-PT",
+          "download_count": 27138,
+          "new_download_count": 3077,
+          "hearing_impaired": false,
+          "hd": true,
+          "fps": 23.976,
+          "votes": 3,
+          "ratings": 6,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2009-03-16T00:37:49Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "fight-club-1999-720p",
+          "thanks": 11,
+          "machine_translated": false,
+          "release": "fight.club.1999.720p",
+          "comments": "",
+          "legacy_subtitle_id": 3466712,
+          "legacy_uploader_id": 1633759,
+          "uploader": {
+            "uploader_id": 64951,
+            "name": "Duker82",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/fight-club-1999-720p",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/fight-club-1999-720p",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 275118,
+              "cd_number": 1,
+              "file_name": "fight.club.1999.720p"
+            }
+          ]
+        }
+      },
+      {
+        "id": "257858",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "257858",
+          "language": "pt-PT",
+          "download_count": 3153,
+          "new_download_count": 36,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2009-02-09T19:19:07Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "clube-da-luta",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Clube da Luta",
+          "comments": "AUTOLOAD AUTOUPLOAD",
+          "legacy_subtitle_id": 3434964,
+          "legacy_uploader_id": 1048257,
+          "uploader": {
+            "uploader_id": 52010,
+            "name": "santosmoreira",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/clube-da-luta",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/clube-da-luta",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 274537,
+              "cd_number": 1,
+              "file_name": "Clube da Luta"
+            }
+          ]
+        }
+      },
+      {
+        "id": "256308",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "256308",
+          "language": "pt-PT",
+          "download_count": 1182,
+          "new_download_count": 34,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2008-11-30T20:40:38Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3378459-fight-club",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "",
+          "legacy_subtitle_id": 3378459,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3378459-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3378459-fight-club",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7330622,
+              "cd_number": 1,
+              "file_name": "Fight Club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "255285",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "255285",
+          "language": "pt-PT",
+          "download_count": 2347,
+          "new_download_count": 34,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2008-08-31T22:26:15Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3328871-fight-club",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "Para o Release KLAXXON",
+          "legacy_subtitle_id": 3328871,
+          "legacy_uploader_id": 37960,
+          "uploader": {
+            "uploader_id": 4202,
+            "name": "aIKbfEaH",
+            "rank": "Gold member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3328871-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3328871-fight-club",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 271571,
+              "cd_number": 1,
+              "file_name": "Clube de Combate"
+            }
+          ]
+        }
+      },
+      {
+        "id": "254229",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "254229",
+          "language": "pt-PT",
+          "download_count": 3877,
+          "new_download_count": 79,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 1,
+          "ratings": 10,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2008-04-04T19:26:39Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "3268339-fight-club",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "",
+          "legacy_subtitle_id": 3268339,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3268339-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3268339-fight-club",
+              "img_url": "https://s5.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 270377,
+              "cd_number": 1,
+              "file_name": "Fight Club KLAXXON"
+            }
+          ]
+        }
+      },
+      {
+        "id": "252363",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "252363",
+          "language": "pt-PT",
+          "download_count": 2385,
+          "new_download_count": 34,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 1,
+          "ratings": 1,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2007-12-31T13:13:54Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "brad-pitt-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Brad Pitt - Fight Club (1999)",
+          "comments": "",
+          "legacy_subtitle_id": 3173104,
+          "legacy_uploader_id": 0,
+          "uploader": {
+            "uploader_id": 3282,
+            "name": "os-auto",
+            "rank": "Application Developers"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/brad-pitt-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/brad-pitt-fight-club-1999",
+              "img_url": "https://s6.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 268074,
+              "cd_number": 1,
+              "file_name": "fight.club.(1999).por.2cd.(3116413)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "251568",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "251568",
+          "language": "pt-PT",
+          "download_count": 7274,
+          "new_download_count": 27,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 23.976,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2007-04-10T04:15:27Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "3116413-fight-club-1999-eng-dvdrip",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999) [ENG] [DVDrip]",
+          "comments": "",
+          "legacy_subtitle_id": 3116413,
+          "legacy_uploader_id": 214800,
+          "uploader": {
+            "uploader_id": 37752,
+            "name": "flipneves",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/3116413-fight-club-1999-eng-dvdrip",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/3116413-fight-club-1999-eng-dvdrip",
+              "img_url": "https://s9.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 267148,
+              "cd_number": 1,
+              "file_name": "Fight Club (1999) [ENG] [DVDrip]"
+            },
+            {
+              "file_id": 267228,
+              "cd_number": 2,
+              "file_name": "Fight Club (1999) [ENG] [DVDrip]"
+            }
+          ]
+        }
+      },
+      {
+        "id": "248735",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "248735",
+          "language": "pt-PT",
+          "download_count": 2190,
+          "new_download_count": 49,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 12.5,
+          "votes": 1,
+          "ratings": 10,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2005-03-01T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "108851-fight-club",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "",
+          "legacy_subtitle_id": 108851,
+          "legacy_uploader_id": 52139,
+          "uploader": {
+            "uploader_id": 18330,
+            "name": "mickeymouse (a)",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/108851-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/108851-fight-club",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 263862,
+              "cd_number": 1,
+              "file_name": "Fight Club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "249041",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "249041",
+          "language": "pt-PT",
+          "download_count": 1079,
+          "new_download_count": 33,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2005-03-01T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "117549-fight-club",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "(AC3 NaN) ",
+          "legacy_subtitle_id": 117549,
+          "legacy_uploader_id": 55248,
+          "uploader": {
+            "uploader_id": 21442,
+            "name": "jandias (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/117549-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/117549-fight-club",
+              "img_url": "https://s5.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 264212,
+              "cd_number": 1,
+              "file_name": "Fight Club CD1-AC3-NaN.PT"
+            },
+            {
+              "file_id": 264227,
+              "cd_number": 2,
+              "file_name": "Fight Club CD2-AC3-NaN.PT"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250375",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250375",
+          "language": "pt-PT",
+          "download_count": 355,
+          "new_download_count": 12,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "202551-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 202551,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/202551-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/202551-fight-club-1999",
+              "img_url": "https://s5.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 265750,
+              "cd_number": 1,
+              "file_name": "[72279] Fight Club (1999)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250554",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250554",
+          "language": "pt-PT",
+          "download_count": 689,
+          "new_download_count": 20,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 24,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "203740-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 203740,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/203740-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/203740-fight-club-1999",
+              "img_url": "https://s9.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 265972,
+              "cd_number": 1,
+              "file_name": "[75357] Fight Club (1999)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250445",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250445",
+          "language": "pt-PT",
+          "download_count": 505,
+          "new_download_count": 24,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "203263-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 203263,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/203263-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/203263-fight-club-1999",
+              "img_url": "https://s2.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7328661,
+              "cd_number": 1,
+              "file_name": "Fight Club (1999)"
+            },
+            {
+              "file_id": 7328662,
+              "cd_number": 2,
+              "file_name": "Fight Club (1999)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250525",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250525",
+          "language": "pt-PT",
+          "download_count": 419,
+          "new_download_count": 13,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 1,
+          "ratings": 1,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "203673-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 203673,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/203673-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/203673-fight-club-1999",
+              "img_url": "https://s2.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7328693,
+              "cd_number": 1,
+              "file_name": "Final Fantasy"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250433",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250433",
+          "language": "pt-PT",
+          "download_count": 390,
+          "new_download_count": 10,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "203262-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 203262,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/203262-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/203262-fight-club-1999",
+              "img_url": "https://s8.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7328656,
+              "cd_number": 1,
+              "file_name": "[73987] Fight Club (1999)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250593",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250593",
+          "language": "pt-PT",
+          "download_count": 807,
+          "new_download_count": 11,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "203929-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 203929,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "Platinum Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/203929-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/203929-fight-club-1999",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7328722,
+              "cd_number": 1,
+              "file_name": "[76088] Fight Club (1999)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "250386",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "250386",
+          "language": "pt-PT",
+          "download_count": 3338,
+          "new_download_count": 19,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2004-04-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "202705-fight-club-1999",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 202705,
+          "legacy_uploader_id": 63243,
+          "uploader": {
+            "uploader_id": 29412,
+            "name": "BetaMAN (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/202705-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/202705-fight-club-1999",
+              "img_url": "https://s3.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 265765,
+              "cd_number": 1,
+              "file_name": "Fight Club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "247010",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "247010",
+          "language": "pt-PT",
+          "download_count": 808,
+          "new_download_count": 32,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2003-10-07T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "55330-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 55330,
+          "legacy_uploader_id": 45369,
+          "uploader": {
+            "uploader_id": 11555,
+            "name": "vaskito (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/55330-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/55330-fight-club-1999",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 261850,
+              "cd_number": 1,
+              "file_name": "Fight Club CD1-AC3-NaN"
+            },
+            {
+              "file_id": 261871,
+              "cd_number": 2,
+              "file_name": "Fight Club CD2-AC3-NaN"
+            }
+          ]
+        }
+      },
+      {
+        "id": "246000",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "246000",
+          "language": "pt-PT",
+          "download_count": 1435,
+          "new_download_count": 20,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 29.97,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-10-11T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "32242-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 32242,
+          "legacy_uploader_id": 41325,
+          "uploader": {
+            "uploader_id": 7545,
+            "name": "domal (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/32242-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/32242-fight-club-1999",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7327255,
+              "cd_number": 1,
+              "file_name": "Fight Club DivX"
+            }
+          ]
+        }
+      },
+      {
+        "id": "245929",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "245929",
+          "language": "pt-PT",
+          "download_count": 1082,
+          "new_download_count": 27,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-09-09T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 2,
+          "slug": "29837-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 29837,
+          "legacy_uploader_id": 39698,
+          "uploader": {
+            "uploader_id": 5935,
+            "name": "hob_proudneck (a)",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/29837-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/29837-fight-club-1999",
+              "img_url": "https://s2.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7327235,
+              "cd_number": 1,
+              "file_name": "Fight Club (1999) - CD1"
+            },
+            {
+              "file_id": 7327236,
+              "cd_number": 2,
+              "file_name": "Fight Club (1999) - CD2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "245869",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "245869",
+          "language": "pt-PT",
+          "download_count": 972,
+          "new_download_count": 18,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 1,
+          "ratings": 1,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-08-13T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "28056-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 28056,
+          "legacy_uploader_id": 40499,
+          "uploader": {
+            "uploader_id": 6721,
+            "name": "ervil (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/28056-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/28056-fight-club-1999",
+              "img_url": "https://s9.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 260518,
+              "cd_number": 1,
+              "file_name": "Fight Club CD1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "245678",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "245678",
+          "language": "pt-PT",
+          "download_count": 10930,
+          "new_download_count": 46,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-06-02T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "24673-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 24673,
+          "legacy_uploader_id": 38988,
+          "uploader": {
+            "uploader_id": 5221,
+            "name": "galocza (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/24673-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/24673-fight-club-1999",
+              "img_url": "https://s5.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 260312,
+              "cd_number": 1,
+              "file_name": "fight_club_por"
+            }
+          ]
+        }
+      },
+      {
+        "id": "248749",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "248749",
+          "language": "pt-PT",
+          "download_count": 463,
+          "new_download_count": 17,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-05-02T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "109119-fight-club",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": "",
+          "legacy_subtitle_id": 109119,
+          "legacy_uploader_id": 52228,
+          "uploader": {
+            "uploader_id": 18430,
+            "name": "joseconde (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/109119-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/109119-fight-club",
+              "img_url": "https://s9.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 263879,
+              "cd_number": 1,
+              "file_name": "Fight Club - cd1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "245200",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "245200",
+          "language": "pt-PT",
+          "download_count": 2911,
+          "new_download_count": 9,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2002-04-14T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "22503-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 22503,
+          "legacy_uploader_id": 39185,
+          "uploader": {
+            "uploader_id": 5422,
+            "name": "xstand (a)",
+            "rank": "bronze member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/22503-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/22503-fight-club-1999",
+              "img_url": "https://s1.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7326993,
+              "cd_number": 1,
+              "file_name": "Legendas Fight Club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "248554",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "248554",
+          "language": "pt-PT",
+          "download_count": 3513,
+          "new_download_count": 37,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 25,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2001-12-05T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "107731-fight-club",
+          "thanks": 1,
+          "machine_translated": false,
+          "release": "Fight Club",
+          "comments": null,
+          "legacy_subtitle_id": 107731,
+          "legacy_uploader_id": 51972,
+          "uploader": {
+            "uploader_id": 18166,
+            "name": "n0t (a)",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/107731-fight-club",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/107731-fight-club",
+              "img_url": "https://s4.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 263654,
+              "cd_number": 1,
+              "file_name": "Fight Club"
+            }
+          ]
+        }
+      },
+      {
+        "id": "245076",
+        "type": "subtitle",
+        "attributes": {
+          "subtitle_id": "245076",
+          "language": "pt-PT",
+          "download_count": 1026,
+          "new_download_count": 16,
+          "hearing_impaired": false,
+          "hd": false,
+          "fps": 0,
+          "votes": 0,
+          "ratings": 0,
+          "from_trusted": false,
+          "foreign_parts_only": false,
+          "upload_date": "2001-10-22T00:00:00Z",
+          "ai_translated": false,
+          "nb_cd": 1,
+          "slug": "19235-fight-club-1999",
+          "thanks": 0,
+          "machine_translated": false,
+          "release": "Fight Club (1999)",
+          "comments": null,
+          "legacy_subtitle_id": 19235,
+          "legacy_uploader_id": 38073,
+          "uploader": {
+            "uploader_id": 4317,
+            "name": "Evil_Dildo (a)",
+            "rank": "Bronze Member"
+          },
+          "feature_details": {
+            "feature_id": 515240,
+            "feature_type": "Movie",
+            "year": 1999,
+            "title": "Fight Club",
+            "movie_name": "1999 - Fight Club",
+            "imdb_id": 137523,
+            "tmdb_id": 550
+          },
+          "url": "https://www.opensubtitles.com/pt-PT/subtitles/19235-fight-club-1999",
+          "related_links": [
+            {
+              "label": "All subtitles for fight club",
+              "url": "https://www.opensubtitles.com/pt-PT/movies/19235-fight-club-1999",
+              "img_url": "https://s7.opensubtitles.com/features/0/4/2/515240.jpg"
+            }
+          ],
+          "files": [
+            {
+              "file_id": 7326939,
+              "cd_number": 1,
+              "file_name": "Fight Club - cd1"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

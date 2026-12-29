@@ -329,6 +329,9 @@ export const api = {
 
   // Biblioteca pessoal
   library: () => get("/api/library", langParams()),
+  // "Podias gostar": sugestoes a partir das notas altas (vai ao servidor de
+  // dados, como `/api/library`: precisa da biblioteca e do TMDB de la').
+  librarySuggestions: () => get("/api/library/suggestions", langParams()),
   libraryItem: (type, tmdb) => get("/api/library/item", { type, tmdb }),
   saveLibrary: (entry) => post("/api/library", entry),
   saveLibraryYear: (type, tmdb, year) =>
@@ -417,6 +420,38 @@ export const api = {
   importData: (payload) =>
     post("/api/export/import", payload),
 };
+
+// Texto de uma legenda (`.vtt`) para o `<track>` montar. O URL ja' vem
+// assinado do servidor (`/api/proxy?...` ou `/api/subtitles/...`) ou pode ser
+// um `blob:` de uma legenda propria; nao precisa de `Authorization`. Fica aqui
+// porque o ESLint so' deixa `fetch` neste modulo (DIP).
+export async function obterTextoLegenda(url, { signal } = {}) {
+  const alvo = String(url || "");
+  if (!alvo) throw new Error("legenda sem URL"); // i18n: erro interno, nunca aparece no ecra
+  const destino = /^(https?:|blob:)/i.test(alvo) ? alvo : fullUrl(alvo);
+  const res = await fetch(destino, { signal });
+  if (!res.ok) throw new Error(`legenda ${res.status}`);
+  return res.text();
+}
+
+// Erro do cliente para o log do servidor. Sem `Authorization` e sem cookies:
+// o relatório já vai normalizado (sem texto do utilizador) e o endpoint é
+// público (pode falhar antes do login). Devolve `false` em vez de lançar: o
+// relator nunca pode partir a app nem gerar outro erro.
+export async function reportClientError(relatorio) {
+  try {
+    const res = await fetch(fullUrl("/api/client-errors"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(relatorio),
+      keepalive: true,
+      credentials: "omit",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 // Abre um URL no browser do sistema (Electron) ou numa nova aba (web).
 export function openExternal(url) {

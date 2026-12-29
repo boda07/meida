@@ -13,9 +13,9 @@
 // vem preenchida), por isso o bug passou despercebido durante meses. Qualquer
 // regra que dependa de `nextSeason` para decidir se ha proximo tem de ter um
 // teste que falhe sem ela.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -23,6 +23,22 @@ import { join } from "node:path";
 // e' aberta quando o modulo e' avaliado.
 const dir = mkdtempSync(join(tmpdir(), "meida-diario-"));
 process.env.DB_DIR = dir;
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const store = await import("../src/store.js");
 const userId = store.createUser("teste_diario", "hash-falso").id;

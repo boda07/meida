@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODULO = path.join(RAIZ, "web/src/components/progressoVideo.js");
 const HOOK = path.join(RAIZ, "web/src/components/useVideoProgress.js");
-const PKG = path.join(RAIZ, "package.json");
+const MANIFESTO = path.join(RAIZ, "scripts", "testar.mjs");
 const ESTE = fileURLToPath(import.meta.url);
 
 let ok = 0;
@@ -251,8 +251,11 @@ console.log("  2) o gancho delega no modulo");
   );
   ok_("o intervalo continua a usar Math.abs", /Math\.abs\(posicao - ultimo\) >= INTERVALO/.test(modulo));
 
-  const pkg = fs.readFileSync(PKG, "utf8");
-  ok_("o teste entra no npm test", pkg.includes("node scripts/testar-progresso-fim.mjs"));
+  const manifesto = fs.readFileSync(MANIFESTO, "utf8");
+  ok_(
+    "o teste entra no test:completo (manifesto do runner)",
+    manifesto.includes('"testar-progresso-fim.mjs"')
+  );
 }
 
 /* ---------- 3. Mutacoes ---------- */

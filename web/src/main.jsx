@@ -9,7 +9,12 @@ import { WatchPartyProvider } from "./watchparty/WatchPartyContext.jsx";
 import { MiniPlayerProvider } from "./miniplayer/MiniPlayerContext.jsx";
 import { I18nProvider, idiomaSalvo } from "./i18n/I18nContext.jsx";
 import { registarDicionarioIngles } from "./i18n/traducoes.js";
+import { instalarErrosCliente } from "./clientErros.js";
 import "./styles.css";
+
+// Antes de tudo: exceções não tratadas e chunks que falham passam a ir para o
+// log do servidor (o ecrã em branco deixa de ser só visível no browser).
+instalarErrosCliente();
 
 async function loadRuntimeConfig() {
   // public/runtime-config.json define VITE_API_BASE (vazio = same-origin, que

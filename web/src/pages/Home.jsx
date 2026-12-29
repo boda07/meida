@@ -15,6 +15,9 @@ const FeedSection = lazy(() => import("../components/FeedSection.jsx"));
 // Quem nao tem sessao nao tem "continua a ver": o componente so' e' pedido a
 // quem esta' autenticado.
 const ContinueWatching = lazy(() => import("../components/ContinueWatching.jsx"));
+// Sugestoes a partir das notas altas: tambem so' com sessao (sai da biblioteca
+// de quem entrou) e em chunk proprio.
+const PodiasGostar = lazy(() => import("../components/PodiasGostar.jsx"));
 
 /**
  * @param {object} p
@@ -79,6 +82,13 @@ export default function Home({ generos = "" }) {
           <LimiteAdiado>
             <Suspense fallback={null}>
               <ContinueWatching />
+            </Suspense>
+          </LimiteAdiado>
+        ) : null}
+        {user ? (
+          <LimiteAdiado>
+            <Suspense fallback={null}>
+              <PodiasGostar />
             </Suspense>
           </LimiteAdiado>
         ) : null}

@@ -89,5 +89,48 @@ ok("usePresenca.js so passa a 'pausa' se ja viu progresso", /if \(!viuProgressoR
 const efeito = details.slice(details.indexOf("estado: presencaEstado") - 400, details.indexOf("estado: presencaEstado"));
 ok("o efeito do estado nao inventa posicao", !efeito.includes("position,"));
 
+// ---- 7) O Discord fala o idioma da interface (nao so' portugues) ------------
+// `web/src/discord.js` e' o que monta a linha de baixo enviada por IPC. Antes
+// dizia sempre "Pausado", mesmo com a app em ingles. Testa-se o modulo real
+// com uma ponte Electron falsa (sem Electron e sem Discord).
+{
+  const enviadas = [];
+  globalThis.window = {
+    electronAPI: {
+      setPresence(p) { enviadas.push(p); },
+      clearPresence() { enviadas.push("limpou"); },
+    },
+  };
+  const { showPresence, clearPresence } = await import("../web/src/discord.js");
+  const media = { title: "South Park", type: "tv", season: 1, episode: 2, position: 10, duration: 100, estado: "pausa" };
+
+  showPresence({ ...media, idioma: "pt" });
+  showPresence({ ...media, idioma: "en" });
+  ok("showPresence em pt diz 'Pausado'", enviadas[0]?.state === "Pausado · S1E2", JSON.stringify(enviadas[0]?.state));
+  ok("showPresence em en diz 'Paused'", enviadas[1]?.state === "Paused · S1E2", JSON.stringify(enviadas[1]?.state));
+
+  showPresence({ ...media, estado: "a-ver", idioma: "en" });
+  ok("em en a ver mantem o tempo (sem palavra de pausa)", enviadas[2]?.state === "S1E2 · 0:10 / 1:40", JSON.stringify(enviadas[2]?.state));
+
+  showPresence({ title: "South Park", type: "movie", estado: "pausa", idioma: "en" });
+  ok("sem episodio em en fica so' 'Paused'", enviadas[3]?.state === "Paused", JSON.stringify(enviadas[3]?.state));
+  showPresence({ title: "South Park", type: "movie", estado: "pausa", idioma: "pt" });
+  ok("sem episodio em pt fica so' 'Pausado'", enviadas[4]?.state === "Pausado", JSON.stringify(enviadas[4]?.state));
+
+  clearPresence();
+  ok("clearPresence continua a chegar a ponte", enviadas.at(-1) === "limpou");
+
+  ok(
+    "usePresenca.js le o idioma do useT()",
+    /import \{ useT \} from "\.\.\/i18n\/I18nContext\.jsx"/.test(details) && /const idioma = useT\(\)\.idioma/.test(details)
+  );
+  const chamadas = details.match(/showPresence\(\{[\s\S]*?\n\s*\}\)/g) || [];
+  ok(
+    "os dois showPresence recebem o idioma",
+    chamadas.length === 2 && chamadas.every((b) => /\bidioma\b/.test(b)),
+    chamadas.length + " chamada(s)"
+  );
+}
+
 console.log(mau ? "\n  " + mau + " FALHA(S)" : "\n  " + n + " verificacoes passam");
 process.exit(mau ? 1 : 0);

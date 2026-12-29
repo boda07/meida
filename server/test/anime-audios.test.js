@@ -3,13 +3,30 @@
 // A lista vem do `embed_ids` que o Anikoto ja' guarda por serie. O teste
 // escreve a linha a mao e confirma o mapeamento — sem rede, sem depender do
 // site estar de pe'.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-audios-"));
+const dir = mkdtempSync(join(tmpdir(), "meida-audios-"));
+process.env.DB_DIR = dir;
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const { db } = await import("../src/db/index.js");
 const { audiosAnikoto } = await import("../src/services/anikoto.js");

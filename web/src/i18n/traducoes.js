@@ -1241,6 +1241,35 @@ export const DICIONARIO = {
     "A que horas mexes": "A que horas mexes",
     "{n} mexidas pela tua hora local. Conta a última vez que tocaste em cada título.":
       "{n} mexidas pela tua hora local. Conta a última vez que tocaste em cada título.",
+    // --- Conquistas (/achievements): textos do servidor ("Biblioteca" ja' existe acima) ---
+    "Primeiro passo": "Primeiro passo",
+    "Marcaste o teu primeiro título como visto.": "Marcaste o teu primeiro título como visto.",
+    "Matiné": "Matiné",
+    "Viste 10 filmes.": "Viste 10 filmes.",
+    "Cinéfilo": "Cinéfilo",
+    "Viste 50 filmes.": "Viste 50 filmes.",
+    "Colecionador": "Colecionador",
+    "Viste 100 filmes.": "Viste 100 filmes.",
+    "Maratonista": "Maratonista",
+    "Viste 5 séries.": "Viste 5 séries.",
+    "Viciado": "Viciado",
+    "Viste 20 séries.": "Viste 20 séries.",
+    "Otaku": "Otaku",
+    "Viste 10 animes.": "Viste 10 animes.",
+    "Mestre anime": "Mestre anime",
+    "Viste 50 animes.": "Viste 50 animes.",
+    "Crítico": "Crítico",
+    "Dás a tua primeira nota a 5 títulos.": "Dás a tua primeira nota a 5 títulos.",
+    "Curador": "Curador",
+    "Avaliaste 20 títulos.": "Avaliaste 20 títulos.",
+    "Tens 100 títulos na tua lista.": "Tens 100 títulos na tua lista.",
+    "Centenário": "Centenário",
+    "Viste 100 títulos no total.": "Viste 100 títulos no total.",
+    "Implacável": "Implacável",
+    "7 dias de racha: viste ou marcaste algo por 7 dias seguidos.":
+      "7 dias de racha: viste ou marcaste algo por 7 dias seguidos.",
+    "Lenda": "Lenda",
+    "30 dias de racha.": "30 dias de racha.",
     // --- Metas e desafios (/achievements) ---
     "Metas": "Metas",
     "Marcaste {n} de {a} filmes como vistos em {ano}.":
@@ -1375,6 +1404,10 @@ export const DICIONARIO = {
 
     // --- Watch Party (2026-10-16) ---
     "Codigo de sala invalido (6-12 A-Z0-9).": "Codigo de sala invalido (6-12 A-Z0-9).",
+    // --- Watch Party: papel de host (2026-12-28) ---
+    // Etiqueta no painel para quem manda na sala. A palavra e' a mesma nos
+    // dois idiomas (ver IGUAIS_ESPERADOS em testar-i18n.mjs).
+    "host": "host",
 
     // --- Watch Party (2026-10-16) ---
     "Login necessario.": "Login necessario.",
@@ -1594,8 +1627,9 @@ export const DICIONARIO = {
     "Nota (1 a 100):": "Nota (1 a 100):",
     "Deixa em branco para marcar só como visto.": "Deixa em branco para marcar só como visto.",
     "Nota tem de ser um número de 1 a 100.": "Nota tem de ser um número de 1 a 100.",
-    "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.":
-      "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.",
+        "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.": "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.",
+    // --- "Podias gostar": sugestoes a partir das notas altas (2026-12-28) ---
+    "Podias gostar": "Podias gostar",
   },
 
   en: {
@@ -2797,6 +2831,35 @@ export const DICIONARIO = {
     "A que horas mexes": "What hours you use it",
     "{n} mexidas pela tua hora local. Conta a última vez que tocaste em cada título.":
       "{n} by your local time. It counts the last time you touched each title.",
+    // --- Conquistas (/achievements): textos do servidor ("Biblioteca" ja' existe acima) ---
+    "Primeiro passo": "First step",
+    "Marcaste o teu primeiro título como visto.": "You marked your first title as watched.",
+    "Matiné": "Matinee",
+    "Viste 10 filmes.": "You watched 10 films.",
+    "Cinéfilo": "Cinephile",
+    "Viste 50 filmes.": "You watched 50 films.",
+    "Colecionador": "Collector",
+    "Viste 100 filmes.": "You watched 100 films.",
+    "Maratonista": "Binge watcher",
+    "Viste 5 séries.": "You watched 5 TV shows.",
+    "Viciado": "Hooked",
+    "Viste 20 séries.": "You watched 20 TV shows.",
+    "Otaku": "Otaku",
+    "Viste 10 animes.": "You watched 10 anime.",
+    "Mestre anime": "Anime master",
+    "Viste 50 animes.": "You watched 50 anime.",
+    "Crítico": "Critic",
+    "Dás a tua primeira nota a 5 títulos.": "You give your first rating to 5 titles.",
+    "Curador": "Curator",
+    "Avaliaste 20 títulos.": "You rated 20 titles.",
+    "Tens 100 títulos na tua lista.": "You have 100 titles in your list.",
+    "Centenário": "Centurion",
+    "Viste 100 títulos no total.": "You watched 100 titles in total.",
+    "Implacável": "Relentless",
+    "7 dias de racha: viste ou marcaste algo por 7 dias seguidos.":
+      "7-day streak: you watched or marked something for 7 days in a row.",
+    "Lenda": "Legend",
+    "30 dias de racha.": "30-day streak.",
     // --- Metas e desafios (/achievements) ---
     "Metas": "Goals",
     "Marcaste {n} de {a} filmes como vistos em {ano}.":
@@ -2931,6 +2994,7 @@ export const DICIONARIO = {
 
     // --- Watch Party (2026-10-16) ---
     "Codigo de sala invalido (6-12 A-Z0-9).": "Invalid room code (6-12 A-Z0-9).",
+    "host": "host",
 
     // --- Watch Party (2026-10-16) ---
     "Login necessario.": "Login required.",
@@ -3147,6 +3211,7 @@ export const DICIONARIO = {
     "Nota tem de ser um número de 1 a 100.": "Score must be a number from 1 to 100.",
     "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.":
       "Tip: hover or focus a title and press “o” to mark it watched and rate it.",
+    "Podias gostar": "You might like",
   },
 };
 

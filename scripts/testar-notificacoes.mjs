@@ -268,6 +268,6 @@ ok("as notificacoes de uma pessoa nao vao parar a outra", () => {
 });
 
 closeDb?.();
-rmSync(dir, { recursive: true, force: true });
+rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
 console.log(mau ? `\n  ${mau} FALHA(S)` : `\n  ${n} verificacoes passam`);
-process.exit(mau ? 1 : 0);
+process.exitCode = mau ? 1 : 0;

@@ -7,14 +7,30 @@
 //   * um filme de anime (sem temporada/episodio) nao vira "episodio 0";
 //   * o feed so' mostra perfis publicos que se seguem (a propria atividade nao);
 //   * a paginacao respeita `hasMore`.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "meida-atividade-"));
 process.env.DB_DIR = dir;
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 
 const store = await import("../src/store.js");
 const { db } = await import("../src/db/index.js");

@@ -33,7 +33,9 @@ export {
 export { getMeta, getRating, getExternalImdb } from "./tmdb/meta.js";
 export {
   getGenres,
+  getGenreIds,
   getGenreVocab,
   getGenreMap,
   translateGenres,
+  ANIME_GENRES_PT,
 } from "./tmdb/generos.js";

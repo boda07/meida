@@ -19,6 +19,7 @@
 // Este teste arranca o servidor DE VERDADE e faz-lhe os pedidos. Nao le o
 // codigo para ver se a expressao parece certa — le o que o servidor responde.
 import path from "node:path";
+import os from "node:os";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 // Import ESTATICO e relativo: um `import()` com caminho absoluto do Windows da'
@@ -119,7 +120,7 @@ console.log("  4) o que o servidor responde mesmo");
 
 const { portaTemporaria } = await import("./porta-livre.mjs");
 const PORTA = await portaTemporaria();
-const dbDir = fs.mkdtempSync(path.join(RAIZ, "..", "meida-test-stream-"));
+const dbDir = fs.mkdtempSync(path.join(os.tmpdir(), "meida-test-stream-"));
 const { spawn } = await import("node:child_process");
 const filho = spawn(process.execPath, [path.join(RAIZ, "server", "src", "index.js")], {
   cwd: RAIZ,
@@ -202,9 +203,8 @@ try {
       });
     });
   }
-  filho.stdout?.destroy();
-  filho.stderr?.destroy();
-  try { fs.rmSync(dbDir, { recursive: true, force: true }); } catch { /* ja foi */ }
+  try { filho.stdout?.destroy(); filho.stderr?.destroy(); filho.removeAllListeners(); filho.unref(); } catch { /* ja fechado */ }
+  try { fs.rmSync(dbDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 }); } catch { /* ja foi */ }
 }
 
 ok_("o servidor nao morreu a meio do teste", mortes.length === 0, mortes.join(", "));

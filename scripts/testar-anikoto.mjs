@@ -277,7 +277,6 @@ for (const [nome, de, para] of MUTACOES) {
       fs.copyFileSync(path.join(RAIZ, "server", "src", "services", f), path.join(dirServ, f));
     }
     fs.writeFileSync(path.join(dirServ, "anikoto.js"), fonte.replace(de, para));
-    process.env.DB_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "meida-anikoto-mutdb-"));
     const m = await import("file:///" + path.join(dirServ, "anikoto.js").replace(/\\/g, "/") + "?m=" + Date.now());
     // Com a mutacao da coluna, `fontesAnikoto` passa a devolver uma serie que
     // nao tem embeds guardados — o que faria o `buscarEmbeds` correr sempre.
@@ -334,7 +333,7 @@ try {
 } catch {
   /* ja fechada */
 }
-fs.rmSync(DIR, { recursive: true, force: true, maxRetries: 3 });
+fs.rmSync(DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
 
 /* ---------- 5) O servidor tem de ARRANCAR ---------- */
 // Este bloco e' o que apanhou o `aquecerCatalogo()` que nao devolvia a promessa:
@@ -390,13 +389,19 @@ console.log("");
     }
   }
 
-  filho.kill();
-  await new Promise((r) => setTimeout(r, 300));
-  fs.rmSync(dbDir, { recursive: true, force: true, maxRetries: 3 });
+  try { filho.kill(); } catch { /* ja parado */ }
+  if (filho.exitCode === null && filho.signalCode === null) {
+    await Promise.race([
+      new Promise((r) => filho.once("exit", r)),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
+  }
+  try { filho.stdout?.destroy(); filho.stderr?.destroy(); filho.removeAllListeners(); filho.unref(); } catch { /* ja fechado */ }
+  try { fs.rmSync(dbDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 }); } catch { /* ja foi */ }
 }
 
 console.log("");
 console.log(
   "  " + ok + " ok, " + falhou + " falha(s)" + (saltados ? ", " + saltados + " saltado(s)" : "")
 );
-process.exit(falhou ? 1 : 0);
+process.exitCode = falhou ? 1 : 0;

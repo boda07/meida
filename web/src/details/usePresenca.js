@@ -20,10 +20,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
 import { clearPresence, showPresence } from "../discord.js";
+import { useT } from "../i18n/I18nContext.jsx";
 
 const PRESENCA_PAUSADA_MS = 10000;
 
 export function usePresenca({ user, details, active, season, episode, activeProviderRef }) {
+  // O Rich Presence fala o idioma da interface (ex.: "Paused" em ingles).
+  const idioma = useT().idioma;
   const [presencaEstado, setPresencaEstado] = useState("sem-dados");
   const ultimoProgressoRef = useRef(0);
   // Uma vez que houve progresso, soubemos que este player da' sinal. Sem isto,
@@ -78,10 +81,11 @@ export function usePresenca({ user, details, active, season, episode, activeProv
       episode: details.type === "anime" || details.type === "tv" ? episode : null,
       poster: details.poster,
       estado: presencaEstado,
+      idioma,
     });
     // Ver a nota do efeito de cima: `details` pela identidade reiniciaria o
     // estado a cada pedido.
-  }, [details?.title, details?.type, details?.poster, active, season, episode, presencaEstado]);
+  }, [details?.title, details?.type, details?.poster, active, season, episode, presencaEstado, idioma]);
 
   const reportPos = useCallback(
     (position, duration) => {
@@ -119,9 +123,10 @@ export function usePresenca({ user, details, active, season, episode, activeProv
         position,
         duration,
         estado: "a-ver",
+        idioma,
       });
     },
-    [user, details, season, episode, activeProviderRef]
+    [user, details, season, episode, activeProviderRef, idioma]
   );
 
   // Presenca no Discord (gratis): o titulo aparece assim que escolhes uma fonte e

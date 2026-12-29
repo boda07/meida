@@ -1,6 +1,7 @@
 name: Testes
 
-# Corre a suite (`npm test`) no GitHub, em Windows.
+# Corre a suite completa (`npm run test:completo`: rapido + servidor + lento)
+# no GitHub, em Windows. O `npm test` local e' o mesmo `completo`.
 #
 # PORQUE SO' AGORA: a suite so' corria na maquina de quem escrevia o codigo, e
 # uma regressao que ela apanhava (a perda do `salta()` do player) passou porque
@@ -55,5 +56,5 @@ jobs:
         run: |
           npm ci --prefix server
           npm ci --prefix web
-      - name: npm test
-        run: npm test
+      - name: Testes (rapido + servidor + lento)
+        run: npm run test:completo

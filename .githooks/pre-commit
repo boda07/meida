@@ -1,0 +1,5 @@
+#!/bin/sh
+# Hook opcional de pre-commit do MEIDA.
+# Instalar: npm run hooks:instalar   (git config core.hooksPath .githooks)
+# Corre git diff --cached --check, CJK e ESLint so' nos ficheiros em stage.
+exec node "$(git rev-parse --show-toplevel)/scripts/verificar-antes-commit.mjs"

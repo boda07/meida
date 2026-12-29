@@ -6,7 +6,7 @@ import WatchParty from "./WatchParty.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { abreAoMontar, fechaNoBlur, textoParaGuardar } from "./headerPesquisa.js";
 import { noBrowser, URL_RELEASE } from "../lib/web.js";
-import { abrirPaleta } from "./paletaStore.js";
+import { rotaPesquisa } from "./paleta.js";
 
 function HomeIcon() {
   return (
@@ -103,15 +103,6 @@ function SearchIcon() {
   );
 }
 
-// Simbolo de comando (a tecla com o lacinho): e' o icone da paleta Ctrl/Cmd+K.
-function CommandIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-    </svg>
-  );
-}
-
 export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -151,7 +142,7 @@ export default function Header() {
     const q = value.trim();
     if (q) {
       // replace: não enche o histórico a cada tecla.
-      navigate(`/search?q=${encodeURIComponent(q)}`, { replace: true });
+      navigate(rotaPesquisa(q), { replace: true });
     } else if (onSearchPage) {
       navigate("/search", { replace: true });
     }
@@ -160,7 +151,7 @@ export default function Header() {
   const submitSearch = (e) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    if (q) navigate(rotaPesquisa(q));
     // Fecha para o menu voltar aos botoes. O `query` NAO e' limpo: e' o que
     // permite tocar outra vez na pesquisa e acertar o que se escreveu.
     setSearchOpen(false);
@@ -234,18 +225,6 @@ export default function Header() {
       </div>
 
       <div className="nav-right">
-        {/* Porta para a paleta de comandos (Ctrl/Cmd+K). O atalho vive no
-            `usePaletaComandos`; no telefone fica na folha "Mais". */}
-        <button
-          type="button"
-          className="paleta-gatilho"
-          aria-label={t("Abrir a paleta de comandos")}
-          title={t("Paleta de comandos (Ctrl+K)")}
-          onClick={() => abrirPaleta()}
-        >
-          <CommandIcon />
-          <kbd>{t("Ctrl K")}</kbd>
-        </button>
         <form className={`search ${searchOpen ? "open" : ""}`} onSubmit={submitSearch}>
           <button
             type="button"

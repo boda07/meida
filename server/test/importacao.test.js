@@ -1,13 +1,29 @@
 // Testes da importacao com diferenca (MAL / AniList / Letterboxd): so' grava
 // o que mudou, nao apaga valores locais com vazios da fonte e nao mexe nas
 // datas da biblioteca.
-import { test, afterEach } from "node:test";
+import { test, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-importacao-test-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 process.env.JWT_SECRET = "test";
 process.env.ANILIST_CLIENT_ID = "test-client-id";
 process.env.ANILIST_CLIENT_SECRET = "test-client-secret";

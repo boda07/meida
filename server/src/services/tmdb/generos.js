@@ -17,6 +17,33 @@ export async function getGenres(type, lang) {
   return list;
 }
 
+/**
+ * Mapa nome de genero (em minusculas) -> id do TMDB, para um tipo.
+ *
+ * A biblioteca guarda os generos pelo NOME (traduzidos no idioma em que foram
+ * preenchidos) e o `/discover` do TMDB so' entende ids. O mapa junta os nomes
+ * em ingles (para o que foi guardado antes de haver traducao) e em pt-PT (o
+ * outro idioma da interface), alem do idioma pedido.
+ */
+export async function getGenreIds(type, lang) {
+  if (type !== "movie" && type !== "tv") throw new Error("type invalido");
+  const target = LANG_MAP[lang] || (String(lang || "").includes("-") ? lang : "en-US");
+  const langs = [...new Set(["en-US", "pt-PT", target])];
+  const listas = await Promise.allSettled(langs.map((l) => getGenres(type, l)));
+  const mapa = new Map();
+  let alguma = false;
+  for (const r of listas) {
+    if (r.status !== "fulfilled") continue;
+    alguma = true;
+    for (const g of r.value || []) {
+      const nome = String(g.name || "").trim().toLowerCase();
+      if (nome && !mapa.has(nome)) mapa.set(nome, g.id);
+    }
+  }
+  if (!alguma) throw new Error(`sem generos de ${type}`);
+  return mapa;
+}
+
 // Generos/temas de anime (MAL/Jikan) que o TMDB nao tem (ou nomeia diferente).
 // Traducao manual para PT; os generos normais sao traduzidos pelo TMDB.
 const ANIME_GENRES_PT = {

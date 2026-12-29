@@ -1,12 +1,28 @@
 // Testes de recomendacoes: getAnimeRecommendations (MAL) e getSimilar (TMDB),
 // com o fetch global mockado. node:test, sem dependencias.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DB_DIR = mkdtempSync(join(tmpdir(), "meida-test-rec-"));
+
+// Fechar o SQLite antes de apagar: no Windows um ficheiro aberto da' EPERM e a
+// pasta ficava em %TEMP%.
+after(async () => {
+  try {
+    const { closeDb } = await import("../src/db/index.js");
+    closeDb();
+  } catch {
+    /* sem base aberta */
+  }
+  try {
+    rmSync(process.env.DB_DIR, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  } catch {
+    /* ja foi */
+  }
+});
 process.env.TMDB_API_KEY = "teste"; // assertTmdbConfigured
 
 const { getAnimeRecommendations } = await import("../src/services/jikan.js");
@@ -74,13 +90,5 @@ test("getSimilar (movie): normaliza resultados do TMBD", async () => {
     assert.ok(items[0].poster);
   } finally {
     restoreFetch(realFetch);
-  }
-});
-
-process.on("exit", () => {
-  try {
-    rmSync(process.env.DB_DIR, { recursive: true, force: true });
-  } catch {
-    /* ignora */
   }
 });

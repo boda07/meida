@@ -59,17 +59,18 @@ export default function Achievements() {
           <div
             key={b.id}
             className={`ach-card ${b.unlocked ? "unlocked" : "locked"}`}
-            title={b.unlocked ? undefined : b.desc}
+            title={b.unlocked ? undefined : t(b.desc)}
           >
             <div className="ach-icon">
               <BadgeIcon id={b.icon} />
             </div>
             <div className="ach-body">
               <h3 className="ach-name">
-                {/* i18n: `label` e `desc` vem do servidor, nao sao texto local. */}
+                {/* i18n: `label` e `desc` vem do servidor (em PT) e passam pelo
+                    tradutor, tal como o `title` do cartao bloqueado. */}
                 {t(b.label)}
               </h3>
-              <p className="ach-desc muted">{b.desc}</p>
+              <p className="ach-desc muted">{t(b.desc)}</p>
             </div>
           </div>
         ))}

@@ -29,6 +29,7 @@ import { resultadoDeErroHttp } from "../server/src/services/providerHealth.js";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
 const HEALTH = ler("server/src/services/providerHealth.js");
+const REGRAS = ler("server/src/services/providerRegras.js");
 const SELECTOR = ler("web/src/components/SourceSelector.jsx");
 const PLAYER = ler("web/src/components/Player.jsx");
 const DETAILS = ler("web/src/pages/Details.jsx");
@@ -212,8 +213,8 @@ console.log("  5) health-check: MoviesAPI, 403 do VidRift e cache v3");
   ok_("status 200 nao e' erro HTTP", resultadoDeErroHttp("https://exemplo.pt/", 200, "", 10) === null);
   ok_(
     "a excecao exige o hostname exato, nao um regex no URL inteiro",
-    /hostDe\(url\) === "embed\.vidrift\.net"/.test(HEALTH) &&
-      !/embed\\\.vidrift\\\.net\/i\.test\(url\)/.test(HEALTH)
+    /hostDe\(url\) === "embed\.vidrift\.net"/.test(REGRAS) &&
+      !/embed\\\.vidrift\\\.net\/i\.test\(url\)/.test(REGRAS)
   );
 }
 

@@ -22,12 +22,15 @@ export function useRegistarServiceWorker() {
       .then(({ Workbox }) => {
         if (!vivo) return;
         const wb = new Workbox("/sw.js");
-        wb.addEventListener("waiting", () => {
-          // Nova versao do SW pronta: recarrega para aplicar (update).
-          wb.addEventListener("controlling", () => window.location.reload());
-          // Workbox 7 nao tem `activate()` (dava "wb.activate is not a function"
-          // ao atualizar o SW): pede-se ao SW em espera para saltar para ativo.
-          wb.messageSkipWaiting();
+        // O SW novo pode ficar a espera: pede-se para saltar para ativo.
+        // Workbox 7 nao tem `activate()` (dava "wb.activate is not a function").
+        wb.addEventListener("waiting", () => wb.messageSkipWaiting());
+        // O listener de `controlling` fica FORA do `waiting`: o SW pode
+        // ativar/claimar a pagina sem passar pelo evento de espera (ou o
+        // evento chegar depois). So' recarrega quando a pagina ja' estava
+        // controlada (isUpdate), para nao recarregar na primeira instalacao.
+        wb.addEventListener("controlling", (evento) => {
+          if (evento?.isUpdate) window.location.reload();
         });
         wb.register().catch(() => {});
       })

@@ -93,7 +93,7 @@ npm run dev                  # backend :5175 + Vite :5173 com proxy para /api
 npm run app:dev              # o mesmo + janela Electron em modo dev
 npm run build                # compila o frontend para web/dist
 npm run lint                 # ESLint
-npm test                     # backend (node:test) + testes de regressão
+npm test                     # suite completa: rapido + servidor + lento
 ```
 
 - Em dev o frontend corre em `http://localhost:5173` e o backend em
@@ -102,10 +102,21 @@ npm test                     # backend (node:test) + testes de regressão
 - O backend carrega `server/.env` independentemente da pasta de onde é
   arrancado.
 - Sem chave TMDB o backend arranca, mas o catálogo devolve erros.
-- `npm test` é amplo: corre `server` e dezenas de scripts de regressão. Para
-  correr só os testes do backend: `npm --prefix server test`. Há atalhos
-  individuais como `npm run test:adblock`, `npm run test:player` ou
-  `npm run test:notificacoes`.
+- `npm test` é a suite completa (102 passos nas camadas `rapido`, `servidor` e
+  `lento`). O runner `scripts/testar.mjs` mostra o tempo de cada passo, esconde
+  a saída dos que passam e lista só as falhas; por omissão para na primeira
+  (`node scripts/testar.mjs --continuar` corre tudo). Para iterar:
+  `npm run test:rapido` (verificações locais puras/estáticas, ~30 s a 1 min),
+  `npm run test:servidor` (`node --test` do backend + integração local, ~1,5 a 2 min)
+  e `npm run test:lento` (rede externa + browser, ~30 s a 40 s). `npm run test:completo`
+  é o mesmo que `npm test`. Para correr só os testes do backend:
+  `npm --prefix server test`. Há atalhos individuais como   `npm run test:adblock`,
+  `npm run test:player` ou `npm run test:notificacoes`.
+- As respostas reais das APIs externas que os testes usam sem rede ficam em
+  `fixtures/externos/` (ver o README dessa pasta). A sonda agendada
+  `.github/workflows/sonda-externos.yml` compara-as todos os dias com as APIs
+  reais e abre uma issue quando um provider muda ou morre, sem precisar do
+  servidor nem do FadeHost.
 - Para dependências atualizadas sem respeitar os lockfiles:
   `npm run install:all:update`.
 

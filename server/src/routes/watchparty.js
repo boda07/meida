@@ -93,11 +93,26 @@ function decRoomIp(ip, code) {
   if (s.size === 0) roomsPerIp.delete(ip);
 }
 
-// Salas em memoria: code (maiusculas) -> { members: Map<clientId, { nick, res, ip }> }
+// Salas em memoria: code (maiusculas) -> { members: Map<clientId, { nick, res, ip }>, ip, host: clientId }
+// O `host` e' o clientId de quem manda na sala (o primeiro a entrar). Quando
+// ele sai ou perde a ligacao, o membro mais antigo que fica herda o papel.
 const rooms = new Map();
 
 function membersList(room) {
-  return [...room.members.values()].map((m) => ({ nick: m.nick }));
+  // `host` vai marcado em cada membro, mas o id do cliente NAO sai daqui: o
+  // id e' a chave da ligacao e um membro nao o pode usar para se passar por
+  // outro. Cada cliente sabe se e' host pelo `youAreHost` do seu proprio
+  // `members` (ver `membersPayload`).
+  return [...room.members.entries()].map(([id, m]) => ({
+    nick: m.nick,
+    host: id === room.host,
+  }));
+}
+
+function membersPayload(room, forClient) {
+  // A lista e' a mesma para todos, mas o `youAreHost` e' o de cada um. E' o
+  // que faz o papel mudar de maos sem expor ids de cliente.
+  return { type: "members", members: membersList(room), youAreHost: forClient === room.host };
 }
 
 function sseEvent(payload) {
@@ -116,7 +131,16 @@ function broadcast(room, payload, exceptId) {
 }
 
 function announceMembers(room, exceptId) {
-  broadcast(room, { type: "members", members: membersList(room) }, exceptId);
+  // Um a um: cada cliente recebe o seu proprio `youAreHost` (o `broadcast`
+  // mandava o mesmo payload a todos e nao servia para isto).
+  for (const [id, m] of room.members) {
+    if (id === exceptId) continue;
+    try {
+      m.res.write(sseEvent(membersPayload(room, id)));
+    } catch {
+      // cliente desapareceu; o 'close' do stream trata da limpeza
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -222,7 +246,8 @@ router.get("/wp/stream", (req, res, _next) => {
       const ipRooms = roomsPerIp.get(ip);
       if (ipRooms && ipRooms.size >= MAX_ROOMS_PER_IP && !ipRooms.has(code)) {
         return res.status(429).json({ error: "Limite de salas por IP atingido." }); }
-      room = { members: new Map(), ip };
+      // Quem cria a sala (o primeiro a entrar) e' o host.
+      room = { members: new Map(), ip, host: client };
       rooms.set(code, room);
       incRoomIp(ip, code);
     } else if (room.ip !== ip) {
@@ -249,7 +274,7 @@ const member = { nick, res, ip, userId: req.user.id };
     room.members.set(client, member); // reconnect do EventSource: substitui a ligacao
 
     // Snapshot para o proprio + lista atualizada para os outros.
-    res.write(sseEvent({ type: "members", members: membersList(room) }));
+    res.write(sseEvent(membersPayload(room, client)));
     announceMembers(room, client);
 
     // Heartbeat: proxies podem cortar streams com longas pausas (Render/dev).
@@ -275,7 +300,16 @@ const member = { nick, res, ip, userId: req.user.id };
           // "Limite de salas por IP" **ate' o servidor reiniciar**. Nao ha
           // varrimento nenhum que reconcilie o `roomsPerIp` com o `rooms`.
           decRoomIp(room.ip, code);
-        } else announceMembers(room, client);
+        } else {
+          // **O host saiu ou perdeu a ligacao:** o membro mais antigo que fica
+          // (a ordem do Map e' a ordem de entrada; um reconnect com o mesmo
+          // client nao muda a posicao) herda o papel. O `members` seguinte
+          // leva o novo `youAreHost` e os clientes trocam de papel sozinhos.
+          if (room.host === client) {
+            room.host = room.members.keys().next().value;
+          }
+          announceMembers(room, client);
+        }
       }
     };
     req.on("close", cleanup);
