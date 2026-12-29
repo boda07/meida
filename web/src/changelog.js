@@ -5,6 +5,15 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.8",
+    items: [
+      "Corrigido: alguns filmes e séries do leitor nativo (como «The Guardians of the Galaxy Holiday Special») ficavam no ecrã preto porque o vídeo não arrancava. Já começam normalmente.",
+    ],
+    items_en: [
+      "Fixed: some films and series in the native player (such as “The Guardians of the Galaxy Holiday Special”) were stuck on a black screen because the video would not start. They now start normally.",
+    ],
+  },
+  {
     version: "1.9.7",
     items: [
       "Novo: a opção «Posição» no menu de legendas do leitor nativo. Podes subir ou descer as legendas e voltar ao lugar normal com «Repor».",

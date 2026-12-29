@@ -6,7 +6,7 @@
 import { deslocarVtt, limitarAtraso } from "../legendas.js";
 import { assinaturaValida } from "./assinatura.js";
 import { alvoSeguro, segurancaDesligada } from "./ssrf.js";
-import { isLegendas, isPlaylist, rewritePlaylist } from "./urls.js";
+import { comecaComoPlaylist, isLegendas, isPlaylist, rewritePlaylist } from "./urls.js";
 import { seguirRedirectos } from "./redirecionamentos.js";
 
 const UA =
@@ -126,17 +126,51 @@ export async function handleProxy(req, res) {
     return res.send(text);
   }
 
-  res.status(upstream.status);
-  for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
-    const v = upstream.headers.get(h);
-    if (v) res.setHeader(h, v);
+  if (!upstream.body) {
+    res.status(upstream.status);
+    for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
+      const v = upstream.headers.get(h);
+      if (v) res.setHeader(h, v);
+    }
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    return res.end();
   }
-  res.setHeader("Access-Control-Allow-Origin", "*");
-
-  if (!upstream.body) return res.end();
   const reader = upstream.body.getReader();
-  req.on("close", () => reader.cancel().catch(() => {}));
+  if (typeof req?.on === "function") req.on("close", () => reader.cancel().catch(() => {}));
   try {
+    // Le os primeiros bytes para ver se o corpo e' uma playlist m3u8, mesmo
+    // quando a extensao/content-type dizem imagem (`playlist.jpg`).
+    const pedacos = [];
+    let total = 0;
+    while (total < 16) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pedacos.push(Buffer.from(value));
+      total += value.byteLength;
+    }
+    const inicio = Buffer.concat(pedacos);
+
+    if (upstream.ok && comecaComoPlaylist(inicio)) {
+      const resto = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        resto.push(Buffer.from(value));
+      }
+      const texto = Buffer.concat([inicio, ...resto]).toString("utf8");
+      res.status(upstream.status);
+      res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      return res.send(rewritePlaylist(texto, urlFinal, referer));
+    }
+
+    res.status(upstream.status);
+    for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
+      const v = upstream.headers.get(h);
+      if (v) res.setHeader(h, v);
+    }
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    if (inicio.length) res.write(inicio);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;

@@ -51,7 +51,7 @@ export function usePlayerGestos({ videoRef, containerRef, ativo = true }) {
       alvo &&
       alvo.closest &&
       alvo.closest(
-        "button, input, select, a, .pc-barra, .pc-pop, .player-ferramentas, .player-bib, .player-proximo, .player-erro"
+        "button, input, select, a, .pc-barra, .pc-pop, .player-proximo, .player-erro"
       );
 
     const aoIniciar = (e) => {

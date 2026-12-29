@@ -57,6 +57,13 @@ const CIMA = http.createServer((req, res) => {
   } else if (req.url === "/legendas.vtt") {
     res.writeHead(200, { "content-type": "text/vtt" });
     res.end("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nOla\n");
+  } else if (req.url === "/1080p/playlist.jpg") {
+    // A Cinejoy serve a variante como imagem, mas o corpo e' uma playlist.
+    res.writeHead(200, { "content-type": "image/jpeg" });
+    res.end("#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:4.0,\nseg_000.jpg\n");
+  } else if (req.url === "/seg_000.jpg") {
+    res.writeHead(200, { "content-type": "image/jpeg" });
+    res.end(Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]));
   } else {
     res.writeHead(500);
     res.end("erro interno");
@@ -76,18 +83,24 @@ async function perguntar(caminho, extra = {}) {
   const req = { query: { url: alvo, ref: "https://megaplay.buzz/", ...extra }, headers: {} };
   // O que o Express faria por omissao: 200. E' exactamente o que o bug
   // devolvia num 404 — por isso o teste pega nele.
-  const r = { estado: 200, corpo: undefined, cabecalhos: {} };
+  const r = { estado: 200, corpo: undefined, cabecalhos: {}, pedacos: [] };
   const cab = r.cabecalhos;
   await handleProxy(req, {
     status: (n) => { r.estado = n; return this; },
     setHeader: (k, v) => { cab[k.toLowerCase()] = v; return this; },
     json: (c) => { r.corpo = c; return this; },
     send: (c) => { r.corpo = c; return this; },
+    write: (c) => { r.pedacos.push(Buffer.from(c)); return r; },
     pipe: () => r,
     set: () => r,
-    end: () => r,
+    end: () => { if (r.corpo === undefined && r.pedacos.length) r.corpo = Buffer.concat(r.pedacos); return r; },
   });
-  return { estado: r.estado, corpo: r.corpo === undefined ? null : String(r.corpo), cabecalhos: cab };
+  return {
+    estado: r.estado,
+    corpo: r.corpo === undefined ? null : Buffer.isBuffer(r.corpo) ? r.corpo.toString("latin1") : String(r.corpo),
+    corpoBuf: Buffer.isBuffer(r.corpo) ? r.corpo : null,
+    cabecalhos: cab,
+  };
 }
 
 console.log("");
@@ -156,6 +169,20 @@ console.log("  5) O atraso das legendas e' aplicado no handler (+ atraso=0 intac
 
   const invalido = await perguntar("/legendas.vtt", { atraso: "abc" });
   ok_("atraso invalido conta como 0 (tempos intactos)", invalido.estado === 200 && invalido.corpo.includes("00:00:01.000 --> 00:00:03.000"), JSON.stringify(invalido.corpo));
+}
+
+console.log("");
+console.log("  6) Playlist servida como imagem e' reescrita; segmento binario passa tal e qual");
+{
+  const variante = await perguntar("/1080p/playlist.jpg");
+  ok_("a variante com content-type de imagem e' reconhecida como playlist", /mpegurl/.test(variante.cabecalhos["content-type"] || ""), variante.cabecalhos["content-type"]);
+  ok_("os segmentos relativos apontam para o /api/proxy", (variante.corpo.match(/\/api\/proxy\?url=/g) || []).length >= 2, (variante.corpo || "").slice(0, 160));
+  ok_("o EXT-X-MAP tambem e' reescrito", /URI="\/api\/proxy\?url=/.test(variante.corpo || ""), variante.corpo || "");
+  ok_("o segmento passa pelo proxy com o url certo", (variante.corpo || "").includes("seg_000.jpg"));
+
+  const seg = await perguntar("/seg_000.jpg");
+  ok_("o segmento binario mantem o content-type", seg.estado === 200 && seg.cabecalhos["content-type"] === "image/jpeg", seg.cabecalhos["content-type"]);
+  ok_("o segmento binario nao e' reescrito", Boolean(seg.corpoBuf) && seg.corpoBuf.length === 12 && seg.corpoBuf.subarray(4, 8).toString("latin1") === "ftyp", seg.corpo);
 }
 
 /* ---------- MUTACOES ---------- */

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.8
+
+Correção do proxy para playlists servidas como imagem (o vídeo nativo de «The Guardians of the Galaxy Holiday Special» já arranca) e limpeza do código do botão «Biblioteca» fora do player.
+
+- **Proxy HLS: playlists com extensão/content-type de imagem** — a Cinejoy serve a variante como `1080p/playlist.jpg` com `Content-Type: image/jpeg`; `isPlaylist` só olhava para `.m3u8`/`mpegurl`, por isso os segmentos relativos (`init.mp4`, `playlist_000.jpg`, …) não eram reescritos e davam 404 no nosso servidor. Novo `comecaComoPlaylist` (`server/src/services/proxy/urls.js`) e o handler (`server/src/services/proxy/handler.js`) lê os primeiros bytes do corpo; se começar por `#EXTM3U`, junta o resto, reescreve com `rewritePlaylist` e responde como `application/vnd.apple.mpegurl`. Os segmentos binários continuam em streaming, sem alteração. `scripts/testar-proxy.mjs` ganhou a secção 6 (variante `image/jpeg` + segmento binário; 28 OK). Confirmado com a variante real da Cinejoy (TMDB 774752).
+- **Limpeza: `PlayerLibraryMenu` removido** — apagado `web/src/components/PlayerLibraryMenu.jsx`, o CSS `.player-ferramentas`/`.player-bib*` saiu de `web/src/styles.css` e `.player-ferramentas`/`.player-bib` saíram da lista de `ignorar` em `usePlayerGestos.js`; `scripts/testar-player-melhorias.mjs` deixa de ler o componente, passa a exigir que não exista e sem restos no CSS/gestos (212 OK).
+- **Verificação** — `scripts/testar-proxy.mjs` 28 OK, `scripts/testar-player-melhorias.mjs` 212 OK, `npm run lint` limpo, CJK e `git diff --check` limpos.
+
 ## 1.9.7
 
 Posição vertical das legendas no leitor nativo, correção dos botões ↑/↓ em `/compare`, remoção do botão «Biblioteca» do player e fecho limpo do `testar-proxy.mjs`.

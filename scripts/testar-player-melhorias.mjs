@@ -203,7 +203,6 @@ ok_("en: {t} left", enBloco.includes('"Falta {t}": "{t} left"'));
 
 console.log("  9b) posicao ao trocar de fonte, mini-player, proximo episodio, biblioteca e gestos");
 const GEST = LER("web/src/components/usePlayerGestos.js");
-const BIB = LER("web/src/components/PlayerLibraryMenu.jsx");
 const LIBCTX = LER("web/src/library/LibraryContext.jsx");
 const LIBHOOK = LER("web/src/library/useLibraryEntry.js");
 const LIBCTRL = LER("web/src/components/LibraryControls.jsx");
@@ -224,19 +223,19 @@ ok_("HlsPlayer usa um so' estado para a contagem/pergunta", hls.includes("const 
 ok_("traducoes do aviso de maratona existem nos dois idiomas", ["Ainda estás a ver?", "Continuar a ver", "Parar"].every((k) => i18n.includes('"' + k + '":')));
 ok_("HlsPlayer usa os gestos e o veu de brilho", hls.includes("usePlayerGestos({ videoRef, containerRef, ativo: !mini })") && hls.includes('className="player-brilho"'));
 ok_("gancho dos gestos: duplo toque +-10 s, volume e brilho", GEST.includes("touchstart") && GEST.includes("touchmove") && GEST.includes("{ passive: false }") && GEST.includes('t.lado === "esq" ? -10 : 10') && GEST.includes("video.volume = novo") && GEST.includes("setBrilho(novo)"));
-ok_("menu do player e botoes da ficha usam o mesmo estado", BIB.includes("useLibraryEntry(ficha)") && LIBCTRL.includes("useLibraryEntry(details)") && LIBHOOK.includes("lib.getEntry") && LIBHOOK.includes("lib.saveEntry") && LIBHOOK.includes("loadEntry(type, id)"));
+ok_("botoes da ficha usam o estado partilhado", LIBCTRL.includes("useLibraryEntry(details)") && LIBHOOK.includes("lib.getEntry") && LIBHOOK.includes("lib.saveEntry") && LIBHOOK.includes("loadEntry(type, id)"));
 ok_("o estado partilhado vive no LibraryContext (load + save no mesmo mapa)", LIBCTX.includes("const loadEntry = useCallback(") && LIBCTX.includes("const saveEntry = useCallback(") && /loadEntry,\s*saveEntry/.test(LIBCTX) && LIBCTX.includes("mergeEntry(d.item)"));
-ok_("a ficha e o menu do player nao guardam copias locais do item", !BIB.includes("api.libraryItem(") && !LIBCTRL.includes("api.libraryItem(") && !BIB.includes("const [entry, setEntry]") && !LIBCTRL.includes("const [entry, setEntry]"));
+ok_("a ficha nao guarda copia local do item", !LIBCTRL.includes("api.libraryItem(") && !LIBCTRL.includes("const [entry, setEntry]"));
 ok_("o diario usa o estado partilhado ao marcar filme visto", LER("web/src/details/useDiario.js").includes("lib.saveEntry(details, { watched: true })"));
-ok_("menu de biblioteca mantem as acoes da ficha", BIB.includes("onMarcarEpisodio") && BIB.includes('t("✓ Terminei o episódio {n}"'));
+ok_("PlayerLibraryMenu removido sem restos no CSS nem nos gestos", !fs.existsSync(path.join(RAIZ, "web/src/components/PlayerLibraryMenu.jsx")) && !css.includes(".player-bib") && !css.includes(".player-ferramentas") && !GEST.includes("player-bib") && !GEST.includes("player-ferramentas"));
 ok_("mini-player global montado no App e com provider no main", APP.includes("<MiniPlayer />") && MAIN.includes("<MiniPlayerProvider>") && MINICTX.includes("export function MiniPlayerProvider"));
 ok_("mini-player retoma na ficha com s/e/t", MINI.includes('q.set("s"') && MINI.includes('q.set("e"') && MINI.includes('q.set("t"') && MINI.includes(".progressPosition(") && MINI.includes("<HlsPlayer"));
-ok_("CSS cobre mini-player, biblioteca, proximo e gestos", css.includes(".mini-player {") && css.includes(".player-bib-pop {") && css.includes(".player-proximo {") && css.includes(".player-gesto {") && css.includes(".player-brilho {"));
+ok_("CSS cobre mini-player, proximo e gestos", css.includes(".mini-player {") && css.includes(".player-proximo {") && css.includes(".player-gesto {") && css.includes(".player-brilho {"));
 ok_("traducoes novas existem nos dois idiomas", ["Mini-player", "Abrir na ficha", "Próximo episódio em {n} s", "Ver agora", "Tentar de novo"].every((k) => i18n.includes('"' + k + '":')));
 
 console.log("  10) higiene: sem CJK nem caracteres estragados");
 const CJK = /[\u2e80-\u2eff\u2f00-\u2fdf\u3000-\u303f\u3040-\u30ff\u3100-\u312f\u31a0-\u31bf\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]/;
-for (const rel of [PC, PS, SM, HLS, ENG, VSTATE, PLAYER, FB, DETAILS, VEL, ASP, SONO, TEMPO, "web/src/components/usePlayerGestos.js", "web/src/components/PlayerLibraryMenu.jsx", "web/src/components/MiniBarra.jsx", "web/src/components/LibraryControls.jsx", "web/src/library/LibraryContext.jsx", "web/src/library/useLibraryEntry.js", "web/src/details/useDiario.js", "web/src/components/useCompareRating.js", "web/src/miniplayer/MiniPlayer.jsx", "web/src/miniplayer/MiniPlayerContext.jsx", "web/src/App.jsx", "web/src/main.jsx", "scripts/testar-player-melhorias.mjs"]) {
+for (const rel of [PC, PS, SM, HLS, ENG, VSTATE, PLAYER, FB, DETAILS, VEL, ASP, SONO, TEMPO, "web/src/components/usePlayerGestos.js", "web/src/components/MiniBarra.jsx", "web/src/components/LibraryControls.jsx", "web/src/library/LibraryContext.jsx", "web/src/library/useLibraryEntry.js", "web/src/details/useDiario.js", "web/src/components/useCompareRating.js", "web/src/miniplayer/MiniPlayer.jsx", "web/src/miniplayer/MiniPlayerContext.jsx", "web/src/App.jsx", "web/src/main.jsx", "scripts/testar-player-melhorias.mjs"]) {
   const txt = LER(rel);
   ok_(`${rel}: sem CJK`, !CJK.test(txt));
   ok_(`${rel}: sem U+FFFD`, !txt.includes("\uFFFD"));
@@ -257,7 +256,6 @@ const mutacoes = [
   ["trocar de fonte perde o tempo atual", hls.replace("onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)", "onEscolherFonte?.(i, null)"), (s) => s.includes("onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)")],
   ["proximo episodio sem contagem de 5 s", hls.replace('setFim(pedirConfirmacao ? "pergunta" : 5)', 'setFim(pedirConfirmacao ? "pergunta" : 0)'), (s) => s.includes('setFim(pedirConfirmacao ? "pergunta" : 5)')],
   ["mini-player fora do App", LER("web/src/App.jsx").replace("<MiniPlayer />", ""), (s) => s.includes("<MiniPlayer />")],
-  ["menu do player deixa de usar o estado partilhado", BIB.replace("useLibraryEntry(detalhe)", "useEstadoLocal(detalhe)"), (s) => s.includes("useLibraryEntry(detalhe)")],
   ["botoes da ficha deixam de usar o estado partilhado", LIBCTRL.replace("useLibraryEntry(details)", "useEstadoLocal(details)"), (s) => s.includes("useLibraryEntry(details)")],
   ["save deixa de atualizar o mapa", LIBCTX.replace(/mergeEntry\(d\.item\);\s*return d\.item;/, "return d.item;"), (s) => /mergeEntry\(d\.item\);\s*return d\.item;/.test(s)],
   ["maratona nunca pergunta ao fim", hls.replace('setFim(pedirConfirmacao ? "pergunta" : 5)', "setFim(5)"), (s) => s.includes('setFim(pedirConfirmacao ? "pergunta" : 5)')],
