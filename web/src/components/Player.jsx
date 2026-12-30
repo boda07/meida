@@ -116,7 +116,7 @@ export default function Player({
     : null;
 
   // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
-  // O MegaPlay quer o URL do embed; o VidLink (filmes/series) quer os
+  // O MegaPlay quer o URL do embed; o filme/serie nativo (Cinejoy) quer os
   // `nativeParams` que o servidor mandou junto com a fonte.
   //
   // Na versao WEB nao ha' servidor local: o pedido vai para o relay
@@ -155,7 +155,7 @@ export default function Player({
   // consola: mostra-lo no ecra dava frases em portugues sem acentos, mesmo em
   // ingles (B2).
   // As mensagens de `mensagemNativo` falam do MegaPlay (foram escritas para o
-  // anime). Um filme/serie nativo (Cinejoy/VidLink) que falhe nao pode dizer "o
+  // anime). Um filme/serie nativo (Cinejoy) que falhe nao pode dizer "o
   // MegaPlay respondeu com um erro": nesse caso usa `mensagemNativoFilme`, que
   // diz o motivo sem nomear outra fonte.
   const nativoMensagem = nativoFalhouPedido

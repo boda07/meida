@@ -23,10 +23,13 @@ export const PROVIDERS = [
     // E' o equivalente ao MegaPlay nativo do anime: legendas escolhiveis,
     // play/pausa que sincroniza no Watch Party e posicao no "Continua a ver".
     //
-    // A extracao tenta a Cinejoy e, se falhar, o VidLink (ver
-    // `handlers/play.js`). A Cinejoy e' a primeira porque o CDN do VidLink
-    // (`bcdn.hakunaymatata.com`) devolve 428/429 a muitas redes — medido a
-    // 2026-12-06. O fluxo da Cinejoy esta' descrito em `cinejoyNativo.js`.
+    // A extracao nativa usa so' a Cinejoy (ver `handlers/play.js`). O VidLink
+    // saiu do caminho padrao a 2026-12-30 (D-47): `reproducao:vidlink` esta
+    // `morreu` e o extractor so' dava HTML/MP4 429 ou DASH/HEVC 480p com Cookie
+    // de edge que o player (hls.js) nao toca; sem reserva, uma falha da Cinejoy
+    // cai logo no iframe em vez de esperar ~12 s pelo enc-dec.app. O provider
+    // VidLink e o modulo `vidlinkNativo.js` ficam para quando ele voltar. O
+    // fluxo da Cinejoy esta' descrito em `cinejoyNativo.js`.
     //
     // Se a extracao falhar, a fonte continua a aparecer: o frontend cai no
     // iframe do vidlink.pro (por isso o `movie`/`tv` sao a pagina do player e
@@ -77,6 +80,22 @@ export const PROVIDERS = [
     tv: "https://vixsrc.to/tv/{tmdb}/{season}/{episode}?primaryColor=c90303&secondaryColor=170000",
   },
   {
+    // VidLink: HTTP 200, mas a reproducao REAL falha (medido a 2026-12-30, D-47).
+    // O player no Electron/Chromium pede /api/b/... com
+    // `X-Playback-Environment: hls`; no filme 550 a API (`sourceId: mwVault`)
+    // devolve as 3 qualidades em fzmovies.net (pagina HTML de dominio
+    // estacionado no parklogic, bloqueada pelo Chromium com ERR_BLOCKED_BY_ORB),
+    // nao um video. Com `dash-hevc`/`webkit` a API devolve DASH/HEVC 480p
+    // (`.mpd` no sbcdn7.hakunaymatata.com, com `requiresProxy` e Cookie de
+    // `playlistHeaders` obrigatorio: sem Cookie 403, com Cookie 200
+    // `application/octet-stream`), que exigiria dash.js e HEVC; o player so'
+    // tem hls.js e o extractor fixa `X-Playback-Environment: hls` e recusa
+    // DASH/`.mpd`. Na serie 1399 S1E1 devolve mp4 h265 em
+    // bcdn.hakunaymatata.com, mas o player reescreve para
+    // surge.flooderrr.store, que responde HTTP 428. Fica na lista (D-10): o
+    // estado HTTP continua vivo e o registo esta em
+    // fixtures/externos/players/vidlink.json (meta.reproducao). Nao remover
+    // sem nova medicao; nao e' reserva nativa de `filme-nativo` (D-47).
     id: "vidlink",
     name: "VidLink",
     movie: "https://vidlink.pro/movie/{tmdb}?autoplay=true",

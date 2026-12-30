@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROVIDERS, ANIME_PROVIDERS, PROVIDER_MOVIESAPI } from "../server/src/services/providers.js";
 import { classificarPaginaPlayer, bloqueioWaf } from "../server/src/services/providerRegras.js";
+import { alvosReproducao, executarReproducao } from "./reproducaoPlayers.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = path.join(RAIZ, "fixtures", "externos");
@@ -34,6 +35,7 @@ const OPCOES = {
   gravar: false,
   relatorio: "",
   markdown: "",
+  semReproducao: false,
   ajuda: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
@@ -41,10 +43,13 @@ for (let i = 2; i < process.argv.length; i++) {
   if (a === "--gravar") OPCOES.gravar = true;
   else if (a === "--relatorio") OPCOES.relatorio = process.argv[++i] || "";
   else if (a === "--markdown") OPCOES.markdown = process.argv[++i] || "";
+  else if (a === "--sem-reproducao") OPCOES.semReproducao = true;
   else if (a === "--ajuda" || a === "-h") OPCOES.ajuda = true;
 }
 if (OPCOES.ajuda) {
-  console.log("Uso: node scripts/sondar-externos.mjs [--gravar] [--relatorio ficheiro.json] [--markdown ficheiro.md]");
+  console.log(
+    "Uso: node scripts/sondar-externos.mjs [--gravar] [--sem-reproducao] [--relatorio ficheiro.json] [--markdown ficheiro.md]"
+  );
   process.exit(0);
 }
 
@@ -529,6 +534,15 @@ async function gravarPlayers() {
   const players = coletarPlayers();
   await Promise.all(
     players.map(async (p) => {
+      const rel = path.join("players", `${p.id}.json`);
+      let reproducao = null;
+      if (fixtureExiste(rel)) {
+        try {
+          reproducao = lerFixture(rel)?.meta?.reproducao || null;
+        } catch {
+          // fixture anterior invalida; grava-se sem o registo
+        }
+      }
       let status = null;
       let texto = "";
       let motivo;
@@ -553,7 +567,7 @@ async function gravarPlayers() {
       const titulo = /<title[^>]*>([^<]{0,160})<\/title>/i.exec(texto)?.[1]?.trim() || null;
       const truncado = texto.length > MAX_CORPO_PLAYER;
       escreverFixture(
-        path.join("players", `${p.id}.json`),
+        rel,
         {
           provider: "player",
           id: p.id,
@@ -567,6 +581,9 @@ async function gravarPlayers() {
           bytes: texto.length,
           truncado,
           gravadoEm: new Date().toISOString(),
+          // `--gravar` so' mede o HTTP; o registo da reproducao real
+          // (`meta.reproducao`, D-47) e' preservado tal e qual.
+          ...(reproducao ? { reproducao } : {}),
         },
         truncado ? texto.slice(0, MAX_CORPO_PLAYER) : texto
       );
@@ -835,14 +852,14 @@ async function compararAnikoto() {
 
 async function compararPlayers() {
   const players = coletarPlayers();
-  await Promise.all(
+  const vivos = await Promise.all(
     players.map(async (p) => {
       const rel = path.join("players", `${p.id}.json`);
       const id = `player:${p.id}`;
       const nome = p.nome || p.id;
       if (!fixtureExiste(rel)) {
         registar(id, nome, "mudou", `fixture em falta (${rel}); corre --gravar`);
-        return;
+        return null;
       }
       const fx = lerFixture(rel);
       const eraVivo = fx.meta.estado === "vivo";
@@ -864,24 +881,89 @@ async function compararPlayers() {
         const bloqueio = eAgoraVivo ? null : bloqueioWaf(r.status, r.texto, r.headers);
         if (bloqueio) {
           registar(id, nome, "saltado", `bloqueado no runner: ${bloqueio} (HTTP ${r.status})`);
-        } else if (eraVivo && !eAgoraVivo) {
+          return null;
+        }
+        if (eraVivo && !eAgoraVivo) {
           // O corpo (curto) ajuda a perceber um 403/erro novo sem adivinhar.
           const pista = r.texto ? `; corpo: ${r.texto.replace(/\s+/g, " ").slice(0, 100)}` : "";
           registar(id, nome, "morreu", `antes vivo; agora: ${motivo} (HTTP ${r.status})${pista}`);
-        } else if (eraVivo && eAgoraVivo) {
-          registar(id, nome, "ok", "");
-        } else if (!eraVivo && eAgoraVivo) {
-          registar(id, nome, "mudou", "estava em baixo na fixture e agora responde");
-        } else {
-          registar(id, nome, "ok", `continua em baixo (${fx.meta.motivo || "sem resposta"})`);
+          return null;
         }
+        if (eraVivo && eAgoraVivo) {
+          registar(id, nome, "ok", "");
+          return p;
+        }
+        if (!eraVivo && eAgoraVivo) {
+          registar(id, nome, "mudou", "estava em baixo na fixture e agora responde");
+          return p;
+        }
+        registar(id, nome, "ok", `continua em baixo (${fx.meta.motivo || "sem resposta"})`);
+        return null;
       } catch (e) {
         const motivo = resumoErro(e);
         if (eraVivo) registar(id, nome, "morreu", `sem resposta (${motivo})`);
         else registar(id, nome, "ok", `continua em baixo (${fx.meta.motivo || motivo})`);
+        return null;
       }
     })
   );
+  return vivos.filter(Boolean);
+}
+
+// Confirma com reproducao REAL os players que a sonda HTTP deu como vivos: os
+// iframes nao nativos de filmes/series e os leitores NATIVOS (Cinejoy e
+// MegaPlay). O Electron escondido com adblock abre o player num iframe (ou toca
+// o stream nativo numa pagina local com hls.js/proxy), espera pelo <video> e
+// exige que o tempo avance. Uma pagina responder 200 nao chega (VidAPI dava 200
+// com erro; o VidNest so' toca no browser; o runner do GitHub apanha WAF em
+// players que funcionam).
+async function compararReproducao(vivos) {
+  const ids = new Set(
+    (vivos || [])
+      .filter((p) => (p.tipo === "movie" && !p.native) || p.native)
+      .map((p) => p.id)
+  );
+  if (!ids.size) return;
+  const alvos = alvosReproducao({ ids });
+  if (!alvos.length) return;
+  let execucao;
+  try {
+    execucao = await executarReproducao(alvos);
+  } catch (e) {
+    if (e.codigo === "SEM_ELECTRON") {
+      registar("reproducao", "Reproducao real (Electron)", "saltado", e.message);
+    } else {
+      registar("reproducao", "Reproducao real (Electron)", "morreu", `Electron falhou: ${e.message}`);
+    }
+    return;
+  }
+  for (const id of ids) {
+    const res = execucao.resultados.filter((r) => r.id === id);
+    if (!res.length) continue;
+    const nome = res[0].nome || id;
+    const falhas = res.filter((r) => !r.ok);
+    if (!falhas.length) {
+      const partes = res
+        .map(
+          (r) =>
+            `${r.tipo} ${Math.round(Number(r.duracaoS) || 0)}s${r.provedor ? ` (${r.provedor})` : ""}`
+        )
+        .join(", ");
+      registar(`reproducao:${id}`, nome, "ok", partes);
+    } else {
+      const detalhe = res
+        .map((r) => (r.ok ? `${r.tipo} ok` : `${r.tipo}: ${r.motivo}`))
+        .join("; ");
+      // Um desafio anti-bot no browser (Turnstile) nao e' prova de que o
+      // provider morreu: basta um alvo preso no desafio para o provider ficar
+      // "saltado", tal como o WAF na sonda HTTP.
+      if (falhas.some((r) => r.desafioAntiBot)) {
+        registar(`reproducao:${id}`, nome, "saltado", `nao confirmado (${detalhe})`);
+      } else {
+        registar(`reproducao:${id}`, nome, "morreu", `nao reproduz (${detalhe})`);
+      }
+    }
+  }
 }
 
 async function compararTudo() {
@@ -892,7 +974,8 @@ async function compararTudo() {
   await compararOpenSubtitles();
   await compararMegaplay();
   await compararAnikoto();
-  await compararPlayers();
+  const vivos = await compararPlayers();
+  if (!OPCOES.semReproducao) await compararReproducao(vivos);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -953,10 +1036,14 @@ function gerarMarkdown(rel) {
   }
   const saltados = rel.resultados.filter((r) => r.estado === "saltado");
   if (saltados.length) {
-    linhas.push("Saltadas (falta chave/secret, ou bloqueadas no runner):");
+    linhas.push("Saltadas (falta chave/secret, Electron ou bloqueadas no runner):");
     for (const s of saltados) linhas.push(`- ${s.id}: ${s.detalhe}`);
     linhas.push("");
   }
+  linhas.push(
+    "Os players vivos sao confirmados com reproducao real no Electron escondido (iframes nao nativos e leitores nativos Cinejoy e MegaPlay; filme 550, serie 1399 S1E1 e anime 21 ep 1, com adblock). Para repetir um: `node scripts/verificar-reproducao.mjs --id=<id>`."
+  );
+  linhas.push("");
   linhas.push("Como actualizar as fixtures depois de confirmar a mudanca:");
   linhas.push("");
   linhas.push("```bash");

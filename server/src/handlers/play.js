@@ -11,7 +11,6 @@ import {
   embedUrlValido,
   tracksParaSubtitulos,
 } from "../services/megaplayNativo.js";
-import { extrairVidlinkNativo } from "../services/vidlinkNativo.js";
 import { extrairCinejoyNativo } from "../services/cinejoyNativo.js";
 import { legendasPtAnime, legendasEnAnime } from "../services/animeLegendas.js";
 import { buildProxyUrl, buildSubtitleVttUrl, assinaturaValida, alvoSeguro } from "../services/proxy.js";
@@ -121,20 +120,13 @@ export async function megaplay({ url, audio, imdb }) {
 // dia rebentar, porque uma rota `async` no Express 4 deixaria o pedido pendurado.
 export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
   try {
-    // A Cinejoy mede primeiro: o CDN do VidLink responde 429 a esta rede
-    // (2026-12-06) e a extracao da Cinejoy e' local (WASM + AES-GCM, ~1 s,
-    // sem o enc-dec.app, que em 2026-12-26 ficava pendurado). O VidLink fica
-    // como segunda tentativa, para nao se perder quando o CDN dele voltar a
-    // aceitar.
-    let r = await extrairCinejoyNativo({ type, tmdb, season, episode });
-    let provider = "cinejoy";
-    // Se a Cinejoy esgotou o prazo, NAO se tenta o VidLink: ele tem os seus
-    // proprios timeouts e a rota ficaria pendurada mais ~30 s. Um "tempo" e'
-    // sinal de rede lenta, nao de fonte morta — o iframe resolve melhor.
-    if (!r.ok && r.codigo !== "tempo") {
-      r = await extrairVidlinkNativo({ type, tmdb, season, episode });
-      provider = "vidlink";
-    }
+    // A Cinejoy e' a unica fonte nativa de filmes/series. O VidLink saiu do
+    // caminho padrao (2026-12-30, D-47): `reproducao:vidlink` esta `morreu`,
+    // o extrator dele so' devolve HTML/MP4 429 ou DASH/HEVC 480p que o player
+    // nao suporta, e o enc-dec.app chega a demorar 12 s. Sem reserva, quando a
+    // Cinejoy falha o iframe abre logo; o modulo VidLink fica testado para
+    // quando o provider voltar.
+    const r = await extrairCinejoyNativo({ type, tmdb, season, episode });
     if (!r.ok) {
       return {
         native: false,
@@ -144,9 +136,8 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
     }
 
     // A fonte nativa nem sempre traz PT-PT e EN. O que faltar vai buscar-se ao
-    // OpenSubtitles, igual para Cinejoy e VidLink. So' PT-PT: o PT-BR nao
-    // entra. Falhar aqui nao pode estragar o video: fica com as faixas que a
-    // fonte deu.
+    // OpenSubtitles. So' PT-PT: o PT-BR nao entra. Falhar aqui nao pode
+    // estragar o video: fica com as faixas que a fonte deu.
     const extras = await completarLegendasNativo({
       existentes: r.subtitles,
       imdb,
@@ -156,7 +147,7 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
 
     return {
       native: true,
-      provider,
+      provider: "cinejoy",
       sources: [
         {
           quality: r.source.quality,
@@ -169,17 +160,15 @@ export async function filmeNativo({ type, tmdb, imdb, season, episode }) {
         ...r.subtitles.map((s) => ({
           lang: s.lang,
           label: s.label,
-          // O CDN da Cinejoy exige `Origin`, por isso as legendas vao pelo proxy;
-          // as do VidLink sao VTT publicos e vao pelo conversor.
-          url:
-            provider === "cinejoy" ? buildProxyUrl(s.url, r.referer) : buildSubtitleVttUrl(s.url),
-          source: provider,
+          // O CDN da Cinejoy exige `Origin`, por isso as legendas vao pelo proxy.
+          url: buildProxyUrl(s.url, r.referer),
+          source: "cinejoy",
         })),
         ...extras,
       ],
     };
   } catch (e) {
-    log.warn("vidlink", `rota /nativo rebentou: ${e.message}`);
+    log.warn("nativo", `rota /nativo rebentou: ${e.message}`);
     return { native: false, codigo: "sem_video", detalhe: "erro interno a extrair o video" };
   }
 }

@@ -264,7 +264,7 @@ export const api = {
   // `{ native: false }` quando não consegue — nunca um erro, porque o
   // frontend nesse caso mostra o iframe, que continua a funcionar.
   animeMegaplay: (opts) => get("/api/anime/megaplay", opts),
-  // Reprodução nativa de filmes/séries (VidLink): mesmas regras do MegaPlay —
+  // Reprodução nativa de filmes/séries (Cinejoy): mesmas regras do MegaPlay —
   // devolve `{ native: false, codigo }` quando não consegue, e o Player fica
   // com o iframe da mesma fonte.
   filmeNativo: (opts) => get("/api/nativo", opts),

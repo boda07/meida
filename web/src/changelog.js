@@ -5,6 +5,23 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "1.9.9",
+    items: [
+      "Corrigido: no leitor nativo de filmes e séries, quando a Cinejoy não tem o título, o leitor alternativo abre logo. A app deixa de perder tempo com a VidLink, que já não dá uma fonte que toque.",
+      "Corrigido: o calendário passa a mostrar séries e anime que estão em dia, mesmo quando o último episódio já foi visto ou terminado.",
+      "Corrigido: a fonte VidNest de filmes e séries passa a usar o endereço novo. A verificação diária das fontes também deixa de marcar como mortas as que bloqueiam o GitHub com proteção anti-robô.",
+      "Melhorado: a verificação diária dos serviços de filmes e séries passa a confirmar que o vídeo toca mesmo. Assim, uma fonte que responde mas não reproduz é detetada.",
+      "Corrigido: a app ficou mais segura e estável. Foram corrigidos limites de utilização, ligações externas e registos de erros, e atualizadas bibliotecas usadas pela app.",
+    ],
+    items_en: [
+      "Fixed: in the native film and series player, when Cinejoy does not have the title, the fallback player opens straight away. The app no longer wastes time on VidLink, which no longer gives a source that plays.",
+      "Fixed: the calendar now shows series and anime that are up to date, even when the last episode was already watched or marked as finished.",
+      "Fixed: the VidNest film and series source now uses the new address. The daily source check also stops marking sources as dead when GitHub is blocked by bot protection.",
+      "Improved: the daily check of film and series services now confirms that the video plays. This way, a source that responds but does not play is detected.",
+      "Fixed: the app is now safer and more stable. Usage limits, external links and error records were fixed, and libraries used by the app were updated.",
+    ],
+  },
+  {
     version: "1.9.8",
     items: [
       "Corrigido: alguns filmes e séries do leitor nativo (como «The Guardians of the Galaxy Holiday Special») ficavam no ecrã preto porque o vídeo não arrancava. Já começam normalmente.",

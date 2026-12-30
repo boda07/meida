@@ -6,7 +6,6 @@
 // memoria; o check corre em background, sem bloquear pedidos.
 import { PROVIDERS, ANIME_PROVIDERS, PROVIDER_MOVIESAPI } from "./providers.js";
 import { extrairMegaPlayNativo } from "./megaplayNativo.js";
-import { extrairVidlinkNativo } from "./vidlinkNativo.js";
 import { extrairCinejoyNativo } from "./cinejoyNativo.js";
 import { cacheGet, cacheSet } from "./cache.js";
 import { log } from "./log.js";
@@ -25,10 +24,10 @@ const TEST_ANIME = 21; // One Piece (mesmo id no MAL e no AniList)
 
 const TIMEOUT_MS = 8000;
 const TTL_MS = 6 * 60 * 60 * 1000; // 1x de cada 6h (providers morrem/volatilizam-se no dia)
-// A chave leva a versao 4: a 3 ainda podia ter o VidNest (vidnest.pro) como
-// morto; o provider mudou para vidnest.fun. Mudar a chave forca um check novo
-// depois da actualizacao, sem esperar as 6h do TTL.
-const CACHE_KEY = "provider-health-4";
+// A chave leva a versao 5: a 4 ainda podia ter a nota do VidLink no nativo de
+// filmes/series; o VidLink saiu do caminho padrao (D-47). Mudar a chave forca
+// um check novo depois da actualizacao, sem esperar as 6h do TTL.
+const CACHE_KEY = "provider-health-5";
 // Providers que demoram mais que isto a responder sao marcados como "lentos"
 // (ok=false) — não porque estejam mortos, mas porque degradam a experiência.
 // Medidos: o MegaEmbed dava ~2.3s vs ~0.2s dos restantes.
@@ -157,12 +156,12 @@ async function probeNativo(url) {
   return { ok: true, status: pagina.status, ms, nativo: true };
 }
 
-// Sonda do nativo de FILMES/SERIES (Cinejoy, com VidLink como alternativa).
+// Sonda do nativo de FILMES/SERIES (so' Cinejoy).
 // Mesma ideia do `probeNativo`:
 // a pagina do player responder 200 nao prova que a extracao funciona, e e' a
 // extracao que o utilizador ve. Aqui nao ha' pagina para sondar primeiro — o
-// que se testa e' o caminho completo (enc-dec -> VidLink -> fonte), com o
-// mesmo titulo de teste do resto do health-check.
+// que se testa e' o caminho completo (Cinejoy -> fonte), com o mesmo titulo de
+// teste do resto do health-check.
 async function probeNativoFilme(url) {
   // **A pagina manda, nao a extracao.** Esta fonte tem duas vidas: o player
   // nativo (que pode estar bloqueado pelo CDN) e o iframe da mesma pagina (que
@@ -177,13 +176,8 @@ async function probeNativoFilme(url) {
   const t0 = Date.now();
   let r = null;
   try {
-    // Mesma ordem da rota: Cinejoy primeiro, VidLink como segunda tentativa.
+    // Mesma ordem da rota: so' Cinejoy (VidLink saiu do caminho padrao; D-47).
     r = await extrairCinejoyNativo({ type: "movie", tmdb: TEST_MOVIE });
-    // Prazo esgotado nao e' fonte morta: nao vale a pena somar o VidLink (e os
-    // timeouts dele) a um check que ja' demorou 12 s.
-    if (!r.ok && r.codigo !== "tempo") {
-      r = await extrairVidlinkNativo({ type: "movie", tmdb: TEST_MOVIE });
-    }
   } catch (e) {
     log.warn("provider:health", `extracao nativa (filme) lancou: ${e.message}`);
   }

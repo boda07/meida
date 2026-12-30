@@ -102,7 +102,7 @@ npm test                     # suite completa: rapido + servidor + lento
 - O backend carrega `server/.env` independentemente da pasta de onde é
   arrancado.
 - Sem chave TMDB o backend arranca, mas o catálogo devolve erros.
-- `npm test` é a suite completa (102 passos nas camadas `rapido`, `servidor` e
+- `npm test` é a suite completa (103 passos nas camadas `rapido`, `servidor` e
   `lento`). O runner `scripts/testar.mjs` mostra o tempo de cada passo, esconde
   a saída dos que passam e lista só as falhas; por omissão para na primeira
   (`node scripts/testar.mjs --continuar` corre tudo). Para iterar:
@@ -115,8 +115,11 @@ npm test                     # suite completa: rapido + servidor + lento
 - As respostas reais das APIs externas que os testes usam sem rede ficam em
   `fixtures/externos/` (ver o README dessa pasta). A sonda agendada
   `.github/workflows/sonda-externos.yml` compara-as todos os dias com as APIs
-  reais e abre uma issue quando um provider muda ou morre, sem precisar do
-  servidor nem do FadeHost.
+  reais, confirma a reprodução real dos players vivos (filme/série nos iframes
+  e leitores nativos Cinejoy e MegaPlay) no Electron escondido com
+  adblock (`scripts/verificar-reproducao.cjs`) e abre
+  uma issue quando um provider muda ou morre, sem precisar do servidor nem do
+  FadeHost.
 - Para dependências atualizadas sem respeitar os lockfiles:
   `npm run install:all:update`.
 

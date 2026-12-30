@@ -261,6 +261,15 @@ try {
     ok_("player vidapi: fixture morto (HTTP 403)", vidapi.meta.estado === "morto" && vidapi.meta.status === 403);
     const vidrift = lerFx(path.join("players", "vidrift.json"));
     ok_("player vidrift: 403 em iframe conta como vivo", vidrift.meta.estado === "vivo" && vidrift.meta.status === 403 && vidrift.meta.motivo === null);
+    const vidlink = lerFx(path.join("players", "vidlink.json"));
+    ok_(
+      "player vidlink: HTTP vivo mas reproducao registada como falha (fzmovies, 428)",
+      vidlink.meta.estado === "vivo" &&
+        vidlink.meta.reproducao?.estado === "falha" &&
+        /fzmovies/.test(vidlink.meta.reproducao?.motivo || "") &&
+        /428/.test(vidlink.meta.reproducao?.motivo || ""),
+      JSON.stringify(vidlink.meta.reproducao || null)
+    );
     const superembed = lerFx(path.join("players", "superembed.json"));
     ok_("player superembed: corpo grande marcado como truncado", superembed.meta.truncado === true && superembed.corpo.length === 200000, String(superembed.corpo.length));
     ok_(

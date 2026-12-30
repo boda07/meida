@@ -122,8 +122,8 @@ console.log("  3) o VidAPI e o MoviesAPI sairam da frente da lista");
 console.log("");
 console.log("  4) a cache antiga do health-check foi invalidada");
 {
-  ok_("a chave e' a versao 4 (VidNest em vidnest.fun)", /const CACHE_KEY = "provider-health-4";/.test(HEALTH));
-  ok_("e ja' nao e' a versao 3", !/const CACHE_KEY = "provider-health-3";/.test(HEALTH));
+  ok_("a chave e' a versao 5 (VidLink fora do nativo)", /const CACHE_KEY = "provider-health-5";/.test(HEALTH));
+  ok_("e ja' nao e' a versao 4", !/const CACHE_KEY = "provider-health-4";/.test(HEALTH));
   ok_("nem a chave antiga sem versao", !/const CACHE_KEY = "provider-health";/.test(HEALTH));
 }
 

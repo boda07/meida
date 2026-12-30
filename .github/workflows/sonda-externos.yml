@@ -2,12 +2,16 @@ name: Sonda de APIs externas
 
 # Compara todos os dias as respostas reais de TMDB, Jikan/Tenrai, AniList,
 # OpenSubtitles, MegaPlay, Anikoto e dos players com as fixtures de
-# `fixtures/externos/`. Se um provider mudar ou morrer, abre (ou actualiza)
-# uma issue com o relatorio.
+# `fixtures/externos/`, e confirma que os players de filmes/series vivos
+# reproduzem de verdade (filme 550 e serie 1399 S1E1) no Electron escondido
+# com adblock (`scripts/verificar-reproducao.cjs`). Se algum provider mudar
+# ou morrer, abre (ou actualiza) uma issue com o relatorio.
 #
-# NAO precisa do servidor acordado, nao chama o FadeHost e nao corre `npm ci`:
-# o script `scripts/sondar-externos.mjs` so' usa Node 24 e `fetch`, e importa
-# apenas modulos sem dependencias (`providers.js`, `providerRegras.js`).
+# Corre em windows-latest e faz `npm ci` na raiz porque a reproducao real usa
+# o Electron e o hls.js (leitores nativos); nao precisa do servidor acordado
+# nem chama o FadeHost. Os testes
+# offline continuam a correr sem rede nem Electron. `--sem-reproducao` desliga
+# so a reproducao real.
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -23,8 +27,11 @@ concurrency:
 
 jobs:
   sonda:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     env:
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
@@ -35,6 +42,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Electron (raiz)
+        run: npm ci
       - name: Sonda
         id: sonda
         continue-on-error: true

@@ -63,7 +63,7 @@ export function faltamIdiomas(subtitles) {
 
 // Completa com PT-PT e EN do OpenSubtitles o que a fonte nativa nao trouxer.
 //
-// Vale para todas as fontes nativas (Cinejoy, VidLink e MegaPlay): o PT-PT vem
+// Vale para as fontes nativas (Cinejoy e MegaPlay): o PT-PT vem
 // primeiro e o EN depois, e so' se pede o idioma que falta. Nunca lanca: se o
 // OpenSubtitles falhar, o video fica com as faixas da fonte.
 export async function completarLegendasNativo({

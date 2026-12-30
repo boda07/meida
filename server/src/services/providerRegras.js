@@ -133,3 +133,38 @@ export function classificarPaginaPlayer(url, status, text) {
   }
   return { ok: true, motivo: null };
 }
+
+// Veredito da reproducao REAL de um player (medida no Electron escondido com
+// o adblock da app, dentro de um iframe como na app). Uma pagina responder 200
+// nao prova que toca: o VidAPI dava 200 com uma pagina de erro, o VidRift so'
+// responde dentro de um iframe, o vidnest.fun redirecciona para vidnest.org e o
+// site expulsa para about:blank quem tem DevTools ligado. Por isso a sonda exige
+// que o <video> tenha duracao de um titulo a serio (>= 60 s: publicidade ou
+// preview curta nao conta), chegue a readyState 4 e o tempo avance pelo menos
+// 1 s durante a medicao.
+export const REPRODUCAO_MIN_DURACAO_S = 60;
+export const REPRODUCAO_MIN_AVANCO_S = 1;
+
+// `medicao` = { erro, duracaoS, prontoMax, avancouS, pausado }. Devolve
+// { ok, motivo } como `classificarPaginaPlayer`.
+export function vereditoReproducao(medicao) {
+  const m = medicao || {};
+  if (m.erro) return { ok: false, motivo: String(m.erro) };
+  const duracao = Number(m.duracaoS);
+  if (!Number.isFinite(duracao) || duracao < REPRODUCAO_MIN_DURACAO_S) {
+    const quanto = Number.isFinite(duracao) && duracao > 0 ? `${Math.round(duracao)}s` : "sem duracao";
+    return { ok: false, motivo: `video curto ou sem duracao (${quanto})` };
+  }
+  const pronto = Number(m.prontoMax);
+  if (!(pronto >= 4)) {
+    const quanto = Number.isFinite(pronto) ? Math.round(pronto) : 0;
+    return { ok: false, motivo: `readyState ${quanto} (nao chegou a 4)` };
+  }
+  const avancou = Number(m.avancouS);
+  if (!Number.isFinite(avancou) || avancou < REPRODUCAO_MIN_AVANCO_S) {
+    const quanto = Number.isFinite(avancou) ? `${avancou.toFixed(1)}s` : "sem medicao";
+    return { ok: false, motivo: `o tempo nao avancou (${quanto})` };
+  }
+  if (m.pausado) return { ok: false, motivo: "o video ficou em pausa" };
+  return { ok: true, motivo: null };
+}

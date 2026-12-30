@@ -1,6 +1,6 @@
 {
   "name": "streamapp",
-  "version": "1.9.8",
+  "version": "1.9.9",
   "private": true,
   "description": "App pessoal tipo Stremio: catalogo TMDB + embed providers + torrents",
   "main": "electron/main.cjs",
@@ -30,6 +30,7 @@
     "abrir:local": "node scripts/abrir-app-local.mjs",
     "hooks:instalar": "node scripts/instalar-ganchos.mjs",
     "logs:cliente": "node scripts/resumir-erros-cliente.mjs",
+    "verificar:reproducao": "node scripts/verificar-reproducao.mjs",
     "app:dev": "concurrently -k -n server,web,electron -c blue,green,magenta \"npm:dev:server\" \"npm:dev:web\" \"npm:app:electron\"",
     "app:electron": "cross-env ELECTRON_DEV=1 electron .",
     "app": "npm run build && electron .",
@@ -75,7 +76,8 @@
     "electron-builder": "^26.15.3",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.8.0"
+    "globals": "^17.8.0",
+    "hls.js": "^1.7.5"
   },
   "build": {
     "appId": "com.boda.meida",

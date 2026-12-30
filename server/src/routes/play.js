@@ -56,7 +56,7 @@ playRouter.get("/anime/megaplay", async (req, res, next) => {
   }
 });
 
-// Reproducao nativa de filmes/series (Cinejoy, com VidLink de reserva):
+// Reproducao nativa de filmes/series (so' Cinejoy; sem reserva VidLink, D-47):
 // video + legendas em claro. O custo e' curto (o seletor da Cinejoy e' local e
 // o `crush.wasm` fica em cache) mas nao e' um proxy: 30 pedidos/minuto por IP
 // e' o dobro do que abrir um titulo precisa.
