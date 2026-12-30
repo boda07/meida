@@ -142,7 +142,12 @@ test("o log não guarda texto do utilizador nem campos extra", async () => {
   assert.match(ultimo.meta.nome, /^[A-Za-z0-9_$.-]+$/);
   assert.equal(ultimo.meta.rota, "/u");
   assert.equal(ultimo.meta.origem, "/assets/Onboarding-abc.js");
-  assert.ok(ultimo.meta.mensagem.includes("https://app.local/api/search"));
+  const urlLog = new URL(
+    ultimo.meta.mensagem.split(/\s+/).find((p) => /^https?:\/\//.test(p)) || "https://invalido.local"
+  );
+  assert.equal(urlLog.origin, "https://app.local");
+  assert.equal(urlLog.pathname, "/api/search");
+  assert.equal(urlLog.search, "");
   assert.ok(ultimo.meta.mensagem.includes("/u/"));
   assert.ok(ultimo.meta.mensagem.includes("[token]"));
   assert.ok(!ultimo.meta.mensagem.includes("?q="));

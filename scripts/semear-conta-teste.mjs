@@ -15,6 +15,7 @@
 //   const conta = await semearContaTeste({ base });
 //
 // O servidor tem de estar a correr (por omissao em http://127.0.0.1:5175).
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -124,8 +125,9 @@ export async function semearContaTeste({
   avatar = AVATAR_PADRAO,
 } = {}) {
   base = normalizarBase(base);
-  const utilizador =
-    username || `fumo_${Math.random().toString(36).slice(2, 8).padEnd(6, "0")}`;
+  // `randomBytes` (e nao `Math.random`) para o nome de conta (CodeQL
+  // js/insecure-randomness): 3 bytes = 6 caracteres hexadecimais.
+  const utilizador = username || `fumo_${randomBytes(3).toString("hex")}`;
   if (!USERNAME_RE.test(utilizador)) {
     throw new Error(`username invalido: ${utilizador} (3-20 letras, numeros ou _)`);
   }
@@ -274,11 +276,20 @@ if (ePrincipal) {
       const conta = await semearContaTeste({ base, username, password });
 
       if (process.argv.includes("--json")) {
-        console.log(JSON.stringify(conta, null, 2));
+        // Sem a password no JSON impresso (CodeQL js/clear-text-logging).
+        const { base, username, token, user, biblioteca, watchlist, progresso } = conta;
+        console.log(
+          JSON.stringify({ base, username, token, user, biblioteca, watchlist, progresso }, null, 2)
+        );
       } else {
         console.log(`Conta de teste pronta em ${conta.base}`);
         console.log(`  utilizador: ${conta.username}`);
-        console.log(`  password:   ${conta.password}`);
+        // A password padrao de teste e' publica (senha-fumo-123); a escolhida
+        // em --password nao se imprime. Ler `conta.password` para o log era o
+        // alerta js/clear-text-logging.
+        console.log(
+          `  password:   ${password === PASSWORD_PADRAO ? "senha-fumo-123" : "(a indicada em --password)"}`
+        );
         console.log(
           `  biblioteca: ${conta.biblioteca.length} titulos com nota >= 80, ${conta.watchlist.length} na watchlist`
         );

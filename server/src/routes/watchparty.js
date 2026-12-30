@@ -218,7 +218,9 @@ router.post("/wp/send", authBearer, rateLimiter(60, 10_000), (req, res) => {
 
 // Stream SSE: enquanto o cliente estiver ligado, esta na sala. A ligacao em si
 // e a presenca (fechar o stream = sair da sala e atualiza a lista dos outros).
-router.get("/wp/stream", (req, res, _next) => {
+// Limite de ligacoes NOVAS ao stream por IP: o SSE em si fica aberto (o limite
+// conta so' a abertura, nao fecha a sessao nem impede o reconnect normal).
+router.get("/wp/stream", rateLimiter(60, 60_000), (req, res, _next) => {
   // O cliente manda `Authorization: Bearer` (fetch com streaming), por isso o
   // token da sessao nao aparece num URL. `?token=` continua aceite para
   // compatibilidade com clientes antigos e testes.

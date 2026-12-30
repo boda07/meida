@@ -52,7 +52,7 @@ node scripts/testar-fontes-anime.mjs
   fonte por omissao. Mortos ficam no fim, nao se apagam.
 - `motivoDePaginaMorta` tem marcadores exatos (`DEAD_HINTS`): uma pagina de erro
   pode vir com HTTP 200.
-- Ao mudar as regras de saude, mudar a `CACHE_KEY` (`provider-health-3`) para
+- Ao mudar as regras de saude, mudar a `CACHE_KEY` (`provider-health-4`) para
   nao esperar 6 h pela cache antiga.
 - O limite de fontes/health e a seguranca do proxy seguem a skill 9 de
   `SKILLS.md` (SSRF, redirects, assinatura).

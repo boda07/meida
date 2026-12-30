@@ -101,7 +101,17 @@ console.log("  4) criarRelatorio: sem texto do utilizador, com tectos");
     { rota: "/u/nome_secreto?x=1" }
   );
   const bruto = JSON.stringify(comTexto);
-  ok_("query da pesquisa nao sai", !bruto.includes("segredo1") && comTexto.mensagem.includes("https://app.local/api/search"));
+  const urlMensagem = new URL(
+    comTexto.mensagem.split(/\s+/).find((p) => /^https?:\/\//.test(p)) || "https://invalido.local"
+  );
+  ok_(
+    "query da pesquisa nao sai",
+    !bruto.includes("segredo1") &&
+      urlMensagem.origin === "https://app.local" &&
+      urlMensagem.pathname === "/api/search" &&
+      urlMensagem.search === "",
+    urlMensagem.href
+  );
   ok_("username da rota nao sai", comTexto.rota === "/u" && !bruto.includes("nome_secreto") && comTexto.mensagem.includes("/u/"));
   ok_("id do detalhe no texto nao sai", !bruto.includes("movie/550"));
   ok_("token e' redigido", !bruto.includes("eyJaaaaaaaa") && comTexto.mensagem.includes("[token]"));

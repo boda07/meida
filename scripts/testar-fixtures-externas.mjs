@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { classificarPaginaPlayer } from "../server/src/services/providerRegras.js";
+import { classificarPaginaPlayer, bloqueioWaf } from "../server/src/services/providerRegras.js";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = path.join(RAIZ, "fixtures", "externos");
@@ -169,7 +169,7 @@ try {
       return respostaJson({ error: "fora da fixture" }, 404);
     };
     const lista = await searchSubtitles({ imdb: "tt0137523", languages: "pt-pt" });
-    const pedido = pedidos.filter((p) => p.url.includes("opensubtitles.com")).at(-1);
+    const pedido = pedidos.filter((p) => new URL(p.url).hostname === "api.opensubtitles.com").at(-1);
     ok_("pesquisa: devolve resultados da fixture", lista.length > 0 && lista.length <= 12, String(lista.length));
     ok_(
       "pesquisa: pede imdb_id correto e pt-pt",
@@ -263,6 +263,16 @@ try {
     ok_("player vidrift: 403 em iframe conta como vivo", vidrift.meta.estado === "vivo" && vidrift.meta.status === 403 && vidrift.meta.motivo === null);
     const superembed = lerFx(path.join("players", "superembed.json"));
     ok_("player superembed: corpo grande marcado como truncado", superembed.meta.truncado === true && superembed.corpo.length === 200000, String(superembed.corpo.length));
+    ok_(
+      "desafio anti-bot (Cloudflare) nao e' provider morto",
+      Boolean(bloqueioWaf(403, "<title>Just a moment...</title>", new Headers({ "cf-mitigated": "challenge" }))) &&
+        Boolean(bloqueioWaf(403, "error code: 1020", null))
+    );
+    ok_(
+      "403 normal e 200 nao sao bloqueio WAF",
+      bloqueioWaf(403, "Forbidden", null) === null &&
+        bloqueioWaf(200, "Just a moment...", null) === null
+    );
   }
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });

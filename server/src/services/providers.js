@@ -39,19 +39,19 @@ export const PROVIDERS = [
     tv: "https://vidlink.pro/tv/{tmdb}/{season}/{episode}",
   },
   {
-    // VidNest: o player que o vidcore.org carrega num iframe. Medido a
-    // 2026-12-06 no browser: o `<video>` do `vidnest.pro/movie/27205` carrega com
-    // duracao 8888 s (2h28, o Inception) e o tempo avanca. Como responde bem
-    // sozinho, entra como fonte propria.
+    // VidNest (filmes/series). Medido a 2026-12-06 no browser em vidnest.pro:
+    // `/movie/27205` (Inception) com duracao 8888 s e `/tv/1399/1/1` (Game of
+    // Thrones S01E01) com 3697 s, a reproduzir.
     //
-    // ATENCAO: a pagina e' uma casca de JS (o HTML servido tem ~800 bytes), por
-    // isso um `curl` "nao ver nada" e' normal — quem prova e' o browser. O URL de
-    // serie tambem foi medido a 2026-12-06: `vidnest.pro/tv/1399/1/1` carrega
-    // com duracao 3697 s (Game of Thrones S01E01) e reproduz.
+    // A 2026-12-30 o vidnest.pro passou a devolver Cloudflare 522 (origem em
+    // baixo). O mesmo VidNest responde em vidnest.fun — o dominio que o
+    // provider de anime ja usa — e `/movie/550` e `/tv/1399/1/1` dao 200 com a
+    // pagina do titulo (route com o tmdbId). Verificado por HTTP; a reproducao
+    // no browser depois da mudanca de dominio ainda nao foi medida.
     id: "vidnest",
     name: "VidNest (filmes/series)",
-    movie: "https://vidnest.pro/movie/{tmdb}",
-    tv: "https://vidnest.pro/tv/{tmdb}/{season}/{episode}",
+    movie: "https://vidnest.fun/movie/{tmdb}",
+    tv: "https://vidnest.fun/tv/{tmdb}/{season}/{episode}",
   },
   {
     // VidRift: player unico para filmes, series e anime (por TMDB ou AniList).

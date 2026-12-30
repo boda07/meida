@@ -25,10 +25,10 @@ const TEST_ANIME = 21; // One Piece (mesmo id no MAL e no AniList)
 
 const TIMEOUT_MS = 8000;
 const TTL_MS = 6 * 60 * 60 * 1000; // 1x de cada 6h (providers morrem/volatilizam-se no dia)
-// A chave leva a versao 3: a 2 nao tinha o estado dos providers novos
-// (VidRift/VixSrc) nem do MoviesAPI, e ficava 6h a mostrar a lista antiga.
-// Mudar a chave forca um check novo depois da actualizacao, sem esperar 6h.
-const CACHE_KEY = "provider-health-3";
+// A chave leva a versao 4: a 3 ainda podia ter o VidNest (vidnest.pro) como
+// morto; o provider mudou para vidnest.fun. Mudar a chave forca um check novo
+// depois da actualizacao, sem esperar as 6h do TTL.
+const CACHE_KEY = "provider-health-4";
 // Providers que demoram mais que isto a responder sao marcados como "lentos"
 // (ok=false) — não porque estejam mortos, mas porque degradam a experiência.
 // Medidos: o MegaEmbed dava ~2.3s vs ~0.2s dos restantes.

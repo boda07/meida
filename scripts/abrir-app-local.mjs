@@ -241,7 +241,9 @@ async function principal() {
     console.log(`  URL:        ${base}`);
     console.log(`  Login:      ${base}/login`);
     console.log(`  Utilizador: ${conta.username}`);
-    console.log(`  Password:   ${conta.password}`);
+    // Password de teste publica (senha-fumo-123) ou a indicada em --password;
+    // nunca se imprime `conta.password` (CodeQL js/clear-text-logging).
+    console.log(`  Password:   ${password ? "(a indicada em --password)" : "senha-fumo-123"}`);
     console.log(
       `  Conta:      ${conta.biblioteca.length} titulos com nota >= 80, ${conta.watchlist.length} na watchlist, ${conta.progresso.length} no "Continua a ver"`
     );

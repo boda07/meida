@@ -15,11 +15,19 @@ import { getNextEpisode } from "./tmdb/proximos.js";
 export const LIMITE_CANDIDATOS = 40;
 
 /**
- * Escolhe os titulos que podem ter estreia: progresso "a ver" + watchlist.
+ * Escolhe os titulos que podem ter estreia: os que a pessoa esta' a ver, a
+ * watchlist, os que ja' acabou (o progresso fica `finished` quando acaba o
+ * ultimo episodio disponivel) e os que tem na biblioteca como vistos.
+ *
+ * `finished` no progresso NAO quer dizer que a serie acabou: e' "acabei o que
+ * ja' saiu". Uma serie a espera da proxima temporada ou do episodio da semana
+ * seguinte fica assim — exclui-la deixava o calendario vazio para quem esta'
+ * em dia com as series. O TMDB/AniList decidem se ha' mesmo estreia.
  *
  * Um titulo abandonado (`status: "dropped"`) fica de fora mesmo que o progresso
  * ainda diga "watching": o estado da biblioteca e' a decisao da pessoa.
- * Devolve cada titulo uma vez; o progresso ganha a' watchlist.
+ * Devolve cada titulo uma vez, por prioridade: a ver > watchlist > acabados >
+ * vistos na biblioteca.
  */
 export function candidatosDe(progress = [], library = []) {
   const libPorChave = new Map(
@@ -27,37 +35,39 @@ export function candidatosDe(progress = [], library = []) {
   );
   const mapa = new Map();
 
-  for (const p of progress || []) {
-    if (p.type !== "tv" && p.type !== "anime") continue;
-    if (p.status !== "watching") continue;
-    const id = Number(p.tmdbId);
-    if (!Number.isInteger(id) || id <= 0) continue;
-    const chave = `${p.type}:${id}`;
-    const lib = libPorChave.get(chave);
-    if (lib?.status === "dropped") continue;
-    mapa.set(chave, {
-      type: p.type,
-      tmdbId: id,
-      title: p.title || lib?.title || null,
-      poster: p.poster || lib?.poster || null,
-    });
+  function juntar(type, id, title, poster) {
+    const chave = `${type}:${id}`;
+    if (mapa.has(chave)) return;
+    mapa.set(chave, { type, tmdbId: id, title: title || null, poster: poster || null });
   }
 
-  for (const l of library || []) {
-    if (l.type !== "tv" && l.type !== "anime") continue;
-    if (!l.watchlist) continue;
-    if (l.status === "dropped") continue;
-    const id = Number(l.tmdbId);
-    if (!Number.isInteger(id) || id <= 0) continue;
-    const chave = `${l.type}:${id}`;
-    if (mapa.has(chave)) continue;
-    mapa.set(chave, {
-      type: l.type,
-      tmdbId: id,
-      title: l.title || null,
-      poster: l.poster || null,
-    });
-  }
+  const progresso = (filtro) => {
+    for (const p of progress || []) {
+      if (p.type !== "tv" && p.type !== "anime") continue;
+      if (!filtro(p)) continue;
+      const id = Number(p.tmdbId);
+      if (!Number.isInteger(id) || id <= 0) continue;
+      const lib = libPorChave.get(`${p.type}:${id}`);
+      if (lib?.status === "dropped") continue;
+      juntar(p.type, id, p.title || lib?.title, p.poster || lib?.poster);
+    }
+  };
+
+  const biblioteca = (filtro) => {
+    for (const l of library || []) {
+      if (l.type !== "tv" && l.type !== "anime") continue;
+      if (!filtro(l)) continue;
+      if (l.status === "dropped") continue;
+      const id = Number(l.tmdbId);
+      if (!Number.isInteger(id) || id <= 0) continue;
+      juntar(l.type, id, l.title, l.poster);
+    }
+  };
+
+  progresso((p) => (p.status ?? "watching") === "watching");
+  biblioteca((l) => Boolean(l.watchlist));
+  progresso((p) => p.status === "finished");
+  biblioteca((l) => Boolean(l.watched));
 
   return [...mapa.values()].slice(0, LIMITE_CANDIDATOS);
 }

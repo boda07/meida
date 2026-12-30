@@ -163,8 +163,8 @@ console.log("  5) health-check: MoviesAPI, 403 do VidRift e cache v3");
   ok_("importa o MoviesAPI", /import \{[^}]*PROVIDER_MOVIESAPI[^}]*\} from "\.\/providers\.js"/.test(HEALTH));
   ok_("testa o MoviesAPI junto dos outros de filme",
     /\[\.\.\.PROVIDERS, PROVIDER_MOVIESAPI\]\.filter\(\(p\) => p\.movie\)/.test(HEALTH));
-  ok_("a cache e' a versao 3", /const CACHE_KEY = "provider-health-3";/.test(HEALTH));
-  ok_("e ja' nao e' a 2", !/provider-health-2/.test(HEALTH));
+  ok_("a cache e' a versao 4", /const CACHE_KEY = "provider-health-4";/.test(HEALTH));
+  ok_("e ja' nao e' a 3", !/provider-health-3/.test(HEALTH));
   ok_(
     "o probe usa a decisao pura do erro HTTP",
     /resultadoDeErroHttp\(url, res\.status, text, ms\)/.test(HEALTH)

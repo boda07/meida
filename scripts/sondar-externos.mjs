@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROVIDERS, ANIME_PROVIDERS, PROVIDER_MOVIESAPI } from "../server/src/services/providers.js";
-import { classificarPaginaPlayer } from "../server/src/services/providerRegras.js";
+import { classificarPaginaPlayer, bloqueioWaf } from "../server/src/services/providerRegras.js";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = path.join(RAIZ, "fixtures", "externos");
@@ -98,7 +98,7 @@ async function pedir(url, opts = {}) {
   } catch {
     /* resposta de texto (HTML, etc.) */
   }
-  return { status: res.status, ok: res.ok, texto, json };
+  return { status: res.status, ok: res.ok, texto, json, headers: res.headers };
 }
 
 function resumoErro(e) {
@@ -858,8 +858,16 @@ async function compararPlayers() {
         const c = classificarPaginaPlayer(p.url, r.status, r.texto);
         const motivo = c.ok ? null : c.motivo;
         const eAgoraVivo = c.ok;
-        if (eraVivo && !eAgoraVivo) {
-          registar(id, nome, "morreu", `antes vivo; agora: ${motivo} (HTTP ${r.status})`);
+        // Um WAF (Cloudflare) pode mostrar um desafio ao runner do GitHub (IP
+        // de datacenter) e deixar o browser normal passar. Isso nao e' prova de
+        // que o provider morreu: fica "saltado", com o motivo.
+        const bloqueio = eAgoraVivo ? null : bloqueioWaf(r.status, r.texto, r.headers);
+        if (bloqueio) {
+          registar(id, nome, "saltado", `bloqueado no runner: ${bloqueio} (HTTP ${r.status})`);
+        } else if (eraVivo && !eAgoraVivo) {
+          // O corpo (curto) ajuda a perceber um 403/erro novo sem adivinhar.
+          const pista = r.texto ? `; corpo: ${r.texto.replace(/\s+/g, " ").slice(0, 100)}` : "";
+          registar(id, nome, "morreu", `antes vivo; agora: ${motivo} (HTTP ${r.status})${pista}`);
         } else if (eraVivo && eAgoraVivo) {
           registar(id, nome, "ok", "");
         } else if (!eraVivo && eAgoraVivo) {
@@ -905,6 +913,15 @@ function gerarRelatorio() {
   };
 }
 
+// Celula de tabela markdown: escapa primeiro a barra invertida (senao `\|`
+// ficaria `\\|` e partia a tabela), depois o pipe, e troca quebras de linha.
+function celulaMarkdown(valor) {
+  return String(valor ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, " ");
+}
+
 function gerarMarkdown(rel) {
   const linhas = [];
   linhas.push("## Sonda de APIs externas — " + rel.geradoEm);
@@ -918,7 +935,7 @@ function gerarMarkdown(rel) {
     linhas.push("| Sonda | Estado | Detalhe |");
     linhas.push("| --- | --- | --- |");
     for (const p of problemas) {
-      linhas.push(`| ${p.id} | ${p.estado} | ${String(p.detalhe || "").replace(/\|/g, "\\|")} |`);
+      linhas.push(`| ${p.id} | ${p.estado} | ${celulaMarkdown(p.detalhe)} |`);
     }
     linhas.push("");
     for (const p of problemas) {
@@ -936,7 +953,7 @@ function gerarMarkdown(rel) {
   }
   const saltados = rel.resultados.filter((r) => r.estado === "saltado");
   if (saltados.length) {
-    linhas.push("Saltadas (falta chave/secret):");
+    linhas.push("Saltadas (falta chave/secret, ou bloqueadas no runner):");
     for (const s of saltados) linhas.push(`- ${s.id}: ${s.detalhe}`);
     linhas.push("");
   }

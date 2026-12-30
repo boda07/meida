@@ -59,6 +59,34 @@ export function motivoDePaginaMorta(text) {
   return DEAD_HINTS.find((hint) => low.includes(hint)) || null;
 }
 
+// Marcadores de paginas anti-bot/WAF (Cloudflare e afins). Um runner do GitHub
+// Actions (IP de datacenter) apanha estas paginas em players que funcionam num
+// browser normal; nao sao prova de que o provider morreu.
+export const WAF_HINTS = [
+  "just a moment...",
+  "attention required! | cloudflare",
+  "enable javascript and cookies to continue",
+  "checking your browser before accessing",
+  "verify you are human",
+  "sorry, you have been blocked",
+  "error code: 1020",
+  "cf-browser-verification",
+  "__cf_chl",
+  "cf-chl-",
+];
+
+// Devolve a razao (texto curto) quando a resposta parece um desafio/bloqueio de
+// WAF, ou null. `headers` pode ser um Headers ou um objeto simples.
+export function bloqueioWaf(status, text, headers) {
+  if (status !== 403 && status !== 429 && status !== 503) return null;
+  const cf =
+    typeof headers?.get === "function" ? headers.get("cf-mitigated") : headers?.["cf-mitigated"];
+  if (typeof cf === "string" && /challenge/i.test(cf)) return "desafio Cloudflare";
+  const low = String(text || "").toLowerCase();
+  const hint = WAF_HINTS.find((h) => low.includes(h));
+  return hint ? `pagina anti-bot (${hint})` : null;
+}
+
 // Hostname exato de um URL (sem regex sobre o URL inteiro, que aceitaria
 // `embed.vidrift.net.exemplo.pt` ou `exemplo.pt/embed.vidrift.net`).
 export function hostDe(url) {

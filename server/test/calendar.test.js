@@ -53,15 +53,34 @@ test("candidatos: a ver + watchlist, sem abandonados nem filmes, sem repetir", (
     { type: "anime", tmdbId: 7, title: "Anime na lista", watchlist: 1, status: null },
     { type: "tv", tmdbId: 1, title: "Copia da watchlist", watchlist: 1, status: null },
     { type: "tv", tmdbId: 8, title: "Abandonada", watchlist: 1, status: "dropped" },
+    { type: "tv", tmdbId: 9, title: "Vista na biblioteca", watched: 1, status: null },
+    { type: "anime", tmdbId: 10, title: "Vista mas abandonada", watched: 1, status: "dropped" },
   ];
 
   const c = candidatosDe(progress, library);
   assert.deepEqual(
     c.map((x) => `${x.type}:${x.tmdbId}`),
-    ["tv:1", "anime:3", "tv:5", "anime:7"]
+    ["tv:1", "anime:3", "tv:5", "anime:7", "tv:2", "tv:9"],
+    "a ver > watchlist > acabados > vistos; o finado 'Acabada' nao desaparece"
   );
   assert.equal(c[0].title, "A ver", "o progresso ganha a' watchlist");
   assert.equal(c[0].poster, "a.jpg");
+});
+
+test("candidatos: quem acabou os episodios disponiveis continua no calendario", () => {
+  // O progresso fica `finished` quando se acaba o ultimo episodio que ja' saiu.
+  // A serie volta a ter estreia (temporada nova, episodio da semana seguinte) e
+  // nao pode desaparecer do calendario so' por isso.
+  const progress = [
+    { type: "tv", tmdbId: 11, title: "Em dia", status: "finished", poster: "p.jpg" },
+    { type: "anime", tmdbId: 12, title: "Anime em dia", status: "finished" },
+  ];
+  const c = candidatosDe(progress, []);
+  assert.deepEqual(
+    c.map((x) => `${x.type}:${x.tmdbId}`),
+    ["tv:11", "anime:12"]
+  );
+  assert.equal(c[0].poster, "p.jpg");
 });
 
 test("candidatos: o teto impede uma primeira abertura de fazer centenas de pedidos", () => {

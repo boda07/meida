@@ -60,12 +60,21 @@ function semQuery(url) {
   return m[1];
 }
 
+// Pontuacao no fim de um URL (`.`, `,`, `;`, `:`), sem regex: `/[.,;:]+$/`
+// era quadratica num URL com muitos sinais seguidos (CodeQL js/polynomial-redos).
+const PONTUACAO_FIM = new Set([".", ",", ";", ":"]);
+function pontuacaoFinal(texto) {
+  let i = texto.length;
+  while (i > 0 && PONTUACAO_FIM.has(texto[i - 1])) i--;
+  return texto.slice(i);
+}
+
 function limparUrls(texto) {
   return String(texto ?? "")
     .replace(RE_URL, (achado) => {
-      const fim = /[.,;:]+$/.exec(achado);
-      const url = fim ? achado.slice(0, -fim[0].length) : achado;
-      return semQuery(url) + (fim ? fim[0] : "");
+      const fim = pontuacaoFinal(achado);
+      const url = fim ? achado.slice(0, achado.length - fim.length) : achado;
+      return semQuery(url) + fim;
     })
     .replace(/(^|[\s("'`])(\/[^\s)"'<>`?]*)[?#][^\s)"'<>`]*/g, "$1$2")
     .replace(/(\/(?:u|details|collection|person|all)\/)[^\s)"'<>`]+/gi, "$1")

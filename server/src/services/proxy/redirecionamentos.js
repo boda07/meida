@@ -27,7 +27,24 @@ export class ErroProxy extends Error {
  * de uma playlist sao quase sempre relativos.
  */
 export async function seguirRedirectos(urlInicial, headers, signal) {
-  let url = urlInicial;
+  // O alvo inicial tambem e' validado aqui (quem chama ja' o faz, mas a funcao
+  // nao deve depender disso). O URL normalizado e' o que segue para o fetch.
+  let inicio;
+  try {
+    inicio = new URL(urlInicial);
+  } catch {
+    throw new ErroProxy("URL invalido", 400);
+  }
+  if (inicio.protocol !== "http:" && inicio.protocol !== "https:") {
+    throw new ErroProxy("so http(s) sao permitidos", 403);
+  }
+  if (!segurancaDesligada()) {
+    const seguro = await alvoSeguro(inicio.toString());
+    if (!seguro.ok) {
+      throw new ErroProxy(`alvo bloqueado (${seguro.motivo}): ${inicio}`, 403);
+    }
+  }
+  let url = inicio.toString();
   // `signal` (opcional) aborta o fetch pendente quando o cliente desiste.
   let resposta = await fetch(url, { headers, redirect: "manual", signal });
 
