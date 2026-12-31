@@ -5,6 +5,15 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.6",
+    items: [
+      "Corrigido: ao atualizar a app, as chaves e definições do servidor deixam de se perder. Ficam guardadas numa pasta do utilizador e são copiadas automaticamente na primeira atualização.",
+    ],
+    items_en: [
+      "Fixed: updating the app no longer loses server keys and settings. They are kept in a user folder and copied automatically on the first update.",
+    ],
+  },
+  {
     version: "2.0.5",
     items: [
       "O MEIDA Wrapped mostra o teu ano e permite guardar um cartão para partilhar.",

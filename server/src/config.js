@@ -1,11 +1,14 @@
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { existsSync } from "node:fs";
 
 // Carrega server/.env independentemente da pasta de trabalho de onde o node
 // foi arrancado (cwd pode ser a raiz do projeto ou a pasta server/).
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: resolve(__dirname, "../.env") });
+const envDesktop = process.env.MEIDA_SERVER_ENV;
+const envDesenvolvimento = resolve(__dirname, "../.env");
+dotenv.config({ path: envDesktop && existsSync(envDesktop) ? envDesktop : envDesenvolvimento });
 
 const DEFAULT_JWT_SECRET = "dev-secret-muda-me-em-producao";
 const jwtSecret = process.env.JWT_SECRET?.trim() || "";
@@ -93,7 +96,9 @@ export const config = {
 export function assertTmdbConfigured() {
   if (!config.tmdb.apiKey && !config.tmdb.accessToken) {
     throw new Error(
-      "TMDB nao configurado. Cria server/.env (ver server/.env.example) e define TMDB_API_KEY ou TMDB_ACCESS_TOKEN."
+      envDesktop
+        ? "TMDB nao configurado. Define TMDB_API_KEY ou TMDB_ACCESS_TOKEN em %APPDATA%\\streamapp\\server.env."
+        : "TMDB nao configurado. Cria server/.env (ver server/.env.example) e define TMDB_API_KEY ou TMDB_ACCESS_TOKEN."
     );
   }
 }

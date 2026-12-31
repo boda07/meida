@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.6
+
+- **Configuração do servidor no Windows** — o `.env` deixa de ir no pacote (`!.env` no filtro de `extraResources` do `package.json`). O app empacotado lê `%APPDATA%\streamapp\server.env` através de `MEIDA_SERVER_ENV` (`electron/main.cjs`, `server/src/config.js`); em desenvolvimento e em servidores continua a usar `server/.env` ou o ambiente. O instalador NSIS (`build/installer.nsh`, `customInit`) copia `$INSTDIR\resources\server\.env` para `%APPDATA%\streamapp\server.env` antes de substituir a instalação, só se o destino não existir; se a cópia falhar, aborta e mantém a versão antiga. `assertTmdbConfigured` e a Home deixam de apontar para `server/.env` no app instalado. `README.md` documenta o caminho.
+
 ## 2.0.5
 
 - **MEIDA Wrapped** — resumo anual a partir do histórico e da biblioteca, com maratonas, notas, géneros e cartão PNG. Os tempos refletem os registos com duração disponível.

@@ -125,6 +125,13 @@ npm test                     # suite completa: rapido + servidor + lento
 
 ## Configuração (`server/.env`)
 
+Na app instalada para Windows, a configuração local fica em
+`%APPDATA%\streamapp\server.env`, fora da pasta substituída pelo instalador.
+Ao atualizar, o instalador copia a configuração antiga de
+`resources\server\.env` para esse caminho se ainda não existir um ficheiro.
+Em desenvolvimento e em servidores, continua a usar-se `server/.env` ou
+as variáveis de ambiente do processo.
+
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
 | `TMDB_API_KEY` ou `TMDB_ACCESS_TOKEN` | Sim (catálogo) | Chave v3 ou token v4 do TMDB; o token tem prioridade. |

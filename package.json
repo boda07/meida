@@ -1,6 +1,6 @@
 {
   "name": "streamapp",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "private": true,
   "description": "App pessoal tipo Stremio: catalogo TMDB + embed providers + torrents",
   "main": "electron/main.cjs",
@@ -104,7 +104,7 @@
         "to": "server",
         "filter": [
           "**/*",
-          ".env",
+          "!.env",
           "!node_modules",
           "!node_modules/**",
           "!data",
@@ -133,6 +133,7 @@
       "icon": "build/icon.ico"
     },
     "nsis": {
+      "include": "build/installer.nsh",
       "oneClick": true,
       "perMachine": false,
       "allowToChangeInstallationDirectory": false,

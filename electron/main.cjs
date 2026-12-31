@@ -354,6 +354,7 @@ function startServer() {
       WEB_DIST: webDist,
       // A DB tem de gravar numa pasta com escrita (resources e so-leitura).
       DB_DIR: app.getPath("userData"),
+      ...(app.isPackaged ? { MEIDA_SERVER_ENV: path.join(app.getPath("userData"), "server.env") } : {}),
       // O servidor local nunca precisa de estar exposto a rede.
       HOST: "127.0.0.1",
       // Se a porta estiver ocupada o backend escolhe outra e escreve-a aqui.

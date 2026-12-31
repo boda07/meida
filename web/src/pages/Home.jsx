@@ -61,11 +61,6 @@ export default function Home({ generos = "" }) {
         {error ? (
           <div className="status error">
             <p>{t("Não consegui carregar o catálogo: {erro}", { erro: error })}</p>
-            <p className="muted">
-              {t("Verifica que criaste {ficheiro} com a tua chave do TMDB.", {
-                ficheiro: <code>server/.env</code>,
-              })}
-            </p>
           </div>
         ) : loading ? (
           <RowsSkeleton count={3} />
