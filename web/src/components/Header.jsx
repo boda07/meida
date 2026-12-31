@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import NotificationBell from "./NotificationBell.jsx";
 import ProfileMenu from "./ProfileMenu.jsx";
+import NavMais from "./NavMais.jsx";
 import WatchParty from "./WatchParty.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { abreAoMontar, fechaNoBlur, textoParaGuardar } from "./headerPesquisa.js";
@@ -42,43 +43,6 @@ function StarIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <polygon points="12 2 15.09 10.26 24 10.27 17.77 16.88 20.84 25.12 12 19.77 3.16 25.12 6.23 16.88 0 10.27 8.91 10.26 12 2" />
-    </svg>
-  );
-}
-
-function FeedIcon() {
-  // Linha de atividade: diz "o que se passa" sem ser mais um coracao.
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-      <polyline points="3 12 7 12 10 5 14 19 17 12 21 12" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  // Grelha de calendario: a pagina semanal, sem mais um coracao.
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4.5" width="18" height="16" rx="2" />
-      <path d="M3 9h18M8 2.5v4M16 2.5v4" />
-      <circle cx="8" cy="13" r="1" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none" />
-      <circle cx="16" cy="13" r="1" fill="currentColor" stroke="none" />
-      <circle cx="8" cy="17" r="1" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
-      <circle cx="16" cy="17" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function DiceIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -177,25 +141,7 @@ export default function Header() {
             <StarIcon />
             <span>{t("Anime")}</span>
           </NavLink>
-          <NavLink
-            to="/feed"
-            title={t("Feed")}
-            className="nav-feed"
-            aria-label={t("Feed")}
-          >
-            <FeedIcon />
-          </NavLink>
-          <NavLink
-            to="/calendar"
-            title={t("Calendário")}
-            className="nav-calendar"
-            aria-label={t("Calendário")}
-          >
-            <CalendarIcon />
-          </NavLink>
-          <NavLink to="/pick" title={t("Escolhe algo para mim")} className="nav-dice" aria-label={t("Escolhe algo para mim")}>
-            <DiceIcon />
-          </NavLink>
+          <NavMais />
 
           {/* Só no site. Na app de desktop e' absurdo oferecer "descarregar a
               app" — a pessoa ja a tem. A regra esta' em `lib/web.js`; ve o

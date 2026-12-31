@@ -1698,8 +1698,28 @@ export const DICIONARIO = {
     "Descendente": "Descendente",
     "Ascendente": "Ascendente",
     "Abrir lista {nome}": "Abrir lista {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.":
-      "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.",
+    "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.",
+    "Regras visuais": "Regras visuais",
+    "Nada de texto sobre capas": "Nada de texto sobre capas",
+    "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.":
+      "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.",
+    "Uma ação principal por ecrã": "Uma ação principal por ecrã",
+    "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.":
+      "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.",
+    "A primeira fila vê-se sem scroll": "A primeira fila vê-se sem scroll",
+    "O hero ocupa cerca de 80% do ecrã para a primeira fila espreitar por baixo.":
+      "O hero ocupa cerca de 80% do ecrã para a primeira fila espreitar por baixo.",
+    "Exemplos da app": "Exemplos da app",
+    "Exemplos reais das classes que mais se veem na app: hero, fila, cartão e navegação.":
+      "Exemplos reais das classes que mais se veem na app: hero, fila, cartão e navegação.",
+    "Título de exemplo": "Título de exemplo",
+    "Uma sinopse curta de exemplo para mostrar o bloco do hero.":
+      "Uma sinopse curta de exemplo para mostrar o bloco do hero.",
+    "O título do cartão aparece no hover ou com foco do teclado.":
+      "O título do cartão aparece no hover ou com foco do teclado.",
+    "Os nomes seguem a intensidade: `--text-secondary` é 80% e `--text-muted` é 60%.":
+      "Os nomes seguem a intensidade: `--text-secondary` é 80% e `--text-muted` é 60%.",
   },
 
   en: {
@@ -3350,8 +3370,28 @@ export const DICIONARIO = {
     "Descendente": "Descending",
     "Ascendente": "Ascending",
     "Abrir lista {nome}": "Open list {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.":
-      "The base is good, but it is not a system yet: 11,053 lines in the app's `styles.css`.",
+    "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 11,179 lines in the app's `styles.css`.",
+    "Regras visuais": "Visual rules",
+    "Nada de texto sobre capas": "No text on covers",
+    "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.":
+      "The poster shows the title; card text appears only on hover or keyboard focus.",
+    "Uma ação principal por ecrã": "One primary action per screen",
+    "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.":
+      "Each screen has one primary button; other actions are secondary or in the menu.",
+    "A primeira fila vê-se sem scroll": "The first row is visible without scrolling",
+    "O hero ocupa cerca de 80% do ecrã para a primeira fila espreitar por baixo.":
+      "The hero takes about 80% of the screen so the first row peeks out below.",
+    "Exemplos da app": "App examples",
+    "Exemplos reais das classes que mais se veem na app: hero, fila, cartão e navegação.":
+      "Real examples of the classes seen most in the app: hero, row, card and navigation.",
+    "Título de exemplo": "Example title",
+    "Uma sinopse curta de exemplo para mostrar o bloco do hero.":
+      "A short example synopsis to show the hero block.",
+    "O título do cartão aparece no hover ou com foco do teclado.":
+      "The card title appears on hover or keyboard focus.",
+    "Os nomes seguem a intensidade: `--text-secondary` é 80% e `--text-muted` é 60%.":
+      "Names follow brightness: `--text-secondary` is 80% and `--text-muted` is 60%.",
   },
 };
 

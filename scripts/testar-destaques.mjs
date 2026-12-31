@@ -30,7 +30,7 @@ function ok_(nome, cond, extra) {
   }
 }
 
-const item = (id, backdrop = "/b.jpg") => ({ id, title: "T" + id, backdrop });
+const item = (id, backdrop = "/b.jpg", rating = 8) => ({ id, title: "T" + id, backdrop, rating });
 const rows = (listas) => listas.map((items, i) => ({ id: "row" + i, items }));
 
 function casos(mod) {
@@ -38,8 +38,16 @@ function casos(mod) {
   const add = (nome, cond, extra) => casos.push({ nome, cond, extra });
 
   {
-    const r = mod.pickHeroes(rows([[item(1), item(2), { id: 3, title: "sem arte" }]]));
+    const r = mod.pickHeroes(rows([[item(1), item(2), { id: 3, title: "sem arte", rating: 8 }]]));
     add("so' entra quem tem backdrop", r.length === 2 && r.every((i) => i.backdrop), JSON.stringify(r.map((i) => i.id)));
+  }
+
+  {
+    const r = mod.pickHeroes(rows([[item(1, "/b.jpg", 4), item(2, "/b.jpg", 7), item(3, "/b.jpg", 6.9)]]));
+    add("nota baixa fica de fora", r.length === 1 && r[0].id === 2, JSON.stringify(r.map((i) => i.id)));
+    add("a nota minima e' 7", mod.NOTA_MINIMA_DESTAQUE === 7, String(mod.NOTA_MINIMA_DESTAQUE));
+    const semNota = mod.pickHeroes(rows([[{ id: 8, title: "sem nota", backdrop: "/b.jpg" }]]));
+    add("sem nota fica de fora", semNota.length === 0, JSON.stringify(semNota.map((i) => i.id)));
   }
 
   {
@@ -90,7 +98,27 @@ console.log("  2) a Home volta a abrir com o slideshow");
     /const fundoAmbiente = \(settings\.bgStyle \|\| "none"\) === "none";/.test(home)
   );
   const hero = fs.readFileSync(path.join(RAIZ, "web/src/components/Hero.jsx"), "utf8");
+  const css = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
   ok_("o Hero ja' nao desenha a camada desfocada", !/hero-ambiente/.test(hero));
+  ok_(
+    "o hero usa estrela SVG em vez do emoji",
+    !/⭐/.test(hero) && /className="hero-rating"/.test(hero) && /function StarIcon/.test(hero)
+  );
+  ok_(
+    "o hero pede o logotipo ao TMDB e cai no titulo",
+    /api\.logo\(/.test(hero) && /className="hero-logo"/.test(hero) && /logoAtual \?/.test(hero)
+  );
+  ok_(
+    "o hero ocupa 80dvh e junta o texto em baixo",
+    /height:\s*80dvh;/.test(css) &&
+      !/height:\s*100dvh;/.test(css) &&
+      /\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(css)
+  );
+  ok_(
+    "as capas escondem titulo e veu ate hover/foco",
+    /\.card-portrait:not\(:has\(\.card-role\)\)\s+:is\(\.card-footer,\s*\.card-scrim\)\s*\{[^}]*opacity:\s*0;/s.test(css) &&
+      /\.card-portrait:not\(:has\(\.card-role\)\):is\(:hover, :focus-visible, :focus-within\)[\s\S]{0,80}opacity:\s*1;/s.test(css)
+  );
   ok_(
     "e marca o hero para a transicao sem preto",
     /className=\{`hero\$\{fundoAmbiente \? " com-ambiente" : ""\}`\}/.test(hero)
@@ -166,8 +194,9 @@ console.log("  3) mutacoes");
 {
   const fonte = fs.readFileSync(MODULO, "utf8").replace(/\r\n/g, "\n");
   const mutacoes = [
-    ["o slide sem imagem volta a entrar", "i && i.backdrop &&", "i &&"],
-    ["os repetidos voltam a entrar", "(seen.has(i.id) ? false : seen.add(i.id))", "true"],
+    ["o slide sem imagem volta a entrar", "if (!i || !i.backdrop) return false;", "if (!i) return false;"],
+    ["a nota baixa volta a entrar", "if (!Number.isFinite(nota) || nota < NOTA_MINIMA_DESTAQUE) return false;", "if (!Number.isFinite(nota)) return false;"],
+    ["os repetidos voltam a entrar", "return seen.has(i.id) ? false : seen.add(i.id);", "return true;"],
     ["o limite deixa de cortar", "return pool.slice(0, n);", "return pool;"],
   ];
 

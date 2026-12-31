@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+Revisão visual: capas limpas, hero a 80dvh com logotipo TMDB, navegação em «Mais», destaques com nota mínima 7 e guia com regras e exemplos.
+
+- **Capas limpas e hero (D-56)** — `.card-portrait:not(:has(.card-role))` esconde `.card-footer`/`.card-scrim` até `:hover`, `:focus-visible` ou `:focus-within`; cartões com papel mantêm o rodapé. No computador o hero de `[data-bg="none"] .home-feed-page` passa a `80vh/80dvh`, `.hero-content` usa `justify-content: flex-end` e `.row-scroll` alinha com o título da fila (`margin-inline: calc(-1 * var(--space-2))`). O hero pede o logotipo a `GET /api/logo` (`server/src/services/tmdb/logos.js`, `pickLogo`/`getLogo`, com idioma e votação) e cai no `<h1>` em texto quando não há logotipo. `web/src/home/destaques.js` filtra por `NOTA_MINIMA_DESTAQUE = 7` e o hero troca o emoji por `StarIcon`. Testes: `scripts/testar-destaques.mjs` (44), `server/test/logos.test.js` (5) e verificações novas em `scripts/testar-revisao-apple.mjs`.
+- **Navegação e perfil (D-56)** — o cabeçalho deixa de mostrar Feed, Calendário e Escolhe algo para mim como três ícones sem texto e passa a ter `NavMais.jsx` com esses atalhos e os restantes destinos; a Home deixa de mostrar `BackButton`; `AppFullscreen` ganha a variante `menu` e passa para o menu do perfil, tal como «Novidades»; `Changelog.jsx` deixa de ter botão flutuante e abre pelo evento `meida:abrir-changelog` através de `useEventoGlobal.js`. Testes: `scripts/testar-nav-baixo.mjs` (107), `testar-menu-conta.mjs`, `testar-ecra-inteiro.mjs` e `testar-ganchos-deps.mjs`.
+- **Guia, tokens e i18n (D-56)** — `Styleguide.jsx`/`Styleguide.css` ganham «Regras visuais» (3 regras) e «Exemplos da app» (hero, fila, cartão e navegação) com classes reais; os nomes dos tokens de texto foram corrigidos (`--text-secondary` 80% e `--text-muted` 60%) com os usos invertidos em `styles.css`/`Styleguide.css` para o aspeto não mudar. O guia continua com 86 tokens e passa a 11 179 linhas; traduções PT/EN e contagens dos testes atualizadas.
+- **Verificação** — `npm run lint`, `npm --prefix web run build`, `auditar-pt-por-traduzir.cjs`, `verificar-cjk.mjs` e `git diff --check` limpos; suite rápida 83 OK e `npm --prefix server test` 183/183.
+
 ## 2.0.0
 
 Compatibilidade de gosto e «Escolher para os dois» com lista partilhada; perfil com modal de seguidores/a seguir e estatísticas privadas separadas; sistema visual com tokens, um só anel de foco, campos e botões unificados; revisão externa `apple-design-skill` com alvos de toque de 44px, pesquisa visível, ficha, biblioteca, hero e diálogos com foco preso.

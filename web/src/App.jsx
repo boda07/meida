@@ -6,7 +6,6 @@ import NavBaixo from "./components/NavBaixo.jsx";
 import MiniPlayer from "./miniplayer/MiniPlayerAdiado.jsx";
 import Home from "./pages/Home.jsx";
 import ChangelogAdiado from "./components/ChangelogAdiado.jsx";
-import AppFullscreen from "./components/AppFullscreen.jsx";
 import BackButton from "./components/BackButton.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
@@ -114,8 +113,7 @@ export default function App() {
           e' o proprio formulario (ou o link "Voltar ao catalogo"). */}
       {!semChrome && (
         <>
-          <BackButton />
-          <AppFullscreen />
+          {pathname !== "/" && <BackButton />}
           <ChangelogAdiado />
           {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary das paginas,
               como a barra: e' navegacao e tem de funcionar mesmo com uma pagina em

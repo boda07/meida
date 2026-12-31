@@ -243,7 +243,7 @@ function problemasGuia(jsx) {
   if (!/Reduzir os raios ad hoc com os tokens/.test(jsx)) {
     p.push("callout ainda pede paddings");
   }
-  if (!/<strong>86<\/strong>/.test(jsx) || !/11 053 linhas/.test(jsx)) {
+  if (!/<strong>86<\/strong>/.test(jsx) || !/11 179 linhas/.test(jsx)) {
     p.push("contagens do guia desactualizadas");
   }
   for (const demo of [".btn", ".btn.ghost", ".btn.danger", ".btn.icon", ".modal-btn", ".pick-btn", ".set-clear.danger", ".tf-chip.active", ".mode-tabs"]) {
@@ -290,8 +290,8 @@ console.log("  2) O guia de estilo deixa de listar os paddings como pendentes");
   const p = problemasGuia(styleguide);
   ok("problemas no guia: nenhum", p.length === 0, p.join(", "));
   ok(
-    "o guia mostra 86 tokens e 11 053 linhas",
-    /<strong>86<\/strong>/.test(styleguide) && /11 053 linhas/.test(styleguide)
+    "o guia mostra 86 tokens e 11 179 linhas",
+    /<strong>86<\/strong>/.test(styleguide) && /11 179 linhas/.test(styleguide)
   );
   ok(
     "o guia diz que todos os botoes partilham altura, padding e estados",

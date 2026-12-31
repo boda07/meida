@@ -301,5 +301,25 @@ console.log("  8) os ficheiros ainda ABREM");
 }
 
 console.log("");
+console.log("  9) cabecalho simplificado, Mais no computador e acoes no perfil");
+{
+  const HEADER = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "Header.jsx"), "utf8");
+  const MAIS = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "NavMais.jsx"), "utf8");
+  const MENU = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "ProfileMenuPainel.jsx"), "utf8");
+  const CHANGELOG = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "Changelog.jsx"), "utf8");
+  ok_("o cabecalho ja' nao tem os tres icones sem texto", !/nav-feed|nav-calendar|nav-dice/.test(HEADER));
+  ok_("o cabecalho usa o menu Mais", /import NavMais from "\.\/NavMais\.jsx"/.test(HEADER) && /<NavMais \/>/.test(HEADER));
+  ok_("o Mais tem Feed, Calendario e Escolhe algo para mim com rotulo",
+    /feed: t\("Feed"\)/.test(MAIS) && /calendario: t\("Calendário"\)/.test(MAIS) && /pick: t\("Escolhe algo para mim"\)/.test(MAIS));
+  ok_("o Mais fecha ao clicar fora e com Escape", /useClickOutside\(ref,[\s\S]{0,80}escape: true/.test(MAIS));
+  ok_("a Home esconde o voltar/avancar", /pathname !== "\/" && <BackButton \/>/.test(APP));
+  ok_("o ecra inteiro e' uma acao do menu do perfil", /<AppFullscreen menu \/>/.test(MENU));
+  ok_("as novidades sao abertas pelo menu do perfil", /Novidades/.test(MENU) && /meida:abrir-changelog/.test(MENU));
+  ok_("a changelog deixou de ser um botao flutuante", !/className="app-news-btn"/.test(CHANGELOG));
+  const EVENTO = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "useEventoGlobal.js"), "utf8");
+  ok_("a changelog ouve o pedido do menu", /useEventoGlobal\("meida:abrir-changelog"/.test(CHANGELOG) && /window\.addEventListener\(nome,/.test(EVENTO));
+}
+
+console.log("");
 console.log("  " + ok + " ok, " + falhou + " falha(s)");
 process.exit(falhou ? 1 : 0);

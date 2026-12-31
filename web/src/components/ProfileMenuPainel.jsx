@@ -1,6 +1,7 @@
 // Painel do menu de conta (links e acoes). Carregado em chunk proprio quando o
 // icone de conta abre; o botao com avatar fica no ProfileMenu.jsx.
 import { Link } from "react-router-dom";
+import AppFullscreen from "./AppFullscreen.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 
 export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, onSair }) {
@@ -43,6 +44,15 @@ export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, 
           <Link to="/settings" onClick={onFechar}>
             {t("Definições")}
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              onFechar();
+              window.dispatchEvent(new Event("meida:abrir-changelog"));
+            }}
+          >
+            {t("Novidades")}
+          </button>
           <button onClick={onProcurar}>{t("Procurar atualização")}</button>
           {updMsg && <span className="profile-upd-msg">{updMsg}</span>}
           <button onClick={onSair}>
@@ -60,8 +70,18 @@ export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, 
           <Link to="/settings" onClick={onFechar}>
             {t("Definições")}
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              onFechar();
+              window.dispatchEvent(new Event("meida:abrir-changelog"));
+            }}
+          >
+            {t("Novidades")}
+          </button>
         </>
       )}
+      <AppFullscreen menu />
     </div>
   );
 }

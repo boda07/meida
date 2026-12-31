@@ -6,9 +6,11 @@
 // O CSS desta pagina vive em `Styleguide.css`, separado do CSS da app. Assim as
 // medidas abaixo contam so o `styles.css` e nao se contaminam com a moldura do
 // proprio guia.
+import { Link } from "react-router-dom";
 import { useT } from "../i18n/I18nContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import Field from "../components/Field.jsx";
+import { InfoIcon, PlayIcon } from "../components/icons.jsx";
 import "./Styleguide.css";
 
 // Valores tecnicos do guia: nao sao interface, sao a medida que se mostra.
@@ -104,7 +106,7 @@ export default function Styleguide() {
   // Numeros medidos a 2026-12-31 em `styles.css` (a app), sem `Styleguide.css`:
   // 86 tokens; 0 brancos rgba e 0 hex fora do `:root`; 6 passos de texto;
   // 7 passos de espaco; 10 pontos de quebra; 27 valores de raio (6 em tokens);
-  // 11 053 linhas.
+  // 11 179 linhas.
   const rows = [
     {
       issue: t("Raios ad hoc"),
@@ -151,7 +153,7 @@ export default function Styleguide() {
         <p className="sg-callout">
           <ComCodigo
             texto={t(
-              "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app."
+              "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app."
             )}
           />
         </p>
@@ -162,6 +164,23 @@ export default function Styleguide() {
             )}
           />
         </p>
+      </Section>
+
+      <Section title={t("Regras visuais")}>
+        <div className="sg-rules">
+          <div className="sg-rule">
+            <strong>{t("Nada de texto sobre capas")}</strong>
+            <p>{t("O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.")}</p>
+          </div>
+          <div className="sg-rule">
+            <strong>{t("Uma ação principal por ecrã")}</strong>
+            <p>{t("Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.")}</p>
+          </div>
+          <div className="sg-rule">
+            <strong>{t("A primeira fila vê-se sem scroll")}</strong>
+            <p>{t("O hero ocupa cerca de 80% do ecrã para a primeira fila espreitar por baixo.")}</p>
+          </div>
+        </div>
       </Section>
 
       <div className="sg-columns">
@@ -271,6 +290,13 @@ export default function Styleguide() {
             token="--text-muted"
           />
         </div>
+        <p className="sg-note">
+          <ComCodigo
+            texto={t(
+              "Os nomes seguem a intensidade: `--text-secondary` é 80% e `--text-muted` é 60%."
+            )}
+          />
+        </p>
         <h3 className="sg-subtitle">{t("Cores de estado")}</h3>
         <p className="sg-note">
           {t("As cores de estado já são tokens.")}
@@ -356,6 +382,100 @@ export default function Styleguide() {
             "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo."
           )}
         </p>
+      </Section>
+
+      <Section title={t("Exemplos da app")}>
+        <p className="sg-note">
+          {t("Exemplos reais das classes que mais se veem na app: hero, fila, cartão e navegação.")}
+        </p>
+        <div className="sg-ui-grid">
+          <div className="sg-ui-card">
+            <code className="sg-code">.hero</code>
+            <div className="sg-ui-frame sg-hero-frame">
+              <div className="hero com-ambiente sg-hero-demo">
+                <div className="hero-content">
+                  <h1 className="hero-title is-md">{t("Título de exemplo")}</h1>
+                  <div className="hero-bottom">
+                    <div className="meta">
+                      <span>2021</span>
+                      <span>·</span>
+                      <span>{t("Filme")}</span>
+                    </div>
+                    <p className="body-text">
+                      {t("Uma sinopse curta de exemplo para mostrar o bloco do hero.")}
+                    </p>
+                    <div className="hero-actions">
+                      <Link className="btn-play" to="/movies" tabIndex={-1}>
+                        <PlayIcon size={18} />
+                        {t("Reproduzir")}
+                      </Link>
+                      <Link className="btn-info" to="/movies" tabIndex={-1}>
+                        <InfoIcon size={18} />
+                        {t("Mais info")}
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="sg-ui-card">
+            <code className="sg-code">.row</code>
+            <div className="row sg-ui-row">
+              <div className="row-header">
+                <h2 className="row-title">{t("Em tendência")}</h2>
+                <span className="row-more">{t("Ver todos")}</span>
+              </div>
+              <div className="row-scroll">
+                {[1, 2, 3].map((n) => (
+                  <Link key={n} to="/movies" className="card card-portrait sg-card-demo">
+                    <div className="card-poster">
+                      <div className="sg-card-art" />
+                      <div className="card-scrim" />
+                      <div className="card-footer">
+                        <h3 className="card-title">{t("Título de exemplo")}</h3>
+                        <div className="card-subtitle">2021 · {t("Filme")}</div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="sg-ui-card">
+            <code className="sg-code">.card</code>
+            <div className="sg-ui-card-demo">
+              <Link to="/movies" className="card card-portrait sg-card-demo sg-card-demo-grande">
+                <div className="card-poster">
+                  <div className="sg-card-art" />
+                  <div className="card-scrim" />
+                  <div className="card-footer">
+                    <h3 className="card-title">{t("Título de exemplo")}</h3>
+                    <div className="card-subtitle">2021 · {t("Filme")}</div>
+                  </div>
+                </div>
+              </Link>
+            </div>
+            <p className="sg-note">{t("O título do cartão aparece no hover ou com foco do teclado.")}</p>
+          </div>
+
+          <div className="sg-ui-card">
+            <code className="sg-code">.nav-links</code>
+            <div className="sg-nav-demo">
+              <nav className="nav-links" aria-label={t("Navegação")}>
+                <Link className="active" to="/">
+                  {t("Início")}
+                </Link>
+                <Link to="/movies">{t("Filmes")}</Link>
+                <Link to="/series">{t("Séries")}</Link>
+                <Link to="/anime">{t("Anime")}</Link>
+                <span className="nav-mais-btn">{t("Mais")}</span>
+              </nav>
+            </div>
+          </div>
+        </div>
       </Section>
 
       <Section title={t("Botões e controlos")}>

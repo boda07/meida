@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { imageUrl } from "../api/client.js";
+import { api, imageUrl } from "../api/client.js";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useSettings } from "../settings/SettingsContext.jsx";
 
 // O `width`/`height` NAO sao cosmeticos: um `<svg>` sem eles e' um elemento
 // substituido com dimensao automatica, e dentro de um `inline-flex` sem espaco
@@ -22,6 +23,14 @@ function InfoIcon() {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
+    </svg>
+  );
+}
+
+function StarIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="12 2 15 9 22 9 17 13 19 20 12 16 5 20 7 13 2 9 9 9" />
     </svg>
   );
 }
@@ -87,11 +96,13 @@ const titleSize = (t = "") => {
 // Home, para nao haver uma linha no corte.
 export default function Hero({ items, item, fundoAmbiente = false }) {
   const t = useT();
+  const { settings } = useSettings();
   const list = (items && items.length ? items : item ? [item] : []).filter(
     (i) => i && heroBg(i)
   );
 
   const [idx, setIdx] = useState(0);
+  const [logo, setLogo] = useState(null);
   const [pausado, setPausado] = useState(() => {
     if (typeof window === "undefined") return false;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -120,10 +131,31 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
     lastIdxRef.current = idx;
   }, [idx]);
 
+  const safe = list.length ? idx % list.length : 0;
+  const current = list[safe];
+  const chaveAtual = current ? `${current.type}-${current.id}` : "";
+
+  // O logotipo vem do TMDB (`/api/logo`). So' o slide ativo o pede; se nao
+  // houver logo ou o pedido falhar, o `<h1>` mostra o titulo em texto.
+  useEffect(() => {
+    let vivo = true;
+    setLogo(null);
+    if (!current || (current.type !== "movie" && current.type !== "tv")) return undefined;
+    if (!/^\d+$/.test(String(current.id))) return undefined;
+    api.logo(current.type, current.id)
+      .then((d) => {
+        if (vivo && d?.logo) setLogo({ chave: chaveAtual, path: d.logo });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveAtual, settings.titleLang, t.idioma]);
+
   if (!list.length) return null;
 
-  const safe = idx % list.length;
-  const current = list[safe];
+  const logoAtual = logo && logo.chave === chaveAtual ? logo.path : null;
   const to = `/details/${current.type}/${current.id}`;
   const go = (n) => setIdx((i) => (i + n + list.length) % list.length);
 
@@ -180,16 +212,33 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
         );
       })}
 
-      {/* Titulo em cima; o resto (info, sinopse, botoes) em baixo. */}
+      {/* Titulo, sinopse e botoes juntos, em baixo a esquerda. */}
       <div className="hero-content" key={current.id}>
-        <h1 className={`hero-title ${titleSize(current.title)}`}>{current.title}</h1>
+        <h1 className={`hero-title ${logoAtual ? "com-logo" : titleSize(current.title)}`}>
+          {logoAtual ? (
+            <img
+              className="hero-logo"
+              src={imageUrl(logoAtual, "w500")}
+              alt={current.title}
+              decoding="async"
+              onError={() => setLogo(null)}
+            />
+          ) : (
+            current.title
+          )}
+        </h1>
         <div className="hero-bottom">
           <div className="meta">
             {current.year ? <span>{current.year}</span> : null}
             {current.type === "tv" ? <span>·</span> : null}
             {current.type === "tv" ? <span>{t("Série")}</span> : null}
             {current.rating ? <span>·</span> : null}
-            {current.rating ? <span>⭐ {current.rating}</span> : null}
+            {current.rating ? (
+              <span className="hero-rating">
+                <StarIcon />
+                {current.rating}
+              </span>
+            ) : null}
           </div>
           {current.overview ? <p className="body-text">{current.overview}</p> : null}
           <div className="hero-actions">

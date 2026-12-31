@@ -5,6 +5,25 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.1",
+    items: [
+      "Melhorado: as capas na página inicial estão mais limpas. O título e o texto aparecem só quando passas o rato por cima ou usas o teclado.",
+      "Melhorado: o destaque da página inicial ocupa cerca de 80% do ecrã, por isso a primeira fila de títulos já aparece por baixo. O título, a sinopse e os botões ficam juntos.",
+      "Melhorado: o destaque mostra o logotipo do título, quando existe, e só usa os melhores títulos (nota 7 ou mais).",
+      "Mudado: no computador, os atalhos Feed, Calendário e Escolhe algo para mim passaram para o menu «Mais». Na página inicial já não aparecem os botões de voltar e avançar.",
+      "Mudado: as novidades e o ecrã inteiro passaram para o menu do perfil.",
+      "Melhorado: o guia visual tem regras e exemplos da app, e os nomes das cores de texto ficaram mais claros.",
+    ],
+    items_en: [
+      "Improved: covers on the home page are cleaner. The title and text appear only when you hover over them or use the keyboard.",
+      "Improved: the home highlight takes about 80% of the screen, so the first row of titles peeks out below. The title, synopsis and buttons stay together.",
+      "Improved: the highlight shows the title logo when available, and only uses the best titles (rating 7 or higher).",
+      "Changed: on desktop, the Feed, Calendar and Choose something for me shortcuts moved to the «More» menu. The back and forward buttons no longer appear on the home page.",
+      "Changed: what's new and full screen moved to the profile menu.",
+      "Improved: the style guide has rules and examples from the app, and the names of the text colours are clearer.",
+    ],
+  },
+  {
     version: "2.0.0",
     items: [
       "Novo: a compatibilidade de gosto aparece no teu perfil e na lista de pessoas. Mostra a percentagem e os filmes, séries e anime em que as vossas notas mais diferem.",

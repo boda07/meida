@@ -100,9 +100,9 @@
      montar. O `SettingsContext` recalcula quando a cor muda. */
   --accent-text: #dc5b5b;
   --text: #ffffff;
-  --text-secondary: rgb(var(--overlay) / var(--alpha-60));
+  --text-muted: rgb(var(--overlay) / var(--alpha-60));
   --text-eyebrow: rgb(var(--overlay) / var(--alpha-70));
-  --text-muted: rgb(var(--overlay) / var(--alpha-80));
+  --text-secondary: rgb(var(--overlay) / var(--alpha-80));
   /* Tracos e a terceira superficie (cartoes e paineis por cima do fundo). */
   --line: rgb(var(--overlay) / var(--alpha-10));
   --line-soft: rgb(var(--overlay) / var(--alpha-06));
@@ -174,7 +174,7 @@
 .field-label {
   font-size: var(--text-14);
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* Label so' para leitores de ecra (campo sem titulo visivel). */
@@ -198,7 +198,7 @@
 }
 
 .field-help {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .field-error {
@@ -226,7 +226,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .field input:focus,
@@ -421,13 +421,13 @@ h2 {
 .meta {
   font-size: var(--text-14);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .body-text {
   font-size: var(--text-16);
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   max-width: 560px;
   margin-bottom: var(--space-5);
   display: -webkit-box;
@@ -821,7 +821,7 @@ h2 {
 .profile-upd-msg {
   padding: var(--space-1) var(--space-4) var(--space-2);
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* ===== Conteudo ===== */
@@ -934,7 +934,7 @@ h2 {
 
 .feed-sub {
   margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
 }
 
@@ -989,7 +989,7 @@ h2 {
 
 .activity-line {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1018,7 +1018,7 @@ h2 {
 .activity-time {
   display: block;
   margin-top: var(--space-1);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
 }
 
@@ -1037,7 +1037,7 @@ h2 {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-2);
   border-left: 2px solid rgb(var(--overlay) / var(--alpha-14));
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.45;
   text-decoration: none;
@@ -1075,7 +1075,7 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: "Archivo", sans-serif;
   font-size: var(--text-21);
 }
@@ -1133,7 +1133,7 @@ h2 {
 }
 
 .feed-ver-tudo {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   font-weight: 600;
   text-decoration: none;
@@ -1257,13 +1257,13 @@ h2 {
 }
 
 .cal-week-nome span {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
 }
 
 .cal-aviso {
   margin: var(--space-3) 0 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
 }
 
@@ -1298,7 +1298,7 @@ h2 {
 }
 
 .cal-dia-data {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
   text-transform: capitalize;
 }
@@ -1346,7 +1346,7 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: "Archivo", sans-serif;
   font-size: var(--text-21);
 }
@@ -1368,7 +1368,7 @@ h2 {
 }
 
 .cal-ep {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.4;
   overflow: hidden;
@@ -1551,7 +1551,7 @@ h2 {
 }
 
 .diary-pos {
-  color: var(--text-secondary, rgb(var(--overlay) / var(--alpha-60)));
+  color: var(--text-muted, rgb(var(--overlay) / var(--alpha-60)));
   font-weight: 600;
 }
 
@@ -1560,7 +1560,7 @@ h2 {
   flex-wrap: wrap;
   gap: var(--space-3);
   font-size: var(--text-14);
-  color: var(--text-secondary, rgb(var(--overlay) / var(--alpha-60)));
+  color: var(--text-muted, rgb(var(--overlay) / var(--alpha-60)));
 }
 
 .diary-watching {
@@ -1621,14 +1621,14 @@ h2 {
   box-shadow: none;
 }
 
-/* O primeiro ecra e' so' imagem, como no cinejoy.pk. Antes o slide ficava nos
-   72vh e sobrava uma faixa preta em baixo; agora enche o ecra inteiro.
-   `dvh` segue a barra do browser no telemovel; `vh` serve de rede para um
-   browser antigo que nao conheca `dvh`. */
+/* O hero ocupa cerca de 80% do ecra no computador: a primeira fila espreita
+   por baixo e a Home deixa de parecer um so' cartaz. `dvh` segue a barra do
+   browser no telemovel; `vh` serve de rede para um browser antigo que nao
+   conheca `dvh`. */
 @media (min-width: 721px) {
   [data-bg="none"] .home-feed-page .hero {
-    height: 100vh;
-    height: 100dvh;
+    height: 80vh;
+    height: 80dvh;
   }
 }
 
@@ -1739,10 +1739,10 @@ h2 {
   padding: clamp(22px, 4vw, 48px);
   /* Mais espaco a esquerda para o titulo nao ficar por cima da seta de navegacao. */
   padding-left: clamp(60px, 6vw, 86px);
-  /* Preenche a altura: titulo em cima, o resto em baixo. */
+  /* Titulo, sinopse e botoes ficam juntos, em baixo a esquerda. */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-3);
   animation: hero-in var(--dur-slow) var(--ease-out) both;
 }
@@ -1781,7 +1781,7 @@ h2 {
 /* O meta do hero fica sobre a imagem, nao sobre o fundo: 0.6 de branco era
    pouco nos cartazes claros. 0.8 continua secundario e le-se. */
 .hero-content .meta {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* Sinopse: sombra mais forte (texto mais pequeno e claro, precisa de mais
@@ -1824,7 +1824,7 @@ h2 {
   max-width: 540px;
   font-size: var(--text-16);
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin: var(--space-2) 0 var(--space-5);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1836,7 +1836,7 @@ h2 {
   max-width: 480px;
   font-size: var(--text-16);
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-bottom: var(--space-5);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -2108,7 +2108,7 @@ h2 {
   padding: var(--space-1) 0;
   font-size: var(--text-14);
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.2s ease, gap 0.2s ease;
@@ -2179,7 +2179,9 @@ h2 {
   overflow-x: auto;
   scroll-behavior: smooth;
   /* Espaco vertical (e lateral) para o cartao crescer no hover sem ser cortado,
-     ja que overflow-x:auto faz o overflow-y recortar. */
+     ja que overflow-x:auto faz o overflow-y recortar. A margem negativa alinha
+     o primeiro cartao com o titulo da fila. */
+  margin-inline: calc(-1 * var(--space-2));
   padding: var(--space-4) var(--space-2) var(--space-5);
   scrollbar-width: none;
 }
@@ -2324,7 +2326,7 @@ h2 {
 .card-subtitle {
   font-size: var(--text-11);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-top: var(--space-1);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
@@ -2333,7 +2335,7 @@ h2 {
 .card-role {
   font-size: var(--text-11);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin-top: 2px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
   display: -webkit-box;
@@ -2606,7 +2608,7 @@ h2 {
   align-items: center;
   justify-content: center;
   background: var(--neutral-700);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   font-weight: 700;
   text-align: center;
@@ -2653,7 +2655,7 @@ h2 {
   display: block;
   font-size: var(--text-14);
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin-bottom: var(--space-2);
 }
 .manga-filter-block .lib-filters,
@@ -2744,7 +2746,7 @@ h2 {
   justify-content: center;
   gap: var(--space-4);
   min-height: 280px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .loading-status.compact {
@@ -2828,7 +2830,7 @@ h2 {
   margin: 0;
   font-size: var(--text-14);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 @keyframes boot-entra {
@@ -2917,7 +2919,7 @@ h2 {
 }
 
 .muted {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* ===== Detalhes ===== */
@@ -3037,7 +3039,7 @@ h2 {
 
 .wp-or {
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
   margin: var(--space-2) 0;
 }
@@ -3118,7 +3120,7 @@ h2 {
 }
 
 .lib-pager-info {
-  color: var(--text-muted, var(--neutral-200));
+  color: var(--text-secondary, var(--neutral-200));
   font-size: var(--text-14);
 }
 
@@ -3259,7 +3261,7 @@ h2 {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-secondary, var(--neutral-200));
+  color: var(--text-muted, var(--neutral-200));
   position: sticky;
   top: 0;
   background: var(--bg-surface, var(--bg-surface2));
@@ -3328,7 +3330,7 @@ h2 {
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-weight: 700;
   font-size: var(--text-12);
@@ -3581,7 +3583,7 @@ h2 {
 .genre-chip {
   border-color: var(--neutral-600);
   background: var(--bg-surface);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -3652,7 +3654,7 @@ h2 {
 .search-count {
   font-size: var(--text-12);
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   background: rgb(var(--overlay) / var(--alpha-08));
   padding: var(--space-1) var(--space-2);
   border-radius: 999px;
@@ -3673,7 +3675,7 @@ h2 {
   justify-content: space-between;
   font-size: var(--text-14);
   margin-bottom: var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .set-slider label b {
@@ -3778,7 +3780,7 @@ h2 {
 .details-overview {
   max-width: 720px;
   line-height: 1.6;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
 
@@ -3825,7 +3827,7 @@ h2 {
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .creditos-subtitulo {
@@ -3835,7 +3837,7 @@ h2 {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .creditos-equipa {
@@ -3850,7 +3852,7 @@ h2 {
 
 .credito-pessoa {
   font-size: var(--text-14);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .credito-pessoa strong {
@@ -3923,7 +3925,7 @@ a.credito-link:hover strong {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: "Archivo", sans-serif;
   font-size: var(--text-21);
   font-weight: 800;
@@ -3946,7 +3948,7 @@ a.credito-link:hover strong {
 .credito-texto .muted {
   font-size: var(--text-12);
   line-height: 1.3;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .credito-voz {
@@ -4086,7 +4088,7 @@ a.credito-link:hover strong {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 700;
   font-size: var(--text-14);
 }
@@ -4115,7 +4117,7 @@ a.credito-link:hover strong {
   display: flex;
   justify-content: space-between;
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .lib-rating-values {
   display: inline-flex;
@@ -4124,7 +4126,7 @@ a.credito-link:hover strong {
   color: var(--text);
 }
 .lib-rating-comm {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .lib-rating-mine {
   color: var(--accent-text);
@@ -4340,7 +4342,7 @@ a.credito-link:hover strong {
 .lib-list-btn {
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
   cursor: pointer;
   padding: var(--space-1) var(--space-2);
@@ -4485,7 +4487,7 @@ a.credito-link:hover strong {
 .lib-sort label {
   font-size: var(--text-14);
   font-weight: 600;
-  color: var(--text-muted, rgb(var(--overlay) / var(--alpha-60)));
+  color: var(--text-secondary, rgb(var(--overlay) / var(--alpha-60)));
 }
 
 .lib-sort select {
@@ -4541,7 +4543,7 @@ a.credito-link:hover strong {
 .tf-chip {
   border-color: var(--neutral-600);
   background: var(--bg-surface);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -4684,7 +4686,7 @@ a.credito-link:hover strong {
 
 .auth-switch {
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-align: center;
   margin: 0;
 }
@@ -4742,7 +4744,7 @@ a.credito-link:hover strong {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: "Archivo", sans-serif;
   font-size: var(--text-28);
   font-weight: 800;
@@ -4783,7 +4785,7 @@ a.credito-link:hover strong {
 
 .person-dado dt {
   margin: 0 0 2px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4804,7 +4806,7 @@ a.credito-link:hover strong {
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .person-bio {
@@ -4813,7 +4815,7 @@ a.credito-link:hover strong {
 
 .person-bio p {
   margin: 0 0 var(--space-3);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.6;
   white-space: pre-line;
@@ -4849,7 +4851,7 @@ a.credito-link:hover strong {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .person-ver-mais {
@@ -4940,7 +4942,7 @@ a.credito-link:hover strong {
 .collection-sinopse {
   margin: 0;
   max-width: 72ch;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.6;
 }
@@ -5034,7 +5036,7 @@ a.credito-link:hover strong {
 .page-gap {
   min-width: 20px;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 700;
   user-select: none;
 }
@@ -6155,7 +6157,7 @@ a.credito-link:hover strong {
   height: var(--topo, 16px);
   margin-left: 0;
   font-size: var(--text-11);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .heatmap-topo span {
@@ -6200,7 +6202,7 @@ a.credito-link:hover strong {
   gap: var(--space-3);
   margin-top: var(--space-2);
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .heatmap-escala {
@@ -6282,7 +6284,7 @@ a.credito-link:hover strong {
 
 .tmeta {
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -6631,7 +6633,7 @@ a.credito-link:hover strong {
 }
 
 .player-aviso-texto span {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-12);
 }
 
@@ -6971,7 +6973,7 @@ a.credito-link:hover strong {
   gap: var(--space-3);
   margin-top: var(--space-2);
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* ===== Episodios / Temporadas ===== */
@@ -6990,7 +6992,7 @@ a.credito-link:hover strong {
   font-size: var(--text-14);
   font-weight: 700;
   letter-spacing: 0.3px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .compare-filters {
@@ -7129,7 +7131,7 @@ a.credito-link:hover strong {
 
 .mode-tabs button {
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .mode-tabs button:hover:not(:disabled):not(.active) {
@@ -7166,7 +7168,7 @@ a.credito-link:hover strong {
 .source-btn.external-btn {
   background: var(--line-soft);
   border-color: rgb(var(--overlay) / var(--alpha-14));
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -7182,7 +7184,7 @@ a.credito-link:hover strong {
 .sources-label {
   font-size: var(--text-14);
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .sources-list {
@@ -7196,7 +7198,7 @@ a.credito-link:hover strong {
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--line);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-14);
   font-weight: 600;
@@ -7385,7 +7387,7 @@ a.credito-link:hover strong {
 .set-choice {
   border-color: rgb(var(--overlay) / var(--alpha-12));
   background: var(--bg-surface);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .set-choice:hover:not(:disabled):not(.active) {
@@ -7437,7 +7439,7 @@ a.credito-link:hover strong {
 .set-clear {
   border-color: rgb(var(--overlay) / var(--alpha-18));
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .set-clear:hover:not(:disabled) {
@@ -7523,7 +7525,7 @@ a.credito-link:hover strong {
 .profile-compat-div h4 {
   margin: 0 0 var(--space-2);
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -7639,7 +7641,7 @@ a.credito-link:hover strong {
 .people-compat {
   margin-left: auto;
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -7804,7 +7806,7 @@ a.credito-link:hover strong {
 }
 
 .compare-comm {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .compare-mine {
@@ -7832,7 +7834,7 @@ a.credito-link:hover strong {
 }
 
 .cmp-label {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 700;
   font-size: var(--text-12);
   text-transform: uppercase;
@@ -7844,7 +7846,7 @@ a.credito-link:hover strong {
   text-align: center;
   font-weight: 900;
   font-style: italic;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-16);
   letter-spacing: 0.14em;
   padding: var(--space-1) 0;
@@ -7855,7 +7857,7 @@ a.credito-link:hover strong {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: 700;
   font-size: var(--text-14);
 }
@@ -8055,7 +8057,7 @@ a.credito-link:hover strong {
 .mencao-ligacao {
   margin-left: auto;
   font-size: var(--text-11);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   border: 1px solid rgb(var(--overlay) / var(--alpha-16));
   border-radius: 999px;
   padding: var(--space-1) var(--space-2);
@@ -8081,14 +8083,14 @@ a.credito-link:hover strong {
   display: inline-flex;
   align-items: center;
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .comment-at .field-label {
   order: 2;
   font-size: var(--text-12);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .comment-at input {
@@ -8157,20 +8159,20 @@ a.credito-link:hover strong {
 
 .comment-when {
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .comment-text {
   margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-14);
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .comment.is-deleted .comment-text {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .comment-actions {
@@ -8192,7 +8194,7 @@ a.credito-link:hover strong {
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-14);
   font-weight: 600;
@@ -8231,7 +8233,7 @@ a.credito-link:hover strong {
 .comment-link {
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-14);
   font-weight: 700;
@@ -8380,7 +8382,7 @@ a.credito-link:hover strong {
    uma ponta a outra da pagina. */
 .profile-bio {
   margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   line-height: 1.55;
   max-width: 62ch;
@@ -8398,7 +8400,7 @@ a.credito-link:hover strong {
 
 .profile-private {
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   border: 1px solid rgb(var(--overlay) / var(--alpha-14));
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-2);
@@ -8446,7 +8448,7 @@ a.credito-link:hover strong {
   font-size: var(--text-11);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .profile-stat dd {
@@ -8504,7 +8506,7 @@ a.credito-link:hover strong {
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-14);
   font-weight: 500;
@@ -8615,7 +8617,7 @@ a.credito-link:hover strong {
   font-weight: 600;
   letter-spacing: 0.085em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* O numero na cor de destaque, e nao branco. Branco e' o que a app usa em todo o
@@ -8642,7 +8644,7 @@ a.credito-link:hover strong {
   max-width: 70ch;
   font-size: var(--text-14);
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .st-frase strong {
@@ -8690,7 +8692,7 @@ a.credito-link:hover strong {
   gap: var(--space-3);
   margin-top: var(--space-3);
   font-size: var(--text-12);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .st-espectro-legendas strong {
@@ -8727,7 +8729,7 @@ a.credito-link:hover strong {
    ocupar uma linha so para isso. */
 .st-nota {
   font-size: var(--text-11);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   opacity: 0.75;
   white-space: nowrap;
 }
@@ -8750,7 +8752,7 @@ a.credito-link:hover strong {
 
 .st-name {
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8946,7 +8948,7 @@ a.credito-link:hover strong {
 
 .stats-sub {
   margin: var(--space-1) 0 var(--space-5);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
 }
 
@@ -8961,7 +8963,7 @@ a.credito-link:hover strong {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -8976,7 +8978,7 @@ a.credito-link:hover strong {
   border-radius: 0 6px 6px 0;
   font-size: var(--text-12);
   line-height: 1.55;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   max-width: 68ch;
 }
 
@@ -9028,7 +9030,7 @@ a.credito-link:hover strong {
 
 .st-tempo-mes-rot {
   overflow: hidden;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -9118,7 +9120,7 @@ a.credito-link:hover strong {
   gap: var(--space-2);
   margin-bottom: var(--space-4);
   max-width: 560px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: var(--text-14);
   cursor: pointer;
 }
@@ -9140,7 +9142,7 @@ a.credito-link:hover strong {
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid rgb(var(--overlay) / var(--alpha-12));
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: var(--text-14);
   cursor: pointer;
@@ -9176,7 +9178,7 @@ a.credito-link:hover strong {
   border: none;
   border-radius: 50%;
   background: none;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -9290,7 +9292,7 @@ a.credito-link:hover strong {
 .notif-preview {
   font-size: var(--text-12);
   line-height: 1.35;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -9299,7 +9301,7 @@ a.credito-link:hover strong {
 
 .notif-quando {
   font-size: var(--text-11);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -9316,7 +9318,7 @@ a.credito-link:hover strong {
   padding: var(--space-5) var(--space-4);
   font-size: var(--text-14);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -9400,7 +9402,7 @@ a.credito-link:hover strong {
   flex-wrap: wrap;
   margin-top: var(--space-3);
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .metas-escolha-btn {
@@ -9412,7 +9414,7 @@ a.credito-link:hover strong {
   border-radius: 999px;
   border: 1px solid var(--neutral-700);
   background: var(--bg-surface2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
@@ -9453,7 +9455,7 @@ a.credito-link:hover strong {
 
 .desafio-progresso {
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin: var(--space-1) 0 var(--space-3);
 }
 
@@ -9564,7 +9566,7 @@ a.credito-link:hover strong {
 
 .tl-nota {
   font-size: var(--text-14);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin: 0 0 var(--space-3);
 }
 
@@ -9604,7 +9606,7 @@ a.credito-link:hover strong {
   font-weight: 700;
   text-transform: capitalize;
   margin: 0 0 var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .tl-mes::before {
@@ -9713,7 +9715,7 @@ a.credito-link:hover strong {
   border-radius: 999px;
   border: 1px solid var(--neutral-700);
   background: var(--bg-surface2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -9743,7 +9745,7 @@ a.credito-link:hover strong {
 .lib-aba {
   padding: var(--space-2) var(--space-3);
   border-radius: 999px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   font-weight: 700;
   text-decoration: none;
@@ -10023,7 +10025,7 @@ a.credito-link:hover strong {
   margin: var(--space-2) 0 0;
   font-size: var(--text-12);
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .ob-msg {
@@ -10735,7 +10737,7 @@ a.credito-link:hover strong {
 }
 
 .search-page-form input::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .search-page-form .btn {
@@ -10828,7 +10830,7 @@ a.credito-link:hover strong {
   align-items: center;
   gap: var(--space-1);
   min-height: 44px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   font-weight: 600;
   text-decoration: none;
@@ -10860,7 +10862,7 @@ a.credito-link:hover strong {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .lib-grupo .lib-filters {
@@ -10894,7 +10896,7 @@ a.credito-link:hover strong {
   margin: 0;
   font-size: var(--text-16);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* Definicoes: abas numa so linha, com scroll horizontal em ecras estreitos. */
@@ -10920,7 +10922,7 @@ a.credito-link:hover strong {
 /* Seletor de ficheiro nativo do onboarding com o botao estilizado. */
 .field input[type="file"] {
   padding: var(--space-2) var(--space-3);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-14);
   cursor: pointer;
 }
@@ -11050,4 +11052,128 @@ a.credito-link:hover strong {
     flex-basis: 100%;
     min-width: 0;
   }
+}
+
+/* ===== Revisao visual: capas, hero, menu Mais ===== */
+
+/* Capas limpas: o cartaz ja' traz o titulo; o texto e o veu aparecem so' no
+   hover ou com foco do teclado. Cartoes com papel (filmografia) continuam a
+   mostrar o rodape sempre. */
+.card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.card-portrait:not(:has(.card-role)):is(:hover, :focus-visible, :focus-within)
+  :is(.card-footer, .card-scrim) {
+  opacity: 1;
+}
+
+.card-portrait:not(:has(.card-role)):is(:focus-visible, :focus-within) .card-poster img {
+  filter: brightness(0.68);
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+    transition: none;
+  }
+}
+
+/* Logotipo do titulo no hero (TMDB); o h1 em texto fica como alternativa. */
+.hero-title.com-logo {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  font-size: inherit;
+  letter-spacing: normal;
+}
+
+.hero-logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(420px, 70vw);
+  max-height: clamp(72px, 14vw, 150px);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.75));
+}
+
+.hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hero-rating svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* Menu "Mais" do cabecalho no computador (o telefone usa a folha do NavBaixo). */
+.nav-mais-wrap {
+  position: relative;
+}
+
+.nav-mais-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgb(var(--overlay) / var(--alpha-80));
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-mais-btn:hover {
+  background: var(--line);
+}
+
+.nav-mais-btn.on {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.nav-mais-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  min-width: 230px;
+  padding: var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-nav);
+  z-index: 70;
+}
+
+.nav-mais-menu a {
+  padding: var(--space-2) var(--space-4);
+  color: var(--text);
+  font-size: var(--text-14);
+  text-decoration: none;
+}
+
+.nav-mais-menu a:hover {
+  background: var(--line);
+}
+
+/* Acao com icone no menu do perfil (ecra inteiro). */
+.profile-menu button.profile-menu-acao {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profile-menu-acao svg {
+  flex: 0 0 auto;
 }

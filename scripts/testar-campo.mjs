@@ -129,7 +129,7 @@ function problemasCss(texto) {
   }
 
   const label = achaRegra(".field-label");
-  if (!label || !/font-size:\s*var\(--text-14\);/.test(label.corpo) || !/font-weight:\s*700;/.test(label.corpo) || !/color:\s*var\(--text-secondary\);/.test(label.corpo)) {
+  if (!label || !/font-size:\s*var\(--text-14\);/.test(label.corpo) || !/font-weight:\s*700;/.test(label.corpo) || !/color:\s*var\(--text-muted\);/.test(label.corpo)) {
     p.push(".field-label sem 14px/700/texto secundario");
   }
 
@@ -138,7 +138,7 @@ function problemasCss(texto) {
     p.push(".field-help/.field-error sem 12px");
   }
   const ajuda = achaRegra(".field-help");
-  if (!ajuda || !/color:\s*var\(--text-secondary\);/.test(ajuda.corpo)) {
+  if (!ajuda || !/color:\s*var\(--text-muted\);/.test(ajuda.corpo)) {
     p.push(".field-help sem texto secundario");
   }
   const erro = achaRegra(".field-error");
@@ -240,7 +240,7 @@ function problemasStyleguide(jsx, cssGuia) {
   if (/\.sg-radius-field\s*\{[^}]*border-radius:\s*4px/.test(cssGuia)) {
     p.push(".sg-radius-field ainda com 4px");
   }
-  if (!/11 053 linhas/.test(jsx)) p.push("contagem de linhas do guia desactualizada");
+  if (!/11 179 linhas/.test(jsx)) p.push("contagem de linhas do guia desactualizada");
   return p;
 }
 

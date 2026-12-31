@@ -122,6 +122,11 @@ function problemasHero(fonte, textoCss) {
     p.push("meta do hero sem espacamento flex");
   }
   if (!/padding-right:\s*64px;/.test(blocoMobile(textoCss))) p.push("setas ainda por cima do texto");
+  if (!/api\.logo\(/.test(fonte) || !/className="hero-logo"/.test(fonte)) p.push("hero sem logotipo TMDB");
+  if (/⭐/.test(fonte) || !/className="hero-rating"/.test(fonte)) p.push("nota do hero sem icone proprio");
+  if (!/height:\s*80dvh;/.test(textoCss) || /height:\s*100dvh;/.test(textoCss)) p.push("hero ainda ocupa 100dvh");
+  if (!/\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(textoCss)) p.push("bloco do hero ainda separado");
+  if (!/\.card-portrait:not\(:has\(\.card-role\)\)/.test(textoCss)) p.push("capas ainda com texto fixo");
   return p;
 }
 
@@ -197,7 +202,7 @@ function problemasGuia(fonte, cssFonte, textoCss) {
   if (!/function ComCodigo/.test(fonte) || (fonte.match(/<ComCodigo/g) || []).length < 8) {
     p.push("backticks ainda visiveis no guia");
   }
-  if (!/11 053 linhas/.test(fonte)) p.push("linhas do guia desactualizadas");
+  if (!/11 179 linhas/.test(fonte)) p.push("linhas do guia desactualizadas");
   if (!/<strong>86<\/strong>/.test(fonte)) p.push("tokens do guia desactualizados");
   if (!/margin-inline:\s*auto;/.test(cssFonte)) p.push("guia nao centrado");
   if (!/\.settings-tabs\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s.test(textoCss)) {
