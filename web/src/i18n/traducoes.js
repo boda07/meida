@@ -1698,8 +1698,8 @@ export const DICIONARIO = {
     "Descendente": "Descendente",
     "Ascendente": "Ascendente",
     "Abrir lista {nome}": "Abrir lista {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.":
-      "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.",
+    "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.",
     "Regras visuais": "Regras visuais",
     "Nada de texto sobre capas": "Nada de texto sobre capas",
     "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.":
@@ -3370,7 +3370,7 @@ export const DICIONARIO = {
     "Descendente": "Descending",
     "Ascendente": "Ascending",
     "Abrir lista {nome}": "Open list {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app.":
+    "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.":
       "The base is good, but it is not a system yet: 11,179 lines in the app's `styles.css`.",
     "Regras visuais": "Visual rules",
     "Nada de texto sobre capas": "No text on covers",

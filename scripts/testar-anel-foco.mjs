@@ -140,8 +140,8 @@ console.log("");
 console.log("  2) O guia de estilo deixa de listar o foco como pendente");
 {
   ok_(
-    "o guia mostra 86 tokens e 11 179 linhas",
-    /<strong>86<\/strong>/.test(styleguide) && /11 179 linhas/.test(styleguide)
+    "o guia mostra 86 tokens e 11 521 linhas",
+    /<strong>86<\/strong>/.test(styleguide) && /11 521 linhas/.test(styleguide)
   );
   ok_(
     "a auditoria ja' nao tem a linha \"Foco inconsistente\"",

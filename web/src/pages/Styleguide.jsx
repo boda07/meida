@@ -106,7 +106,7 @@ export default function Styleguide() {
   // Numeros medidos a 2026-12-31 em `styles.css` (a app), sem `Styleguide.css`:
   // 86 tokens; 0 brancos rgba e 0 hex fora do `:root`; 6 passos de texto;
   // 7 passos de espaco; 10 pontos de quebra; 27 valores de raio (6 em tokens);
-  // 11 179 linhas.
+  // 11 521 linhas.
   const rows = [
     {
       issue: t("Raios ad hoc"),
@@ -153,7 +153,7 @@ export default function Styleguide() {
         <p className="sg-callout">
           <ComCodigo
             texto={t(
-              "A base é boa, mas ainda não é um sistema: 11 179 linhas no `styles.css` da app."
+              "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app."
             )}
           />
         </p>

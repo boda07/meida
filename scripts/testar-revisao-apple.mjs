@@ -202,7 +202,7 @@ function problemasGuia(fonte, cssFonte, textoCss) {
   if (!/function ComCodigo/.test(fonte) || (fonte.match(/<ComCodigo/g) || []).length < 8) {
     p.push("backticks ainda visiveis no guia");
   }
-  if (!/11 179 linhas/.test(fonte)) p.push("linhas do guia desactualizadas");
+  if (!/11 521 linhas/.test(fonte)) p.push("linhas do guia desactualizadas");
   if (!/<strong>86<\/strong>/.test(fonte)) p.push("tokens do guia desactualizados");
   if (!/margin-inline:\s*auto;/.test(cssFonte)) p.push("guia nao centrado");
   if (!/\.settings-tabs\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s.test(textoCss)) {

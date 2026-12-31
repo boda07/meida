@@ -11177,3 +11177,345 @@ a.credito-link:hover strong {
 .profile-menu-acao svg {
   flex: 0 0 auto;
 }
+
+/* ===== Acabamento visual do leitor nativo HLS ============================
+
+   Mantem a barra e os menus existentes; esta camada apenas melhora a
+   hierarquia, o contraste e o toque. Os controlos continuam ligados ao mesmo
+   videoRef, sem alterar a logica de reproducao.
+*/
+.vplayer .player {
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: 16px;
+  box-shadow:
+    0 18px 48px color-mix(in srgb, var(--black) 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent);
+  isolation: isolate;
+}
+
+.vplayer .pc-barra {
+  padding: 48px 14px 12px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--black) 16%, transparent) 20%,
+    color-mix(in srgb, var(--black) 76%, transparent) 100%
+  );
+}
+
+.vplayer .pc-seek {
+  padding: 8px 2px 12px;
+}
+
+.vplayer .pc-seek-trilho {
+  height: 4px;
+  background: color-mix(in srgb, var(--text) 27%, transparent);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--black) 24%, transparent);
+}
+
+.vplayer .pc-seek-carregado {
+  height: 4px;
+  background: color-mix(in srgb, var(--text) 36%, transparent);
+}
+
+.vplayer .pc-seek-cheio {
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 72%, var(--text))
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.vplayer .pc-seek-bolinha {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--text);
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 7px color-mix(in srgb, var(--black) 55%, transparent);
+}
+
+.vplayer .pc-seek:hover .pc-seek-bolinha,
+.vplayer .pc-seek:focus-visible .pc-seek-bolinha {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.vplayer .pc-linha {
+  min-height: 40px;
+  gap: clamp(2px, 0.45vw, 7px);
+}
+
+.vplayer .pc-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease,
+    filter 0.16s ease;
+}
+
+.vplayer .pc-btn:hover {
+  background: rgb(var(--overlay) / var(--alpha-12));
+  color: var(--text);
+}
+
+.vplayer .pc-btn:focus-visible,
+.vplayer .sub-cc-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.vplayer .pc-linha > .pc-btn:first-child {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--text);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.vplayer .pc-linha > .pc-btn:first-child:hover {
+  background: var(--accent);
+  filter: brightness(1.13);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.vplayer .pc-linha > .pc-btn:first-child:active {
+  transform: scale(0.94);
+}
+
+.vplayer .pc-tempo {
+  padding: 0 5px;
+  color: color-mix(in srgb, var(--text) 94%, transparent);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.vplayer .pc-tempo-de {
+  color: color-mix(in srgb, var(--text) 58%, transparent);
+  opacity: 1;
+}
+
+.vplayer .pc-volume {
+  gap: 5px;
+  padding: 0 3px;
+}
+
+.vplayer .pc-volume-tilho {
+  width: 76px;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  accent-color: var(--accent);
+}
+
+.vplayer .pc-volume-tilho::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  appearance: none;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--black) 48%, transparent);
+}
+
+.vplayer .pc-volume-tilho::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--black) 48%, transparent);
+}
+
+.vplayer .pc-qual-btn {
+  width: auto;
+  min-width: 46px;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 10px;
+}
+
+.vplayer .pc-qual-txt {
+  color: var(--text);
+  font-size: var(--text-11);
+  font-weight: 750;
+}
+
+.vplayer .pc-btn-fonte,
+.vplayer .pc-config-btn,
+.vplayer .sub-cc-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.vplayer .sub-cc-btn {
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+}
+
+.vplayer .sub-cc-btn.on,
+.vplayer .pc-linha button[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.vplayer .pc-sono {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: color-mix(in srgb, var(--text) 92%, transparent);
+  font-size: var(--text-11);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vplayer .pc-pop {
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-surface) 97%, transparent);
+  box-shadow:
+    0 24px 60px color-mix(in srgb, var(--black) 62%, transparent),
+    0 3px 12px color-mix(in srgb, var(--black) 36%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.vplayer .pc-pop button {
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+.vplayer .pc-pop button:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.vplayer .pc-pop button.on {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text);
+}
+
+.vplayer .fs-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.vplayer .skip-btn {
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  border-left: 2px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--black) 30%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.vplayer .player:fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .vplayer .pc-linha {
+    gap: 0;
+  }
+
+  .vplayer .pc-btn,
+  .vplayer .pc-btn-fonte,
+  .vplayer .pc-config-btn,
+  .vplayer .sub-cc-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .vplayer .pc-linha > .pc-btn:first-child {
+    width: 36px;
+    height: 36px;
+  }
+
+  .vplayer .pc-qual-btn {
+    height: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .vplayer .pc-barra {
+    padding: 38px 8px 9px;
+  }
+
+  .vplayer .pc-seek {
+    padding: 6px 1px 9px;
+  }
+
+  .vplayer .pc-volume {
+    display: none;
+  }
+
+  .vplayer .pc-linha {
+    gap: 0;
+  }
+
+  .vplayer .pc-tempo {
+    padding: 0 4px;
+    font-size: var(--text-11);
+  }
+}
+
+@media (max-width: 420px) {
+  .vplayer .pc-sono {
+    gap: 0;
+    padding: 7px;
+    font-size: 0;
+  }
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .vplayer .pc-btn,
+  .vplayer .pc-btn-fonte,
+  .vplayer .pc-config-btn,
+  .vplayer .sub-cc-btn,
+  .vplayer .pc-linha > .pc-btn:first-child,
+  .vplayer .fs-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .vplayer .pc-qual-btn {
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .vplayer .pc-pop button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vplayer .pc-btn,
+  .vplayer .pc-seek-trilho,
+  .vplayer .pc-seek-bolinha,
+  .vplayer .pc-barra {
+    transition: none;
+  }
+
+  .vplayer .pc-buffering {
+    animation-duration: 2s;
+  }
+}
