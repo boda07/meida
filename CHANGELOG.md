@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.5
+
+- **MEIDA Wrapped** — resumo anual a partir do histórico e da biblioteca, com maratonas, notas, géneros e cartão PNG. Os tempos refletem os registos com duração disponível.
+- **Fichas e episódios** — nova composição do destaque, retoma com tempo restante, fila horizontal com miniaturas, progresso e indicação de visto. Miniaturas de anime usam AniList quando disponíveis.
+- **Perfil e estatísticas** — cabeçalho, contagens e gráficos redesenhados para desktop e telemóvel.
+- **Navegação e Home** — ecrã inteiro voltou a ter botão próprio, menu Mais simplificado, atividade social passou a estar acessível pelo Feed. Correções no Top 10, nas capas e no carregamento dos logótipos.
+
 ## 2.0.4
 
 - **Catálogo e fichas** — a Home ganha Top 10 e filas horizontais. As capas reservam espaço antes de carregar e os cartões mostram uma pré-visualização no desktop. A transição para a ficha respeita a preferência por movimento reduzido.

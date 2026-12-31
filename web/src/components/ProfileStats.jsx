@@ -161,7 +161,7 @@ export default function ProfileStats({ items, dono = false }) {
 
       {s.generos.length > 0 && (
         <Bloco
-          titulo="Géneros"
+          titulo={t("Géneros")}
           nota={
             s.totalGeneros > s.generos.length
               ? `${s.generos.length} de ${s.totalGeneros}`
@@ -173,7 +173,7 @@ export default function ProfileStats({ items, dono = false }) {
       )}
 
       {s.tipos.length > 1 && (
-        <Bloco titulo="Tipos" linhas={s.tipos} maior={s.tipos[0].n} />
+        <Bloco titulo={t("Tipos")} linhas={s.tipos} maior={s.tipos[0].n} />
       )}
 
       {/* As notas: um espectro, nao barras.

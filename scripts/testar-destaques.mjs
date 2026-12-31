@@ -98,6 +98,7 @@ console.log("  2) a Home volta a abrir com o slideshow");
     /const fundoAmbiente = \(settings\.bgStyle \|\| "none"\) === "none";/.test(home)
   );
   const hero = fs.readFileSync(path.join(RAIZ, "web/src/components/Hero.jsx"), "utf8");
+  const logos = fs.readFileSync(path.join(RAIZ, "web/src/components/useLogosTitulos.js"), "utf8");
   const css = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
   ok_("o Hero ja' nao desenha a camada desfocada", !/hero-ambiente/.test(hero));
   ok_(
@@ -106,7 +107,8 @@ console.log("  2) a Home volta a abrir com o slideshow");
   );
   ok_(
     "o hero pede o logotipo ao TMDB e cai no titulo",
-    /api\.logo\(/.test(hero) && /className="hero-logo"/.test(hero) && /logoAtual \?/.test(hero)
+    /useLogosTitulos\(list\.map/.test(hero) && /api\.logo\(/.test(logos) &&
+      /await img\.decode\(\)/.test(logos) && /className="hero-logo"/.test(hero) && /logoAtual \?/.test(hero)
   );
   ok_(
     "o hero ocupa 80dvh e junta o texto em baixo",
@@ -171,10 +173,10 @@ console.log("  2) a Home volta a abrir com o slideshow");
   );
   ok_(
     "o hero tira o espaco extra da nav",
-    /home-feed-page\$\{temHero \? " com-hero" : ""\}/.test(home)
+    /home-page\$\{temHero \? " com-hero" : ""\}/.test(home)
   );
   // O feed continua a existir: o slideshow volta POR CIMA dele, nao o substitui.
-  ok_("o feed continua na Home", /<FeedSection showHeader \/>/.test(home));
+  ok_("a Home nao monta a secao de atividade", !/FeedSection/.test(home));
 
   const categoria = fs.readFileSync(CATEGORIA, "utf8");
   ok_(

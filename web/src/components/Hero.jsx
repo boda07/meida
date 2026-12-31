@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, imageUrl } from "../api/client.js";
+import { imageUrl } from "../api/client.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
+import { chaveLogo, useLogosTitulos } from "./useLogosTitulos.js";
 
 // O `width`/`height` NAO sao cosmeticos: um `<svg>` sem eles e' um elemento
 // substituido com dimensao automatica, e dentro de um `inline-flex` sem espaco
@@ -102,7 +103,6 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
   );
 
   const [idx, setIdx] = useState(0);
-  const [logo, setLogo] = useState(null);
   const [pausado, setPausado] = useState(() => {
     if (typeof window === "undefined") return false;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -133,29 +133,11 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
 
   const safe = list.length ? idx % list.length : 0;
   const current = list[safe];
-  const chaveAtual = current ? `${current.type}-${current.id}` : "";
-
-  // O logotipo vem do TMDB (`/api/logo`). So' o slide ativo o pede; se nao
-  // houver logo ou o pedido falhar, o `<h1>` mostra o titulo em texto.
-  useEffect(() => {
-    let vivo = true;
-    setLogo(null);
-    if (!current || (current.type !== "movie" && current.type !== "tv")) return undefined;
-    if (!/^\d+$/.test(String(current.id))) return undefined;
-    api.logo(current.type, current.id)
-      .then((d) => {
-        if (vivo && d?.logo) setLogo({ chave: chaveAtual, path: d.logo });
-      })
-      .catch(() => {});
-    return () => {
-      vivo = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chaveAtual, settings.titleLang, t.idioma]);
+  const logoDe = useLogosTitulos(list.map(chaveLogo).join(","), t.idioma, settings.titleLang);
 
   if (!list.length) return null;
 
-  const logoAtual = logo && logo.chave === chaveAtual ? logo.path : null;
+  const logoAtual = logoDe(chaveLogo(current));
   const to = `/details/${current.type}/${current.id}`;
   const go = (n) => setIdx((i) => (i + n + list.length) % list.length);
 
@@ -218,11 +200,12 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
           {logoAtual ? (
             <img
               className="hero-logo"
-              src={imageUrl(logoAtual, "w500")}
+              src={logoAtual}
               alt={current.title}
               decoding="async"
-              onError={() => setLogo(null)}
             />
+          ) : logoAtual === undefined ? (
+            <span className="hero-logo-pendente">{current.title}</span>
           ) : (
             current.title
           )}

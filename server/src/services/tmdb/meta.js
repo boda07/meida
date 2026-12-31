@@ -7,12 +7,13 @@ import { tmdbFetch } from "./base.js";
 const META_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
 const metaCache = new Map();
 
-export async function getMeta(type, id) {
+export async function getMeta(type, id, { comVotos = false } = {}) {
   if (type !== "movie" && type !== "tv") return { rating: null, genres: [] };
   const key = `meta:${type}:${id}`;
-  if (metaCache.has(key)) return metaCache.get(key);
+  const emMemoria = metaCache.get(key);
+  if (emMemoria && (!comVotos || emMemoria.votos != null)) return emMemoria;
   const hit = cacheGetTtl(key, META_CACHE_TTL);
-  if (hit.found) {
+  if (hit.found && (!comVotos || hit.value.votos != null)) {
     metaCache.set(key, hit.value);
     return hit.value;
   }
@@ -20,6 +21,7 @@ export async function getMeta(type, id) {
     const d = await tmdbFetch(`/${type}/${id}`, {}, "en-US");
     const out = {
       rating: d?.vote_average ? Math.round(d.vote_average * 10) / 10 : null,
+      votos: d?.vote_count ?? 0,
       genres: (d?.genres || []).map((g) => g.name),
     };
     metaCache.set(key, out);

@@ -3,7 +3,6 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useLibrary } from "../library/LibraryContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { CheckIcon } from "./icons.jsx";
-import NotaBarra from "./NotaBarra.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import PreviaCartao from "./PreviaCartao.jsx";
 import { usePreviaCartao } from "./usePreviaCartao.js";
@@ -83,7 +82,6 @@ export default function MediaCard({ item, landscape = false }) {
           fallback={<div className="card-noimg">{item.title}</div>}
         />
          <div className="card-scrim" />
-         {entry?.score != null && <NotaBarra nota={entry.score} />}
          <div className="card-play" aria-label={t("Reproduzir")}>
            <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
              <path d="M8 5v14l11-7z" />

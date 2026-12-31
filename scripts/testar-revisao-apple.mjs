@@ -99,7 +99,7 @@ function problemasFicha(fonte, heroFonte) {
   if (!/to=\{`\$\{to\}\?play=1`\}/.test(heroFonte)) p.push("hero sem ?play=1");
   if (!/searchParams\.get\("play"\) === "1"/.test(fonte)) p.push("ficha nao le play=1");
   if (!/scrollIntoView\(/.test(fonte) || !/watchRef/.test(fonte)) p.push("scroll ao player em falta");
-  if ((fonte.match(/ref=\{watchRef\}/g) || []).length !== 2) p.push("watchRef nos dois players em falta");
+  if (!/<section className="watch" ref=\{watchRef\}/.test(fonte)) p.push("watchRef na secao do player em falta");
   if (!/className="btn-play details-play"/.test(fonte)) p.push("botao Reproduzir no topo em falta");
   if (!/details-overview/.test(fonte) || !/aria-expanded=\{sinopseAberta\}/.test(fonte)) {
     p.push("sinopse recolhivel em falta");
@@ -122,7 +122,7 @@ function problemasHero(fonte, textoCss) {
     p.push("meta do hero sem espacamento flex");
   }
   if (!/padding-right:\s*64px;/.test(blocoMobile(textoCss))) p.push("setas ainda por cima do texto");
-  if (!/api\.logo\(/.test(fonte) || !/className="hero-logo"/.test(fonte)) p.push("hero sem logotipo TMDB");
+  if (!/useLogosTitulos\(/.test(fonte) || !/className="hero-logo"/.test(fonte)) p.push("hero sem logotipo TMDB");
   if (/⭐/.test(fonte) || !/className="hero-rating"/.test(fonte)) p.push("nota do hero sem icone proprio");
   if (!/height:\s*80dvh;/.test(textoCss) || /height:\s*100dvh;/.test(textoCss)) p.push("hero ainda ocupa 100dvh");
   if (!/\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(textoCss)) p.push("bloco do hero ainda separado");

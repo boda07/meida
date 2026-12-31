@@ -421,6 +421,8 @@ export const api = {
   // Gamificação (badges + streak)
   achievements: () => get("/api/achievements", fusoParams()),
   stats: () => get("/api/stats", fusoParams()),
+  wrapped: (year, signal) => get("/api/stats/wrapped", { ...fusoParams(), year }, signal),
+  wrappedTmdb: (year, signal) => get("/api/stats/wrapped/tmdb", { ...fusoParams(), year }, signal),
   // Uma sessão do player nativo (saúde das fontes).
   playSession: (entry) => post("/api/stats/session", entry),
 

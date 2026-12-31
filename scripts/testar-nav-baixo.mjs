@@ -82,7 +82,10 @@ console.log("  3) activoDe: que separador se acende");
 
   // **NADA acende nas paginas sem separador.** E' melhor um separador apagado
   // do que um separador aceso a mentira.
-  for (const rota of ["/movies", "/series", "/anime", "/diary", "/achievements", "/stats", "/settings", "/pick", "/compare", "/users", "/login", "/details/movie/123"]) {
+  for (const rota of ["/history", "/diary", "/stats", "/achievements", "/compare", "/wrapped"]) {
+    ok_(rota + " mantém a biblioteca acesa", activoDe(rota, "") === "biblioteca");
+  }
+  for (const rota of ["/movies", "/series", "/anime", "/settings", "/pick", "/users", "/login", "/details/movie/123"]) {
     ok_("nada acende em " + rota, activoDe(rota, "joao") === null, String(activoDe(rota, "joao")));
   }
 
@@ -148,10 +151,11 @@ console.log("  5) a folha do \"mais\"");
   // abriria uma janela nova para uma pagina que a app trata sem sair de ecra.
   ok_("os outros nao sao externos", naApp.every((x) => x.externo !== true));
 
-  ok_("definicoes e' sempre o ultimo", naApp[naApp.length - 1].id === "definicoes");
-  ok_("e continua a ser o ultimo no site", noSite[noSite.length - 1].id === "definicoes");
-  ok_("o descarregar vem antes dasdefinicoes",
-    noSite.findIndex((x) => x.id === "descarregar") < noSite.findIndex((x) => x.id === "definicoes"));
+  ok_("a folha móvel agrupa catálogo e descoberta",
+    naApp.map((x) => x.grupo).join(",") === "catalogo,catalogo,catalogo,descobrir,descobrir,descobrir");
+  ok_("o desktop mostra apenas atalhos de descoberta",
+    itensDoMais({ compacto: false }).map((x) => x.id).join(",") === "feed,calendario,pick");
+  ok_("descarregar fica no fim no site", noSite.at(-1).id === "descarregar");
 
   ok_("chamar sem argumentos nao rebenta", Array.isArray(semNada) && semNada.length === naApp.length);
   ok_("nenhum id se repete", new Set(noSite.map((x) => x.id)).size === noSite.length);
@@ -254,7 +258,7 @@ console.log("  7) a componente: cada id tem rotulo, e esta ligada");
   const rotulos = new Map(
     [...JSX.matchAll(/(\w+):\s*t\(\s*"([^"]+)"/g)].map((m) => [m[1], m[2]])
   );
-  ok_("o JSX tem um `t(...)` para cada rotulo", rotulos.size >= 16, "n=" + rotulos.size);
+  ok_("o JSX tem rótulos para as duas secções", rotulos.has("catalogo") && rotulos.has("descobrir"));
 
   const todosIds = [...ITENS.map((x) => x.id), ...itensDoMais({ ehSite: true }).map((x) => x.id)];
   const semRotulo = todosIds.filter((id) => !rotulos.has(id));
@@ -313,7 +317,8 @@ console.log("  9) cabecalho simplificado, Mais no computador e acoes no perfil")
     /feed: t\("Feed"\)/.test(MAIS) && /calendario: t\("Calendário"\)/.test(MAIS) && /pick: t\("Escolhe algo para mim"\)/.test(MAIS));
   ok_("o Mais fecha ao clicar fora e com Escape", /useClickOutside\(ref,[\s\S]{0,80}escape: true/.test(MAIS));
   ok_("a Home esconde o voltar/avancar", /pathname !== "\/" && <BackButton \/>/.test(APP));
-  ok_("o ecra inteiro e' uma acao do menu do perfil", /<AppFullscreen menu \/>/.test(MENU));
+  ok_("o ecrã inteiro tem um botão separado no computador e no telemóvel",
+    /<AppFullscreen \/>/.test(APP) && /<AppFullscreen compacto \/>/.test(HEADER) && !/AppFullscreen/.test(MENU));
   ok_("as novidades sao abertas pelo menu do perfil", /Novidades/.test(MENU) && /meida:abrir-changelog/.test(MENU));
   ok_("a changelog deixou de ser um botao flutuante", !/className="app-news-btn"/.test(CHANGELOG));
   const EVENTO = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "useEventoGlobal.js"), "utf8");

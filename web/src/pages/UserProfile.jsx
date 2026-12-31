@@ -5,6 +5,7 @@
 // biblioteca/listas (canView=false) e mostramos um aviso.
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import "./PerfilEstatisticas.css";
 import { api } from "../api/client.js";
 import ImagemCapa from "../components/ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -13,7 +14,6 @@ import Avatar from "../components/Avatar.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
-import NotaBarra from "../components/NotaBarra.jsx";
 import ProfileStats from "../components/ProfileStats.jsx";
 import FeedSection from "../components/FeedSection.jsx";
 import Compatibilidade from "../components/Compatibilidade.jsx";
@@ -97,7 +97,6 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
                 fallback={<div className="card-noposter">{titulo}</div>}
               />
               <div className="card-scrim" />
-              {it.score ? <NotaBarra nota={it.score} /> : null}
               {it.score ? <span className="card-rating">{it.score}/100</span> : null}
               {it.watched ? (
                 <span className="card-watched" title={t("Visto")}>
@@ -362,12 +361,13 @@ export default function UserProfile() {
 
   return (
     <div className="sub-page profile-page">
-      {/* Identidade: avatar, nome, bio e accoes. Sem capa e sem sobreposicoes,
-          ver o comentario no CSS. */}
+      <div className="profile-overview">
       <header className="profile-header">
-        <Avatar avatar={u.avatar} name={u.username} size={76} userId={u.id} />
+        <div className="profile-portrait">
+          <Avatar avatar={u.avatar} name={u.username} size={88} userId={u.id} />
+        </div>
         <div className="profile-id">
-          <h2 className="profile-username">{u.username}</h2>
+          <h1 className="profile-username">{u.username}</h1>
           {u.bio && <p className="profile-bio">{u.bio}</p>}
           {!u.isPublic && (
             <div className="profile-social">
@@ -397,7 +397,7 @@ export default function UserProfile() {
                     onClick={toggleFollow}
                     disabled={busy}
                   >
-                    {profile.isFollowing ? "A seguir" : "Seguir"}
+                    {profile.isFollowing ? t("A seguir") : t("Seguir")}
                   </button>
                 )}
                 <button
@@ -413,10 +413,6 @@ export default function UserProfile() {
         </div>
       </header>
 
-      {/* Números: a faixa começa pelos números da biblioteca (quando há) e acaba
-          em seguidores / a seguir. São texto, não cartões — o número grande no
-          acento carrega o peso e o rótulo pequeno em maiúsculas diz o que é.
-          Seguidores e a seguir abrem a lista num modal, sem trocar a aba. */}
       <dl className="profile-stats">
         {stats && temDados && (
           <>
@@ -487,6 +483,7 @@ export default function UserProfile() {
           />
         </div>
       </dl>
+      </div>
 
       <Compatibilidade
         compatibilidade={profile.compatibility}
@@ -517,6 +514,7 @@ export default function UserProfile() {
       </div>
       )}
 
+      <div className="profile-content">
       {bloqueado ? (
         <p className="muted profile-locked">
           {t("Bloqueaste este utilizador. Não vê o teu perfil, os teus comentários nem as tuas notificações.")}
@@ -575,6 +573,8 @@ export default function UserProfile() {
           )}
         </div>
       )}
+
+      </div>
 
       {peopleModal && (
         <div className="modal-overlay" onClick={() => setPeopleModal(null)}>

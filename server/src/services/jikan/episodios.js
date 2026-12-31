@@ -1,6 +1,7 @@
 // Episodios de anime: a lista real (titulos, datas, filler/recap) e a
 // sintese por numero quando a API nao a tem.
 import { BACKUP_URL, jikanFetch, jikanFetchBase, sleep } from "./fetch.js";
+import { getAnimeEpisodeStills } from "./anilist.js";
 
 // Agrupa episodios em "temporadas" (cours). O Jikan nao diz a que temporada
 // cada episodio pertence, mas os animes de TV japonesa saem em cours de ~12-13
@@ -101,6 +102,7 @@ async function numEpisodiosDoFull(malId) {
 // Tolerante: se uma pagina falhar, usa o que ja tem (e a cache em disco do
 // jikanFetch torna as visitas seguintes instantaneas).
 export async function getAnimeEpisodes(malId) {
+  const imagensEmCurso = getAnimeEpisodeStills(malId);
   // Tenta o primario (Tenrai) primeiro.
   let first;
   try {
@@ -143,5 +145,6 @@ export async function getAnimeEpisodes(malId) {
   const list = episodes.length
     ? episodes
     : episodiosPorNumero(await numEpisodiosDoFull(malId));
-  return groupEpisodesBySeason(list);
+  const imagens = await imagensEmCurso;
+  return groupEpisodesBySeason(list.map((ep) => ({ ...ep, still: imagens[ep.episodeNumber] ?? null })));
 }

@@ -106,14 +106,10 @@ export default function NavBaixo() {
     anime: t("Anime"),
     feed: t("Feed"),
     calendario: t("Calendário"),
-    diario: t("Diário"),
-    conquistas: t("Conquistas"),
-    estatisticas: t("Estatísticas"),
     pick: t("Escolhe algo para mim"),
-    comparar: t("Comparar notas"),
-    pessoas: t("Pessoas"),
     descarregar: t("Descarregar a app"),
-    definicoes: t("Definições"),
+    catalogo: t("Catálogo"),
+    descobrir: t("Descobrir"),
     fechar: t("Fechar"),
     navegacao: t("Navegação"),
   };
@@ -197,21 +193,25 @@ export default function NavBaixo() {
                 <CloseIcon />
               </button>
             </div>
-            <ul className="nav-mais-lista">
-              {itens.map((it) => (
-                <li key={it.id}>
-                  {it.externo ? (
-                    <a href={URL_RELEASE} target="_blank" rel="noopener noreferrer">
-                      {rotulo[it.id]}
-                    </a>
-                  ) : (
-                    <button type="button" onClick={() => navigate(it.para)}>
-                      {rotulo[it.id]}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {["catalogo", "descobrir"].map((grupo) => (
+              <section className="nav-mais-grupo" key={grupo}>
+                <h3>{rotulo[grupo]}</h3>
+                <ul className="nav-mais-lista">
+                  {itens.filter((it) => it.grupo === grupo).map((it) => (
+                    <li key={it.id}>
+                      <button type="button" onClick={() => { setMaisAberto(false); navigate(it.para); }}>
+                        {rotulo[it.id]}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {itens.some((it) => it.externo) && (
+              <a className="nav-mais-download" href={URL_RELEASE} target="_blank" rel="noopener noreferrer">
+                {rotulo.descarregar}
+              </a>
+            )}
           </div>
         </div>
       )}

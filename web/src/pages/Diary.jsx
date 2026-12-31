@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api, imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
@@ -124,6 +125,7 @@ export default function Diary() {
 
   return (
     <div className="sub-page">
+      <NavBiblioteca />
       <div className="lib-header">
         <h2 className="row-title">{t("Diário")}</h2>
         <div className="lib-toolbar">

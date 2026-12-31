@@ -701,7 +701,7 @@ async function principal() {
       const c = await clicar('.auth-card button[type="submit"]');
       verificar("preenche e submete o login", Boolean(u && p && c));
       entrou = await esperar(
-        'location.pathname === "/" && !!document.querySelector(".home-feed-page")',
+        'location.pathname === "/" && !!document.querySelector(".home-page")',
         25000
       );
       verificar("login entra na Home", Boolean(entrou));

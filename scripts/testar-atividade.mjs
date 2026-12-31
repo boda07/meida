@@ -16,11 +16,9 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
 import { linkDaAtividade } from "../web/src/lib/atividade.js";
-import { cortarParaHome, LIMITE_HOME } from "../web/src/activity/limiteHome.js";
 import { juntarPagina } from "../web/src/activity/itensAtividade.js";
 import { traduzir } from "../web/src/i18n/traduzir.js";
 import { DICIONARIO } from "../web/src/i18n/traducoes.js";
-import { DEFAULT_SETTINGS } from "../web/src/storage/settings.js";
 
 const RAIZ = resolve(process.argv[2] || ".");
 
@@ -34,20 +32,6 @@ function ok(rotulo, cond, extra = "") {
     mau++;
     console.log("  FALHA " + rotulo + (extra ? "  ->  " + extra : ""));
   }
-}
-
-console.log("");
-console.log("  0) a Home mostra um feed curto (o perfil mostra tudo)");
-{
-  // A Home abria com a lista inteira (ate' 20) e empurrava o catalogo para
-  // fora do ecra; a regra vive numa funcao pura para nao depender do React.
-  const seis = [1, 2, 3, 4, 5, 6].map((id) => ({ id }));
-  ok("a Home corta em " + LIMITE_HOME + " entradas", cortarParaHome(seis, true).length === LIMITE_HOME, String(cortarParaHome(seis, true).length));
-  ok("o perfil nao corta nada", cortarParaHome(seis, false).length === 6, String(cortarParaHome(seis, false).length));
-  ok("com menos entradas mostra as que ha", cortarParaHome(seis.slice(0, 2), true).length === 2);
-  ok("sem lista nao rebenta", cortarParaHome(null, true).length === 0 && cortarParaHome(undefined, false).length === 0);
-  // A seccao tambem se pode esconder nas Definicoes (quem quer so' o catalogo).
-  ok("o feed vem ligado por omissao", DEFAULT_SETTINGS.mostrarFeedHome === true, String(DEFAULT_SETTINGS.mostrarFeedHome));
 }
 
 console.log("");
@@ -85,7 +69,6 @@ console.log("  2) as frases existem nos dois idiomas, com os mesmos marcadores")
   const CHAVES = [
     "Atividade",
     "A tua rede",
-    "O que andam a ver",
     "A atividade recente de quem segues.",
     "Descobrir pessoas",
     "A carregar a atividade",
@@ -358,10 +341,10 @@ try {
   ok("em ingles o filme e' 'watched the movie'", htmlEn.includes("watched the movie"));
   ok("em ingles a data relativa tambem traduz", htmlEn.includes("5 min ago"), "esperava '5 min ago'");
 
-  // ------------------------------------------------------ o cabecalho do feed
+  // ------------------------------------------------------ o feed completo
   definirIdioma("pt");
-  const feed = renderFeed({ showHeader: true });
-  ok("o feed da Home tem titulo", feed.includes("O que andam a ver"));
+  const feed = renderFeed({});
+  ok("o feed nao mostra o titulo da antiga secao da Home", !feed.includes("O que andam a ver"));
   ok("e um caminho para descobrir pessoas", semAmpFeed(feed).includes('href="/users"'));
   ok("sem atividade, convida a seguir pessoas", feed.includes("Segue pessoas para veres o que andam a ver"));
 

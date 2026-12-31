@@ -9,6 +9,7 @@
 // no mes em que foi visto.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api, imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
@@ -106,14 +107,7 @@ export default function History() {
 
   return (
     <div className="sub-page hist-page">
-      <nav className="lib-abas">
-        <Link className="lib-aba" to="/library">
-          {t("A minha lista")}
-        </Link>
-        <span className="lib-aba on" aria-current="page">
-          {t("Histórico")}
-        </span>
-      </nav>
+      <NavBiblioteca />
       <h1 className="page-title">{t("Histórico")}</h1>
       <p className="stats-sub">
         {t("Cada episódio que acabas fica aqui, com a data e a duração. Só tu vês isto.")}

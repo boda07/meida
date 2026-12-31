@@ -1,0 +1,172 @@
+.wrapped-page {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-bottom: var(--space-7);
+}
+
+.wrapped-header,
+.wrapped-navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.wrapped-header a { color: var(--text-secondary); }
+.wrapped-header h1 { margin-block: var(--space-2) var(--space-4); }
+.wrapped-header select {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.wrapped-progresso {
+  display: block;
+  width: 100%;
+  height: var(--space-2);
+  margin-block: var(--space-2) var(--space-4);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  accent-color: var(--accent);
+}
+
+.wrapped-slide {
+  min-height: 360px;
+  padding: clamp(var(--space-4), 5vw, var(--space-7));
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-inline-start: var(--space-1) solid var(--accent);
+  border-radius: var(--radius-modal);
+  animation: wrapped-entra var(--dur-base) var(--ease-out);
+}
+
+@keyframes wrapped-entra {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wrapped-slide h2 {
+  margin-block: 0 var(--space-5);
+  font: 800 clamp(26px, 5vw, 52px)/1.1 Archivo, sans-serif;
+}
+
+.wrapped-navegacao { margin-top: var(--space-4); }
+.wrapped-navegacao button,
+.wrapped-export-actions button { min-height: 44px; }
+
+.wrapped-numeros,
+.wrapped-favoritos,
+.wrapped-export {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-4);
+}
+
+.wrapped-numeros > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+}
+
+.wrapped-numeros strong,
+.wrapped-grande {
+  color: var(--accent-text);
+  font: 800 clamp(30px, 5vw, 58px)/1.05 Archivo, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-generos { grid-column: 1 / -1; }
+.wrapped-generos ul,
+.wrapped-top {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-generos ul { display: flex; flex-wrap: wrap; }
+.wrapped-generos li {
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface3);
+  border-radius: var(--radius-pill);
+}
+.wrapped-generos li strong { margin-inline-start: var(--space-1); }
+.wrapped-top li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--bg-surface2);
+  border-radius: var(--radius-card);
+}
+.wrapped-top img {
+  width: 32px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.wrapped-top a { flex: 1; overflow-wrap: anywhere; }
+.wrapped-top strong { color: var(--accent-text); }
+.wrapped-comparacao {
+  margin-block: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface2);
+  border-radius: var(--radius-card);
+}
+.wrapped-comparacao h3 { margin: 0 0 var(--space-2); }
+
+.wrapped-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  aspect-ratio: 4 / 5;
+  max-width: 360px;
+  padding: var(--space-4);
+  background: var(--bg-surface3);
+  border-inline-start: var(--space-1) solid var(--accent);
+  border-radius: var(--radius-card);
+}
+.wrapped-preview > strong { font: 800 clamp(42px, 8vw, 72px)/1 Archivo, sans-serif; }
+.wrapped-art {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-start: auto;
+}
+.wrapped-art img {
+  width: calc((100% - 2 * var(--space-2)) / 3);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--bg-surface);
+}
+.wrapped-export-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 550px) {
+  .wrapped-numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .wrapped-numeros > div {
+    padding: var(--space-2);
+    font-size: var(--text-12);
+  }
+  .wrapped-navegacao button { padding-inline: var(--space-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide { animation: none; }
+}

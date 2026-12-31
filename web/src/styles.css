@@ -463,6 +463,10 @@ h2 {
   right: 18px;
 }
 
+.nav-right .app-fs-compacto {
+  display: none;
+}
+
 .app-back-btn {
   left: 18px;
 }
@@ -708,12 +712,12 @@ h2 {
    espaco encolhido; `white-space: nowrap` garante que nao ha quebra de linha
    durante a transicao. */
 .nav-left {
-  overflow: hidden;
   white-space: nowrap;
   transition: width 0.25s ease, opacity 0.15s ease;
 }
 
 .pesquisa-aberta .nav-left {
+  overflow: hidden;
   width: 0;
   opacity: 0;
   pointer-events: none;
@@ -818,6 +822,11 @@ h2 {
   background: var(--line);
 }
 
+.profile-menu .profile-sair {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+
 .profile-upd-msg {
   padding: var(--space-1) var(--space-4) var(--space-2);
   font-size: var(--text-12);
@@ -870,16 +879,13 @@ h2 {
   margin-top: var(--space-3);
 }
 
-/* ===== Feed de atividade (Home + perfil) =====
-   A Home deixou de abrir com um hero e passou a abrir com o feed. O hero
-   continua nas paginas de categoria. O `padding-top` e' o espaco da nav fixa
-   (a mesma medida que as paginas sem hero usam). */
-.home-feed-page {
+/* A Home usa o slideshow por baixo da navegação fixa. */
+.home-page {
   padding-top: 104px;
 }
 
 /* Com o slideshow no topo, e' a margem do hero que afasta a nav fixa. */
-.home-feed-page.com-hero {
+.home-page.com-hero {
   padding-top: 0;
 }
 
@@ -892,12 +898,6 @@ h2 {
 
 .feed-page .feed-head {
   margin-bottom: var(--space-2);
-}
-
-.feed-home {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 60px);
 }
 
 .feed-profile {
@@ -1080,69 +1080,10 @@ h2 {
   font-size: var(--text-21);
 }
 
-/* A Home mostra o feed COMPACTO (4 entradas): a lista inteira empurrava o
-   catalogo para fora do ecra. O perfil mantem o tamanho de leitura.
-   Tudo com `.feed-home` a' frente para o perfil nao encolher. */
-.feed-home .feed-head {
-  margin-bottom: var(--space-2);
-}
-
-.feed-home .feed-eyebrow {
-  margin-bottom: var(--space-1);
-  font-size: var(--text-11);
-}
-
-.feed-home .feed-title {
-  font-size: clamp(21px, 2.4vw, 26px);
-}
-
-.feed-home .feed-sub {
-  margin-top: var(--space-1);
-  font-size: var(--text-14);
-}
-
-.feed-home .feed-people-link {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-12);
-}
-
-.feed-home .activity-item {
-  grid-template-columns: 32px minmax(0, 1fr) 40px;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2);
-}
-
-.feed-home .activity-line {
-  font-size: var(--text-14);
-}
-
-.feed-home .activity-time {
-  margin-top: var(--space-1);
-  font-size: var(--text-11);
-}
-
-.feed-home .activity-poster {
-  width: 40px;
-  height: 58px;
-}
-
 .feed-more {
   display: flex;
   justify-content: center;
   padding: var(--space-4) 0 var(--space-2);
-}
-
-.feed-ver-tudo {
-  color: var(--text-muted);
-  font-size: var(--text-14);
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-
-.feed-ver-tudo:hover {
-  color: var(--accent-text);
-  border-bottom-color: currentColor;
 }
 
 .feed-empty {
@@ -1166,7 +1107,7 @@ h2 {
 }
 
 @media (max-width: 560px) {
-  .home-feed-page {
+  .home-page {
     padding-top: 88px;
   }
 
@@ -1646,7 +1587,7 @@ h2 {
    ocupa a largura toda, como no cinejoy.pk. A imagem passa por baixo da nav e
    so' o texto fica abaixo dela. Quem tem um fundo seu mantem a caixa, para o
    wallpaper continuar a ver-se a volta. */
-[data-bg="none"] .home-feed-page .hero {
+[data-bg="none"] .home-page .hero {
   width: 100%;
   max-width: none;
   margin-top: 0;
@@ -1659,7 +1600,7 @@ h2 {
    browser no telemovel; `vh` serve de rede para um browser antigo que nao
    conheca `dvh`. */
 @media (min-width: 721px) {
-  [data-bg="none"] .home-feed-page .hero {
+  [data-bg="none"] .home-page .hero {
     height: 80vh;
     height: 80dvh;
   }
@@ -1707,12 +1648,12 @@ h2 {
     linear-gradient(180deg, var(--bg-fallback) 0%, var(--bg-dark) 100%);
 }
 
-[data-bg="none"] .home-feed-page .hero-content {
+[data-bg="none"] .home-page .hero-content {
   padding-top: 92px;
 }
 
 @media (max-width: 700px) {
-  [data-bg="none"] .home-feed-page .hero-content {
+  [data-bg="none"] .home-page .hero-content {
     padding-top: 76px;
   }
 }
@@ -2225,6 +2166,8 @@ h2 {
 
 .row-scroll-ranked {
   margin-block: 0;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   list-style: none;
 }
 
@@ -2236,15 +2179,12 @@ h2 {
 }
 
 .row-rank {
-  min-width: 0.64em;
-  margin-inline-end: -0.07em;
-  color: var(--bg-surface);
-  -webkit-text-stroke: 2px var(--text-secondary);
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
-  font-weight: 900;
+  width: 2.15ch;
+  margin-inline-end: var(--space-1);
+  color: var(--text-secondary);
+  font: 900 clamp(2.6rem, 6vw, 5rem)/1 Archivo, sans-serif;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.09em;
+  text-align: end;
   user-select: none;
 }
 
@@ -3109,7 +3049,9 @@ h2 {
 
 /* ===== Detalhes ===== */
 .details {
-  padding: 0 4% var(--space-6);
+  --ficha-gutter: clamp(16px, 5vw, 88px);
+  --ficha-width: 1440px;
+  padding-bottom: var(--space-7);
   overflow: hidden;
 }
 
@@ -3118,9 +3060,8 @@ h2 {
   isolation: isolate;
   display: grid;
   align-items: end;
-  min-height: clamp(530px, 76svh, 820px);
-  margin: 0 -4.35% var(--space-6);
-  padding: 100px 7.7% var(--space-6);
+  min-height: clamp(480px, 68svh, 720px);
+  padding: 112px max(var(--ficha-gutter), (100% - var(--ficha-width)) / 2) var(--space-7);
 }
 
 .details-backdrop {
@@ -3128,7 +3069,7 @@ h2 {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  mask-image: linear-gradient(var(--black) 86%, transparent);
+  mask-image: linear-gradient(var(--black) 75%, transparent);
 }
 
 .details-backdrop img {
@@ -3137,7 +3078,7 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 28%;
+  object-position: center 30%;
 }
 
 [data-capa-partilhada] {
@@ -3170,12 +3111,12 @@ h2 {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, var(--black), transparent 78%),
-    linear-gradient(90deg, rgb(0 0 0 / 85%), rgb(0 0 0 / 50%) 47%, transparent 86%);
+    linear-gradient(0deg, rgb(0 0 0 / 90%), transparent 62%),
+    linear-gradient(90deg, rgb(0 0 0 / 92%), rgb(0 0 0 / 73%) 32%, rgb(0 0 0 / 32%) 61%, transparent 88%);
 }
 
 .details-meta {
-  width: min(100%, 680px);
+  width: min(100%, 640px);
   min-width: 0;
 }
 
@@ -3427,22 +3368,22 @@ h2 {
 /* Ações secundárias da ficha. */
 .details-actions {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
 }
 
-.details-actions :is(.lib-controls, .lib-trailer) {
+.details-actions .lib-trailer,
+.ficha-biblioteca .lib-trailer {
   margin-top: 0;
 }
 
-.details-actions .lib-controls {
-  gap: var(--space-2);
+.details-actions .lib-trailer {
+  background: color-mix(in srgb, var(--black) 38%, transparent);
 }
 
-.details-actions :is(.lib-watchlist.on, .lib-watched.on) {
-  background: var(--bg-surface);
-  border-color: var(--accent);
+.details-actions .lib-trailer:hover:not(:disabled) {
+  background: var(--bg-surface3);
 }
 
 .trailer-frame {
@@ -3972,22 +3913,64 @@ h2 {
 }
 
 .details-meta h1 {
-  margin: 0 0 var(--space-3);
-  font-size: clamp(2rem, 5vw, 4.5rem);
-  line-height: 1.05;
+  margin: 0 0 var(--space-4);
+  font: 800 clamp(2.25rem, 5.2vw, 5rem) / 0.99 "Archivo", sans-serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-.details-meta h1 .muted {
-  font-size: 0.48em;
+.ficha-tipo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ficha-tipo::before {
+  content: "";
+  width: var(--space-4);
+  height: 2px;
+  background: var(--accent-text);
 }
 
 .details-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-14);
+  color: var(--text-secondary);
+  font-weight: 650;
+}
+
+.details-tags li + li::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 3px;
+  height: 3px;
+  margin-inline-end: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--text-muted);
+}
+
+.ficha-nota {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha-nota span {
+  color: var(--warning-text);
 }
 
 .tag {
@@ -3998,8 +3981,8 @@ h2 {
 }
 
 .details-overview {
-  max-width: 720px;
-  margin-bottom: var(--space-4);
+  max-width: 56ch;
+  margin-bottom: var(--space-5);
   line-height: 1.6;
   color: var(--text-secondary);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
@@ -4027,8 +4010,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin: 0 0 var(--space-5);
-  padding: 0 4%;
+  margin: 0;
 }
 
 .creditos-topo {
@@ -7198,15 +7180,45 @@ a.credito-link:hover strong {
 }
 
 /* ===== Episodios / Temporadas ===== */
+.details > :is(.episodes, .watch, .ficha-extras) {
+  width: min(100% - var(--ficha-gutter) * 2, var(--ficha-width));
+  margin-inline: auto;
+  min-width: 0;
+}
+
 .episodes {
-  padding: 0 4% var(--space-2);
+  padding-bottom: var(--space-6);
+}
+
+.ficha-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.ficha-section-head h2 {
+  margin: 0;
+  font: 800 clamp(var(--text-21), 3vw, 2rem) / 1.12 "Archivo", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.episode-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .season-picker {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  min-width: 0;
 }
 
 .season-picker label {
@@ -7241,6 +7253,8 @@ a.credito-link:hover strong {
 }
 
 .season-picker select {
+  min-width: 0;
+  min-height: var(--btn-h);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
@@ -7252,19 +7266,45 @@ a.credito-link:hover strong {
   cursor: pointer;
 }
 
-.episode-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+.episode-strip { min-width: 0; }
+.episode-arrows {
+  display: flex;
+  justify-content: flex-end;
   gap: var(--space-2);
+}
+.episode-arrows button {
+  padding: 0;
+  font-size: var(--text-28);
+  line-height: 1;
+}
+
+.episode-arrows button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.episode-list {
+  --ep-card-width: calc((100% - var(--space-4) * 3) / 4);
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  scroll-padding-inline: var(--space-1);
 }
 
 .episode-btn {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex: 0 0 var(--ep-card-width);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  scroll-snap-align: start;
   text-align: left;
   min-width: 0;
-  padding: var(--space-2);
+  padding: 0;
   border-radius: var(--radius-card);
   background: var(--bg-surface);
   border: 1px solid rgb(var(--overlay) / var(--alpha-08));
@@ -7278,18 +7318,18 @@ a.credito-link:hover strong {
 }
 
 .episode-btn.active {
-  background: var(--bg-surface2);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
   border-color: var(--accent);
 }
 
 .ep-thumb {
   position: relative;
   display: grid;
-  flex: 0 0 clamp(80px, 28%, 160px);
+  flex: none;
   place-items: center;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
   background: var(--bg-surface2);
   color: var(--text-muted);
 }
@@ -7303,8 +7343,8 @@ a.credito-link:hover strong {
 }
 
 .ep-copy {
-  flex: 1 1 0;
   min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
 .ep-heading {
@@ -7316,20 +7356,58 @@ a.credito-link:hover strong {
 
 .ep-num,
 .ep-runtime,
-.ep-overview {
-  color: var(--text-secondary);
+.ep-visto {
+  position: absolute;
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--black) 80%, transparent);
+  color: var(--text);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+.ep-num { inset: var(--space-2) auto auto var(--space-2); }
+.ep-runtime { inset: auto var(--space-2) var(--space-2) auto; }
+.ep-visto {
+  inset: var(--space-2) var(--space-2) auto auto;
+  display: grid;
+  place-items: center;
+  color: var(--success-text);
 }
 
-.ep-runtime,
+.ep-placeholder-icon {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
 .ep-overview {
-  font-size: var(--text-12);
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  line-height: 1.45;
 }
 
 .ep-name {
-  font-size: var(--text-14);
-  font-weight: 600;
+  font-size: var(--text-16);
+  font-weight: 750;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
+
+.details-title-logo img {
+  display: block;
+  width: min(100%, 460px);
+  height: clamp(72px, 16svh, 150px);
+  object-fit: contain;
+  object-position: left bottom;
+}
+.hero-logo-pendente { opacity: 0; }
 
 .ep-overview {
   display: -webkit-box;
@@ -7339,9 +7417,70 @@ a.credito-link:hover strong {
   overflow: hidden;
 }
 
+.episode-placeholder {
+  display: grid;
+  align-items: center;
+  min-height: var(--btn-h);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+}
+
 /* ===== Watch / tabs / fontes ===== */
 .watch {
-  padding: var(--space-4) 4% 60px;
+  padding: clamp(12px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  scroll-margin-top: 84px;
+}
+
+.ficha-leitor-episodio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ficha-leitor-episodio strong {
+  color: var(--text);
+}
+
+.ficha-extras {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.ficha-extras > :is(.comments, .row, .details-creditos) {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.ficha-biblioteca {
+  padding: clamp(12px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.ficha-biblioteca .lib-controls {
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0;
+}
+
+.ficha-biblioteca .lib-rating-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 460px;
 }
 
 .scrobble-bar {
@@ -7350,6 +7489,8 @@ a.credito-link:hover strong {
   gap: var(--space-3);
   flex-wrap: wrap;
   margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
 }
 
 .scrobble-btn {
@@ -7918,6 +8059,12 @@ a.credito-link:hover strong {
   }
 }
 
+@media (max-width: 1050px) {
+  .episode-list {
+    --ep-card-width: calc((100% - var(--space-4) * 2) / 3);
+  }
+}
+
 /* Telemóveis: hero mais compacto, navegação apertada. */
 @media (max-width: 700px) {
   .compare-row {
@@ -7925,16 +8072,38 @@ a.credito-link:hover strong {
   }
   .details-head {
     min-height: 0;
-    padding: clamp(180px, 35svh, 300px) 7.7% var(--space-6);
+    padding-block: clamp(200px, 53vw, 350px) var(--space-6);
+  }
+  .details-backdrop {
+    bottom: auto;
+    height: clamp(300px, 75vw, 500px);
+    mask-image: linear-gradient(var(--black) 64%, transparent);
   }
   .details-backdrop img {
-    object-position: center top;
+    object-position: 58% top;
   }
   .details-backdrop::after {
-    background: linear-gradient(0deg, var(--black) 27%, rgb(0 0 0 / 66%) 55%, transparent 95%);
+    background:
+      linear-gradient(0deg, var(--black), rgb(0 0 0 / 72%) 30%, transparent 74%),
+      linear-gradient(180deg, rgb(0 0 0 / 66%), transparent 40%);
   }
-  .details-play {
+  .details-actions .details-play {
     width: 100%;
+  }
+  .episode-list {
+    --ep-card-width: clamp(185px, 71vw, 320px);
+    gap: var(--space-3);
+  }
+  .episode-tools {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .season-picker label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .hero {
     /* Altura minima, nao fixa: em ecras muito baixos (ex.: 200% de zoom) o
@@ -9973,22 +10142,22 @@ a.credito-link:hover strong {
   border-color: var(--accent);
 }
 
-/* Separadores da biblioteca: a lista e o historico. Um controlo unico, no
-   topo, em vez de um botao na barra de ferramentas que parecia um filtro. */
+/* Destinos pessoais da biblioteca. */
 .lib-abas {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   margin: 0 0 var(--space-4);
   padding: var(--space-1);
   border: 1px solid var(--neutral-700);
-  border-radius: 999px;
+  border-radius: var(--radius-modal);
   background: var(--bg-surface);
 }
 
 .lib-aba {
   padding: var(--space-2) var(--space-3);
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   color: var(--text-muted);
   font-size: var(--text-14);
   font-weight: 700;
@@ -10116,6 +10285,23 @@ a.credito-link:hover strong {
     display: none;
   }
 
+  .nav-right .app-fs-compacto {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .nav-bar { max-width: calc(100% - var(--space-4)); }
+
+  .nav-bar .nav-right,
+  .nav-bar .search { min-width: 0; }
+
+  .nav-bar .nav-right > :not(.search),
+  .nav-bar .search button { flex-shrink: 0; }
+
+  .nav-bar .search.open input {
+    flex-shrink: 1;
+  }
+
   /* O conteudo precisa de espaco para a barra nao tapar a ultima linha da
      ultima carta. Vai no `.app` e nao no `.content` porque cada pagina tem o
      seu proprio `padding` e nenhuma partilha esta altura. */
@@ -10163,6 +10349,17 @@ a.credito-link:hover strong {
     background: rgb(var(--overlay) / var(--alpha-25));
   }
 
+  .nav-mais-grupo + .nav-mais-grupo {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-mais-grupo h3 {
+    margin: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-12);
+  }
+
   .nav-mais-lista {
     list-style: none;
     margin: 0;
@@ -10171,7 +10368,7 @@ a.credito-link:hover strong {
     flex-direction: column;
   }
 
-  .nav-mais-lista a,
+  .nav-mais-download,
   .nav-mais-lista button {
     display: block;
     width: 100%;
@@ -10189,7 +10386,7 @@ a.credito-link:hover strong {
   }
 
   .nav-mais-lista button:hover,
-  .nav-mais-lista a:hover {
+  .nav-mais-download:hover {
     background: rgb(var(--overlay) / var(--alpha-08));
   }
 }
@@ -10877,28 +11074,7 @@ a.credito-link:hover strong {
   }
 }
 
-/* ===== Nota nos cartões e painel "o" da Library =====
-   A barra fina no topo do cartaz segue a nota pessoal (1-100): a largura e a
-   cor vêm de `notaVisual.js`. O badge `.card-rating` (Library e perfil
-   público) usa a mesma forma do `.card-score` dos cartões do catálogo. */
-.card-nota {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: rgb(var(--overlay) / var(--alpha-25));
-  z-index: 3;
-  pointer-events: none;
-}
-
-.card-nota-fill {
-  display: block;
-  height: 100%;
-  border-radius: 0 2px 2px 0;
-  transition: width 0.3s;
-}
-
+/* ===== Nota nos cartões e painel "o" da Library ===== */
 .card-rating {
   position: absolute;
   right: 6px;
@@ -10944,12 +11120,6 @@ a.credito-link:hover strong {
 
 .nota-rapida-campo input {
   width: 96px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-nota-fill {
-    transition: none;
-  }
 }
 
 /* ===== Revisão externa: alvos de toque, pesquisa, ficha, biblioteca, hero ===== */
@@ -11031,18 +11201,32 @@ a.credito-link:hover strong {
 }
 
 .details-play {
-  min-height: 44px;
+  min-height: max(48px, var(--btn-h));
   justify-content: center;
-  margin-bottom: var(--space-3);
+  white-space: normal;
+}
+
+.ficha-retoma {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  font-weight: 650;
+}
+
+.ficha-retoma .progresso-visual {
+  position: static;
+  width: min(120px, 33vw);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--overlay) / var(--alpha-20));
 }
 
 .details-head:not(:has(.details-backdrop)) {
   min-height: 0;
   padding-top: 100px;
-}
-
-.watch {
-  scroll-margin-top: 84px;
 }
 
 /* Hero: meta com espacamento e botao de pausa/retoma do slideshow. */
@@ -11432,16 +11616,28 @@ a.credito-link:hover strong {
   background: var(--line);
 }
 
-/* Acao com icone no menu do perfil (ecra inteiro). */
-.profile-menu button.profile-menu-acao {
+/* ===== Entrada na retrospectiva ========================================== */
+.wrapped-link {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-inline-start: var(--space-1) solid var(--accent);
+  border-radius: var(--radius-card);
 }
 
-.profile-menu-acao svg {
-  flex: 0 0 auto;
+.wrapped-link-home {
+  position: relative;
+  margin-inline: var(--space-4);
 }
+
+.wrapped-link span { color: var(--accent-text); }
 
 /* ===== Leitor nativo ===================================================== */
 .vplayer .player {

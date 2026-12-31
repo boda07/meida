@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api, imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
@@ -259,6 +260,7 @@ export default function Compare() {
 
   return (
     <div className="sub-page compare-page">
+      <NavBiblioteca />
       <h2 className="row-title">{t("Compara as tuas notas")}</h2>
       <p className="muted">
         {t('Vês as notas da comunidade de 2 coisas que já viste. No meio podes ajustar a tua nota de cada uma: nota exata na caixa, ou ↑/↓ (↑/↓ no teclado ajustam a esquerda). Espaço ou "Manter e próximo" passa ao próximo par.')}

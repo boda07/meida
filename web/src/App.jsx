@@ -2,6 +2,7 @@ import Onboarding from "./components/OnboardingLazy.jsx";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header.jsx";
+import AppFullscreen from "./components/AppFullscreen.jsx";
 import NavBaixo from "./components/NavBaixo.jsx";
 import MiniPlayer from "./miniplayer/MiniPlayerAdiado.jsx";
 import Home from "./pages/Home.jsx";
@@ -28,6 +29,7 @@ const History = lazy(() => import("./pages/History.jsx"));
 const Diary = lazy(() => import("./pages/Diary.jsx"));
 const Achievements = lazy(() => import("./pages/Achievements.jsx"));
   const Stats = lazy(() => import("./pages/Stats.jsx"));
+  const Wrapped = lazy(() => import("./pages/Wrapped.jsx"));
 const Styleguide = lazy(() => import("./pages/Styleguide.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
 const Settings = lazy(() => import("./pages/Settings.jsx"));
@@ -115,6 +117,7 @@ export default function App() {
       {!semChrome && (
         <>
           {pathname !== "/" && <BackButton />}
+          <AppFullscreen />
           <ChangelogAdiado />
           {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary das paginas,
               como a barra: e' navegacao e tem de funcionar mesmo com uma pagina em
@@ -165,6 +168,7 @@ export default function App() {
               <Route path="/diary" element={<Diary />} />
               <Route path="/achievements" element={<Achievements />} />
               <Route path="/stats" element={<Stats />} />
+              <Route path="/wrapped" element={<Wrapped />} />
               <Route path="/styleguide" element={<Styleguide />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/pick" element={<PickForMe />} />

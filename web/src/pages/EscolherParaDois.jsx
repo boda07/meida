@@ -13,7 +13,6 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import Avatar from "../components/Avatar.jsx";
 import Compatibilidade from "../components/Compatibilidade.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
-import NotaBarra from "../components/NotaBarra.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 
 function displayTitle(it, romaji) {
@@ -45,8 +44,8 @@ function CartaoTitulo({ item, romaji, onRemove }) {
           ) : (
             <div className="card-noposter">{titulo}</div>
           )}
+          {item.score != null && <span className="card-rating">{item.score}/100</span>}
           <div className="card-scrim" />
-          {item.score ? <NotaBarra nota={item.score} /> : null}
           <div className="card-footer">
             <h3 className="card-title">{titulo}</h3>
           </div>

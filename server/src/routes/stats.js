@@ -8,13 +8,30 @@
 import { Router } from "express";
 import { requireAuth } from "../services/auth.js";
 import { statsFor } from "../stats.js";
-import { tzDoPedido } from "../services/dias.js";
+import { compararAnoTmdb, wrappedFor } from "../wrapped.js";
+import { dayOf, tzDoPedido } from "../services/dias.js";
 import { recordPlaySession } from "../store.js";
 import { erro } from "../services/erros.js";
 
 export const statsRouter = Router();
 
 statsRouter.use(requireAuth);
+
+for (const [caminho, calcular] of [
+  ["/stats/wrapped", wrappedFor],
+  ["/stats/wrapped/tmdb", compararAnoTmdb],
+]) {
+  statsRouter.get(caminho, async (req, res) => {
+    const tz = tzDoPedido(req);
+    const atual = Number(dayOf(new Date().toISOString(), tz).slice(0, 4));
+    const ano = req.query.year === undefined ? atual : Number(req.query.year);
+    if (!Number.isInteger(ano) || ano < 2000 || ano > atual) {
+      return erro(res, 400, "ano-invalido", "ano invalido");
+    }
+    res.set("Cache-Control", "private, no-store");
+    res.json(await calcular(req.user.id, ano, tz));
+  });
+}
 
 statsRouter.get("/stats", (req, res) => {
   // `?tz` e' o fuso do cliente, e nao uma opcao: sem ele os dias saem em UTC e o

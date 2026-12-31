@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { BadgeIcon } from "../components/icons.jsx";
@@ -41,6 +42,7 @@ export default function Achievements() {
 
   return (
     <div className="sub-page achievements-page">
+      <NavBiblioteca />
       <div className="ach-header">
         <h2 className="row-title">{t("Conquistas")}</h2>
         <div className="ach-streak">

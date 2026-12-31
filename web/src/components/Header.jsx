@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import NotificationBell from "./NotificationBell.jsx";
 import ProfileMenu from "./ProfileMenu.jsx";
 import NavMais from "./NavMais.jsx";
+import AppFullscreen from "./AppFullscreen.jsx";
 import WatchParty from "./WatchParty.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { abreAoMontar, fechaNoBlur, textoParaGuardar } from "./headerPesquisa.js";
@@ -207,6 +208,7 @@ export default function Header() {
         {/* O sino fica antes do perfil: e' sobre a pessoa, nao sobre a app. */}
         <NotificationBell />
         <ProfileMenu />
+        <AppFullscreen compacto />
       </div>
     </header>
   );

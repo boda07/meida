@@ -10,7 +10,7 @@
 // tem nada.
 import { getGenreVocab } from "../tmdb.js";
 import { cacheGet, cacheGetTtl, cacheSet } from "../cache.js";
-import { netFetch } from "../net.js";
+import { isOnline, netFetch } from "../net.js";
 import { log } from "../log.js";
 import { sleep } from "./fetch.js";
 import { dedupe, isRomaji, normalizeAnilistAnime } from "./normalizar.js";
@@ -305,6 +305,41 @@ export async function getAnimeRatingsBatch(malIds) {
 // O banner pode mudar, por isso esse tem prazo; o id, nao.
 const anilistMetaCache = new Map();
 const ANILIST_META_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+export async function getAnimeEpisodeStills(malId) {
+  const id = Number(malId);
+  if (!Number.isSafeInteger(id) || id < 1) return {};
+  const chave = `anilist-episodios:${id}`;
+  const cache = cacheGetTtl(chave, 24 * 60 * 60 * 1000);
+  if (cache.found) return cache.value;
+  if (!isOnline()) return {};
+  try {
+    // O prazo das miniaturas é curto. Atrasos nesta melhoria opcional não
+    // devem marcar o resto da app como offline.
+    const res = await fetch(ANILIST_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      signal: AbortSignal.timeout(2500),
+      body: JSON.stringify({
+        query: "query($id:Int){Media(idMal:$id,type:ANIME){streamingEpisodes{title thumbnail}}}",
+        variables: { id },
+      }),
+    });
+    if (!res.ok) return {};
+    const dados = await res.json();
+    const episodios = dados?.data?.Media?.streamingEpisodes;
+    if (!Array.isArray(episodios)) return {};
+    const imagens = {};
+    for (const ep of episodios) {
+      const n = /^Episode\s+(\d+)\b/i.exec(ep?.title)?.[1];
+      if (n && /^https:\/\//i.test(ep?.thumbnail)) imagens[Number(n)] ??= ep.thumbnail;
+    }
+    cacheSet(chave, imagens);
+    return imagens;
+  } catch {
+    return {};
+  }
+}
 // v5: os realizadores excluem Art Director, Director of Photography e
 // Animation Director. A v4 ainda pode te-los guardado; ao ler como recurso, os
 // realizadores sao filtrados outra vez.

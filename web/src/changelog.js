@@ -5,6 +5,21 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.5",
+    items: [
+      "O MEIDA Wrapped mostra o teu ano e permite guardar um cartão para partilhar.",
+      "As fichas têm um novo visual e uma fila horizontal de episódios. O botão Continuar mostra quanto tempo falta quando há progresso guardado.",
+      "O perfil e as estatísticas foram redesenhados. O tempo visto aparece no topo.",
+      "O menu Mais está mais curto e o ecrã inteiro voltou a ter botão próprio. A atividade social está na página Feed.",
+    ],
+    items_en: [
+      "MEIDA Wrapped recaps your year and lets you save a card to share.",
+      "Title pages have a new look and a horizontal episode row. Continue shows the time left when progress is saved.",
+      "Profiles and statistics have a new layout, with time watched at the top.",
+      "The More menu is shorter and fullscreen has its own button again. Social activity is on the Feed page.",
+    ],
+  },
+  {
     version: "2.0.4",
     items: [
       "A página inicial tem um Top 10, cartões horizontais e pré-visualizações no computador. As capas carregam sem deslocar o conteúdo.",

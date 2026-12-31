@@ -1,24 +1,9 @@
-// A barra de nota nos cartões e o atalho "o" da Library.
-//
-// Duas coisas desta ronda que nao precisam do browser para se provarem:
-//   - `notaVisual.js` (puro): a cor e a largura da barra seguem a nota 1-100;
-//   - `notaRapida.js` (puro): a tecla "o", a leitura da nota e o corpo do POST.
-// A parte do servidor (dar nota = visto) vive em `server/test/library-nota.test.js`.
-// As verificacoes estaticas leem o JSX e o CSS, como os outros testes de UI.
-//
-// Cada mutacao parte o codigo de proposito e tem de ser apanhada.
+// Notas nos cartazes e atalho para dar nota na biblioteca.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import {
-  limitarNota,
-  matizDaNota,
-  corDaNota,
-  fundoDaNota,
-  dadosBarraNota,
-} from "../web/src/components/notaVisual.js";
 import {
   teclaNotaRapida,
   lerNotaRapida,
@@ -39,57 +24,13 @@ function ok_(nome, cond, extra = "") {
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 console.log("");
-console.log("  1) a barra de nota segue a nota (1-100)");
+console.log("  Notas nos cartazes");
 {
-  ok_("85 fica 85", limitarNota(85) === 85);
-  ok_("150 trava em 100", limitarNota(150) === 100);
-  ok_("-5 fica 0", limitarNota(-5) === 0);
-  ok_("null, undefined e texto nao sao nota", limitarNota(null) === 0 && limitarNota(undefined) === 0 && limitarNota("x") === 0);
-  ok_("texto numerico conta", limitarNota("70") === 70);
-  ok_("arredonda (72.6 -> 73)", limitarNota(72.6) === 73);
-
-  ok_("matiz: 1 e' vermelho (~1), 50 amarelo (60), 100 verde (120)",
-    matizDaNota(1) === 1 && matizDaNota(50) === 60 && matizDaNota(100) === 120,
-    [matizDaNota(1), matizDaNota(50), matizDaNota(100)].join(","));
-  ok_("matiz cresce com a nota (25 < 75)", matizDaNota(25) < matizDaNota(75));
-  ok_("cor solida em hsl", corDaNota(100) === "hsl(120 70% 48%)", corDaNota(100));
-  ok_("fundo em gradiente na matiz da nota",
-    fundoDaNota(50) === "linear-gradient(90deg, hsl(60 65% 36%), hsl(60 78% 54%))",
-    fundoDaNota(50));
-
-  ok_("sem nota nao ha barra (0)", dadosBarraNota(0) === null);
-  ok_("sem nota nao ha barra (null)", dadosBarraNota(null) === null);
-  ok_("sem nota nao ha barra (undefined)", dadosBarraNota(undefined) === null);
-  ok_("sem nota nao ha barra (texto)", dadosBarraNota("abc") === null);
-  const b = dadosBarraNota(85);
-  ok_("85 da' largura 85 e gradiente na matiz 102", b && b.largura === 85 && b.fundo.includes("hsl(102 "), JSON.stringify(b));
-  ok_("acima de 100 trava a largura", dadosBarraNota(150)?.largura === 100);
-}
-
-console.log("");
-console.log("  2) os cartoes desenham a barra e o numero");
-{
-  const media = ler("web", "src", "components", "MediaCard.jsx");
-  const library = ler("web", "src", "pages", "Library.jsx");
-  const perfil = ler("web", "src", "pages", "UserProfile.jsx");
-  const barra = ler("web", "src", "components", "NotaBarra.jsx");
-  const css = ler("web", "src", "styles.css");
-
-  ok_("o MediaCard importa e usa o NotaBarra", /import NotaBarra from "\.\/NotaBarra\.jsx"/.test(media) && /entry\?\.score != null && <NotaBarra nota=\{entry\.score\} \/>/.test(media));
-  ok_("a Library desenha o NotaBarra com it.score", /<NotaBarra nota=\{it\.score\} \/>/.test(library));
-  ok_("o perfil publico desenha o NotaBarra com it.score", /<NotaBarra nota=\{it\.score\} \/>/.test(perfil));
-  ok_("o numero da nota continua no badge (card-score / card-rating)", /card-score/.test(media) && /className="card-rating">\{it\.score\}\/100/.test(library));
-
-  ok_("NotaBarra usa dadosBarraNota", /import \{ dadosBarraNota \} from "\.\/notaVisual\.js"/.test(barra) && /dadosBarraNota\(nota\)/.test(barra));
-  ok_("NotaBarra nao desenha nada sem nota", /if \(!barra\) return null;/.test(barra));
-  ok_("NotaBarra e' decorativa (aria-hidden)", /aria-hidden="true"/.test(barra));
-  ok_("a largura e o fundo saem do calculo puro", /width: `\$\{barra\.largura\}%`/.test(barra) && /background: barra\.fundo/.test(barra));
-
-  ok_("CSS: barra no topo do cartaz", /\.card-nota \{[\s\S]{0,160}position: absolute;[\s\S]{0,60}top: 0;/.test(css));
-  ok_("CSS: barra nao apanha cliques", /\.card-nota \{[\s\S]{0,200}pointer-events: none;/.test(css));
-  ok_("CSS: o preenchimento tem largura e transicao", /\.card-nota-fill \{[\s\S]{0,160}transition: width 0\.3s;/.test(css));
-  ok_("CSS: com movimento reduzido a transicao sai", /@media \(prefers-reduced-motion: reduce\) \{\s*\.card-nota-fill \{\s*transition: none;/.test(css));
-  ok_("CSS: o badge .card-rating passa a existir (antes nao tinha regra)", /\.card-rating \{[\s\S]{0,200}position: absolute;/.test(css));
+  for (const [pasta, ficheiro] of [["components", "MediaCard.jsx"], ["pages", "Library.jsx"], ["pages", "UserProfile.jsx"], ["pages", "EscolherParaDois.jsx"]]) {
+    const fonte = ler("web", "src", pasta, ficheiro);
+    ok_(ficheiro + " mostra a nota numérica", /className="card-(?:score|rating)"/.test(fonte));
+    ok_(ficheiro + " não desenha a barra de nota", !/NotaBarra/.test(fonte));
+  }
 }
 
 console.log("");
@@ -196,13 +137,6 @@ console.log("  5) traducoes: os textos novos existem em PT e EN");
 console.log("");
 console.log("  6) mutacoes (o teste tem de falhar com o codigo partido)");
 {
-  const casosBarra = (m) => [
-    m.limitarNota(150) === 100,
-    m.limitarNota(null) === 0,
-    m.corDaNota(100) === "hsl(120 70% 48%)",
-    m.dadosBarraNota(0) === null,
-    m.dadosBarraNota(85)?.largura === 85,
-  ];
   const casosAtalho = (m) => [
     m.teclaNotaRapida({ key: "o" }) === true,
     m.teclaNotaRapida({ key: "o", ctrlKey: true }) === false,
@@ -212,9 +146,6 @@ console.log("  6) mutacoes (o teste tem de falhar com o codigo partido)");
     m.corpoNotaRapida({ tmdbId: 1, type: "movie" }, 80).watched === true,
   ];
   const mutacoes = [
-    ["notaVisual.js", "a nota deixa de ser limitada a 100", "return Math.min(NOTA_MAXIMA_COR, Math.round(n));", "return Math.round(n);", casosBarra],
-    ["notaVisual.js", "sem nota passa a desenhar barra", "if (!Number.isFinite(n) || n <= 0) return null;", "if (!Number.isFinite(n)) return null;", casosBarra],
-    ["notaVisual.js", "a cor deixa de seguir a nota", "return `hsl(${matizDaNota(nota)} 70% 48%)`;", "return \"hsl(0 70% 48%)\";", casosBarra],
     ["notaRapida.js", "Ctrl+O volta a disparar o atalho", "if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;", "if (!e) return false;", casosAtalho],
     ["notaRapida.js", "escrever num campo dispara o atalho", "if (tag === \"INPUT\" || tag === \"TEXTAREA\" || tag === \"SELECT\") return false;", "if (tag === \"__nunca__\") return false;", casosAtalho],
     ["notaRapida.js", "nota vazia passa a ser zero", "if (!t) return null;", "if (!t) return 0;", casosAtalho],
@@ -222,7 +153,7 @@ console.log("  6) mutacoes (o teste tem de falhar com o codigo partido)");
     ["notaRapida.js", "o painel deixa de marcar como visto", "watched: true,", "watched: false,", casosAtalho],
   ];
   for (const [ficheiro, nome, de, para, casos] of mutacoes) {
-    const fonte = ler("web", "src", ficheiro === "notaVisual.js" ? "components" : "library", ficheiro).replace(/\r\n/g, "\n");
+    const fonte = ler("web", "src", "library", ficheiro).replace(/\r\n/g, "\n");
     if (!fonte.includes(de)) {
       falhou++;
       console.log("  FALHA MUTACAO IMPOSSIVEL (o codigo mudou): " + nome);
@@ -254,8 +185,6 @@ console.log("");
 console.log("  7) higiene");
 {
   for (const [nome, texto] of [
-    ["notaVisual.js", ler("web", "src", "components", "notaVisual.js")],
-    ["NotaBarra.jsx", ler("web", "src", "components", "NotaBarra.jsx")],
     ["notaRapida.js", ler("web", "src", "library", "notaRapida.js")],
     ["useAtalhoNotaRapida.js", ler("web", "src", "library", "useAtalhoNotaRapida.js")],
     ["testar-notas.mjs", fs.readFileSync(ESTE, "utf8")],

@@ -31,10 +31,52 @@ after(async () => {
 
 const store = await import("../src/store.js");
 const { erro } = await import("../src/services/erros.js");
+const { wrappedFor } = await import("../src/wrapped.js");
 
 function novoUtilizador(nome) {
   return store.createUser(nome, "h").id;
 }
+
+test("Wrapped usa o ano local, deduplica filmes e só compara amigos elegíveis", () => {
+  const userId = novoUtilizador("wrapped-teste");
+  const amigoId = novoUtilizador("wrapped-amigo");
+  const tz = "America/Sao_Paulo";
+  const watchedAt = "2027-01-01T00:30:00Z";
+  const { followUser, recordActivity, recordEpisodeHistory, upsertLibrarySafe } = store;
+  for (const id of [userId, amigoId]) {
+    for (let tmdbId = 1; tmdbId <= 5; tmdbId++) {
+      const item = { userId: id, type: "movie", tmdbId, title: `Filme ${tmdbId}`, watchedAt };
+      upsertLibrarySafe({ ...item, watched: true, score: 90, genres: ["Drama"] });
+      recordActivity({ ...item, kind: "movie" });
+    }
+  }
+  recordEpisodeHistory({ userId, type: "anime", tmdbId: 5, episode: 1, watchedAt, duration: 1200 });
+  recordEpisodeHistory({ userId, type: "anime", tmdbId: 5, episode: 2, watchedAt: "2027-01-01T04:30:00Z" });
+  followUser(userId, amigoId);
+  assert.equal(wrappedFor(userId, 2026, tz).afinidade, null);
+  followUser(amigoId, userId);
+  const resumo = wrappedFor(userId, 2026, tz);
+  assert.deepEqual(resumo.contagem, { filmes: 5, episodios: 1, series: 1, segundos: 1200, comDuracao: 1 });
+  assert.equal(resumo.maratona.dia, "2026-12-31");
+  assert.equal(resumo.topFilmes.length, 5);
+  assert.deepEqual(resumo.generos, [["Drama", 5]]);
+  assert.equal(resumo.afinidade?.compared, 5);
+  assert.equal(wrappedFor(userId, 2027, tz).contagem.episodios, 1);
+  store.blockUser(amigoId, userId);
+  assert.equal(wrappedFor(userId, 2026, tz).afinidade, null);
+});
+
+test("Wrapped usa a duração de um filme concluído no leitor", () => {
+  const userId = novoUtilizador("wrapped-filme");
+  const filme = { userId, type: "movie", tmdbId: 7 };
+  store.startProgress(filme);
+  store.setProgressPosition(userId, filme.type, filme.tmdbId, { position: 3100, duration: 3600 });
+  const terminado = store.finishProgress(filme);
+  const ano = Number(terminado.finishedAt.slice(0, 4));
+  assert.deepEqual(wrappedFor(userId, ano, "UTC").contagem, {
+    filmes: 1, episodios: 0, series: 0, segundos: 3600, comDuracao: 1,
+  });
+});
 
 function resFalso() {
   const res = { statusCode: null, body: null };

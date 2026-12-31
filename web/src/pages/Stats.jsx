@@ -17,6 +17,7 @@
 // conta os titulos que tem ano, e a pagina diz quantos sao.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import HistogramaNotas from "../components/HistogramaNotas.jsx";
@@ -24,8 +25,10 @@ import HeatmapAtividade from "../components/HeatmapAtividade.jsx";
 import GraficoMensal from "../components/GraficoMensal.jsx";
 import { serieDecadas, giraPorFuso, fusoEmHoras } from "../components/serieStats.js";
 import CartaoAno from "../components/CartaoAno.jsx";
+import { WrappedLink } from "../components/WrappedLink.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import "./PerfilEstatisticas.css";
 
 /** 7320 -> "2 h 2 min". 45 -> "45 s". Zero -> null (o chamador trata). */
 function duracao(segundos) {
@@ -86,11 +89,13 @@ export default function Stats() {
   const historico = data.historico;
   if (!data.titulos && !(historico?.meses || []).length) {
     return (
-      <div className="sub-page">
-        <h1 className="page-title">{t("Estatísticas")}</h1>
-        <p className="muted">
+      <div className="sub-page stats-page">
+        <NavBiblioteca />
+        <CabecalhoStats t={t} />
+        <section className="stats-empty">
           {t("Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.")}
-        </p>
+          <Link className="modal-btn ghost" to="/">{t("Voltar ao catálogo")}</Link>
+        </section>
       </div>
     );
   }
@@ -101,11 +106,14 @@ export default function Stats() {
 
   return (
     <div className="sub-page stats-page">
-      <h1 className="page-title">{t("Estatísticas")}</h1>
-      <p className="stats-sub">{t("Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.")}</p>
+      <NavBiblioteca />
+      <CabecalhoStats t={t} />
 
-      {/* As três medidas que respondem "quanto". */}
-      <dl className="st-cabecalho">
+      <dl className="st-cabecalho stats-resumo">
+        <div className="st-cifra stats-tempo-total">
+          <dt>{t("tempo visto")}</dt>
+          <dd>{tempo ?? "—"}</dd>
+        </div>
         <div className="st-cifra">
           <dt>{data.titulos === 1 ? t("título") : t("títulos")}</dt>
           <dd>{data.titulos}</dd>
@@ -120,9 +128,10 @@ export default function Stats() {
         </div>
       </dl>
 
-      <section className="st-bloco">
+      <div className="stats-dashboard">
+      <section className="st-bloco stats-wide">
         <div className="st-bloco-topo">
-          <h2 className="st-titulo">{t("Quando te mexeste")}</h2>
+          <h2 className="st-titulo">{t("Atividade por dia")}</h2>
         </div>
         {/* Conta o MESMO que a racha das Conquistas (`library.updated_at` e as
             tres datas do diario), para os dois numeros concordarem. Por isso
@@ -132,7 +141,7 @@ export default function Stats() {
       </section>
 
       {historico && historico.meses.length > 0 && (
-        <section className="st-bloco">
+        <section className="st-bloco stats-wide">
           <div className="st-bloco-topo">
             <h2 className="st-titulo">{t("Tempo por mês")}</h2>
           </div>
@@ -267,7 +276,7 @@ export default function Stats() {
       )}
 
       {(data.fontes || []).length > 0 && (
-        <section className="st-bloco">
+        <section className="st-bloco stats-wide">
           <div className="st-bloco-topo">
             <h2 className="st-titulo">{t("Fontes")}</h2>
           </div>
@@ -311,9 +320,9 @@ export default function Stats() {
         </section>
       )}
 
-      <section className="st-bloco">
+      <section className="st-bloco stats-wide">
         <div className="st-bloco-topo">
-          <h2 className="st-titulo">{t("O resto")}</h2>
+          <h2 className="st-titulo">{t("Destaques da biblioteca")}</h2>
         </div>
 
         <dl className="st-cabecalho">
@@ -338,15 +347,6 @@ export default function Stats() {
               <dd>{decadaTexto(data.decadaFavorita)}</dd>
             </div>
           )}
-          <div className="st-cifra">
-            <dt>{t("tempo visto")}</dt>
-            <dd>
-              {tempo ?? "—"}
-              {tempo && (
-                <span className="st-cifra-de">{data.tempoVisto.toLocaleString("pt-PT")} s</span>
-              )}
-            </dd>
-          </div>
         </dl>
 
         {/* As duas ressalvas que os numeros sozinhos nao dizem. */}
@@ -377,7 +377,7 @@ export default function Stats() {
 
       {/* O cartao de partilha vai no fim da pagina: e' a ultima coisa que se ve
           e a unica que sai da pagina. */}
-      <section className="st-bloco cartao-ano-bloco">
+      <section className="st-bloco stats-wide cartao-ano-bloco">
         <div className="st-bloco-topo">
           <h2 className="st-titulo">{t("Partilhar")}</h2>
         </div>
@@ -386,6 +386,19 @@ export default function Stats() {
         </p>
         <CartaoAno stats={data} username={user?.username} />
       </section>
+      </div>
     </div>
+  );
+}
+
+function CabecalhoStats({ t }) {
+  return (
+    <header className="stats-header">
+      <div>
+        <h1 className="page-title">{t("Estatísticas")}</h1>
+        <p className="stats-sub">{t("Só tu vês isto. Os números saem da tua biblioteca e do teu histórico.")}</p>
+      </div>
+      <WrappedLink />
+    </header>
   );
 }

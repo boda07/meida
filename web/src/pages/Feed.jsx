@@ -24,6 +24,9 @@ export default function Feed() {
             <p className="feed-eyebrow">{t("A tua rede")}</p>
             <h1 className="feed-title">{t("O que andam a fazer")}</h1>
           </div>
+          <Link className="feed-people-link" to="/users">
+            {t("Descobrir pessoas")}
+          </Link>
         </header>
         <p className="muted">
           {t("Entra para ver o que as pessoas que segues andam a ver.")}

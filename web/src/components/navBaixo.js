@@ -110,7 +110,7 @@ export function perfilDe(username) {
  *   acender o quando se esta a ver o de outra pessoa e' dizer que aquela pessoa
  *   es tu. Fica apagado, e o "Mais" tambem — que e' honesto: nao tens um
  *   separador para a pagina de outra pessoa.
- * - Tudo o resto (filmes, diario, estatisticas, `/settings`…) devolve `null`.
+ * - As páginas de atividade pessoal mantêm a biblioteca acesa.
  *
  * @param {string} caminho  a rota actual
  * @param {string} [username] quem esta com a sessao iniciada
@@ -120,7 +120,9 @@ export function activoDe(caminho, username) {
 
   if (c === "/") return "inicio";
   if (c === "/search") return "pesquisa";
-  if (c === "/library") return "biblioteca";
+  if (["/library", "/history", "/diary", "/stats", "/achievements", "/compare", "/wrapped"].includes(c)) {
+    return "biblioteca";
+  }
 
   // `/u/...` so acende quando e' o proprio nome. A comparacao e' sobre o caminho
   // **descodificado** dos dois lados: `/u/Jos%C3%A9` e `/u/José` sao a mesma
@@ -146,38 +148,21 @@ export function activoDe(caminho, username) {
 /**
  * O que vai na folha do "mais".
  *
- * Tudo o que **nao** tem separador proprio na barra de baixo. Devolve `id` e
- * `para` — o rotulo vem do JSX (ver a nota em `ITENS`).
- *
- * E' uma funcao e nao uma constante porque ha uma condicao: "Descarregar a app"
- * **so no site**, que na app de desktop e' absurdo oferecer o download de algo
- * que a pessoa ja tem. E' a mesma regra do cabecalho, e por isso reusa a mesma
- * funcao pura (`lib/web.js`) em vez de repetir a condicao.
- *
- * "Definições" e' sempre o ultimo: nao e' discusses, e' a ultima coisa de uma
- * lista de destinos. A ordem alfabetica puniria "Diario" a seguir a "Definicoes"
- * sem motivo nenhum.
- *
- * @param {{ ehSite?: boolean }} [opcoes]
- * @returns {{ id: string, para: string, externo?: boolean }[]}
+ * No telemóvel inclui as categorias que ficam no cabeçalho do computador.
+ * Os atalhos de atividade ficam na biblioteca e as definições no avatar.
  */
-export function itensDoMais({ ehSite = false } = {}) {
-  const itens = [
-    { id: "filmes", para: "/movies" },
-    { id: "series", para: "/series" },
-    { id: "anime", para: "/anime" },
-    { id: "feed", para: "/feed" },
-    { id: "calendario", para: "/calendar" },
-    { id: "diario", para: "/diary" },
-    { id: "conquistas", para: "/achievements" },
-    { id: "estatisticas", para: "/stats" },
-    { id: "pick", para: "/pick" },
-    { id: "comparar", para: "/compare" },
-    { id: "pessoas", para: "/users" },
+export function itensDoMais({ ehSite = false, compacto = true } = {}) {
+  const descobrir = [
+    { id: "feed", para: "/feed", grupo: "descobrir" },
+    { id: "calendario", para: "/calendar", grupo: "descobrir" },
+    { id: "pick", para: "/pick", grupo: "descobrir" },
   ];
-  if (ehSite) {
-    itens.push({ id: "descarregar", para: "#descarregar", externo: true });
-  }
-  itens.push({ id: "definicoes", para: "/settings" });
-  return itens;
+  if (!compacto) return descobrir;
+  return [
+    { id: "filmes", para: "/movies", grupo: "catalogo" },
+    { id: "series", para: "/series", grupo: "catalogo" },
+    { id: "anime", para: "/anime", grupo: "catalogo" },
+    ...descobrir,
+    ...(ehSite ? [{ id: "descarregar", para: "#descarregar", externo: true }] : []),
+  ];
 }

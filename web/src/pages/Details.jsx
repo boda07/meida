@@ -9,17 +9,20 @@ import LibraryControls from "../components/LibraryControls.jsx";
 import CompareRating from "../components/CompareRating.jsx";
 import Trailer from "../components/Trailer.jsx";
 import AddToList from "../components/AddToList.jsx";
+import ProgressoVisual from "../components/ProgressoVisual.jsx";
+import { PlayIcon } from "../components/icons.jsx";
 import Torrents from "../components/Torrents.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import Comments from "../components/Comments.jsx";
 import CreditosAnime from "../components/CreditosAnime.jsx";
 import CreditosFilme from "../components/CreditosFilme.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-import { nomeTemporada } from "../details/nomes.js";
+import { nomeEpisodio, nomeTemporada } from "../details/nomes.js";
 import EpisodeList from "../details/EpisodeList.jsx";
 import { useRetoma } from "../details/useRetoma.js";
 import { resumeLink } from "../details/retomaLink.js";
 import CapaFicha from "../details/CapaFicha.jsx";
+import { chaveLogo, useLogosTitulos } from "../components/useLogosTitulos.js";
 import FichaACarregar from "../details/FichaACarregar.jsx";
 import { useDetalhes } from "../details/useDetalhes.js";
 import { useAudiosAnime } from "../details/useAudiosAnime.js";
@@ -47,14 +50,6 @@ const AnimeExtract = lazy(() => import("../components/AnimeExtract.jsx"));
 // sequencia, o fim do episodio pergunta antes de abrir o seguinte.
 const LIMITE_AUTOPLAY = 3;
 
-function PlayIcon() {
-  return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-      <polygon points="5 3 19 12 5 21 5 3" />
-    </svg>
-  );
-}
-
 // A ordem dos ganchos nao e' livre: cada um precisa do que o de cima devolve.
 //   useRetoma -> useDetalhes -> useAudioTitulo -> useAbasPlayer -> useFontes
 //   -> usePresenca -> useProgresso -> useDiario -> useWatchPartySync
@@ -71,6 +66,8 @@ function Ficha() {
   const [searchParams] = useSearchParams();
   const pediuRetoma = searchParams.get("resume") === "1";
   const { settings, update } = useSettings();
+  const chaveDoTitulo = chaveLogo({ type, id });
+  const logoDaFicha = useLogosTitulos(chaveDoTitulo, t.idioma, settings.titleLang)(chaveDoTitulo);
   const { user } = useAuth();
   const party = useWatchParty();
   const { abrir: abrirMini, fechar: fecharMini } = useMiniPlayer();
@@ -91,6 +88,7 @@ function Ficha() {
     season,
     setSeason,
     episodes,
+    episodesLoading,
     setEpisodes,
     episode,
     setEpisode,
@@ -362,6 +360,44 @@ function Ficha() {
   const acaoPrincipal = episodioGuardado
     ? t("Continuar {episodio}", { episodio: episodioGuardado })
     : continuar ? t("Continuar") : t("Reproduzir");
+  const tipoTitulo = details.isAnime ? t("Anime") : details.type === "tv" ? t("Série") : t("Filme");
+  const duracaoTitulo = typeof details.runtime === "number"
+    ? t("{n} min", { n: details.runtime })
+    : details.runtime;
+  const tituloEpisodio = nomeEpisodio(episodes.find((ep) => ep.episodeNumber === episode)?.name, t);
+  const numeroEpisodio = details.type === "tv"
+    ? t("T{s} E{e}", { s: season, e: episode })
+    : t("Episódio {n}", { n: episode });
+  const minutosRestantes = continuar && saved.position > 20 && saved.duration - saved.position > 30
+    ? Math.ceil((saved.duration - saved.position) / 60)
+    : 0;
+  const temporadas = details.type === "tv" ? details.seasons ?? [] : animeSeasons;
+  const seletorTemporada = (details.type === "tv" ? temporadas.length > 0 : temporadas.length > 1) && (
+    <div className="season-picker">
+      <label htmlFor="ficha-temporada">{t("Temporada:")}</label>
+      <select
+        id="ficha-temporada"
+        value={season}
+        onChange={(event) => {
+          const n = Number(event.target.value);
+          setSeason(n);
+          if (details.isAnime) {
+            const lista = animeSeasons.find((s) => s.seasonNumber === n)?.episodes;
+            if (lista?.length) {
+              setEpisodes(lista);
+              setEpisode(lista[0].episodeNumber);
+            }
+          }
+        }}
+      >
+        {temporadas.map((s) => (
+          <option key={s.seasonNumber} value={s.seasonNumber}>
+            {nomeTemporada(s, t)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 
   function irParaPlayer() {
     const destino = resumeLink({
@@ -387,23 +423,18 @@ function Ficha() {
       <header className="details-head">
         <CapaFicha src={backdrop} capa={capa} />
         <div className="details-meta">
-          <h1 tabIndex={-1}>
-            {details.title}{" "}
-            {details.year && <span className="muted">({details.year})</span>}
+          <p className="ficha-tipo">{tipoTitulo}</p>
+          <h1 tabIndex={-1} className={logoDaFicha ? "details-title-logo" : undefined}>
+            {logoDaFicha ? <img src={logoDaFicha} alt={details.title} /> : details.title}
           </h1>
-          <div className="details-tags">
-            {details.rating && <span className="tag">⭐ {details.rating}</span>}
-            {details.runtime && (
-              <span className="tag">
-                {details.runtime} {t("min")}
-              </span>
-            )}
+          <ul className="details-tags">
+            {details.rating > 0 && <li className="ficha-nota"><span aria-hidden="true">★</span> {details.rating} / 10</li>}
+            {details.year && <li>{details.year}</li>}
+            {duracaoTitulo && <li>{duracaoTitulo}</li>}
             {details.genres?.map((g) => (
-              <span className="tag" key={g}>
-                {g}
-              </span>
+              <li key={g}>{g}</li>
             ))}
-          </div>
+          </ul>
           <div className={`details-overview${sinopseLonga && !sinopseAberta ? " curta" : ""}`}>
             <p>{details.overview || t("Sem sinopse.")}</p>
             {sinopseLonga && (
@@ -428,88 +459,70 @@ function Ficha() {
               </Link>
             </p>
           )}
-          <button type="button" className="btn-play details-play" onClick={irParaPlayer}>
-            <PlayIcon />
-            {acaoPrincipal}
-          </button>
           <div className="details-actions">
+            <button type="button" className="btn-play details-play" onClick={irParaPlayer}>
+              <PlayIcon />
+              {acaoPrincipal}
+            </button>
             <Trailer src={details.trailer} />
             <AddToList details={details} />
-            <LibraryControls details={details} />
-            {user && (
-              <button
-                type="button"
-                className="lib-trailer"
-                onClick={() => setCompareOpen(true)}
-              >
-                {t("⚖ Comparar avaliação")}
-              </button>
-            )}
           </div>
+          {minutosRestantes > 0 && (
+            <div className="ficha-retoma">
+              <ProgressoVisual position={saved.position} duration={saved.duration} />
+              <span>{minutosRestantes === 1 ? t("Falta 1 min") : t("Faltam {n} min", { n: minutosRestantes })}</span>
+            </div>
+          )}
         </div>
       </header>
 
       {(details.type === "tv" || (details.isAnime && !details.isMovie)) && (
-        <div className="episodes">
-          {(details.type === "tv"
-            ? details.seasons?.length
-            : animeSeasons.length > 1) && (
-            <div className="season-picker">
-              <label>{t("Temporada:")}</label>
-              <select
-                value={season}
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  setSeason(n);
-                  // Anime: os episodios da temporada ja estao em memoria.
-                  if (details.isAnime) {
-                    const s = animeSeasons.find((x) => x.seasonNumber === n);
-                    if (s) setEpisodes(s.episodes);
-                  }
-                }}
-              >
-                {details.type === "tv"
-                  ? details.seasons?.map((s) => (
-                      <option key={s.seasonNumber} value={s.seasonNumber}>
-                        {nomeTemporada(s, t)} ({s.episodeCount} eps)
-                      </option>
-                    ))
-                  : animeSeasons.map((s) => (
-                      <option key={s.seasonNumber} value={s.seasonNumber}>
-                        {nomeTemporada(s, t)} ({s.episodes.length} eps)
-                      </option>
-                    ))}
-              </select>
-            </div>
-          )}
-          {manyEps && (
-            <div className="ep-ranges">
-              {epRanges.map((start) => {
-                const end = Math.min(start + EP_BLOCK, episodes.length);
-                return (
-                  <button
-                    key={start}
-                    className={`tf-chip ${epStart === start ? "active" : ""}`}
-                    onClick={() => setEpStart(start)}
-                  >
-                    {start + 1}-{end}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <section className="episodes" aria-labelledby="ficha-episodios">
           <EpisodeList
+            fallbackImage={details.backdrop || details.poster}
+            fallbackRuntime={details.isAnime ? Number(/^\s*(\d+)\s*min\b/i.exec(details.runtime)?.[1]) : undefined}
             episodes={visibleEpisodes}
             selected={episode}
             audioByEpisode={audiosAnime}
             progress={progress}
             onSelect={setEpisode}
-          />
-        </div>
+            headingId="ficha-episodios"
+            loading={episodesLoading}
+            seasonPicker={seletorTemporada}
+          >
+            {manyEps && (
+              <div className="ep-ranges">
+                {epRanges.map((start) => (
+                  <button
+                    key={start}
+                    type="button"
+                    className={`tf-chip ${epStart === start ? "active" : ""}`}
+                    aria-pressed={epStart === start}
+                    onClick={() => setEpStart(start)}
+                  >
+                    {episodes[start].episodeNumber}–{episodes[Math.min(start + EP_BLOCK, episodes.length) - 1].episodeNumber}
+                  </button>
+                ))}
+              </div>
+            )}
+          </EpisodeList>
+        </section>
       )}
 
-      {details.isAnime ? (
-        <div className="watch" ref={watchRef} tabIndex={-1}>
+      <section className="watch" ref={watchRef} tabIndex={-1} aria-labelledby="ficha-reproducao">
+        <header className="ficha-section-head">
+          <h2 id="ficha-reproducao">{t("Reprodução")}</h2>
+          {!isMovieLike && (
+            <p className="ficha-leitor-episodio">
+              <strong>{numeroEpisodio}</strong>
+              {tituloEpisodio && tituloEpisodio !== t("Episódio {n}", { n: episode }) && (
+                <span>{tituloEpisodio}</span>
+              )}
+            </p>
+          )}
+        </header>
+        {details.isAnime ? (
+        <>
           <div className="anime-audio-bar">
             <span className="muted" style={{ fontSize: 12 }}>
               {t("Áudio deste título:")}
@@ -635,9 +648,9 @@ function Ficha() {
             )}
             </>
           )}
-        </div>
+        </>
       ) : (
-      <div className="watch" ref={watchRef} tabIndex={-1}>
+      <>
         <div className="mode-tabs">
           <button
             className={mode === "providers" ? "active" : ""}
@@ -758,17 +771,7 @@ function Ficha() {
             onProgress={aoProgresso}
           />
         )}
-      </div>
-      )}
-
-      {details.isAnime && <CreditosAnime details={details} />}
-      {!details.isAnime && <CreditosFilme details={details} />}
-
-      {similar.length > 0 && (
-        <MediaRow
-          title={t("Se gostaste disto")}
-          items={similar}
-        />
+      </>
       )}
 
       {user && (
@@ -807,16 +810,34 @@ function Ficha() {
           )}
         </div>
       )}
+      </section>
 
-      <Comments
-        type={details.type}
-        tmdbId={details.id}
-        season={details.type === "tv" ? season : null}
-        episode={details.type === "anime" || details.type === "tv" ? episode : null}
-        posAtual={posAtual}
-        title={details.title}
-        poster={details.poster}
-      />
+      <div className="ficha-extras">
+        {user ? (
+          <section className="ficha-biblioteca" aria-labelledby="ficha-biblioteca">
+            <header className="ficha-section-head">
+              <h2 id="ficha-biblioteca">{t("Biblioteca e avaliação")}</h2>
+              <button type="button" className="lib-trailer" onClick={() => setCompareOpen(true)}>
+                {t("⚖ Comparar avaliação")}
+              </button>
+            </header>
+            <LibraryControls details={details} />
+          </section>
+        ) : <LibraryControls details={details} />}
+
+        {details.isAnime && <CreditosAnime details={details} />}
+        {!details.isAnime && <CreditosFilme details={details} />}
+        {similar.length > 0 && <MediaRow title={t("Se gostaste disto")} items={similar} />}
+        <Comments
+          type={details.type}
+          tmdbId={details.id}
+          season={details.type === "tv" ? season : null}
+          episode={details.type === "anime" || details.type === "tv" ? episode : null}
+          posAtual={posAtual}
+          title={details.title}
+          poster={details.poster}
+        />
+      </div>
 
       {compareOpen && (
         <CompareRating details={details} onClose={() => setCompareOpen(false)} />

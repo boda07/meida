@@ -12,6 +12,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
   // Estado de series
   const [season, setSeason] = useState(1);
   const [episodes, setEpisodes] = useState([]);
+  const [episodesLoading, setEpisodesLoading] = useState(true);
   const [episode, setEpisode] = useState(() => resumeRef.current.episode || 1);
   const [similar, setSimilar] = useState([]); // "Se gostaste disto"
 
@@ -59,11 +60,13 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
     if (details?.type !== "tv") return;
     let active = true;
     setEpisodes([]);
+    setEpisodesLoading(true);
     api
       .season(details.id, season)
       .then((d) => {
         if (!active) return;
-        setEpisodes(d.episodes);
+        setEpisodes(d.episodes ?? []);
+        setEpisodesLoading(false);
         // Aplica o episodio de retoma apenas na 1a carga efetiva desta temporada.
         // Re-invocacoes do efeito (StrictMode/refetch) deixam o episodio atual
         // intacto em vez de o repor a 1.
@@ -112,6 +115,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
       // Usa o episodio de retoma capturado de forma sincrona (resistente a
       // re-invocacoes do efeito em StrictMode), mas consome-o na mesma.
       setEpisode(episodioInicial());
+      setEpisodesLoading(false);
     };
     api
       .animeEpisodes(details.malId)
@@ -132,6 +136,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
         setSeason(s.seasonNumber);
         setEpisodes(s.episodes);
         setEpisode(episodioInicial());
+        setEpisodesLoading(false);
       })
       .catch(() => fallback());
   }, [details, t, resumeRef, takeResumeEpisode]);
@@ -143,6 +148,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
     season,
     setSeason,
     episodes,
+    episodesLoading,
     setEpisodes,
     episode,
     setEpisode,

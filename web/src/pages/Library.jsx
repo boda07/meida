@@ -1,6 +1,7 @@
 import Timeline from "../components/Timeline.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import NavBiblioteca from "../components/NavBiblioteca.jsx";
 import { api } from "../api/client.js";
 import ImagemCapa from "../components/ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -12,7 +13,6 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { useFocoDialogo } from "../components/useFocoDialogo.js";
 import { useLibraryUrl } from "../library/useLibraryUrl.js";
 import { NOTAS_MINIMAS } from "../library/urlLibrary.js";
-import NotaBarra from "../components/NotaBarra.jsx";
 import { useAtalhoNotaRapida } from "../library/useAtalhoNotaRapida.js";
 import { lerNotaRapida, corpoNotaRapida } from "../library/notaRapida.js";
 import Field from "../components/Field.jsx";
@@ -396,16 +396,7 @@ export default function Library() {
 
   return (
     <div className="sub-page">
-      {/* A lista e o historico sao duas seccoes da mesma biblioteca. As abas
-          ficam no topo, como separadores, e nao um botao perdido na barra. */}
-      <nav className="lib-abas">
-        <span className="lib-aba on" aria-current="page">
-          {t("A minha lista")}
-        </span>
-        <Link className="lib-aba" to="/history">
-          {t("Histórico")}
-        </Link>
-      </nav>
+      <NavBiblioteca />
       {offline && (
         <p className="lib-offline" role="status">
           {t("Sem internet — a mostrar os dados guardados.")}
@@ -916,7 +907,6 @@ export default function Library() {
                   fallback={<div className="card-noposter">{titulo}</div>}
                 />
                 <div className="card-scrim" />
-                {it.score ? <NotaBarra nota={it.score} /> : null}
                 {it.score ? <span className="card-rating">{it.score}/100</span> : null}
                 {it.watched ? (
                   <span className="card-watched" title={t("Visto")}>
