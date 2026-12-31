@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CHANGELOG, cmpVersion } from "../changelog.js";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useFocoDialogo } from "./useFocoDialogo.js";
 
 // Modal das novidades, com uma barra lateral para ver tambem as versoes antigas.
 // `initialVersion` define a versao mostrada por defeito (a mais recente, ou a que
@@ -18,6 +19,8 @@ function initialChangelogVersion(initialVersion) {
 
 export default function ChangelogModal({ initialVersion, subtitle, onClose }) {
   const t = useT();
+  const caixaRef = useRef(null);
+  useFocoDialogo(true, caixaRef, onClose);
   const [selected, setSelected] = useState(() => initialChangelogVersion(initialVersion));
   const entry = CHANGELOG.find((c) => c.version === selected) || CHANGELOG[0];
   // Os textos da versao na lingua da interface. Uma versao pode nao estar
@@ -29,11 +32,16 @@ export default function ChangelogModal({ initialVersion, subtitle, onClose }) {
   return createPortal(
     <div className="modal-overlay" onClick={onClose}>
       <div
+        ref={caixaRef}
         className="modal whatsnew changelog-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="changelog-titulo"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
-          <h3>✨ {t("Novidades")}{entry ? ` · v${entry.version}` : ""}</h3>
+          <h3 id="changelog-titulo">✨ {t("Novidades")}{entry ? ` · v${entry.version}` : ""}</h3>
           <button className="modal-close" aria-label={t("Fechar")} onClick={onClose}>
             ✕
           </button>
@@ -48,9 +56,11 @@ export default function ChangelogModal({ initialVersion, subtitle, onClose }) {
             {CHANGELOG.map((c) => (
               <button
                 key={c.version}
+                type="button"
                 className={`changelog-version ${
                   c.version === selected ? "active" : ""
                 }`}
+                aria-pressed={c.version === selected}
                 onClick={() => setSelected(c.version)}
               >
                 v{c.version}

@@ -32,6 +32,7 @@ import {
 } from "../services/jikan.js";
 import { getRating as getLetterboxdRating } from "../services/letterboxd.js";
 import { getCatalogRow } from "../services/catalogRows.js";
+import { getLogo } from "../services/tmdb/logos.js";
 import { log } from "../services/log.js";
 
 // Le as preferencias de idioma (titulo/sinopse) dos parametros do pedido.
@@ -48,6 +49,15 @@ export function langOpts(query) {
 
 export async function catalogo({ query }) {
   return { rows: await getCatalog(langOpts(query)) };
+}
+
+// Logotipo de um filme/serie para o hero. Devolve `{ logo: null }` quando o
+// tipo nao e' TMDB, o id e' invalido ou o TMDB nao tem logo.
+export async function logotipo({ query }) {
+  const { type } = query;
+  const id = String(query.id ?? "");
+  if ((type !== "movie" && type !== "tv") || !/^\d+$/.test(id)) return { logo: null };
+  return { logo: await getLogo(type, id, langOpts(query)) };
 }
 
 export async function categoria({ category, query }) {

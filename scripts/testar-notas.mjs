@@ -147,7 +147,9 @@ console.log("  4) a Library liga o atalho, o cartao em foco e o painel");
     /ativo: vista === "grade" \? cartaoAtivo : null,/.test(library) &&
     /bloqueado: Boolean\(notaItem \|\| listModal \|\| wlOpen \|\| genreOpen\),/.test(library));
   ok_("abrir o painel usa o item em foco da lista filtrada", /function abrirNotaRapida\(\) \{[\s\S]{0,260}shown\.find\(/.test(library));
-  ok_("o painel fecha com Escape", /useTeclaEsc\(\(\) => setNotaItem\(null\), \{ active: Boolean\(notaItem\) \}\)/.test(library));
+  ok_("o painel fecha com Escape e prende o foco",
+    /useFocoDialogo\(Boolean\(notaItem\), notaRef, fecharNotaRapida\)/.test(library) &&
+    /e\.key === "Escape"/.test(ler("web", "src", "components", "useFocoDialogo.js")));
   ok_("o painel e' um dialogo com titulo ligado ao h3", /role="dialog"[\s\S]{0,160}aria-modal="true"[\s\S]{0,160}aria-labelledby="nota-rapida-titulo"/.test(library));
   ok_("a caixa da nota tem foco automatico e limite 1-100",
     /id="nota-rapida-input"[\s\S]{0,240}autoFocus/.test(library) && /min=\{1\}[\s\S]{0,80}max=\{100\}/.test(library));

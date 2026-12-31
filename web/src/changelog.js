@@ -5,6 +5,55 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.2",
+    items: [
+      "Corrigido: as verificações automáticas da app voltaram a correr como deve ser, para os próximos testes e versões serem validados sem falhas falsas.",
+    ],
+    items_en: [
+      "Fixed: the app's automatic checks run properly again, so future tests and releases are validated without false failures.",
+    ],
+  },
+  {
+    version: "2.0.1",
+    items: [
+      "Melhorado: as capas na página inicial estão mais limpas. O título e o texto aparecem só quando passas o rato por cima ou usas o teclado.",
+      "Melhorado: o destaque da página inicial ocupa cerca de 80% do ecrã, por isso a primeira fila de títulos já aparece por baixo. O título, a sinopse e os botões ficam juntos.",
+      "Melhorado: o destaque mostra o logotipo do título, quando existe, e só usa os melhores títulos (nota 7 ou mais).",
+      "Mudado: no computador, os atalhos Feed, Calendário e Escolhe algo para mim passaram para o menu «Mais». Na página inicial já não aparecem os botões de voltar e avançar.",
+      "Mudado: as novidades e o ecrã inteiro passaram para o menu do perfil.",
+      "Melhorado: o guia visual tem regras e exemplos da app, e os nomes das cores de texto ficaram mais claros.",
+    ],
+    items_en: [
+      "Improved: covers on the home page are cleaner. The title and text appear only when you hover over them or use the keyboard.",
+      "Improved: the home highlight takes about 80% of the screen, so the first row of titles peeks out below. The title, synopsis and buttons stay together.",
+      "Improved: the highlight shows the title logo when available, and only uses the best titles (rating 7 or higher).",
+      "Changed: on desktop, the Feed, Calendar and Choose something for me shortcuts moved to the «More» menu. The back and forward buttons no longer appear on the home page.",
+      "Changed: what's new and full screen moved to the profile menu.",
+      "Improved: the style guide has rules and examples from the app, and the names of the text colours are clearer.",
+    ],
+  },
+  {
+    version: "2.0.0",
+    items: [
+      "Novo: a compatibilidade de gosto aparece no teu perfil e na lista de pessoas. Mostra a percentagem e os filmes, séries e anime em que as vossas notas mais diferem.",
+      "Novo: «Escolher para os dois» junta os títulos que os dois querem ver numa lista partilhada. Os dois podem acrescentar e tirar títulos; só quem criou a lista pode mudar o nome ou apagá-la.",
+      "Melhorado: no perfil, os seguidores e as pessoas que segues abrem numa janela sem saíres da página. O gráfico por meses e a divisão por estado só te aparecem a ti.",
+      "Melhorado: a app está mais fácil de usar no telemóvel e com teclado. No ecrã táctil, os botões e campos têm pelo menos 44px; há um só contorno de foco, e os campos e botões têm o mesmo aspeto em todas as páginas.",
+      "Melhorado: as janelas prendem o foco do teclado e fecham com Esc, e as abas das Definições ficam numa só linha.",
+      "Melhorado: a pesquisa tem um campo visível e editável, e os filtros mostram o que está escolhido. Quando a biblioteca está vazia, aparece uma ligação para o catálogo em vez de filtros que não fazem nada.",
+      "Melhorado: na ficha, «Reproduzir» leva-te logo ao leitor e as sinopses longas abrem com «Ler mais». No destaque da página inicial podes pausar o slideshow, e o ecrã de entrada está mais limpo.",
+    ],
+    items_en: [
+      "New: taste compatibility appears on your profile and in the people list. It shows the percentage and the films, series and anime where your ratings differ most.",
+      "New: «Choose for two» puts the titles you both want to watch into a shared list. You both can add and remove titles; only the list creator can change its name or delete it.",
+      "Improved: on your profile, followers and people you follow open in a window without leaving the page. The monthly chart and the status breakdown only appear to you.",
+      "Improved: the app is easier to use on a phone and with a keyboard. On touch screens, buttons and fields are at least 44px; there is one focus outline, and fields and buttons look the same on every page.",
+      "Improved: windows keep keyboard focus inside and close with Esc, and Settings tabs stay on a single line.",
+      "Improved: search has a visible, editable field, and filters show what is selected. When the library is empty, a link to the catalogue appears instead of filters that do nothing.",
+      "Improved: on a title page, «Play» takes you straight to the player and long synopses open with «Read more». On the home highlight you can pause the slideshow, and the sign-in screen is cleaner.",
+    ],
+  },
+  {
     version: "1.9.9",
     items: [
       "Corrigido: no leitor nativo de filmes e séries, quando a Cinejoy não tem o título, o leitor alternativo abre logo. A app deixa de perder tempo com a VidLink, que já não dá uma fonte que toque.",

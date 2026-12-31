@@ -171,6 +171,9 @@ console.log("  5) todas as rotas que devolvem titulos guardados localizam-nos");
     ["server/src/routes/progress.js", "server/src/routes/progress.js", 'progressRouter.get("/progress"'],
     ["server/src/routes/social.js", "server/src/routes/social.js", 'socialRouter.get("/users/:username/library"'],
     ["server/src/routes/social.js", "server/src/routes/social.js", 'socialRouter.get("/users/:username/lists/:id"'],
+    ["server/src/routes/social.js", "server/src/routes/social.js", 'socialRouter.get("/users/:username",'],
+    ["server/src/routes/social.js", "server/src/handlers/duo.js", 'socialRouter.get("/users/:username/duo",'],
+    ["server/src/routes/social.js", "server/src/handlers/duo.js", 'socialRouter.post("/users/:username/duo/list",'],
   ];
   const lidos = {};
   for (const [rota, regra] of ROTAS) {
@@ -203,7 +206,10 @@ console.log("  6) o cliente manda o idioma nessas chamadas");
   const client = fs.readFileSync(path.join(RAIZ, "web/src/api/client.js"), "utf8");
   const CHAMADAS = [
     "userLibrary:",
+    "userProfile:",
     "userList:",
+    "duo:",
+    "saveDuoPick:",
     "listTitles:",
     "progress: () =>",
     "library: () =>",

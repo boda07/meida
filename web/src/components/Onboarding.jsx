@@ -16,6 +16,7 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import { useLibrary } from "../library/LibraryContext.jsx";
 import { api } from "../api/client.js";
 import { onboardingStore } from "../storage/onboarding.js";
+import Field from "./Field.jsx";
 import {
   PASSOS,
   ULTIMO,
@@ -267,15 +268,14 @@ export default function Onboarding({ forcar = false, onFechar }) {
             if (o.id === "letterboxd") {
               return (
                 <div key={o.id} className="ob-porta">
-                  <label>
-                    {t("Letterboxd")}
+                  <Field label={t("Letterboxd")}>
                     <input
                       value={usernameLB}
                       onChange={(e) => setUsernameLB(e.target.value)}
                       placeholder={t("o teu username")}
                       disabled={ocupado !== null}
                     />
-                  </label>
+                  </Field>
                   <button type="button" className="set-choice active" disabled={!usernameLB.trim() || ocupado !== null} onClick={importar}>
                     {ocupadoAqui ? t("A importar...") : t("Importar")}
                   </button>
@@ -285,10 +285,15 @@ export default function Onboarding({ forcar = false, onFechar }) {
             if (o.id === "ficheiro") {
               return (
                 <div key={o.id} className="ob-porta">
-                  <label>
-                    {t("Ficheiro (JSON ou CSV exportado da MEIDA)")}
-                    <input type="file" accept=".json,.csv,text/csv,text/anytext" onChange={(e) => setFicheiro(e.target.files?.[0] || null)} disabled={ocupado !== null} />
-                  </label>
+                  <Field label={t("Ficheiro (JSON ou CSV exportado da MEIDA)")}>
+                    <input
+                      type="file"
+                      name="ficheiro"
+                      accept=".json,.csv,text/csv,text/anytext"
+                      onChange={(e) => setFicheiro(e.target.files?.[0] || null)}
+                      disabled={ocupado !== null}
+                    />
+                  </Field>
                   <button type="button" className="set-choice active" disabled={!ficheiro || ocupado !== null} onClick={importar}>
                     {ocupadoAqui ? t("A importar...") : t("Importar")}
                   </button>

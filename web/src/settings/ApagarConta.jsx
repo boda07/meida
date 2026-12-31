@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import Field from "../components/Field.jsx";
 
 const PALAVRA = "DELETE";
 
@@ -56,23 +57,19 @@ export default function ApagarConta() {
       </p>
       <p className="muted">
         {t(
-          "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor."
+          "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a palavra-passe, só o administrador a pode repor."
         )}
       </p>
-      <label className="set-field">
-        <span>{t("Password atual")}</span>
+      <Field label={t("Palavra-passe atual")}>
         <input
-          className="set-text"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-      </label>
-      <label className="set-field">
-        <span>{t("Escreve DELETE para confirmar.")}</span>
+      </Field>
+      <Field label={t("Escreve DELETE para confirmar.")}>
         <input
-          className="set-text"
           type="text"
           autoComplete="off"
           spellCheck={false}
@@ -80,7 +77,7 @@ export default function ApagarConta() {
           onChange={(e) => setConfirmacao(e.target.value)}
           placeholder={PALAVRA}
         />
-      </label>
+      </Field>
       {erro && (
         <p className="auth-error" role="alert">
           {erro}

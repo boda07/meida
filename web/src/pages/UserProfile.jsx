@@ -15,6 +15,7 @@ import { CheckIcon } from "../components/icons.jsx";
 import NotaBarra from "../components/NotaBarra.jsx";
 import ProfileStats from "../components/ProfileStats.jsx";
 import FeedSection from "../components/FeedSection.jsx";
+import Compatibilidade from "../components/Compatibilidade.jsx";
 import { statsFrom } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useTeclaEsc } from "../components/useTeclaEsc.js";
@@ -163,6 +164,10 @@ export default function UserProfile() {
   const [openList, setOpenList] = useState(null);
   const [openListItems, setOpenListItems] = useState(null);
   const [people, setPeople] = useState(null);
+  // Lista aberta no modal a partir da faixa de numeros ("followers" | "following").
+  // E' separada da aba `people`: a faixa abre a lista sem mudar de aba.
+  const [peopleModal, setPeopleModal] = useState(null);
+  const [modalPeople, setModalPeople] = useState(null);
   const [busy, setBusy] = useState(false);
   // O bloqueio corta follows e avisos nos dois sentidos e nao ha volta atras
   // para eles. O aviso tem de vir ANTES do pedido; desbloquear fica imediato.
@@ -170,6 +175,7 @@ export default function UserProfile() {
 
   // Esc fecha o aviso, como nos outros modais.
   useTeclaEsc(() => setConfirmarBloqueio(false), { active: confirmarBloqueio });
+  useTeclaEsc(() => setPeopleModal(null), { active: Boolean(peopleModal) });
 
   useEffect(() => {
     let alive = true;
@@ -179,6 +185,8 @@ export default function UserProfile() {
     setItems(null);
     setLists(null);
     setPeople(null);
+    setPeopleModal(null);
+    setModalPeople(null);
     setOpenList(null);
     setOpenListItems(null);
     setTab("activity");
@@ -191,7 +199,7 @@ export default function UserProfile() {
     return () => {
       alive = false;
     };
-  }, [username]);
+  }, [username, t.idioma]);
 
   const canView = Boolean(profile?.canView);
 
@@ -277,6 +285,8 @@ export default function UserProfile() {
       setItems(null);
       setLists(null);
       setPeople(null);
+      setPeopleModal(null);
+      setModalPeople(null);
       setOpenList(null);
       setOpenListItems(null);
       setTab("activity");
@@ -307,6 +317,17 @@ export default function UserProfile() {
   function switchTab(id) {
     setTab(id);
     if (id === "followers" || id === "following") setPeople(null);
+  }
+
+  // A faixa de numeros abre a lista num modal, sem trocar de aba: o ecra que
+  // esta' por baixo fica como estava.
+  function openPeople(tipo) {
+    setPeopleModal(tipo);
+    setModalPeople(null);
+    const fn = tipo === "followers" ? api.userFollowers : api.userFollowing;
+    fn(username)
+      .then((d) => setModalPeople(d.users || []))
+      .catch(() => setModalPeople([]));
   }
 
   async function showList(id) {
@@ -345,18 +366,11 @@ export default function UserProfile() {
         <div className="profile-id">
           <h2 className="profile-username">{u.username}</h2>
           {u.bio && <p className="profile-bio">{u.bio}</p>}
-          <div className="profile-social">
-            <button className="profile-social-link" onClick={() => switchTab("followers")}>
-              {t(
-                profile.followers === 1 ? "1 seguidor" : "{n} seguidores",
-                { n: profile.followers }
-              )}
-            </button>
-            <button className="profile-social-link" onClick={() => switchTab("following")}>
-              {t("{n} a seguir", { n: profile.following })}
-            </button>
-            {!u.isPublic && <span className="profile-private">{t("Perfil privado")}</span>}
-          </div>
+          {!u.isPublic && (
+            <div className="profile-social">
+              <span className="profile-private">{t("Perfil privado")}</span>
+            </div>
+          )}
         </div>
         <div className="profile-actions">
           {isMe ? (
@@ -366,6 +380,14 @@ export default function UserProfile() {
           ) : (
             user && (
               <>
+                {canView && !bloqueado && (
+                  <Link
+                    className="modal-btn ghost"
+                    to={`/dois/${encodeURIComponent(u.username)}`}
+                  >
+                    {t("Escolher para os dois")}
+                  </Link>
+                )}
                 {!bloqueado && (
                   <button
                     className={`modal-btn ${profile.isFollowing ? "ghost" : ""}`}
@@ -388,11 +410,13 @@ export default function UserProfile() {
         </div>
       </header>
 
-      {/* Números: quantos títulos, quantos vistos, quantos por ver, e a média das
-          notas. São texto, não cartões — o número grande carrega o peso e o
-          rótulo pequeno diz o que é. */}
-      {stats && temDados && (
-        <dl className="profile-stats">
+      {/* Números: a faixa começa pelos números da biblioteca (quando há) e acaba
+          em seguidores / a seguir. São texto, não cartões — o número grande no
+          acento carrega o peso e o rótulo pequeno em maiúsculas diz o que é.
+          Seguidores e a seguir abrem a lista num modal, sem trocar a aba. */}
+      <dl className="profile-stats">
+        {stats && temDados && (
+          <>
           <div className="profile-stat">
             <dt>{stats.total === 1 ? t("título") : t("títulos")}</dt>
             <dd>{stats.total}</dd>
@@ -437,8 +461,35 @@ export default function UserProfile() {
               <dd>{stats.media}</dd>
             </div>
           )}
-        </dl>
-      )}
+          </>
+        )}
+        <div className="profile-stat profile-stat-btn">
+          <dt>{t("Seguidores")}</dt>
+          <dd>{profile.followers}</dd>
+          <button
+            type="button"
+            className="profile-stat-open"
+            aria-label={t("Ver seguidores")}
+            onClick={() => openPeople("followers")}
+          />
+        </div>
+        <div className="profile-stat profile-stat-btn">
+          <dt>{t("A seguir")}</dt>
+          <dd>{profile.following}</dd>
+          <button
+            type="button"
+            className="profile-stat-open"
+            aria-label={t("Ver a seguir")}
+            onClick={() => openPeople("following")}
+          />
+        </div>
+      </dl>
+
+      <Compatibilidade
+        compatibilidade={profile.compatibility}
+        username={u.username}
+        romaji={romaji}
+      />
 
       {!bloqueado && (
       <div className="profile-tabs" role="tablist">
@@ -477,7 +528,7 @@ export default function UserProfile() {
       ) : tab === "library" ? (
         <PosterGrid items={items} empty={t("A biblioteca está vazia.")} romaji={romaji} />
       ) : tab === "stats" ? (
-        <ProfileStats items={items} />
+        <ProfileStats items={items} dono={isMe} />
       ) : tab === "lists" ? (
         <div className="profile-lists">
           {lists === null ? (
@@ -519,6 +570,53 @@ export default function UserProfile() {
               ))}
             </ul>
           )}
+        </div>
+      )}
+
+      {peopleModal && (
+        <div className="modal-overlay" onClick={() => setPeopleModal(null)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pessoas-modal-titulo"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h3 id="pessoas-modal-titulo">
+                {peopleModal === "followers" ? t("Seguidores") : t("A seguir")}
+              </h3>
+              <button
+                className="modal-close"
+                aria-label={t("Fechar")}
+                onClick={() => setPeopleModal(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              {modalPeople === null ? (
+                <p className="muted">{t("A carregar...")}</p>
+              ) : modalPeople.length === 0 ? (
+                <p className="muted">{t("Ninguém por aqui.")}</p>
+              ) : (
+                <ul className="people-list">
+                  {modalPeople.map((p) => (
+                    <li key={p.id} className="people-row">
+                      <Link
+                        to={`/u/${encodeURIComponent(p.username)}`}
+                        className="people-link"
+                        onClick={() => setPeopleModal(null)}
+                      >
+                        <Avatar avatar={p.avatar} name={p.username} size={40} userId={p.id} />
+                        <span>{p.username}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

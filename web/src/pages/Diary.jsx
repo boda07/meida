@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
+import Field from "../components/Field.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useFocoDialogo } from "../components/useFocoDialogo.js";
 
 const FILTERS = [
   { id: "all", label: "Tudo" },
@@ -50,6 +52,8 @@ export default function Diary() {
   const [edit, setEdit] = useState(null); // item em edicao
   const [form, setForm] = useState(null); // { status, started, finished, season, episode }
   const [saving, setSaving] = useState(false);
+  const editRef = useRef(null);
+  useFocoDialogo(Boolean(edit), editRef, () => setEdit(null));
 
   useEffect(() => {
     if (!user) {
@@ -172,18 +176,20 @@ export default function Diary() {
               </Link>
               <div className="diary-actions">
                 <button
+                  type="button"
                   className="diary-btn"
                   onClick={() => openEdit(it)}
-                  title="Editar"
-                  aria-label="Editar"
+                  title={t("Editar")}
+                  aria-label={t("Editar")}
                 >
                   ✎
                 </button>
                 <button
+                  type="button"
                   className="diary-btn"
                   onClick={() => remove(it)}
-                  title="Remover"
-                  aria-label="Remover"
+                  title={t("Remover")}
+                  aria-label={t("Remover")}
                 >
                   ✕
                 </button>
@@ -195,16 +201,28 @@ export default function Diary() {
 
       {edit && form && (
         <div className="modal-overlay" onClick={() => setEdit(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={editRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="diary-edit-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>{t("Editar —")} {edit.title}</h3>
-              <button className="modal-close" aria-label="Fechar" onClick={() => setEdit(null)}>
+              <h3 id="diary-edit-titulo">{t("Editar —")} {edit.title}</h3>
+              <button
+                type="button"
+                className="modal-close"
+                aria-label={t("Fechar")}
+                onClick={() => setEdit(null)}
+              >
                 ✕
               </button>
             </div>
             <div className="diary-form">
-              <label>
-                {t("Estado")}
+              <Field label={t("Estado")}>
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -212,45 +230,41 @@ export default function Diary() {
                   <option value="watching">{t("A ver")}</option>
                   <option value="finished">{t("Terminado")}</option>
                 </select>
-              </label>
-              <label>
-                {t("Começou")}
+              </Field>
+              <Field label={t("Começou")}>
                 <input
                   type="date"
                   value={form.started}
                   onChange={(e) => setForm({ ...form, started: e.target.value })}
                 />
-              </label>
-              <label>
-                {t("Acabou")}
+              </Field>
+              <Field label={t("Acabou")}>
                 <input
                   type="date"
                   value={form.finished}
                   onChange={(e) => setForm({ ...form, finished: e.target.value })}
                 />
-              </label>
+              </Field>
               {edit.type !== "movie" && (
                 <div className="diary-form-row">
                   {edit.type === "tv" && (
-                    <label>
-                      {t("Temporada")}
+                    <Field label={t("Temporada")}>
                       <input
                         type="number"
                         min="1"
                         value={form.season}
                         onChange={(e) => setForm({ ...form, season: e.target.value })}
                       />
-                    </label>
+                    </Field>
                   )}
-                  <label>
-                    {t("Episódio")}
+                  <Field label={t("Episódio")}>
                     <input
                       type="number"
                       min="1"
                       value={form.episode}
                       onChange={(e) => setForm({ ...form, episode: e.target.value })}
                     />
-                  </label>
+                  </Field>
                 </div>
               )}
             </div>

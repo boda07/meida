@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useWatchParty } from "../watchparty/WatchPartyContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { wpNickStore } from "../storage/wpNick.js";
+import Field from "./Field.jsx";
 
 export default function WatchPartyPainel() {
   const t = useT();
@@ -61,13 +62,12 @@ export default function WatchPartyPainel() {
           <p className="muted">
             {t("Escreve o teu nome, depois cria uma sala e envia o codigo ao teu amigo — ou entra com o codigo dele.")}
           </p>
-          <label className="wp-label">{t("O teu nome")}</label>
-          <input
-            className="wp-input"
-            placeholder={t("Como queres aparecer")}
-            value={nick}
-            onChange={(e) => setNick(e.target.value)}
-          />
+          <Field label={t("O teu nome")} help={t("Como queres aparecer")}>
+            <input
+              value={nick}
+              onChange={(e) => setNick(e.target.value)}
+            />
+          </Field>
           <button
             className="set-choice active wp-block"
             onClick={() => {
@@ -78,13 +78,13 @@ export default function WatchPartyPainel() {
           </button>
           <div className="wp-or">{t("ou entrar numa sala")}</div>
           <div className="wp-join">
-            <input
-              className="wp-input"
-              placeholder={t("Codigo da sala")}
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              maxLength={12}
-            />
+            <Field label={t("Codigo da sala")}>
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                maxLength={12}
+              />
+            </Field>
             <button
               className="set-choice"
               onClick={() => party.joinRoom(code, getNick("Convidado"))}

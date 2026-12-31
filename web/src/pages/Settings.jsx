@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
@@ -6,6 +6,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { NOMES_IDIOMA } from "../i18n/traducoes.js";
 import { settingsTabStore } from "../storage/settingsTab.js";
 import Avatar, { AVATAR_EMOJIS } from "../components/Avatar.jsx";
+import Field from "../components/Field.jsx";
 import { clearPresence, presenceSupported } from "../discord.js";
 import {
   ACCENT_PRESETS,
@@ -91,9 +92,26 @@ export default function Settings() {
     }
   });
 
+  const tabsRef = useRef(null);
+
   // Persiste a aba activa.
   useEffect(() => {
     settingsTabStore.set(tab);
+  }, [tab]);
+
+  // Em ecras estreitos as abas correm na horizontal: a aba activa tem de
+  // ficar visivel quando a pagina abre nela.
+  useEffect(() => {
+    const caixa = tabsRef.current;
+    const ativo = caixa?.querySelector('button[role="tab"][aria-selected="true"]');
+    if (!caixa || !ativo || typeof caixa.scrollTo !== "function") return;
+    const alvo = ativo.offsetLeft - (caixa.clientWidth - ativo.offsetWidth) / 2;
+    if (
+      ativo.offsetLeft < caixa.scrollLeft ||
+      ativo.offsetLeft + ativo.offsetWidth > caixa.scrollLeft + caixa.clientWidth
+    ) {
+      caixa.scrollTo({ left: Math.max(0, alvo) });
+    }
   }, [tab]);
 
   // Quem bloqueei. Sem esta lista, desbloquear exigia saber o nome de cor.
@@ -142,7 +160,7 @@ export default function Settings() {
       <h2 className="row-title">{t("Definições")}</h2>
 
       {/* Abas: uma secção de cada vez, para não teres de rolar a página toda. */}
-      <nav className="mode-tabs settings-tabs" role="tablist" aria-label={t("Secções das definições")}>
+      <nav ref={tabsRef} className="mode-tabs settings-tabs" role="tablist" aria-label={t("Secções das definições")}>
         {/* A variavel chama-se `tabDef` e nao `t`: `t` ja e' a funcao de traducao
             (do `useT()`), e um `t` dentro do map a tapava. */}
         {TABS.map((tabDef) => (
@@ -191,10 +209,8 @@ export default function Settings() {
             </button>
           </div>
           {srvMode === "remote" && (
-            <label className="set-field">
-              <span>{t("Endereço do servidor")}</span>
+            <Field label={t("Endereço do servidor")}>
               <input
-                className="set-text"
                 type="url"
                 inputMode="url"
                 placeholder="https://meida.exemplo.com"
@@ -204,7 +220,7 @@ export default function Settings() {
                 autoCapitalize="none"
                 autoCorrect="off"
               />
-            </label>
+            </Field>
           )}
           <button className="lib-watched" onClick={saveServer} disabled={srvBusy}>
             {srvBusy ? t("A guardar...") : t("Guardar e reiniciar")}
@@ -547,33 +563,36 @@ export default function Settings() {
                 )}
               </p>
             )}
-            <div className="set-img-url">
-              <input
-                className="set-input"
-                type="text"
-                placeholder={t("Cola o URL de uma imagem (https://...)")}
-                value={settings.bgImage?.startsWith("data:") ? "" : settings.bgImage || ""}
-                onChange={(e) => update({ bgImage: e.target.value.trim() })}
-              />
-              <label className="lib-watched" style={{ cursor: "pointer" }}>
-                {t("Escolher do PC")}
+            <div className="field-com-acao">
+              <Field label={t("URL da imagem")}>
                 <input
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (f) {
-                      try {
-                        update({ bgImage: await imageFileToDataUrl(f) });
-                      } catch {
-                        /* imagem invalida -> ignora */
-                      }
-                    }
-                    e.target.value = "";
-                  }}
+                  type="text"
+                  placeholder={t("Cola o URL de uma imagem (https://...)")}
+                  value={settings.bgImage?.startsWith("data:") ? "" : settings.bgImage || ""}
+                  onChange={(e) => update({ bgImage: e.target.value.trim() })}
                 />
-              </label>
+              </Field>
+              <div className="field-acoes">
+                <label className="lib-watched" style={{ cursor: "pointer" }}>
+                  {t("Escolher do PC")}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) {
+                        try {
+                          update({ bgImage: await imageFileToDataUrl(f) });
+                        } catch {
+                          /* imagem invalida -> ignora */
+                        }
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
             </div>
             {settings.bgImage && (
               <div className="set-bg-preview-row">
@@ -748,17 +767,15 @@ export default function Settings() {
             <p className="muted">
               {t("É o que os outros veem quando visitam o teu perfil. A biblioteca e as listas só aparecem se o perfil estiver público.")}
             </p>
-            <label className="set-field">
-              <span>{t("Bio")}</span>
+            <Field label={t("Bio")}>
               <textarea
-                className="set-bio"
                 value={bio}
                 maxLength={300}
                 rows={3}
                 placeholder={t("Uma frase sobre os teus gostos...")}
                 onChange={(e) => setBio(e.target.value)}
               />
-            </label>
+            </Field>
             <label className="set-toggle">
               <input
                 type="checkbox"
@@ -820,32 +837,36 @@ export default function Settings() {
               })}
             </div>
 
-            <div className="set-img-url">
-              <input
-                type="url"
-                placeholder={t("...ou cola o URL de uma imagem (https://...)")}
-                value={imgUrl}
-                onChange={(e) => setImgUrl(e.target.value)}
-              />
-              <button
-                className="lib-watched"
-                onClick={() => pickAvatar(imgUrl)}
-                disabled={saving || !imgUrl.trim()}
-              >
-                {t("Usar URL")}
-              </button>
-              <label className="lib-watched" style={{ cursor: "pointer" }}>
-                {t("Escolher do PC")}
+            <div className="field-com-acao">
+              <Field label={t("URL da imagem")}>
                 <input
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    pickAvatarFicheiro(e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
+                  type="url"
+                  placeholder={t("...ou cola o URL de uma imagem (https://...)")}
+                  value={imgUrl}
+                  onChange={(e) => setImgUrl(e.target.value)}
                 />
-              </label>
+              </Field>
+              <div className="field-acoes">
+                <button
+                  className="lib-watched"
+                  onClick={() => pickAvatar(imgUrl)}
+                  disabled={saving || !imgUrl.trim()}
+                >
+                  {t("Usar URL")}
+                </button>
+                <label className="lib-watched" style={{ cursor: "pointer" }}>
+                  {t("Escolher do PC")}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      pickAvatarFicheiro(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
             </div>
 
             {user.avatar && (

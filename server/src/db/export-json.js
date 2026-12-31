@@ -158,6 +158,12 @@ const lists = db
         "SELECT media_type AS type, external_id AS tmdb_id, title, poster, added_at FROM list_items WHERE list_id = ?"
       )
       .all(l.id),
+    // Membros da lista partilhada (ex.: «Escolher para os dois»). O import/seed
+    // remapeia estes ids para os utilizadores novos.
+    shared_with: db
+      .prepare("SELECT user_id FROM list_shares WHERE list_id = ?")
+      .all(l.id)
+      .map((s) => s.user_id),
   }));
 
 const follows = db.prepare("SELECT follower_id, followee_id, created_at FROM follows").all();

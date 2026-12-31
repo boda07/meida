@@ -119,11 +119,11 @@ release, a suite relevante completa:
 
 ```bash
 # Camadas do runner (scripts/testar.mjs) — para iterar sem correr tudo
-npm run test:rapido            # verificações locais puras/estáticas (~30 s a 1 min, 75 passos)
+npm run test:rapido            # verificações locais puras/estáticas (~30 s a 1 min, 83 passos)
 npm run test:servidor          # node --test + integração local (SQLite/HTTP temporários, 23 passos)
 npm run test:lento             # rede externa + fumo/PWA no browser (5 passos)
 
-# Suite completa: rapido + servidor + lento (103 passos; é o que a CI corre)
+# Suite completa: rapido + servidor + lento (111 passos; é o que a CI corre)
 npm test                       # = npm run test:completo
 node scripts/testar.mjs rapido --continuar   # não parar na primeira falha
 node scripts/testar.mjs --lista              # ver os passos de cada camada
@@ -194,7 +194,7 @@ Regras para testes novos ou alterados:
   `--sem-reproducao` salta-a e, para um provider só,
   `node scripts/verificar-reproducao.mjs --id=<provider>`.
 - **CI:** `.github/workflows/testes.yml` corre `npm run test:completo` em
-  `windows-latest` com Node 24 — as três camadas, os 103 passos. Um PR só está
+  `windows-latest` com Node 24 — as três camadas, os 111 passos. Um PR só está
   pronto quando a CI passa.
 
 ## Performance

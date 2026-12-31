@@ -15,9 +15,10 @@ const TYPE_FILTERS = [
 
 export default function Search() {
   const t = useT();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { settings } = useSettings();
-  const q = params.get("q") || "";
+  const q = (params.get("q") || "").trim();
+  const [texto, setTexto] = useState(q);
   const [results, setResults] = useState([]);
   // Com uma pesquisa no URL, o primeiro desenho ja' e' o esqueleto: evita o
   // instante de "Sem resultados" antes de o efeito marcar o carregamento.
@@ -26,26 +27,34 @@ export default function Search() {
   const [typeFilter, setTypeFilter] = useState("all");
 
   useEffect(() => {
+    setTexto(q);
+  }, [q]);
+
+  useEffect(() => {
     if (!q) {
       setResults([]);
+      setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
     setError(null);
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       api
         .search(q)
         .then((d) => setResults(d.results))
         .catch((e) => setError(e.message))
         .finally(() => setLoading(false));
     }, 300);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [q, settings.titleLang, settings.overviewLang, t.idioma]);
 
-  if (!q) return <p className="status muted">{t("Escreve algo na pesquisa.")}</p>;
-  if (error) return <p className="status error">{error}</p>;
-  if (!loading && !results.length)
-    return <p className="status muted">{t('Sem resultados para "{q}".', { q })}</p>;
+  function submeter(e) {
+    e.preventDefault();
+    const termo = texto.trim();
+    if (termo) setParams({ q: termo });
+    else setParams({});
+  }
 
   // Agrupa por tipo (estilo Stremio): Filmes / Séries / Anime.
   const groups = [
@@ -58,33 +67,67 @@ export default function Search() {
     .filter((g) => g.items.length);
 
   return (
-    <div className="sub-page">
-      <h2 className="row-title">{t('Resultados para "{q}"', { q })}</h2>
-      <div className="lib-filters">
-        {TYPE_FILTERS.map((f) => (
-          <button
-            key={f.id}
-            className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
-            onClick={() => setTypeFilter(f.id)}
-          >
-            {t(f.label)}
-          </button>
-        ))}
-      </div>
-      {loading ? (
-        <div className="rows">
-          <RowsSkeleton count={3} label={t('A procurar "{q}"', { q })} />
-        </div>
+    <div className="sub-page search-page">
+      <h2 className="row-title">{t("Pesquisar")}</h2>
+      <form className="search-page-form" role="search" onSubmit={submeter}>
+        <input
+          type="search"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder={t("Títulos, pessoas, géneros")}
+          aria-label={t("Títulos, pessoas, géneros")}
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+        <button type="submit" className="btn">
+          {t("Pesquisar")}
+        </button>
+      </form>
+
+      {!q ? (
+        <p className="status muted">{t("Escreve algo na pesquisa.")}</p>
+      ) : error ? (
+        <p className="status error">{error}</p>
       ) : (
-        <div className="rows">
-          {groups.map((g) => (
-            <MediaRow
-              key={g.type}
-              title={t("{r} ({n})", { r: t(g.label), n: g.items.length })}
-              items={g.items}
-            />
-          ))}
-        </div>
+        <>
+          <h2 className="row-title">{t('Resultados para "{q}"', { q })}</h2>
+          <div
+            className="lib-filters"
+            role="group"
+            aria-label={t("Filtrar por tipo")}
+          >
+            {TYPE_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
+                aria-pressed={typeFilter === f.id}
+                onClick={() => setTypeFilter(f.id)}
+              >
+                {t(f.label)}
+              </button>
+            ))}
+          </div>
+          {loading ? (
+            <div className="rows">
+              <RowsSkeleton count={3} label={t('A procurar "{q}"', { q })} />
+            </div>
+          ) : !results.length ? (
+            <p className="status muted" role="status">
+              {t('Sem resultados para "{q}".', { q })}
+            </p>
+          ) : (
+            <div className="rows">
+              {groups.map((g) => (
+                <MediaRow
+                  key={g.type}
+                  title={t("{r} ({n})", { r: t(g.label), n: g.items.length })}
+                  items={g.items}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

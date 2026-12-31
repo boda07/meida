@@ -1,12 +1,11 @@
 import Onboarding from "./components/OnboardingLazy.jsx";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import NavBaixo from "./components/NavBaixo.jsx";
 import MiniPlayer from "./miniplayer/MiniPlayerAdiado.jsx";
 import Home from "./pages/Home.jsx";
 import ChangelogAdiado from "./components/ChangelogAdiado.jsx";
-import AppFullscreen from "./components/AppFullscreen.jsx";
 import BackButton from "./components/BackButton.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
@@ -36,6 +35,7 @@ const Compare = lazy(() => import("./pages/Compare.jsx"));
 const AllRow = lazy(() => import("./pages/AllRow.jsx"));
 const Users = lazy(() => import("./pages/Users.jsx"));
 const UserProfile = lazy(() => import("./pages/UserProfile.jsx"));
+const EscolherParaDois = lazy(() => import("./pages/EscolherParaDois.jsx"));
 const Person = lazy(() => import("./pages/Person.jsx"));
 const Collection = lazy(() => import("./pages/Collection.jsx"));
 
@@ -70,6 +70,8 @@ function generosEscolhidos() {
 export default function App() {
   const t = useT();
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const semChrome = pathname === "/login" || pathname === "/register";
   useCssRestante();
   useRegistarServiceWorker();
 
@@ -107,25 +109,30 @@ export default function App() {
           navegacao com ela. Com o header dentro, o "ecra em branco" do teu
           amigo nao tinha botao de voltar nenhum (2026-10-11). A regra e' simples:
           o que permite SAIR do erro nunca fica dentro do que apanha o erro. */}
-      <BackButton />
-      <AppFullscreen />
-      <ChangelogAdiado />
-      {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary das paginas,
-          como a barra: e' navegacao e tem de funcionar mesmo com uma pagina em
-          erro. Mas tem um boundary proprio (fallback nulo): um erro dentro da
-          paleta nao pode desmontar a app inteira e deixar so' o fundo. */}
-      <ErrorBoundary fallback={null}>
-        <PaletaComandos />
-      </ErrorBoundary>
-      <Header />
-      {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
-          rebenta nao pode levar a navegacao com ela. So se ve abaixo de
-          `LIMITE` (720 px) — e' CSS, nao JavaScript, para nao haver um estado
-          que possa estar errado enquanto o dedo arrasta o ecra. */}
-      <NavBaixo />
-      {/* O mini-player fica fora do boundary, como a navegacao: uma pagina que
-          rebenta nao pode levar o video que continua a dar. */}
-      <MiniPlayer />
+      {/* Nas paginas de entrar/criar conta nao ha navegacao: o unico caminho
+          e' o proprio formulario (ou o link "Voltar ao catalogo"). */}
+      {!semChrome && (
+        <>
+          {pathname !== "/" && <BackButton />}
+          <ChangelogAdiado />
+          {/* A paleta de comandos (Ctrl/Cmd+K) fica fora do boundary das paginas,
+              como a barra: e' navegacao e tem de funcionar mesmo com uma pagina em
+              erro. Mas tem um boundary proprio (fallback nulo): um erro dentro da
+              paleta nao pode desmontar a app inteira e deixar so' o fundo. */}
+          <ErrorBoundary fallback={null}>
+            <PaletaComandos />
+          </ErrorBoundary>
+          <Header />
+          {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
+              rebenta nao pode levar a navegacao com ela. So se ve abaixo de
+              `LIMITE` (720 px) — e' CSS, nao JavaScript, para nao haver um estado
+              que possa estar errado enquanto o dedo arrasta o ecra. */}
+          <NavBaixo />
+          {/* O mini-player fica fora do boundary, como a navegacao: uma pagina que
+              rebenta nao pode levar o video que continua a dar. */}
+          <MiniPlayer />
+        </>
+      )}
       {/* O onboarding tambem fica FORA do boundary: quem acabou de criar a conta
           pode estar a ver um erro de rede, e um wizard que depende da pagina
           para aparecer e' um wizard que nunca aparece. Monta-se com sessao
@@ -160,6 +167,7 @@ export default function App() {
               <Route path="/compare" element={<Compare />} />
               <Route path="/users" element={<Users />} />
               <Route path="/u/:username" element={<UserProfile />} />
+              <Route path="/dois/:username" element={<EscolherParaDois />} />
               <Route path="/login" element={<Login mode="login" />} />
               <Route path="/register" element={<Login mode="register" />} />
             </Routes>

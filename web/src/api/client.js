@@ -21,6 +21,7 @@ import { baseNativo, ehApiNativo } from "../lib/nativoWeb.js";
 const LOCAL_API_PREFIXES = [
   "/api/health",
   "/api/catalog",
+  "/api/logo",
   "/api/rows",
   "/api/discover",
   "/api/search",
@@ -222,6 +223,7 @@ async function del(path, params = {}) {
 export const api = {
   health: () => get("/api/health"),
   catalog: () => get("/api/catalog", langParams()),
+  logo: (type, id) => get("/api/logo", { type, id, ...langParams() }),
   category: (c) => get(`/api/catalog/${c}`, langParams()),
   discover: (opts) => get("/api/discover", { ...opts, ...langParams() }),
   // Lista completa de uma row do catalogo ("Ver todos"), com pagina.
@@ -279,7 +281,8 @@ export const api = {
   deleteAccount: (password) => post("/api/auth/account/delete", { password }),
 
   // Perfis e seguir utilizadores
-  userProfile: (username) => get(`/api/users/${encodeURIComponent(username)}`),
+  userProfile: (username) =>
+    get(`/api/users/${encodeURIComponent(username)}`, langParams()),
   userLibrary: (username) =>
     get(`/api/users/${encodeURIComponent(username)}/library`, langParams()),
   userLists: (username) => get(`/api/users/${encodeURIComponent(username)}/lists`),
@@ -307,6 +310,15 @@ export const api = {
   unblock: (id) => del(`/api/users/${id}/block`),
   blockedUsers: () => get("/api/blocks"),
   userAvatar: (id) => get(`/api/users/${encodeURIComponent(id)}/avatar`),
+  // «Escolher para os dois»: compatibilidade, watchlist em comum e listas dos dois.
+  duo: (username) => get(`/api/users/${encodeURIComponent(username)}/duo`, langParams()),
+  saveDuoPick: (username, entry) =>
+    post(
+      `/api/users/${encodeURIComponent(username)}/duo/list?${new URLSearchParams({
+        titleLang: langParams().titleLang,
+      })}`,
+      entry
+    ),
 
   // Watch Party: envia um evento para a sala (o servidor difunde aos outros).
   wpSend: (payload) => post("/api/wp/send", payload),

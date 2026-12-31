@@ -43,6 +43,14 @@ const AnimeExtract = lazy(() => import("../components/AnimeExtract.jsx"));
 // sequencia, o fim do episodio pergunta antes de abrir o seguinte.
 const LIMITE_AUTOPLAY = 3;
 
+function PlayIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="5 3 19 12 5 21 5 3" />
+    </svg>
+  );
+}
+
 // A ordem dos ganchos nao e' livre: cada um precisa do que o de cima devolve.
 //   useRetoma -> useDetalhes -> useAudioTitulo -> useAbasPlayer -> useFontes
 //   -> usePresenca -> useProgresso -> useDiario -> useWatchPartySync
@@ -296,6 +304,34 @@ export default function Details() {
   // Comparar avaliacao (botao proprio, com a sessao iniciada).
   const [compareOpen, setCompareOpen] = useState(false);
 
+  // Ficha: o botao "Reproduzir" do hero chega com `?play=1`; rola ate' ao
+  // player e poe o foco la'. A sinopse longa fica recolhida em 5 linhas.
+  const watchRef = useRef(null);
+  const scrollFeitoRef = useRef(null);
+  const [sinopseAberta, setSinopseAberta] = useState(false);
+  const pediuPlay = searchParams.get("play") === "1";
+  const overview = details?.overview || "";
+  const sinopseLonga = overview.length > 320;
+
+  useEffect(() => {
+    if (!details || !pediuPlay) return;
+    const chave = `${details.type}-${details.id}`;
+    if (scrollFeitoRef.current === chave) return;
+    const alvo = watchRef.current;
+    if (!alvo) return;
+    scrollFeitoRef.current = chave;
+    const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    alvo.focus({ preventScroll: true });
+  }, [details, pediuPlay]);
+
+  function irParaPlayer() {
+    const alvo = watchRef.current;
+    if (!alvo) return;
+    alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    alvo.focus({ preventScroll: true });
+  }
+
   if (error) return <p className="status error">{error}</p>;
   if (!details) return <LoadingStatus>{t("A carregar")}</LoadingStatus>;
 
@@ -336,7 +372,19 @@ export default function Details() {
               </span>
             ))}
           </div>
-          <p className="details-overview">{details.overview || t("Sem sinopse.")}</p>
+          <div className={`details-overview${sinopseLonga && !sinopseAberta ? " curta" : ""}`}>
+            <p>{details.overview || t("Sem sinopse.")}</p>
+            {sinopseLonga && (
+              <button
+                type="button"
+                className="details-ler-mais"
+                aria-expanded={sinopseAberta}
+                onClick={() => setSinopseAberta((v) => !v)}
+              >
+                {sinopseAberta ? t("Ler menos") : t("Ler mais")}
+              </button>
+            )}
+          </div>
           {details.collection && (
             <p className="details-collection">
               <Link
@@ -349,6 +397,10 @@ export default function Details() {
             </p>
           )}
           <div className="details-actions">
+            <button type="button" className="btn-play details-play" onClick={irParaPlayer}>
+              <PlayIcon />
+              {t("Reproduzir")}
+            </button>
             <Trailer src={details.trailer} />
             <AddToList details={details} />
             <LibraryControls details={details} />
@@ -446,7 +498,7 @@ export default function Details() {
       )}
 
       {details.isAnime ? (
-        <div className="watch">
+        <div className="watch" ref={watchRef} tabIndex={-1}>
           <div className="anime-audio-bar">
             <span className="muted" style={{ fontSize: 12 }}>
               {t("Áudio deste título:")}
@@ -573,7 +625,7 @@ export default function Details() {
           )}
         </div>
       ) : (
-      <div className="watch">
+      <div className="watch" ref={watchRef} tabIndex={-1}>
         <div className="mode-tabs">
           <button
             className={mode === "providers" ? "active" : ""}

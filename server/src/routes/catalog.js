@@ -6,6 +6,7 @@
 import { Router } from "express";
 import {
   catalogo,
+  logotipo,
   categoria,
   linha,
   descobrir,
@@ -32,6 +33,15 @@ function responder(res, r) {
 catalogRouter.get("/catalog", async (req, res, next) => {
   try {
     responder(res, await catalogo({ query: req.query }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Logotipo TMDB para o hero (fallback: o titulo em texto no cliente).
+catalogRouter.get("/logo", async (req, res, next) => {
+  try {
+    responder(res, await logotipo({ query: req.query }));
   } catch (err) {
     next(err);
   }

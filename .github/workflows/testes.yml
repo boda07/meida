@@ -47,13 +47,15 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: |
+            package-lock.json
             web/package-lock.json
             server/package-lock.json
-      # So' o `server` e o `web`: a suite importa as dependencias deles (react,
-      # webtorrent, subtitle) e nao usa o electron nem o eslint da raiz. O
-      # `npm ci` da raiz descarregava o Electron (~100 MB) para nada.
+      # A raiz entra so' para o ESLint do hook de pre-commit (`testar-gancho-commit`);
+      # `--ignore-scripts` evita descarregar o Electron (~100 MB) sem precisar.
+      # O `server` e o `web` continuam a trazer as dependencias da suite.
       - name: Dependencias
         run: |
+          npm ci --ignore-scripts
           npm ci --prefix server
           npm ci --prefix web
       - name: Testes (rapido + servidor + lento)

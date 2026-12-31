@@ -8,12 +8,13 @@ import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
 import { estadoDe } from "../components/profileStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
-import { useTeclaEsc } from "../components/useTeclaEsc.js";
+import { useFocoDialogo } from "../components/useFocoDialogo.js";
 import { useLibraryUrl } from "../library/useLibraryUrl.js";
 import { NOTAS_MINIMAS } from "../library/urlLibrary.js";
 import NotaBarra from "../components/NotaBarra.jsx";
 import { useAtalhoNotaRapida } from "../library/useAtalhoNotaRapida.js";
 import { lerNotaRapida, corpoNotaRapida } from "../library/notaRapida.js";
+import Field from "../components/Field.jsx";
 
 const FILTERS = [
   { id: "all", label: "Tudo" },
@@ -96,6 +97,10 @@ export default function Library() {
   const [listModal, setListModal] = useState(null); // { action, id?, name? } | null
   const [listName, setListName] = useState("");
   const [listBusy, setListBusy] = useState(false);
+  const listModalRef = useRef(null);
+  const wlRef = useRef(null);
+  const genreRef = useRef(null);
+  const notaRef = useRef(null);
 
   function loadLists() {
     return api.lists().then((d) => setLists(d.lists));
@@ -113,12 +118,6 @@ export default function Library() {
       .then((d) => setListItems(d.list.items))
       .catch((e) => setListError(e.message));
   }, [user, selList]);
-
-  // Fecha os modais com a tecla Escape.
-  useTeclaEsc(() => {
-    setGenreOpen(false);
-    setWlOpen(false);
-  }, { active: genreOpen || wlOpen });
 
   // Já re-fetched uma vez após resposta com `pending` (evita loop).
   const refetched = useRef(false);
@@ -232,6 +231,7 @@ export default function Library() {
 
   // Existe pelo menos um genero em alguma categoria?
   const hasGenres = genreGroups.length > 0;
+  const temWatchlist = useMemo(() => items.some((i) => i.watchlist), [items]);
 
   const shown = useMemo(() => {
     // Lista personalizada aberta: mostra so os titulos dela.
@@ -349,7 +349,10 @@ export default function Library() {
     bloqueado: Boolean(notaItem || listModal || wlOpen || genreOpen),
     onAbrir: abrirNotaRapida,
   });
-  useTeclaEsc(() => setNotaItem(null), { active: Boolean(notaItem) });
+  useFocoDialogo(Boolean(listModal), listModalRef, () => setListModal(null));
+  useFocoDialogo(wlOpen, wlRef, () => setWlOpen(false));
+  useFocoDialogo(genreOpen, genreRef, () => setGenreOpen(false));
+  useFocoDialogo(Boolean(notaItem), notaRef, fecharNotaRapida);
 
   // Qualquer mudanca de filtro, ordem, tipo ou genero volta a pagina 1.
   //
@@ -407,141 +410,200 @@ export default function Library() {
           {t("Sem internet — a mostrar os dados guardados.")}
         </p>
       )}
-      <div className="lib-header">
-        <div className="lib-toolbar">
-        <div className="lib-sort">
-          <label htmlFor="lib-sort-sel">{t("Ordenar por")}</label>
-          <select
-            id="lib-sort-sel"
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {t(s.label)}
-              </option>
-            ))}
-          </select>
-          <button
-            className="lib-sort-dir"
-            title={dir === "desc" ? "Descendente" : "Ascendente"}
-            onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
-          >
-            {dir === "desc" ? "↓" : "↑"}
-          </button>
-        </div>
+      {items.length > 0 && (
+        <div className="lib-header">
+          <div className="lib-toolbar">
+            <div className="lib-sort">
+              <label htmlFor="lib-sort-sel">{t("Ordenar por")}</label>
+              <select
+                id="lib-sort-sel"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                {SORTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {t(s.label)}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="lib-sort-dir"
+                title={dir === "desc" ? t("Descendente") : t("Ascendente")}
+                aria-label={dir === "desc" ? t("Descendente") : t("Ascendente")}
+                onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
+              >
+                {dir === "desc" ? "↓" : "↑"}
+              </button>
+            </div>
 
-          {/* Filtro por nota minima: vive na URL como os outros (`?nota=80`),
-              para a vista filtrada voltar igual e poder ser partilhada. */}
-          <div className="lib-sort lib-nota">
-            <label htmlFor="lib-nota-sel">{t("Nota mínima")}</label>
-            <select
-              id="lib-nota-sel"
-              value={minScore}
-              onChange={(e) => setMinScore(Number(e.target.value))}
+            {/* Filtro por nota minima: vive na URL como os outros (`?nota=80`),
+                para a vista filtrada voltar igual e poder ser partilhada. */}
+            <div className="lib-sort lib-nota">
+              <label htmlFor="lib-nota-sel">{t("Nota mínima")}</label>
+              <select
+                id="lib-nota-sel"
+                value={minScore}
+                onChange={(e) => setMinScore(Number(e.target.value))}
+              >
+                <option value={0}>{t("Qualquer nota")}</option>
+                {NOTAS_MINIMAS.map((n) => (
+                  <option key={n} value={n}>
+                    {t("{n} ou mais", { n })}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Duas vistas da MESMA lista. Na timeline o `sort` nao se aplica, e o
+                botao desliga-se: sem isso quem clicasse em "Titulo" veria a lista
+                continuar cronologica, sem nenhuma explicacao. */}
+            <button
+              type="button"
+              className={"lib-vista" + (vista === "timeline" ? " on" : "")}
+              aria-pressed={vista === "timeline"}
+              onClick={() => setVista(vista === "grade" ? "timeline" : "grade")}
             >
-              <option value={0}>{t("Qualquer nota")}</option>
-              {NOTAS_MINIMAS.map((n) => (
-                <option key={n} value={n}>
-                  {t("{n} ou mais", { n })}
-                </option>
-              ))}
-            </select>
+              {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
+            </button>
           </div>
 
-          {/* Duas vistas da MESMA lista. Na timeline o `sort` nao se aplica, e o
-              botao desliga-se: sem isso quem clicasse em "Titulo" veria a lista
-              continuar cronologica, sem nenhuma explicacao. */}
-          <button
-            type="button"
-            className={"lib-vista" + (vista === "timeline" ? " on" : "")}
-            aria-pressed={vista === "timeline"}
-            onClick={() => setVista(vista === "grade" ? "timeline" : "grade")}
-          >
-            {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
-          </button>
+          <div className="lib-filtros-grupos">
+            <div className="lib-grupo" role="group" aria-label={t("Estado")}>
+              <span className="lib-grupo-rot">{t("Estado")}</span>
+              <div className="lib-filters">
+                {FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`tf-chip ${filter === f.id ? "active" : ""}`}
+                    aria-pressed={filter === f.id}
+                    onClick={() => setFilter(f.id)}
+                  >
+                    {t(f.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <div className="lib-filters">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              className={`tf-chip ${filter === f.id ? "active" : ""}`}
-              onClick={() => setFilter(f.id)}
-            >
-              {t(f.label)}
-            </button>
-          ))}
-          <span className="lib-filters-sep" />
-          {TYPE_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
-              onClick={() => setTypeFilter(f.id)}
-            >
-              {t(f.label)}
-            </button>
-          ))}
-          {hasGenres && (
-            <>
-              <span className="lib-filters-sep" />
+            <div className="lib-grupo" role="group" aria-label={t("Tipo")}>
+              <span className="lib-grupo-rot">{t("Tipo")}</span>
+              <div className="lib-filters">
+                {TYPE_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
+                    aria-pressed={typeFilter === f.id}
+                    onClick={() => setTypeFilter(f.id)}
+                  >
+                    {t(f.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {hasGenres && (
+              <div className="lib-grupo" role="group" aria-label={t("Género")}>
+                <span className="lib-grupo-rot">{t("Género")}</span>
+                <div className="lib-filters">
+                  <button
+                    type="button"
+                    className={`tf-chip ${genreSel.size ? "active" : ""}`}
+                    aria-haspopup="dialog"
+                    aria-expanded={genreOpen}
+                    aria-pressed={genreSel.size > 0}
+                    onClick={() => setGenreOpen(true)}
+                  >
+                    {t("Filtrar por género")}{genreSel.size ? ` (${genreSel.size})` : ""}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {temWatchlist && (
+            <div className="lib-acoes-secundarias">
               <button
-                className={`tf-chip ${genreSel.size ? "active" : ""}`}
-                onClick={() => setGenreOpen(true)}
+                type="button"
+                className="btn ghost danger lib-wl-clear"
+                onClick={() => setWlOpen(true)}
               >
-                Género{genreSel.size ? ` (${genreSel.size})` : ""}
+                {t("Limpar watchlist")}
               </button>
-            </>
+            </div>
           )}
-          <span className="lib-filters-sep" />
-          <button className="tf-chip lib-wl-clear" onClick={() => setWlOpen(true)}>
-            {t("Limpar watchlist")}
-          </button>
         </div>
-        </div>
-      </div>
+      )}
 
       {/* Listas personalizadas: "Tudo" + cada lista, com gestao (criar/renomear/apagar). */}
-      <div className="lib-lists">
-        <button
-          className={`tf-chip ${selList == null ? "active" : ""}`}
-          onClick={() => setSelList(null)}
+      {items.length > 0 && (
+        <div
+          className="lib-grupo lib-grupo-listas"
+          role="group"
+          aria-label={t("Listas")}
         >
-          {t("Tudo")}
-        </button>
-        {lists.map((l) => (
-          <span
-            key={l.id}
-            className={`lib-list-chip ${selList === l.id ? "active" : ""}`}
-          >
-            <button className="lib-list-open" onClick={() => setSelList(l.id)}>
-              {l.name} <span className="muted">{l.count}</span>
+          <span className="lib-grupo-rot">{t("Listas")}</span>
+          <div className="lib-lists">
+            <button
+              type="button"
+              className={`tf-chip ${selList == null ? "active" : ""}`}
+              aria-pressed={selList == null}
+              onClick={() => setSelList(null)}
+            >
+              {t("Tudo")}
             </button>
-            {selList === l.id && (
-              <span className="lib-list-actions">
+            {lists.map((l) => (
+              <span
+                key={l.id}
+                className={`lib-list-chip ${selList === l.id ? "active" : ""}`}
+              >
                 <button
-                  className="lib-list-btn"
-                  title={t("Renomear")}
-                  aria-label={`Renomear lista ${l.name}`}
-                  onClick={() => openListModal("rename", l.id, l.name)}
+                  type="button"
+                  className="lib-list-open"
+                  aria-pressed={selList === l.id}
+                  aria-label={t("Abrir lista {nome}", { nome: l.name })}
+                  onClick={() => setSelList(l.id)}
                 >
-                  ✎
+                  {l.name} <span className="muted">{l.count}</span>
+                  {l.mine === false && l.owner?.username && (
+                    <span className="muted lib-list-owner">@{l.owner.username}</span>
+                  )}
                 </button>
-                <button
-                  className="lib-list-btn danger"
-                  title={t("Apagar lista")}
-                  aria-label={`Apagar lista ${l.name}`}
-                  onClick={() => openListModal("delete", l.id)}
-                >
-                  ✕
-                </button>
+                {selList === l.id && l.mine !== false && (
+                  <span className="lib-list-actions">
+                    <button
+                      type="button"
+                      className="lib-list-btn"
+                      title={t("Renomear")}
+                      aria-label={`Renomear lista ${l.name}`}
+                      onClick={() => openListModal("rename", l.id, l.name)}
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      className="lib-list-btn danger"
+                      title={t("Apagar lista")}
+                      aria-label={`Apagar lista ${l.name}`}
+                      onClick={() => openListModal("delete", l.id)}
+                    >
+                      ✕
+                    </button>
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-        ))}
-        <button className="tf-chip lib-list-new" onClick={() => openListModal("create")}>
-          {t("+ Nova lista")}
-        </button>
-      </div>
+            ))}
+            <button
+              type="button"
+              className="tf-chip lib-list-new"
+              onClick={() => openListModal("create")}
+            >
+              {t("+ Nova lista")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {vista === "grade" && shown.length > 0 && (
         <p className="lib-dica-o muted">
@@ -551,9 +613,17 @@ export default function Library() {
 
       {listModal && (
         <div className="modal-overlay" onClick={() => setListModal(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={listModalRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lib-lista-modal-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>
+              <h3 id="lib-lista-modal-titulo">
                 {listModal.action === "delete"
                   ? t("Apagar lista")
                   : listModal.action === "rename"
@@ -561,8 +631,9 @@ export default function Library() {
                   : t("Nova lista")}
               </h3>
               <button
+                type="button"
                 className="modal-close"
-                aria-label="Fechar"
+                aria-label={t("Fechar")}
                 onClick={() => setListModal(null)}
               >
                 ✕
@@ -592,19 +663,17 @@ export default function Library() {
               </>
             ) : (
               <>
-                <p className="muted" style={{ padding: "0 20px" }}>
-                  {t("Nome da lista:")}
-                </p>
                 <div style={{ padding: "0 20px" }}>
-                  <input
-                    className="lib-list-name-input"
-                    value={listName}
-                    maxLength={60}
-                    autoFocus
-                    onChange={(e) => setListName(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && submitListModal()}
-                    placeholder={t("Ex.: Para ver com amigos")}
-                  />
+                  <Field label={t("Nome da lista:")}>
+                    <input
+                      value={listName}
+                      maxLength={60}
+                      autoFocus
+                      onChange={(e) => setListName(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && submitListModal()}
+                      placeholder={t("Ex.: Para ver com amigos")}
+                    />
+                  </Field>
                 </div>
                 <div className="modal-actions">
                   <button
@@ -630,10 +699,23 @@ export default function Library() {
 
       {wlOpen && (
         <div className="modal-overlay" onClick={() => setWlOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={wlRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lib-wl-modal-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>{t("Limpar watchlist")}</h3>
-              <button className="modal-close" aria-label="Fechar" onClick={() => setWlOpen(false)}>
+              <h3 id="lib-wl-modal-titulo">{t("Limpar watchlist")}</h3>
+              <button
+                type="button"
+                className="modal-close"
+                aria-label={t("Fechar")}
+                onClick={() => setWlOpen(false)}
+              >
                 ✕
               </button>
             </div>
@@ -663,12 +745,21 @@ export default function Library() {
 
       {genreOpen && (
         <div className="modal-overlay" onClick={() => setGenreOpen(false)}>
-          <div className="modal lib-genre-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={genreRef}
+            className="modal lib-genre-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lib-genre-modal-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>{t("Filtrar por género/tema")}</h3>
+              <h3 id="lib-genre-modal-titulo">{t("Filtrar por género/tema")}</h3>
               <button
+                type="button"
                 className="modal-close"
-                aria-label="Fechar"
+                aria-label={t("Fechar")}
                 onClick={() => setGenreOpen(false)}
               >
                 ✕
@@ -680,9 +771,11 @@ export default function Library() {
                   <h4 className="lib-genre-group-title">{t(grp.label)}</h4>
                   <div className="lib-genre-tags">
                     {grp.genres.map((g) => (
-                      <button
+                        <button
                         key={g}
+                        type="button"
                         className={`tf-chip ${genreSel.has(g) ? "active" : ""}`}
+                        aria-pressed={genreSel.has(g)}
                         onClick={() => toggleGenre(g)}
                       >
                         {g}
@@ -693,14 +786,19 @@ export default function Library() {
               ))}
             </div>
             <div className="modal-actions">
-              <button
+            <button
+                type="button"
                 className="modal-btn ghost"
                 disabled={!genreSel.size}
                 onClick={limparGeneros}
               >
                 {t("Limpar{n}", { n: genreSel.size ? ` (${genreSel.size})` : "" })}
               </button>
-              <button className="modal-btn" onClick={() => setGenreOpen(false)}>
+              <button
+                type="button"
+                className="modal-btn"
+                onClick={() => setGenreOpen(false)}
+              >
                 {t("Aplicar")}
               </button>
             </div>
@@ -711,10 +809,12 @@ export default function Library() {
       {notaItem && (
         <div className="modal-overlay" onClick={fecharNotaRapida}>
           <div
+            ref={notaRef}
             className="modal nota-rapida"
             role="dialog"
             aria-modal="true"
             aria-labelledby="nota-rapida-titulo"
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-head">
@@ -734,8 +834,12 @@ export default function Library() {
                 guardarNotaRapida();
               }}
             >
-              <label className="nota-rapida-campo" htmlFor="nota-rapida-input">
-                {t("Nota (1 a 100):")}
+              <Field
+                label={t("Nota (1 a 100):")}
+                help={t("Deixa em branco para marcar só como visto.")}
+                error={notaFalha}
+                className="nota-rapida-campo"
+              >
                 <input
                   id="nota-rapida-input"
                   type="number"
@@ -746,13 +850,7 @@ export default function Library() {
                   autoFocus
                   onChange={(e) => setNotaTexto(e.target.value)}
                 />
-              </label>
-              <p className="muted nota-rapida-dica">
-                {t("Deixa em branco para marcar só como visto.")}
-              </p>
-              {notaFalha && (
-                <p className="auth-error nota-rapida-falha">{notaFalha}</p>
-              )}
+              </Field>
               <div className="modal-actions">
                 <button
                   type="button"
@@ -772,13 +870,24 @@ export default function Library() {
       )}
 
       {!shown.length ? (
-        <p className="muted">
-          {selList != null
-            ? t('Esta lista esta vazia. Abre um filme/série e usa o botao "+ Lista".')
-            : items.length
-            ? t("Nada nesta categoria.")
-            : t("A tua lista esta vazia. Abre um filme/série e adiciona a watchlist, marca como visto ou da nota.")}
-        </p>
+        items.length === 0 ? (
+          <div className="lib-vazio">
+            <p className="lib-vazio-texto">
+              {t(
+                "A tua lista está vazia. Abre um filme/série e adiciona à watchlist, marca como visto ou dá nota."
+              )}
+            </p>
+            <Link className="btn" to="/">
+              {t("Explorar catálogo")}
+            </Link>
+          </div>
+        ) : selList != null ? (
+          <p className="muted">
+            {t('Esta lista está vazia. Abre um filme/série e usa o botão «+ Lista».')}
+          </p>
+        ) : (
+          <p className="muted">{t("Nada nesta categoria.")}</p>
+        )
       ) : vista === "timeline" ? (
         <Timeline
           itens={shown}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import MediaRow from "../components/MediaRow.jsx";
@@ -6,7 +6,7 @@ import MediaCard from "../components/MediaCard.jsx";
 import Hero from "../components/Hero.jsx";
 import { GridSkeleton, HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-import { useTeclaEsc } from "../components/useTeclaEsc.js";
+import { useFocoDialogo } from "../components/useFocoDialogo.js";
 import { pickHeroes } from "../home/destaques.js";
 
 // "Destaques" = as linhas curadas (estado inicial); as restantes usam /discover.
@@ -37,6 +37,7 @@ export default function Category({ category, title }) {
   const [allGenres, setAllGenres] = useState([]); // [{id,name}]
   const [genreSel, setGenreSel] = useState(() => new Set());
   const [genreOpen, setGenreOpen] = useState(false);
+  const genreRef = useRef(null);
 
   // Resultados do discover.
   const [items, setItems] = useState([]);
@@ -54,8 +55,8 @@ export default function Category({ category, title }) {
       return next;
     });
 
-  // Fecha o modal de géneros com Escape.
-  useTeclaEsc(() => setGenreOpen(false), { active: genreOpen });
+  // Fecha o modal de géneros com Escape, prende o foco e devolve-o ao botão.
+  useFocoDialogo(genreOpen, genreRef, () => setGenreOpen(false));
 
   // Carrega as linhas curadas.
   useEffect(() => {
@@ -157,8 +158,10 @@ export default function Category({ category, title }) {
             ))}
           </select>
           <button
+            type="button"
             className="lib-sort-dir"
-            title={dir === "desc" ? "Descendente" : "Ascendente"}
+            title={dir === "desc" ? t("Descendente") : t("Ascendente")}
+            aria-label={dir === "desc" ? t("Descendente") : t("Ascendente")}
             disabled={sort === "featured"}
             onClick={() => setDir((d) => (d === "desc" ? "asc" : "desc"))}
           >
@@ -167,10 +170,14 @@ export default function Category({ category, title }) {
         </div>
         {allGenres.length > 0 && (
           <button
+            type="button"
             className={`tf-chip ${genreSel.size ? "active" : ""}`}
+            aria-haspopup="dialog"
+            aria-expanded={genreOpen}
+            aria-pressed={genreSel.size > 0}
             onClick={() => setGenreOpen(true)}
           >
-            Género{genreSel.size ? ` (${genreSel.size})` : ""}
+            {t("Género")}{genreSel.size ? ` (${genreSel.size})` : ""}
           </button>
         )}
       </div>
@@ -213,16 +220,25 @@ export default function Category({ category, title }) {
 
       {genreOpen && (
         <div className="modal-overlay" onClick={() => setGenreOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={genreRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="category-genre-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>
+              <h3 id="category-genre-titulo">
                 {type === "anime"
                   ? t("Filtrar por género/tema")
                   : t("Filtrar por género")}
               </h3>
               <button
+                type="button"
                 className="modal-close"
-                aria-label="Fechar"
+                aria-label={t("Fechar")}
                 onClick={() => setGenreOpen(false)}
               >
                 ✕
@@ -232,7 +248,9 @@ export default function Category({ category, title }) {
               {allGenres.map((g) => (
                 <button
                   key={g.id}
+                  type="button"
                   className={`tf-chip ${genreSel.has(g.id) ? "active" : ""}`}
+                  aria-pressed={genreSel.has(g.id)}
                   onClick={() => toggleGenre(g.id)}
                 >
                   {g.name}
@@ -241,13 +259,18 @@ export default function Category({ category, title }) {
             </div>
             <div className="modal-actions">
               <button
+                type="button"
                 className="modal-btn ghost"
                 disabled={!genreSel.size}
                 onClick={() => setGenreSel(new Set())}
               >
                 {t("Limpar{n}", { n: genreSel.size ? ` (${genreSel.size})` : "" })}
               </button>
-              <button className="modal-btn" onClick={() => setGenreOpen(false)}>
+              <button
+                type="button"
+                className="modal-btn"
+                onClick={() => setGenreOpen(false)}
+              >
                 {t("Aplicar")}
               </button>
             </div>

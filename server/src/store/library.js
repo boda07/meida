@@ -53,6 +53,15 @@ export function listLibrary(userId) {
     .map((r) => toApi(r));
 }
 
+// So' os titulos vistos. Usado pela compatibilidade de gosto e pelas
+// interseccoes entre pessoas: evita carregar watchlists grandes que nao contam.
+export function listWatchedLibrary(userId) {
+  return db
+    .prepare("SELECT * FROM library WHERE user_id = ? AND watched = 1 ORDER BY updated_at DESC")
+    .all(userId)
+    .map((r) => toApi(r));
+}
+
 export function getLibraryItem(userId, tmdbId, type) {
   const r = db
     .prepare("SELECT * FROM library WHERE user_id = ? AND external_id = ? AND media_type = ?")

@@ -8,6 +8,12 @@ import { createHash } from "node:crypto";
 import { requireAuth, optionalAuth } from "../services/auth.js";
 import { localizarTitulos, preencherTitulosLocalizados } from "../services/tmdb.js";
 import {
+  compatibilidadeCom,
+  resumoCompatibilidade,
+  dadosDuo,
+  guardarEscolhaDuo,
+} from "../handlers/duo.js";
+import {
   getUserById,
   getUserAvatar,
   getProfileByUsername,
@@ -40,7 +46,22 @@ function publicLibrary(userId) {
 socialRouter.get("/users", optionalAuth, (req, res) => {
   const q = String(req.query.q || "").trim();
   if (!q) return res.json({ users: [] });
-  res.json({ users: searchUsers(q, 20, req.user?.id ?? null) });
+  const viewer = req.user?.id ?? null;
+  const users = searchUsers(q, 20, viewer);
+  if (viewer) {
+    for (const u of users) {
+      if (Number(u.id) === Number(viewer)) {
+        u.compatibility = null;
+        continue;
+      }
+      const perfil = getUserById(u.id);
+      u.compatibility =
+        perfil && canViewProfile(viewer, perfil)
+          ? resumoCompatibilidade(compatibilidadeCom(viewer, u.id))
+          : null;
+    }
+  }
+  res.json({ users });
 });
 
 // Quem sugerir para uma "@mencao": toda a gente, mas quem tem ligacao connosco
@@ -67,6 +88,13 @@ socialRouter.get("/users/:username", optionalAuth, (req, res) => {
   }
   const blockedByMe = viewer ? isBlocked(viewer, p.id) : false;
   const isMe = viewer === p.id;
+  const canView = canViewProfile(viewer, p);
+  const compatibility =
+    viewer && !isMe && canView ? compatibilidadeCom(viewer, p.id) : null;
+  if (compatibility?.divergences?.length) {
+    const emFalta = localizarTitulos(compatibility.divergences, req.query.titleLang);
+    preencherTitulosLocalizados(emFalta, req.query.titleLang);
+  }
   res.json({
     user: {
       id: p.id,
@@ -81,9 +109,34 @@ socialRouter.get("/users/:username", optionalAuth, (req, res) => {
     // Num perfil bloqueado por mim, "a seguir" e' sempre falso (o bloqueio
     // cortou os follows), mas nao se mostra o botao de seguir.
     isFollowing: viewer && !blockedByMe ? isFollowing(viewer, p.id) : false,
-    canView: canViewProfile(viewer, p),
+    canView,
+    compatibility,
     blockedByMe,
   });
+});
+
+// Tudo o que a pagina «Escolher para os dois» precisa. Exige login: e' uma
+// accao entre duas pessoas e usa a biblioteca de quem pede.
+socialRouter.get("/users/:username/duo", requireAuth, (req, res) => {
+  const r = dadosDuo({
+    viewerId: req.user.id,
+    username: req.params.username,
+    titleLang: req.query.titleLang,
+  });
+  if (r.erro) return res.status(r.status).json({ error: r.erro });
+  res.json(r);
+});
+
+// Guarda a escolha na lista partilhada dos dois.
+socialRouter.post("/users/:username/duo/list", requireAuth, (req, res) => {
+  const r = guardarEscolhaDuo({
+    viewerId: req.user.id,
+    username: req.params.username,
+    body: req.body,
+    titleLang: req.query.titleLang,
+  });
+  if (r.erro) return res.status(r.status).json({ error: r.erro });
+  res.json(r);
 });
 
 // Lista de bloqueados, para as Definicoes. Sem isto, desbloquear exigia saber
@@ -155,7 +208,9 @@ socialRouter.get("/users/:username/lists", optionalAuth, (req, res) => {
   if (!canViewProfile(req.user?.id, p)) {
     return res.status(403).json({ error: "Este perfil é privado." });
   }
-  res.json({ lists: listLists(p.id) });
+  // So' as listas dele: uma lista partilhada com outra pessoa e' privada do
+  // par e nao aparece no perfil publico.
+  res.json({ lists: listLists(p.id, false) });
 });
 
 // Conteudo de uma lista de outro utilizador.

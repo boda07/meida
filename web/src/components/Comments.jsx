@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import Avatar from "./Avatar.jsx";
 import { TextoComMencoes, CorpoDoComentario } from "./TextoComMencoes.jsx";
+import Field from "./Field.jsx";
 import { haQuanto, quandoCompleto, paraTempo, paraSegundos } from "../lib/tempo.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useComments } from "./useComments.js";
@@ -131,13 +132,15 @@ export function CommentItem({
         )}
         {aResponder && user && (
           <div className="comment-reply-form">
-            <TextoComMencoes
-              value={replyBody}
-              onChange={setReplyBody}
-              placeholder={t("Responder a {u}...  (escreve @ para chamar alguém)", { u: c.author.username })}
-              rows={2}
-              maxLength={2000}
-            />
+            <Field label={t("Comentar")} className="field-oculta">
+              <TextoComMencoes
+                value={replyBody}
+                onChange={setReplyBody}
+                placeholder={t("Responder a {u}...  (escreve @ para chamar alguém)", { u: c.author.username })}
+                rows={2}
+                maxLength={2000}
+              />
+            </Field>
             <div className="comment-form-foot">
               <button className="comment-link" onClick={onCancelReply}>
                 {t("Cancelar")}
@@ -283,26 +286,31 @@ export default function Comments({
         <form className="comment-form" onSubmit={handleSubmit}>
           <Avatar avatar={user.avatar} name={user.username} size={36} userId={user.id} />
           <div className="comment-form-main">
-            <TextoComMencoes
-              value={body}
-              onChange={setBody}
-              placeholder={t("Diz o que achaste...  (escreve @ para chamar alguém)")}
-              rows={2}
-              maxLength={2000}
-            />
+            <Field label={t("Comentar")} className="field-oculta">
+              <TextoComMencoes
+                value={body}
+                onChange={setBody}
+                placeholder={t("Diz o que achaste...  (escreve @ para chamar alguém)")}
+                rows={2}
+                maxLength={2000}
+              />
+            </Field>
             <div className="comment-form-foot">
-              <label className={`comment-at ${atErrado ? "erro" : ""}`}>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={atTime}
-                  onChange={(e) => setAtTime(e.target.value)}
-                  placeholder="0:00"
-                  title={t("Momento do vídeo (opcional). Aceita 2:05 ou 125.")}
-                  maxLength={8}
-                />
-                <span>{t("momento")}</span>
-              </label>
+              <div className={`comment-at ${atErrado ? "erro" : ""}`}>
+                <Field label={t("momento")} className="field-inline">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={atTime}
+                    onChange={(e) => setAtTime(e.target.value)}
+                    placeholder="0:00"
+                    title={t("Momento do vídeo (opcional). Aceita 2:05 ou 125.")}
+                    maxLength={8}
+                    aria-invalid={atErrado || undefined}
+                    aria-describedby={atErrado ? "comment-aviso-momento" : undefined}
+                  />
+                </Field>
+              </div>
               {posAtual != null && posAtual > 0 && (
                 <button
                   type="button"
@@ -326,7 +334,7 @@ export default function Comments({
       )}
 
       {atErrado && (
-        <p className="comment-aviso">
+        <p className="comment-aviso" id="comment-aviso-momento">
           {t("Esse momento não se percebe. Escreve 2:05 ou 125.")}
         </p>
       )}

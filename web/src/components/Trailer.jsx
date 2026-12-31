@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
-import { useTeclaEsc } from "./useTeclaEsc.js";
+import { useFocoDialogo } from "./useFocoDialogo.js";
 
 // Botao "Trailer" nos detalhes: abre um modal com o trailer (YouTube) embutido.
 export default function Trailer({ src }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const caixaRef = useRef(null);
 
-  // Fecha com Escape.
-  useTeclaEsc(() => setOpen(false), { active: open });
+  // Fecha com Escape, prende o foco e devolve-o ao botao "Trailer".
+  useFocoDialogo(open, caixaRef, () => setOpen(false));
 
   if (!src) return null;
 
@@ -22,12 +23,21 @@ export default function Trailer({ src }) {
       </button>
       {open && (
         <div className="modal-overlay" onClick={() => setOpen(false)}>
-          <div className="modal trailer-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={caixaRef}
+            className="modal trailer-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trailer-titulo"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h3>{t("Trailer")}</h3>
+              <h3 id="trailer-titulo">{t("Trailer")}</h3>
               <button
+                type="button"
                 className="modal-close"
-                aria-label="Fechar"
+                aria-label={t("Fechar")}
                 onClick={() => setOpen(false)}
               >
                 ✕

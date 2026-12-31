@@ -25,7 +25,18 @@ const DEMORA_MS = 180;
 // Teto de resultados mostrados. Com 20 na base, mais do que isso nao cabe.
 const MAXIMO = 8;
 
-export function TextoComMencoes({ value, onChange, placeholder, rows = 2, maxLength = 2000, className = "comment-input", autoFocus = false }) {
+export function TextoComMencoes({
+  value,
+  onChange,
+  placeholder,
+  rows = 2,
+  maxLength = 2000,
+  className = "",
+  autoFocus = false,
+  id,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+}) {
   const [sugestoes, setSugestoes] = useState([]);
   const [ligados, setLigados] = useState([]);
   const [activo, setActivo] = useState(0);
@@ -121,6 +132,9 @@ export function TextoComMencoes({ value, onChange, placeholder, rows = 2, maxLen
     <div className="mencao-wrap">
       <textarea
         ref={ta}
+        id={id}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
         className={className}
         value={value}
         autoFocus={autoFocus}

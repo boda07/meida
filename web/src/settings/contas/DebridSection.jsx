@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useT } from "../../i18n/I18nContext.jsx";
 import { api } from "../../api/client.js";
+import Field from "../../components/Field.jsx";
 
 export default function DebridSection({ user }) {
   const t = useT();
@@ -83,20 +84,21 @@ export default function DebridSection({ user }) {
               fim: t("). É um serviço pago (mas barato) que guarda os torrents em cache — por isso o stream começa imediatamente, como no Stremio."),
             })}
           </p>
-          <div className="set-img-url">
-            <input
-              type="password"
-              placeholder={t("token do Real-Debrid")}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && input.trim() && link()}
-            />
+          <div className="field-com-acao">
+            <Field label={t("Token do Real-Debrid")}>
+              <input
+                type="password"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && input.trim() && link()}
+              />
+            </Field>
             <button
               className="lib-watched"
               onClick={link}
               disabled={busy || !input.trim()}
             >
-              {busy ? t("A ligar...") : "Ligar"}
+              {busy ? t("A ligar...") : t("Ligar")}
             </button>
           </div>
         </>

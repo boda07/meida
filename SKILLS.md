@@ -111,10 +111,10 @@ ao mesmo tempo (a carga da máquina muda os números).
 migração, cache, segurança).
 
 ```bash
-npm run test:rapido                           # camada local pura/estática (~30 s a 1 min, 75 passos)
+npm run test:rapido                           # camada local pura/estática (~30 s a 1 min, 83 passos)
 npm run test:servidor                         # node --test + integração local (SQLite/HTTP temporários, 23 passos)
 npm run test:lento                            # rede externa + fumo/PWA no browser (5 passos)
-npm run test:completo                         # suite completa: as três camadas (103 passos, o que a CI corre)
+npm run test:completo                         # suite completa: as três camadas (111 passos, o que a CI corre)
 npm test                                      # o mesmo que test:completo
 
 npm --prefix server test                      # só os testes do servidor (node --test)

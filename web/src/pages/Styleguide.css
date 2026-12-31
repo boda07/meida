@@ -1,10 +1,13 @@
 /* ===== Guia de estilo (/styleguide) =====
+   (As classes .hero/.row/.card/.nav-links dos exemplos usam o CSS real da app;
+   aqui ficam so' as molduras e ajustes de tamanho para caberem no guia.) */
    Uma pagina de leitura, nao uma app dentro da app. A moldura usa os tokens
    que existem; os exemplos usam as classes reais. As unicas cores cruas sao
    as de estado (verde/vermelho), porque e' precisamente isso que a auditoria
    aponta. */
 .sg-page {
   max-width: 1120px;
+  margin-inline: auto;
 }
 
 .sg-head {
@@ -19,7 +22,7 @@
 .sg-lead {
   max-width: 62ch;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -68,7 +71,7 @@
 .sg-metric span {
   display: block;
   margin-top: 5px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -78,9 +81,154 @@
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
   background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sg-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sg-rule {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.sg-rule strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.sg-rule p {
+  margin: 0;
   color: var(--text-muted);
   font-size: 13px;
   line-height: 1.5;
+}
+
+.sg-ui-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.sg-ui-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.sg-ui-card > .sg-code {
+  margin: 0 0 10px;
+}
+
+.sg-ui-frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.sg-hero-frame .hero {
+  width: 100%;
+  max-width: none;
+  height: 300px;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(135deg, var(--bg-surface2), var(--neutral-700));
+}
+
+.sg-hero-frame .hero.com-ambiente::after {
+  height: 100px;
+}
+
+.sg-hero-frame .hero-content {
+  padding: 20px 24px;
+}
+
+.sg-hero-frame .hero-title {
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.sg-hero-frame .hero-content .body-text {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.sg-hero-frame .btn-play,
+.sg-hero-frame .btn-info {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.sg-ui-row {
+  gap: var(--space-2);
+}
+
+.sg-ui-row .row-title {
+  font-size: var(--text-16);
+}
+
+.sg-ui-row .row-scroll {
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+}
+
+.sg-card-demo {
+  width: 100px;
+}
+
+.sg-card-demo-grande {
+  width: 132px;
+}
+
+.sg-card-demo .card-footer {
+  padding: var(--space-2);
+}
+
+.sg-card-demo .card-title {
+  font-size: var(--text-12);
+}
+
+.sg-card-demo .card-subtitle {
+  font-size: 10px;
+}
+
+.sg-card-art {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--neutral-700), var(--bg-surface3));
+}
+
+.sg-ui-card-demo {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.sg-nav-demo {
+  display: flex;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface2);
+  white-space: nowrap;
+}
+
+.sg-nav-demo .nav-links a {
+  padding: var(--space-2) var(--space-3);
 }
 
 .sg-columns {
@@ -114,7 +262,7 @@
 .sg-list li {
   position: relative;
   padding-left: 15px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -132,7 +280,7 @@
 
 .sg-note {
   margin: 12px 0 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -159,7 +307,7 @@
   place-items: center;
   border-style: dashed;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 18px;
 }
 
@@ -178,7 +326,7 @@
 .sg-code {
   display: block;
   margin-top: 2px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   font-size: 11px;
   line-height: 1.35;
@@ -278,7 +426,7 @@
 }
 
 .sg-radius-field {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .sg-space {
@@ -294,7 +442,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -346,21 +494,8 @@
   background: var(--bg-surface);
 }
 
-.sg-form-card .set-input {
-  max-width: none;
+.sg-form-card .field {
   margin-top: 10px;
-}
-
-.sg-auth-card {
-  width: 100%;
-  max-width: none;
-  margin-top: 10px;
-  padding: 12px;
-  background: var(--bg-surface2);
-}
-
-.sg-auth-card input {
-  width: 100%;
 }
 
 .sg-states {
@@ -419,7 +554,7 @@
 
 .sg-table th {
   background: var(--bg-surface2);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -427,7 +562,7 @@
 }
 
 .sg-table td {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   line-height: 1.45;
 }
 
@@ -462,7 +597,9 @@
   .sg-columns,
   .sg-shape-grid,
   .sg-states,
-  .sg-form-grid {
+  .sg-form-grid,
+  .sg-rules,
+  .sg-ui-grid {
     grid-template-columns: 1fr;
   }
 

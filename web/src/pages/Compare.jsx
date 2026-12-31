@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useAtalhosComparar } from "../components/useAtalhosComparar.js";
+import Field from "../components/Field.jsx";
 
 // Título a mostrar: para anime respeita a opção ingles/romaji.
 function displayTitle(it, romaji) {
@@ -72,8 +73,7 @@ function CenterControls({ it, label, busy, onScore, onAdjust }) {
   return (
     <div className="compare-center">
       <span className="cmp-label">{label}</span>
-      <label className="compare-score">
-        {t("Nota:")}
+      <Field label={t("Nota:")} className="field-inline compare-score">
         <input
           type="number"
           min={1}
@@ -89,7 +89,7 @@ function CenterControls({ it, label, busy, onScore, onAdjust }) {
             }
           }}
         />
-      </label>
+      </Field>
       <div className="compare-btns">
         <button className="cmp-btn cmp-down" disabled={busy} onClick={() => onAdjust(-1)} title={t("Baixar 1")}>
           <span className="cmp-ico" aria-hidden="true">↓</span>
