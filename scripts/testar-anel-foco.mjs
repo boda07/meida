@@ -140,8 +140,8 @@ console.log("");
 console.log("  2) O guia de estilo deixa de listar o foco como pendente");
 {
   ok_(
-    "o guia mostra 86 tokens e 11 521 linhas",
-    /<strong>86<\/strong>/.test(styleguide) && /11 521 linhas/.test(styleguide)
+    "o guia pede a verificacao do foco com Tab",
+    /Percorre a interface com Tab e confirma que o foco está sempre visível/.test(styleguide)
   );
   ok_(
     "a auditoria ja' nao tem a linha \"Foco inconsistente\"",
@@ -150,11 +150,6 @@ console.log("  2) O guia de estilo deixa de listar o foco como pendente");
   ok_(
     "o guia passa a dizer que ha' um so' anel de foco",
     /Um só anel de foco \(`--focus-ring`\) em todos os controlos/.test(styleguide)
-  );
-  ok_(
-    "o proximo passo ja' nao pede o anel de foco",
-    !/o padding dos botões e o anel de foco/.test(styleguide) &&
-      /Reduzir os raios ad hoc com os tokens/.test(styleguide)
   );
 }
 

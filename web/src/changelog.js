@@ -5,6 +5,21 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.4",
+    items: [
+      "A página inicial tem um Top 10, cartões horizontais e pré-visualizações no computador. As capas carregam sem deslocar o conteúdo.",
+      "Os episódios mostram imagem, duração, sinopse e progresso quando disponíveis. Podes retomar diretamente de «Continua a ver» ou da ficha.",
+      "A pesquisa mostra resultados enquanto escreves, guarda as pesquisas recentes e abre com a tecla /.",
+      "O leitor nativo tem controlos maiores no telemóvel e mostra o tempo ao percorrer a barra. Se uma fonte falhar, podes tentar novamente ou mudar de fonte e continuar do mesmo ponto.",
+    ],
+    items_en: [
+      "The home page has a Top 10, horizontal cards, and desktop previews. Artwork loads without shifting the layout.",
+      "Episodes show artwork, duration, a synopsis, and progress when available. Resume directly from Continue Watching or the title page.",
+      "Search shows results as you type, remembers recent searches, and opens with the / key.",
+      "The native player has larger controls on phones and shows the timestamp as you scrub. If a source fails, retry or switch sources and continue from the same point.",
+    ],
+  },
+  {
     version: "2.0.3",
     items: [
       "Melhorado: os controlos do leitor nativo estão mais claros. A barra de progresso, o botão de reprodução, o volume, os menus e os botões de saltar a abertura ou o fim ficaram mais fáceis de ver e de usar.",

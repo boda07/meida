@@ -13,6 +13,7 @@ import {
   deleteProgress,
   setProgressPosition,
   getEpisodePosition,
+  listEpisodeProgress,
 } from "../store.js";
 import { erro } from "../services/erros.js";
 
@@ -74,6 +75,23 @@ progressRouter.get("/progress/episode", (req, res) => {
   res.json({
     item: getEpisodePosition(req.user.id, type, tmdbNum, s, Number(episode)),
   });
+});
+
+progressRouter.get("/progress/episodes", (req, res) => {
+  const { type, tmdb, season } = req.query;
+  const id = typeof tmdb === "string" ? Number(tmdb) : NaN;
+  const s = typeof season === "string" ? Number(season) : 0;
+  if (
+    !["tv", "anime"].includes(type) ||
+    !Number.isSafeInteger(id) || id < 1 ||
+    !Number.isSafeInteger(s) || s < 0 ||
+    (season !== undefined && (typeof season !== "string" || season.trim() === "")) ||
+    (type === "tv" && season === undefined) ||
+    (type === "anime" && s !== 0)
+  ) {
+    return erro(res, 400, "parametros-invalidos", "type, tmdb ou season inválidos");
+  }
+  res.json({ items: listEpisodeProgress(req.user.id, type, id, s) });
 });
 
 // Comecou a ver (arranque + posicao atual).

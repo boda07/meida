@@ -71,6 +71,9 @@ export default class ErrorBoundary extends Component {
               em branco. */}
           {detalhe && <pre className="error-boundary-detail">{detalhe}</pre>}
           <div className="error-boundary-actions">
+            <button className="btn-play" onClick={() => this.setState({ error: null })}>
+              {this.tSeguro("Tentar de novo")}
+            </button>
             <button
               className="btn ghost"
               onClick={() => {

@@ -1,25 +1,18 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { imageUrl } from "../api/client.js";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLibrary } from "../library/LibraryContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { CheckIcon } from "./icons.jsx";
 import NotaBarra from "./NotaBarra.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-
-// `srcSet` para o TMDB: evita pedir w342 num cartao de 184 px em ecras 1x
-// (desktop) e manda w342/w780 quando o ecra tem 1,75x ou o cartao e' maior.
-// URLs externos (Jikan, por exemplo) ficam so com `src`.
-function srcSetTmdb(path, tamanhos) {
-  if (!path || /^https?:\/\//i.test(path)) return undefined;
-  return tamanhos
-    .map((tam) => `${imageUrl(path, tam)} ${Number(tam.slice(1))}w`)
-    .join(", ");
-}
+import PreviaCartao from "./PreviaCartao.jsx";
+import { usePreviaCartao } from "./usePreviaCartao.js";
+import { abrirComTransicaoCapa } from "../details/transicaoCapa.js";
+import ImagemCapa from "./ImagemCapa.jsx";
 
 export default function MediaCard({ item, landscape = false }) {
   const t = useT();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const lib = useLibrary();
   const { settings } = useSettings();
@@ -53,14 +46,9 @@ export default function MediaCard({ item, landscape = false }) {
   }
 
   // Escolhe poster (portrait) ou backdrop (landscape)
-  const img = landscape
-    ? imageUrl(item.backdrop, "w500")
-    : imageUrl(item.poster, "w342");
-  const srcSet = landscape
-    ? srcSetTmdb(item.backdrop, ["w300", "w500", "w780"])
-    : srcSetTmdb(item.poster, ["w185", "w342", "w500"]);
-  const sizes = landscape ? "300px" : `${Math.max(1, Number(settings?.cardW) || 184)}px`;
-  const [broken, setBroken] = useState(false);
+  const sizes = landscape
+    ? "(min-width: 1600px) 340px, (max-width: 384px) 78vw, 300px"
+    : undefined;
 
   const subtitle = item.type === "tv" ? `${item.year || ""} · ${t("Série")}` : item.year;
 
@@ -70,37 +58,30 @@ export default function MediaCard({ item, landscape = false }) {
   // visto, nao levava a lado nenhum. A navegacao continua a funcionar pelo
   // cartaz, que e' um `Link` ao detalhe.
   const quickAria = watchlist ? t("Marcar como visto") : t("Adicionar à minha lista");
+  const preview = usePreviaCartao();
+  const path = `/details/${item.type}/${item.id}`;
 
   return (
+    <>
     <Link
-      to={`/details/${item.type}/${item.id}`}
+      to={path}
       className={`card ${landscape ? "card-landscape" : "card-portrait"}`}
+      onClick={(event) => abrirComTransicaoCapa(
+        event, navigate, path, item.title, event.currentTarget.querySelector(".card-poster img")
+      )}
+      onPointerEnter={item.role ? undefined : preview.entrar}
+      onPointerLeave={item.role ? undefined : preview.sair}
     >
       <div className="card-poster">
-        {img && !broken ? (
-          <img
-            src={img}
-            srcSet={srcSet}
-            sizes={srcSet ? sizes : undefined}
-            alt={item.title}
-            loading="lazy"
-            decoding="async"
-            onError={() => setBroken(true)}
-          />
-        ) : (
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              background: "#333",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {item.title}
-          </div>
-        )}
+        <ImagemCapa
+          path={landscape ? item.backdrop : item.poster}
+          alternativo={landscape ? item.poster : undefined}
+          formato={landscape ? "horizontal" : "poster"}
+          sizes={sizes}
+          largura={settings?.cardW}
+          alt={item.title}
+          fallback={<div className="card-noimg">{item.title}</div>}
+        />
          <div className="card-scrim" />
          {entry?.score != null && <NotaBarra nota={entry.score} />}
          <div className="card-play" aria-label={t("Reproduzir")}>
@@ -180,5 +161,17 @@ export default function MediaCard({ item, landscape = false }) {
         </div>
       )}
     </Link>
+    {preview.anchor && (
+      <PreviaCartao
+        item={item}
+        path={path}
+        anchor={preview.anchor}
+        quickAction={canQuickAdd ? quickAdd : null}
+        quickLabel={quickAria}
+        onEnter={preview.cancelar}
+        onLeave={preview.sair}
+      />
+    )}
+    </>
   );
 }

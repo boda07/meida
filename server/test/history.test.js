@@ -49,6 +49,28 @@ function resFalso() {
   return res;
 }
 
+test("progresso da temporada combina episódios vistos e posições da conta", () => {
+  const userId = novoUtilizador("progresso-temporada");
+  const otherUserId = novoUtilizador("progresso-outra-conta");
+  const title = { userId, type: "tv", tmdbId: 938, season: 2 };
+  store.finishProgress({ ...title, episode: 3, nextSeason: 2, nextEpisode: 4 });
+  store.finishProgress({ ...title, episode: 4, nextSeason: 2, nextEpisode: 5 });
+  store.saveEpisodePosition({ ...title, episode: 4, position: 780, duration: 1860 });
+  store.saveEpisodePosition({ ...title, episode: 5, position: 420, duration: 1800 });
+  store.saveEpisodePosition({ ...title, season: 1, episode: 6, position: 90 });
+  store.saveEpisodePosition({ ...title, userId: otherUserId, episode: 7, position: 60 });
+  store.saveEpisodePosition({ ...title, type: "anime", season: null, episode: 21, position: 50 });
+
+  assert.deepEqual(store.listEpisodeProgress(userId, "tv", 938, 2).sort((a, b) => a.episode - b.episode), [
+    { episode: 3, duration: null, position: null, completed: true },
+    { episode: 4, duration: 1860, position: 780, completed: false },
+    { episode: 5, duration: 1800, position: 420, completed: false },
+  ]);
+  assert.deepEqual(store.listEpisodeProgress(userId, "anime", 938, 0), [
+    { episode: 21, duration: null, position: 50, completed: false },
+  ]);
+});
+
 /* ===== Resumo por mes ==================================================== */
 
 test("historico: agrupa pelo mes LOCAL, nao pelo mes de UTC", () => {

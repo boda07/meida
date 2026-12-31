@@ -248,6 +248,26 @@ export function getEpisodePosition(userId, type, tmdbId, season, episode) {
   return { position: r.position, duration: r.duration ?? null, updatedAt: r.updated_at };
 }
 
+// Uma leitura para a lista inteira. Uma revisita com posição própria tem
+// precedência sobre a conclusão anterior do mesmo episódio.
+export function listEpisodeProgress(userId, type, tmdbId, season) {
+  const rows = db.prepare(
+    `SELECT episode, duration, NULL AS position, 1 AS completed
+       FROM episode_history
+      WHERE user_id = ?1 AND media_type = ?2 AND external_id = ?3 AND season = ?4
+      UNION ALL
+     SELECT episode, duration, position, 0 AS completed
+       FROM episode_progress
+      WHERE user_id = ?1 AND media_type = ?2 AND external_id = ?3 AND season = ?4
+      ORDER BY completed DESC`
+  ).all({ 1: userId, 2: type, 3: tmdbId, 4: season });
+  const byEpisode = new Map(rows.map((row) => [
+    row.episode,
+    { ...row, completed: Boolean(row.completed) },
+  ]));
+  return [...byEpisode.values()];
+}
+
 /** Grava/atualiza a posicao de um episodio. Devolve false se os dados nao servem. */
 export function saveEpisodePosition(e) {
   if (e.episode == null) return false;

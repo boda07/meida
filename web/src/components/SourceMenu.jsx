@@ -32,7 +32,8 @@ export default function SourceMenu({ fontes = [], fonteIndice = -1, onEscolher }
         aria-label={t("Fontes")}
         aria-expanded={aberto}
       >
-        <IconFontes />
+        <IconFontes /> {t("Fontes")}
+        <span className="pc-fonte-nome">{fontes[fonteIndice]}</span>
       </button>
 
       {aberto && (

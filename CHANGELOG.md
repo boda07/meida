@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.4
+
+- **Catálogo e fichas** — a Home ganha Top 10 e filas horizontais. As capas reservam espaço antes de carregar e os cartões mostram uma pré-visualização no desktop. A transição para a ficha respeita a preferência por movimento reduzido.
+- **Episódios e retoma** — a lista mostra miniatura, duração, sinopse e progresso quando disponíveis. «Continua a ver» usa cartões horizontais e permite retomar num clique. O botão principal da ficha indica o episódio a retomar.
+- **Pesquisa e estados** — resultados à medida que escreves, pesquisas recentes e atalho `/`. Vários ecrãs vazios e de erro passam a explicar o que aconteceu e a apresentar uma ação.
+- **Leitor e guia de estilo** — controlos adaptados à largura do vídeo, tempo no arrasto, marcações de abertura e créditos, definições agrupadas e recuperação de falhas com retoma da posição. O guia documenta as regras visuais e as verificações de interface.
+
 ## 2.0.3
 
 Controlos do leitor nativo HLS mais claros, com cores do sistema de tokens e alvos de 44 px no telemóvel; atualização de segurança de `ws` e `js-yaml` pelo Dependabot.

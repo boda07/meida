@@ -12,6 +12,8 @@ import { useAspeto } from "./useAspeto.js";
 import { useTemporizadorSono } from "./useTemporizadorSono.js";
 import { destinoDoSalto } from "./tempoPlayer.js";
 
+import { formatarTempo } from "./pularIntro.js";
+
 // Barra de controlos do player, NOSSA.
 //
 // PORQUE NAO USAR OS DO BROWSER: a barra que o `<video controls>` desenha
@@ -33,7 +35,7 @@ import { destinoDoSalto } from "./tempoPlayer.js";
 
 const OCULTAR_MS = 2600;
 
-export default function PlayerControls({ videoRef, children }) {
+export default function PlayerControls({ videoRef, children, opcoes, intro, outro, erro }) {
   const t = useT();
   const [aDar, setADar] = useState(true); // a reproduzir? (para esconder a barra)
   const [barraVisivel, setBarraVisivel] = useState(true);
@@ -60,6 +62,8 @@ export default function PlayerControls({ videoRef, children }) {
     preenchimentoRef,
     bolinhaRef,
     carregadoRef,
+    arrastoRef,
+    pintar,
   } = useVideoState(videoRef);
 
   // Persiste volume/mudo no localStorage e restaura ao montar um video novo.
@@ -115,40 +119,41 @@ export default function PlayerControls({ videoRef, children }) {
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
   };
 
-  // Enquanto se arrasta, so' se pinta a barra (por ref, sem render). O seek
-  // verdadeiro acontece no `pointerup`.
+  const previaRef = useRef(null);
+  const mostrarTempo = (e) => {
+    const f = fracaoDoPonteiro(e);
+    const previa = previaRef.current;
+    if (duracao && previa) {
+      previa.hidden = false;
+      previa.style.setProperty("--posicao", (f * 100) + "%");
+      previa.textContent = formatarTempo(f * duracao);
+    }
+    if (arrastoRef.current !== null) {
+      arrastoRef.current = f;
+      pintar();
+    }
+  };
+
   const aoArrancar = (e) => {
-    const f = fracaoDoPonteiro(e);
-    arrastoRef.current = f;
+    if (!duracao || !e.isPrimary || e.button !== 0) return;
+    arrastoRef.current = 0;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    const pct = (f * 100).toFixed(2) + "%";
-    if (preenchimentoRef.current) preenchimentoRef.current.style.width = pct;
-    if (bolinhaRef.current) bolinhaRef.current.style.left = pct;
+    mostrarTempo(e);
   };
 
-  const aoArrastar = (e) => {
-    if (arrastoRef.current === null) return;
-    const f = fracaoDoPonteiro(e);
-    arrastoRef.current = f;
-    const pct = (f * 100).toFixed(2) + "%";
-    if (preenchimentoRef.current) preenchimentoRef.current.style.width = pct;
-    if (bolinhaRef.current) bolinhaRef.current.style.left = pct;
-  };
-
-  const aoLargar = (e) => {
+  const terminar = (e) => {
+    if (!e.isPrimary) return;
     const f = arrastoRef.current;
     arrastoRef.current = null;
-    if (f === null) return;
+    previaRef.current.hidden = true;
     const video = videoRef.current;
-    if (!video || !Number.isFinite(video.duration)) return;
-    video.currentTime = f * video.duration;
-    // O Watch Party tem de saber: um seek nosso que nao passa pelo `seeked`
-    // do outro jogador deixa os participantes dessincronizados.
-    video.dispatchEvent(new Event("seeked"));
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (f !== null && e.type === "pointerup" && video && duracao) {
+      video.currentTime = f * duracao;
+      video.dispatchEvent(new Event("seeked"));
+    }
+    pintar();
+    mostrar();
   };
-
-  const arrastoRef = useRef(null); // {fracao} enquanto se arrasta
 
   // ---- acoes ---------------------------------------------------------------
   // Saltar 10 s para tras/frente. A conta (limites 0 e duracao) esta' em
@@ -233,153 +238,170 @@ export default function PlayerControls({ videoRef, children }) {
     }
   };
 
-  // Formata o tempo: M:SS abaixo de 1 h, H:MM:SS acima de 1 h (ex.: 1:05:00).
-  const formatarTempo = (s) => {
-    const total = Math.max(0, Math.floor(s || 0));
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const sec = total % 60;
-    const mm = String(m).padStart(2, "0");
-    const ss = String(sec).padStart(2, "0");
-    return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
-  };
-
   return (
-    <div className={`pc-barra ${barraVisivel ? "visivel" : "escondida"}`}>
-      {/* A barra do seek e' a coisa mais larga de toda a barra: e' onde o rato
-          vai por defeito, e e' o que o browser faz. */}
-      <div
-        className="pc-seek"
-        onPointerDown={aoArrancar}
-        onPointerMove={aoArrastar}
-        onPointerUp={aoLargar}
-        onPointerCancel={aoLargar}
-        role="slider"
-        tabIndex={0}
-        aria-label={t("Posicao no video")}
-        aria-valuemin={0}
-        aria-valuemax={Math.max(0, Math.floor(duracao))}
-        aria-valuenow={segundo}
-      >
-        <div className="pc-seek-trilho">
-          {/* Zona carregada (buffered), atras da barra de progresso. */}
-          <div className="pc-seek-carregado" ref={carregadoRef} />
-          <div className="pc-seek-cheio" ref={preenchimentoRef} />
-          <div className="pc-seek-bolinha" ref={bolinhaRef} />
+    <>
+      {buffering && !erro && (
+        <div role="status" className="pc-espera">
+          <span className="pc-buffering" aria-hidden="true" />
+          {t("A carregar…")}
         </div>
-      </div>
-
-      <div className="pc-linha">
-        <button
-          type="button"
-          className="pc-btn"
-          onClick={alternarPlay}
-          title={aDar ? t("Pausar vídeo") : t("Reproduzir")}
-          aria-label={aDar ? t("Pausar vídeo") : t("Reproduzir")}
+      )}
+      <div onFocus={mostrar} className={`pc-barra ${barraVisivel ? "visivel" : "escondida"}`}>
+        {/* A barra do seek e' a coisa mais larga de toda a barra: e' onde o rato
+            vai por defeito, e e' o que o browser faz. */}
+        <div
+          className="pc-seek"
+          onPointerDown={aoArrancar}
+          onPointerMove={(e) => e.isPrimary && mostrarTempo(e)}
+          onPointerLeave={() => { if (arrastoRef.current === null) previaRef.current.hidden = true; }}
+          onPointerUp={terminar}
+          onPointerCancel={terminar}
+          onKeyDown={(e) => {
+            if (!duracao || e.altKey || e.ctrlKey || e.metaKey) return;
+            const passos = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, Home: -duracao, End: duracao };
+            if (!Object.hasOwn(passos, e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            saltar(passos[e.key]);
+          }}
+          role="slider"
+          tabIndex={0}
+          aria-label={t("Posição no vídeo")}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(0, Math.floor(duracao))}
+          aria-valuenow={segundo}
+          aria-valuetext={formatarTempo(segundo)}
         >
-          {aDar ? <IconPausa /> : <IconPlay />}
-        </button>
+          <span ref={previaRef} className="pc-previa" hidden />
+          <div className="pc-seek-trilho">
+            {/* Zona carregada (buffered), atras da barra de progresso. */}
+            <div className="pc-seek-carregado" ref={carregadoRef} />
+            <div className="pc-seek-cheio" ref={preenchimentoRef} />
+            {[intro, outro].map((parte, i) => parte && parte.start >= 0 && parte.start < duracao && parte.end > parte.start && (
+              <span key={i} className="pc-marca" aria-hidden="true"
+                style={{ left: (parte.start / duracao * 100) + "%", width: ((Math.min(parte.end, duracao) - parte.start) / duracao * 100) + "%" }} />
+            ))}
+            <div className="pc-seek-bolinha" ref={bolinhaRef} />
+          </div>
+        </div>
 
-        <button
-          type="button"
-          className="pc-btn pc-btn-skip"
-          onClick={() => saltar(-10)}
-          title={t("Retroceder 10 segundos")}
-          aria-label={t("Retroceder 10 segundos")}
-        >
-          <IconSaltar />
-        </button>
-        <button
-          type="button"
-          className="pc-btn pc-btn-skip"
-          onClick={() => saltar(10)}
-          title={t("Avançar 10 segundos")}
-          aria-label={t("Avançar 10 segundos")}
-        >
-          <IconSaltar avancar />
-        </button>
-
-        <span className="pc-tempo">
-          {buffering && <span className="pc-buffering" aria-hidden="true" />}
-          {formatarTempo(segundo)}
-          <span className="pc-tempo-de">/{formatarTempo(duracao)}</span>
-        </span>
-
-        {sonoMinutos > 0 && (
-          <span className="pc-sono" title={t("Temporizador de sono")}>
-            <IconSono />
-            {formatarTempo(sonoRestante)}
-          </span>
-        )}
-
-        <div className="pc-vazio" />
-
-        {/* Os botoes que o `children` traz (o de legendas) entram aqui, na
-            ordem que o `Player` quiser — e' a barra que decide a posicao. */}
-        {children}
-
-        <div className="pc-volume">
+        <div className="pc-linha">
           <button
             type="button"
             className="pc-btn"
-            onClick={alternarMudo}
-            title={mudo || volume === 0 ? t("Com som") : t("Sem som")}
-            aria-label={mudo || volume === 0 ? t("Com som") : t("Sem som")}
+            onClick={alternarPlay}
+            title={aDar ? t("Pausar vídeo") : t("Reproduzir")}
+            aria-label={aDar ? t("Pausar vídeo") : t("Reproduzir")}
           >
-            {mudo || volume === 0 ? <IconMudo /> : <IconVolume />}
+            {aDar ? <IconPausa /> : <IconPlay />}
           </button>
-          <input
-            type="range"
-            className="pc-volume-tilho"
-            min="0"
-            max="1"
-            step="0.05"
-            value={mudo ? 0 : volume}
-            onChange={mudarVolume}
-            aria-label={t("Volume")}
-          />
-        </div>
 
-        <button
-          type="button"
-          className="pc-btn pc-btn-vel"
-          onClick={alternarVelocidade}
-          title={`x${velocidade} ${t("Velocidade")}`}
-          aria-label={`x${velocidade} ${t("Velocidade")}`}
-        >
-          <IconVelocidade velocidade={velocidade} />
-        </button>
-        <button
-          type="button"
-          className="pc-btn pc-btn-pip"
-          onClick={alternarPiP}
-          title={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
-          aria-label={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
-        >
-          <IconPiP ativo={piP} />
-        </button>
-        <PlayerSettings
-          velocidade={velocidade}
-          onVelocidade={definirVelocidade}
-          aspeto={aspeto}
-          onAspeto={mudarAspeto}
-          brilho={brilho}
-          onBrilho={mudarBrilho}
-          sono={sonoMinutos}
-          sonoRestante={sonoRestante}
-          onSono={definirSono}
-        />
-        <button
-          type="button"
-          className="pc-btn"
-          onClick={ecraInteiro}
-          title={t("Ecra inteiro")}
-          aria-label={t("Ecra inteiro")}
-        >
-          <IconEcraInteiro />
-        </button>
+          <button
+            type="button"
+            className="pc-btn pc-btn-skip"
+            onClick={() => saltar(-10)}
+            title={t("Retroceder 10 segundos")}
+            aria-label={t("Retroceder 10 segundos")}
+          >
+            <IconSaltar />
+          </button>
+          <button
+            type="button"
+            className="pc-btn pc-btn-skip"
+            onClick={() => saltar(10)}
+            title={t("Avançar 10 segundos")}
+            aria-label={t("Avançar 10 segundos")}
+          >
+            <IconSaltar avancar />
+          </button>
+
+          <span className="pc-tempo">
+            {formatarTempo(segundo)}
+            <span className="pc-tempo-de">/{formatarTempo(duracao)}</span>
+          </span>
+
+          {sonoMinutos > 0 && (
+            <span className="pc-sono" title={t("Temporizador de sono")}>
+              <IconSono />
+              {formatarTempo(sonoRestante)}
+            </span>
+          )}
+
+          <div className="pc-vazio" />
+
+          {/* Os botoes que o `children` traz (o de legendas) entram aqui, na
+              ordem que o `Player` quiser — e' a barra que decide a posicao. */}
+          {children}
+
+          <div className="pc-volume">
+            <button
+              type="button"
+              className="pc-btn"
+              onClick={alternarMudo}
+              title={mudo || volume === 0 ? t("Com som") : t("Sem som")}
+              aria-label={mudo || volume === 0 ? t("Com som") : t("Sem som")}
+            >
+              {mudo || volume === 0 ? <IconMudo /> : <IconVolume />}
+            </button>
+            <input
+              type="range"
+              className="pc-volume-tilho"
+              min="0"
+              max="1"
+              step="0.05"
+              value={mudo ? 0 : volume}
+              onChange={mudarVolume}
+              aria-label={t("Volume")}
+            />
+          </div>
+
+          <PlayerSettings
+            opcoes={opcoes}
+            ciclo={(
+              <button
+                type="button"
+                className="pc-btn pc-btn-vel"
+                onClick={alternarVelocidade}
+                title={`x${velocidade} ${t("Velocidade")}`}
+                aria-label={`x${velocidade} ${t("Velocidade")}`}
+              >
+                <IconVelocidade velocidade={velocidade} />
+              </button>
+            )}
+            janela={document.pictureInPictureEnabled && (
+              <button
+                type="button"
+                className="pc-btn pc-btn-pip"
+                onClick={alternarPiP}
+                title={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
+                aria-label={piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
+              >
+                <IconPiP ativo={piP} />
+                {piP ? t("Sair do picture-in-picture") : t("Picture-in-picture")}
+              </button>
+            )}
+            velocidade={velocidade}
+            onVelocidade={definirVelocidade}
+            aspeto={aspeto}
+            onAspeto={mudarAspeto}
+            brilho={brilho}
+            onBrilho={mudarBrilho}
+            sono={sonoMinutos}
+            sonoRestante={sonoRestante}
+            onSono={definirSono}
+          />
+          <button
+            type="button"
+            className="pc-btn"
+            onClick={ecraInteiro}
+            title={t("Ecra inteiro")}
+            aria-label={t("Ecra inteiro")}
+          >
+            <IconEcraInteiro />
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

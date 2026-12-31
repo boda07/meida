@@ -6,7 +6,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 // `href` e' opcional: quando a pagina onde a linha vive ja' E' a lista completa
 // (ex.: /movies com as suas proprias rows), nao se mostra um "Ver todos" que so'
 // recarregava a mesma pagina.
-export default function MediaRow({ title, items, href }) {
+export default function MediaRow({ title, items, href, ranked = false, landscape = false }) {
   const t = useT();
   const scrollRef = useRef(null);
   // Cada seta so' existe se houver mesmo cartoes para esse lado. Sem isto, a
@@ -34,6 +34,7 @@ export default function MediaRow({ title, items, href }) {
   }, [atualizarSetas, items?.length]);
 
   if (!items?.length) return null;
+  const Scroll = ranked ? "ol" : "div";
 
   const scroll = (direction) => {
     if (scrollRef.current) {
@@ -90,11 +91,23 @@ export default function MediaRow({ title, items, href }) {
             </svg>
           </button>
         ) : null}
-        <div className="row-scroll" ref={scrollRef} onScroll={atualizarSetas}>
-          {items.map((item) => (
-            <MediaCard key={`${item.type}-${item.id}`} item={item} />
-          ))}
-        </div>
+        <Scroll
+          className={ranked ? "row-scroll row-scroll-ranked" : "row-scroll"}
+          role={ranked ? "list" : undefined}
+          ref={scrollRef}
+          onScroll={atualizarSetas}
+        >
+          {items.map((item, index) => {
+            const key = `${item.type}-${item.id}`;
+            if (!ranked) return <MediaCard key={key} item={item} landscape={landscape} />;
+            return (
+              <li key={key} className="row-ranked-item">
+                <span className="row-rank" aria-hidden="true">{index + 1}</span>
+                <MediaCard item={item} />
+              </li>
+            );
+          })}
+        </Scroll>
         {podeDireita ? (
           <button
             className="row-arrow row-arrow-right"

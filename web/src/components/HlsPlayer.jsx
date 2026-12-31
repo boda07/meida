@@ -26,6 +26,7 @@ import { api } from "../api/client.js";
 // `intro` / `outro`: `{start, end}` em segundos, como o MegaPlay devolve.
 // `pularIntro.js` — a logica e' pura e esta testada por mutacao.
 export default function HlsPlayer({
+  autoIniciar = false,
   sources = [],
   subtitles = [],
   startAt,
@@ -33,7 +34,7 @@ export default function HlsPlayer({
   onLoaded,
   onErro, // falha fatal irrecuperavel: o Player passa para a fonte seguinte
   erro: erroFonte = null, // nome da fonte que falhou (mostra o aviso dentro do player)
-  onTentar, // () => void — o Player recria o hls.js e tenta outra vez
+  onTentar, // (tempo) => void — o Player recria o hls.js e tenta outra vez
   intro = null,
   outro = null,
   fonte = "", // quem serve este video (o atraso das legendas e' por fonte)
@@ -270,12 +271,16 @@ export default function HlsPlayer({
 
   // Segundo atual sempre a mao: o clique na fonte ou a saida da ficha leem o
   // tempo exato em vez do ultimo progresso (que chega a cada ~5 s).
+  const ultimoTempo = useRef(null);
   useEffect(() => {
-    if (!tempoVivoRef) return undefined;
+    ultimoTempo.current = null;
     const video = videoRef.current;
     if (!video) return undefined;
     const aoTempo = () => {
-      tempoVivoRef.current = video.currentTime || 0;
+      // Ao desmontar a fonte, o hls.js pode emitir um último timeupdate a zero.
+      if (video.readyState < 1) return;
+      ultimoTempo.current = video.currentTime;
+      if (tempoVivoRef) tempoVivoRef.current = video.currentTime;
     };
     video.addEventListener("timeupdate", aoTempo);
     video.addEventListener("seeked", aoTempo);
@@ -352,6 +357,11 @@ export default function HlsPlayer({
     }
   }
 
+  const posicaoAtual = () => {
+    const video = videoRef.current;
+    return video?.readyState >= 1 ? video.currentTime : ultimoTempo.current ?? startAt ?? 0;
+  };
+
   if (!src) return mini ? null : <p className="muted">{t("Sem fonte.")}</p>;
 
   if (mini) {
@@ -415,7 +425,7 @@ export default function HlsPlayer({
         }}
       >
         {/* SEM `controls`: a barra e' nossa (ver `PlayerControls.jsx`). */}
-        <video ref={videoRef} autoPlay={settings.autoplay} crossOrigin="anonymous" playsInline>
+        <video ref={videoRef} autoPlay={settings.autoplay || autoIniciar} crossOrigin="anonymous" playsInline>
           <SubtitleTracks subtitles={todasAsLegendas} delay={atrasoAplicado} selecionada={selecionada} onFalha={aoFalhar} />
         </video>
         {gestos.brilho < 1 && (
@@ -432,10 +442,16 @@ export default function HlsPlayer({
               <button
                 type="button"
                 className="player-reload"
-                onClick={onTentar}
+                onClick={() => onTentar(posicaoAtual())}
                 title={t("Tentar de novo")}
               >
                 {t("Tentar de novo")}
+              </button>
+            )}
+            {fontes.length > 1 && onEscolherFonte && (
+              <button type="button" className="player-reload"
+                onClick={() => onEscolherFonte((fonteIndice + 1) % fontes.length, posicaoAtual())}>
+                {t("Mudar de fonte")}
               </button>
             )}
           </div>
@@ -490,20 +506,29 @@ export default function HlsPlayer({
             </div>
           </div>
         )}
-        <PlayerControls videoRef={videoRef}>
-          <SourceMenu
-            fontes={fontes}
-            fonteIndice={fonteIndice}
-            onEscolher={(i) =>
-              onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)
-            }
-          />
-          <QualityMenu
-            niveis={niveis}
-            nivelAuto={nivelAuto}
-            ativo={ativo}
-            onMudar={mudarQualidade}
-          />
+        <PlayerControls
+          videoRef={videoRef}
+          intro={intro}
+          outro={outro}
+          erro={erroFonte}
+          opcoes={(
+            <>
+              <SourceMenu
+                fontes={fontes}
+                fonteIndice={fonteIndice}
+                onEscolher={(i) =>
+                  onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)
+                }
+              />
+              <QualityMenu
+                niveis={niveis}
+                nivelAuto={nivelAuto}
+                ativo={ativo}
+                onMudar={mudarQualidade}
+              />
+            </>
+          )}
+        >
           <SubtitleMenu
             videoRef={videoRef}
             subtitles={todasAsLegendas}

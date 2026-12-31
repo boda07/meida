@@ -259,7 +259,7 @@ try {
     const details = ler("web/src/pages/Details.jsx");
     ok_(
       "a ficha mostra 'Parte de {nome}' com link para a colecao",
-      /import \{ Link, useParams, useSearchParams \} from "react-router-dom"/.test(details) &&
+      /import\s*\{[^}]*\bLink\b[^}]*\}\s*from "react-router-dom"/.test(details) &&
         /details\.collection &&/.test(details) &&
         /to=\{`\/collection\/\$\{details\.collection\.id\}`\}/.test(details) &&
         /t\("Parte de \{nome\}", \{ nome: details\.collection\.name \}\)/.test(details)

@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import { RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import { guardarPesquisa, lerPesquisasRecentes, limparPesquisasRecentes } from "../storage/pesquisasRecentes.js";
+
+const ATRASO_PESQUISA = 250;
 
 const TYPE_FILTERS = [
   { id: "all", label: "Tudo" },
@@ -15,45 +18,60 @@ const TYPE_FILTERS = [
 
 export default function Search() {
   const t = useT();
+  const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const { settings } = useSettings();
-  const q = (params.get("q") || "").trim();
-  const [texto, setTexto] = useState(q);
-  const [results, setResults] = useState([]);
-  // Com uma pesquisa no URL, o primeiro desenho ja' e' o esqueleto: evita o
-  // instante de "Sem resultados" antes de o efeito marcar o carregamento.
-  const [loading, setLoading] = useState(Boolean(q));
-  const [error, setError] = useState(null);
+  const texto = params.get("q") || "";
+  const q = texto.trim();
+  const [resposta, setResposta] = useState(null);
+  const [tentativa, setTentativa] = useState(0);
+  const [recentes, setRecentes] = useState(lerPesquisasRecentes);
   const [typeFilter, setTypeFilter] = useState("all");
+  const inputRef = useRef(null);
+  const atual = resposta?.q === q ? resposta : null;
+  const results = atual?.results || [];
+  const loading = Boolean(q && !atual);
+  const error = atual?.error;
 
   useEffect(() => {
-    setTexto(q);
-  }, [q]);
+    if (state?.focarPesquisa) inputRef.current?.focus();
+  }, [state]);
 
   useEffect(() => {
+    setResposta(null);
     if (!q) {
-      setResults([]);
-      setLoading(false);
-      setError(null);
+      setRecentes(lerPesquisasRecentes());
       return;
     }
-    setLoading(true);
-    setError(null);
+    const pedido = new AbortController();
     const timer = setTimeout(() => {
       api
-        .search(q)
-        .then((d) => setResults(d.results))
-        .catch((e) => setError(e.message))
-        .finally(() => setLoading(false));
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [q, settings.titleLang, settings.overviewLang, t.idioma]);
+        .search(q, pedido.signal)
+        .then(({ results }) => {
+          if (!pedido.signal.aborted) setResposta({ q, results });
+        })
+        .catch(() => {
+          if (!pedido.signal.aborted) setResposta({ q, error: true });
+        });
+    }, ATRASO_PESQUISA);
+    return () => {
+      clearTimeout(timer);
+      pedido.abort();
+    };
+  }, [q, tentativa, settings.titleLang, settings.overviewLang, settings.animeTitleLang, t.idioma]);
+
+  function atualizarConsulta(value) {
+    setParams(value ? { q: value } : {}, { replace: true });
+  }
+
+  function lembrar(termo) {
+    setRecentes(guardarPesquisa(termo));
+  }
 
   function submeter(e) {
     e.preventDefault();
-    const termo = texto.trim();
-    if (termo) setParams({ q: termo });
-    else setParams({});
+    lembrar(q);
+    atualizarConsulta(q);
   }
 
   // Agrupa por tipo (estilo Stremio): Filmes / Séries / Anime.
@@ -71,9 +89,11 @@ export default function Search() {
       <h2 className="row-title">{t("Pesquisar")}</h2>
       <form className="search-page-form" role="search" onSubmit={submeter}>
         <input
+          id="pesquisa-titulos"
+          ref={inputRef}
           type="search"
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => atualizarConsulta(e.target.value)}
           placeholder={t("Títulos, pessoas, géneros")}
           aria-label={t("Títulos, pessoas, géneros")}
           autoComplete="off"
@@ -85,9 +105,36 @@ export default function Search() {
       </form>
 
       {!q ? (
-        <p className="status muted">{t("Escreve algo na pesquisa.")}</p>
+        recentes.length ? (
+          <section className="search-recentes" aria-labelledby="pesquisas-recentes">
+            <div className="row-header">
+              <h2 className="row-title" id="pesquisas-recentes">{t("Pesquisas recentes")}</h2>
+              <button type="button" className="btn ghost" onClick={() => {
+                limparPesquisasRecentes();
+                setRecentes([]);
+                inputRef.current?.focus();
+              }}>{t("Limpar pesquisas")}</button>
+            </div>
+            <ul className="search-recentes-lista">
+              {recentes.map((termo) => (
+                <li key={termo}>
+                  <button type="button" className="tf-chip" onClick={() => {
+                    lembrar(termo);
+                    atualizarConsulta(termo);
+                    inputRef.current?.focus();
+                  }}>{termo}</button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : <p className="status muted">{t("Escreve algo na pesquisa.")}</p>
       ) : error ? (
-        <p className="status error">{error}</p>
+        <div className="status error">
+          <p role="status">{t("Não foi possível carregar os resultados.")}</p>
+          <button type="button" className="btn ghost" onClick={() => setTentativa((n) => n + 1)}>
+            {t("Tentar de novo")}
+          </button>
+        </div>
       ) : (
         <>
           <h2 className="row-title">{t('Resultados para "{q}"', { q })}</h2>
@@ -112,12 +159,14 @@ export default function Search() {
             <div className="rows">
               <RowsSkeleton count={3} label={t('A procurar "{q}"', { q })} />
             </div>
-          ) : !results.length ? (
+          ) : !groups.length ? (
             <p className="status muted" role="status">
               {t('Sem resultados para "{q}".', { q })}
             </p>
           ) : (
-            <div className="rows">
+            <div className="rows" onClickCapture={(event) => {
+              if (!event.target.closest("button") && event.target.closest("a[href^='/details/']")) lembrar(q);
+            }}>
               {groups.map((g) => (
                 <MediaRow
                   key={g.type}

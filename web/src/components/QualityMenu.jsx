@@ -54,6 +54,7 @@ export default function QualityMenu({ niveis = [], nivelAuto = true, ativo = -1,
       >
         {/* O texto da resolucao em vez de um icone: um "1080p" diz o que o
             icone de engrenagem nao diz. E' cabe em 34 px de altura. */}
+        {t("Qualidade")}
         <span className="pc-qual-txt">{mostrada}</span>
       </button>
 

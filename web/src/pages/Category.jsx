@@ -30,6 +30,7 @@ export default function Category({ category, title }) {
   const [heroes, setHeroes] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [tentativa, setTentativa] = useState(0);
 
   // Controlos.
   const [sort, setSort] = useState("featured");
@@ -70,7 +71,7 @@ export default function Category({ category, title }) {
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [category, settings.titleLang, settings.overviewLang, settings.animeTitleLang, t.idioma]);
+  }, [category, settings.titleLang, settings.overviewLang, settings.animeTitleLang, t.idioma, tentativa]);
 
   // Ao mudar de página/tipo, repoe os controlos e recarrega os géneros.
   useEffect(() => {
@@ -135,7 +136,12 @@ export default function Category({ category, title }) {
       .finally(() => setDiscLoading(false));
   }
 
-  if (error) return <p className="status error">{error}</p>;
+  if (error) return (
+    <div className="status error">
+      <p>{error}</p>
+      <button type="button" className="btn ghost" onClick={() => setTentativa((n) => n + 1)}>{t("Tentar de novo")}</button>
+    </div>
+  );
 
   // Enquanto o hero carrega mostramos o esqueleto e mantemos o espaco de hero.
   // Sem isto, a pagina abria com `no-hero` e as filas subiam 104 px; quando os

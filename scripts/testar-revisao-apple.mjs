@@ -83,10 +83,10 @@ function problemasPesquisa(fonte) {
   const p = [];
   if (!/role="search"/.test(fonte)) p.push("formulario sem role search");
   if (!/className="search-page-form"/.test(fonte)) p.push("campo visivel em falta");
-  if (!/value=\{texto\}/.test(fonte) || !/onChange=\{\(e\) => setTexto\(e\.target\.value\)\}/.test(fonte)) {
+  if (!/value=\{texto\}/.test(fonte) || !/onChange=\{\(e\) => atualizarConsulta\(e\.target\.value\)\}/.test(fonte)) {
     p.push("campo editavel em falta");
   }
-  if (!/type="submit"/.test(fonte) || !/setParams\(\{ q: termo \}\)/.test(fonte)) {
+  if (!/type="submit"/.test(fonte) || !/onSubmit=\{submeter\}/.test(fonte) || !/lembrar\(q\);\s*atualizarConsulta\(q\)/.test(fonte)) {
     p.push("submissao em falta");
   }
   if (!/aria-pressed=\{typeFilter === f\.id\}/.test(fonte)) p.push("chips sem aria-pressed");
@@ -202,8 +202,9 @@ function problemasGuia(fonte, cssFonte, textoCss) {
   if (!/function ComCodigo/.test(fonte) || (fonte.match(/<ComCodigo/g) || []).length < 8) {
     p.push("backticks ainda visiveis no guia");
   }
-  if (!/11 521 linhas/.test(fonte)) p.push("linhas do guia desactualizadas");
-  if (!/<strong>86<\/strong>/.test(fonte)) p.push("tokens do guia desactualizados");
+  if (!/Verificações de interface/.test(fonte) || !/confirma que o foco está sempre visível/.test(fonte)) {
+    p.push("guia sem verificações de interface e foco");
+  }
   if (!/margin-inline:\s*auto;/.test(cssFonte)) p.push("guia nao centrado");
   if (!/\.settings-tabs\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s.test(textoCss)) {
     p.push("abas das definicoes ainda em 3 linhas");
@@ -234,7 +235,7 @@ console.log("  1) Alvos de toque e campos a 44 px no telemovel");
   ok("o desktop mantem --btn-h 40 px", /--btn-h:\s*40px;/.test(cssLimpo));
   ok(
     "os botoes base continuam a usar o token",
-    (cssLimpo.match(/min-height:\s*var\(--btn-h\);/g) || []).length === 1
+    /\.btn,[^{}]+\{[^}]*min-height:\s*var\(--btn-h\);/.test(cssLimpo)
   );
   ok(
     "a mutacao (44 -> 40) e' apanhada",

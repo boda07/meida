@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { imageUrl } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -10,14 +10,17 @@ import CompareRating from "../components/CompareRating.jsx";
 import Trailer from "../components/Trailer.jsx";
 import AddToList from "../components/AddToList.jsx";
 import Torrents from "../components/Torrents.jsx";
-import LoadingStatus from "../components/LoadingStatus.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import Comments from "../components/Comments.jsx";
 import CreditosAnime from "../components/CreditosAnime.jsx";
 import CreditosFilme from "../components/CreditosFilme.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-import { nomeEpisodio, nomeTemporada } from "../details/nomes.js";
+import { nomeTemporada } from "../details/nomes.js";
+import EpisodeList from "../details/EpisodeList.jsx";
 import { useRetoma } from "../details/useRetoma.js";
+import { resumeLink } from "../details/retomaLink.js";
+import CapaFicha from "../details/CapaFicha.jsx";
+import FichaACarregar from "../details/FichaACarregar.jsx";
 import { useDetalhes } from "../details/useDetalhes.js";
 import { useAudiosAnime } from "../details/useAudiosAnime.js";
 import { useAudioTitulo } from "../details/useAudioTitulo.js";
@@ -25,6 +28,7 @@ import { useAbasPlayer } from "../details/useAbasPlayer.js";
 import { useFontes } from "../details/useFontes.js";
 import { usePresenca } from "../details/usePresenca.js";
 import { useProgresso } from "../details/useProgresso.js";
+import { useProgressoEpisodios } from "../details/useProgressoEpisodios.js";
 import { useDiario } from "../details/useDiario.js";
 import { useWatchPartySync } from "../details/useWatchPartySync.js";
 import { useBlocos, EP_BLOCK } from "../details/useBlocos.js";
@@ -55,9 +59,17 @@ function PlayIcon() {
 //   useRetoma -> useDetalhes -> useAudioTitulo -> useAbasPlayer -> useFontes
 //   -> usePresenca -> useProgresso -> useDiario -> useWatchPartySync
 export default function Details() {
+  const { pathname, search } = useLocation();
+  return <Ficha key={pathname + search} />;
+}
+
+function Ficha() {
   const t = useT();
+  const capa = useLocation().state?.capa;
+  const navigate = useNavigate();
   const { type, id } = useParams();
   const [searchParams] = useSearchParams();
+  const pediuRetoma = searchParams.get("resume") === "1";
   const { settings, update } = useSettings();
   const { user } = useAuth();
   const party = useWatchParty();
@@ -101,7 +113,9 @@ export default function Details() {
     details,
     animeAudioDefault: settings.animeAudio,
   });
-  const { mode, setMode, extractOn, animeExtractorOn } = useAbasPlayer(settings.defaultTab);
+  const { mode, setMode, extractOn, animeExtractorOn } = useAbasPlayer(
+    pediuRetoma ? "providers" : settings.defaultTab
+  );
   const {
     embeds,
     active,
@@ -128,7 +142,7 @@ export default function Details() {
     episode,
     activeProviderRef,
   });
-  const { startAt, nextEpisodePos } = useProgresso({
+  const { saved, startAt, nextEpisodePos } = useProgresso({
     user,
     details,
     season,
@@ -143,6 +157,7 @@ export default function Details() {
     episodes,
     resumeAtRef: retoma.resumeAtRef,
   });
+  const { progress, updateEpisode } = useProgressoEpisodios({ user, details, season, saved });
 
   const { finishing, finishMsg, isMovieLike, markFinished } = useDiario({
     details,
@@ -168,7 +183,6 @@ export default function Details() {
   });
 
   const { epStart, setEpStart, manyEps, epRanges, visibleEpisodes } = useBlocos(episodes, episode);
-  const audioDe = (n) => audiosAnime?.get(Number(n)) || null;
 
   // ── Trocar de fonte sem perder o minuto ──
   // A posicao atual vive num ref (o progresso chega a cada ~5 s) e o clique
@@ -182,6 +196,7 @@ export default function Details() {
   const aoProgresso = useCallback(
     (position, duration) => {
       reportPos(position, duration);
+      updateEpisode(episode, { position, duration });
       posicaoRef.current = position;
       if (miniInfoRef.current) {
         miniInfoRef.current = {
@@ -192,7 +207,7 @@ export default function Details() {
         };
       }
     },
-    [reportPos]
+    [reportPos, updateEpisode, episode]
   );
 
   const aoMiniInfo = useCallback(
@@ -310,6 +325,9 @@ export default function Details() {
   const scrollFeitoRef = useRef(null);
   const [sinopseAberta, setSinopseAberta] = useState(false);
   const pediuPlay = searchParams.get("play") === "1";
+  const iniciaRetoma = pediuRetoma &&
+    (!searchParams.has("s") || Number(searchParams.get("s")) === season) &&
+    (!searchParams.has("e") || Number(searchParams.get("e")) === episode);
   const overview = details?.overview || "";
   const sinopseLonga = overview.length > 320;
 
@@ -325,37 +343,51 @@ export default function Details() {
     alvo.focus({ preventScroll: true });
   }, [details, pediuPlay]);
 
-  function irParaPlayer() {
-    const alvo = watchRef.current;
-    if (!alvo) return;
-    alvo.scrollIntoView({ behavior: "smooth", block: "start" });
-    alvo.focus({ preventScroll: true });
-  }
+  useEffect(() => {
+    if (details && capa && document.activeElement === document.body) {
+      document.querySelector(".details-head h1")?.focus({ preventScroll: true });
+    }
+  }, [details, capa]);
 
   if (error) return <p className="status error">{error}</p>;
-  if (!details) return <LoadingStatus>{t("A carregar")}</LoadingStatus>;
+  if (!details) return <FichaACarregar />;
 
-  const backdrop = imageUrl(details.backdrop, "w1280");
+  const backdrop = imageUrl(details.backdrop, "w1280") || imageUrl(details.poster, "w780");
+  const continuar = saved?.status === "watching";
+  const episodioGuardado = continuar && saved.episode != null && !isMovieLike
+    ? saved.season != null
+      ? t("T{s} E{e}", { s: saved.season, e: saved.episode })
+      : t("Ep. {n}", { n: saved.episode })
+    : null;
+  const acaoPrincipal = episodioGuardado
+    ? t("Continuar {episodio}", { episodio: episodioGuardado })
+    : continuar ? t("Continuar") : t("Reproduzir");
+
+  function irParaPlayer() {
+    const destino = resumeLink({
+      type: details.type,
+      tmdbId: details.id,
+      season: continuar && saved.season != null ? saved.season : details.type === "tv" ? season : null,
+      episode: isMovieLike ? null : continuar ? saved.episode ?? episode : episode,
+      position: continuar ? saved.position : null,
+      duration: continuar ? saved.duration : null,
+    });
+    if (destino.search !== `?${searchParams}` || !iniciaRetoma) {
+      navigate(destino, { replace: true });
+      return;
+    }
+    const alvo = watchRef.current;
+    const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    alvo?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    alvo?.focus({ preventScroll: true });
+  }
 
   return (
     <div className="details">
-      {backdrop && (
-        <div
-          className="details-backdrop"
-          style={{ backgroundImage: `url(${backdrop})` }}
-        />
-      )}
-
-      <div className="details-head">
-        {imageUrl(details.poster, "w342") && (
-          <img
-            className="details-poster"
-            src={imageUrl(details.poster, "w342")}
-            alt={details.title}
-          />
-        )}
+      <header className="details-head">
+        <CapaFicha src={backdrop} capa={capa} />
         <div className="details-meta">
-          <h1>
+          <h1 tabIndex={-1}>
             {details.title}{" "}
             {details.year && <span className="muted">({details.year})</span>}
           </h1>
@@ -396,11 +428,11 @@ export default function Details() {
               </Link>
             </p>
           )}
+          <button type="button" className="btn-play details-play" onClick={irParaPlayer}>
+            <PlayIcon />
+            {acaoPrincipal}
+          </button>
           <div className="details-actions">
-            <button type="button" className="btn-play details-play" onClick={irParaPlayer}>
-              <PlayIcon />
-              {t("Reproduzir")}
-            </button>
             <Trailer src={details.trailer} />
             <AddToList details={details} />
             <LibraryControls details={details} />
@@ -415,7 +447,7 @@ export default function Details() {
             )}
           </div>
         </div>
-      </div>
+      </header>
 
       {(details.type === "tv" || (details.isAnime && !details.isMovie)) && (
         <div className="episodes">
@@ -466,34 +498,13 @@ export default function Details() {
               })}
             </div>
           )}
-          <div className="episode-list">
-            {visibleEpisodes.map((ep) => {
-              // A etiqueta so' aparece quando o catalogo diz que o audio existe.
-              // Uma lista por descobrir (null) nao mostra nada — e' melhor do
-              // que mostrar "SUB" a todos e estar errado.
-              const audio = audioDe(ep.episodeNumber);
-              const etiqueta = audio
-                ? [audio.sub ? "SUB" : null, audio.dub ? "DUB" : null].filter(Boolean).join(" · ")
-                : "";
-              return (
-                <button
-                  key={ep.episodeNumber}
-                  className={`episode-btn ${
-                    ep.episodeNumber === episode ? "active" : ""
-                  }`}
-                  onClick={() => setEpisode(ep.episodeNumber)}
-                >
-                  <span className="ep-num">{ep.episodeNumber}</span>
-                  <span className="ep-name">{nomeEpisodio(ep.name, t)}</span>
-                  {etiqueta ? (
-                    <span className="ep-audio" title={etiqueta}>
-                      {etiqueta}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          <EpisodeList
+            episodes={visibleEpisodes}
+            selected={episode}
+            audioByEpisode={audiosAnime}
+            progress={progress}
+            onSelect={setEpisode}
+          />
         </div>
       )}
 
@@ -592,6 +603,7 @@ export default function Details() {
                 id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
+                autoIniciar={iniciaRetoma}
                 startAt={startAtEfetivo}
                 onProgress={aoProgresso}
                 audio={animeAudio}
@@ -631,21 +643,21 @@ export default function Details() {
             className={mode === "providers" ? "active" : ""}
             onClick={() => setMode("providers")}
           >
-            Providers
+            {t("Providers")}
           </button>
           {extractOn && (
             <button
               className={mode === "extract" ? "active" : ""}
               onClick={() => setMode("extract")}
             >
-              Sem anúncios
+              {t("Sem anúncios")}
             </button>
           )}
           <button
             className={mode === "torrents" ? "active" : ""}
             onClick={() => setMode("torrents")}
           >
-            Torrents
+            {t("Torrents")}
           </button>
         </div>
 
@@ -672,6 +684,7 @@ export default function Details() {
                 id={details.id}
                 startIndex={playerIndex}
                 manual={fonteManual}
+                autoIniciar={iniciaRetoma}
                 startAt={startAtEfetivo}
                 onProgress={aoProgresso}
                 audio={animeAudio}
@@ -760,7 +773,13 @@ export default function Details() {
 
       {user && (
         <div className="scrobble-bar">
-          <button className="scrobble-btn" onClick={markFinished} disabled={finishing}>
+          <button
+            className="scrobble-btn"
+            onClick={async () => {
+              if (await markFinished()) updateEpisode(episode, { completed: true });
+            }}
+            disabled={finishing}
+          >
             {finishing
               ? t("A guardar...")
               : isMovieLike

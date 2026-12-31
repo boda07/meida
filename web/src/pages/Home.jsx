@@ -115,12 +115,22 @@ export default function Home({ generos = "" }) {
                 href={`/all/ob-generos?genres=${encodeURIComponent(generos)}&title=${encodeURIComponent(porGenero.title)}`}
               />
             ) : null}
-            {rows.map((row) => (
+            {rows.map((row) => {
+              const ranked = row.id === "trending";
               // "Ver todos" abre a lista COMPLETA desta linha (paginada), nao a
               // categoria inteira: "Filmes populares" tem de abrir os filmes
               // populares, e nao a pagina de Filmes com as suas proprias rows.
-              <MediaRow key={row.id} title={t(row.title)} items={row.items} href={`/all/${row.id}`} />
-            ))}
+              return (
+                <MediaRow
+                  key={row.id}
+                  title={ranked ? t("Top 10 da semana") : t(row.title)}
+                  items={ranked ? row.items.slice(0, 10) : row.items}
+                  href={`/all/${row.id}`}
+                  ranked={ranked}
+                  landscape={row.id === "popular-tv"}
+                />
+              );
+            })}
           </>
         )}
       </div>

@@ -240,12 +240,6 @@ function problemasGuia(jsx) {
   if (!/Todos os botões — as classes antigas incluídas — partilham a altura \(`--btn-h`\), o padding \(`--btn-pad`\) e os estados\./.test(jsx)) {
     p.push("nota dos botoes desactualizada");
   }
-  if (!/Reduzir os raios ad hoc com os tokens/.test(jsx)) {
-    p.push("callout ainda pede paddings");
-  }
-  if (!/<strong>86<\/strong>/.test(jsx) || !/11 521 linhas/.test(jsx)) {
-    p.push("contagens do guia desactualizadas");
-  }
   for (const demo of [".btn", ".btn.ghost", ".btn.danger", ".btn.icon", ".modal-btn", ".pick-btn", ".set-clear.danger", ".tf-chip.active", ".mode-tabs"]) {
     if (!jsx.includes(`code="${demo}"`)) p.push("demo em falta: " + demo);
   }
@@ -276,8 +270,7 @@ console.log("  1) Tokens, base e estados comuns");
   );
   ok(
     "as classes antigas entram na base e nao repetem medidas",
-    (semComentarios(css).match(/padding:\s*var\(--btn-pad\);/g) || []).length === 1 &&
-      (semComentarios(css).match(/min-height:\s*var\(--btn-h\);/g) || []).length === 1
+    (semComentarios(css).match(/min-height:\s*var\(--btn-h\);\s*padding:\s*var\(--btn-pad\);/g) || []).length === 1
   );
   ok("o contentor .mode-tabs fica fora da base", problemasCss(css).length === 0);
   ok("o botao de login usa .btn", problemasLogin(login).length === 0, problemasLogin(login).join(", "));
@@ -290,17 +283,8 @@ console.log("  2) O guia de estilo deixa de listar os paddings como pendentes");
   const p = problemasGuia(styleguide);
   ok("problemas no guia: nenhum", p.length === 0, p.join(", "));
   ok(
-    "o guia mostra 86 tokens e 11 521 linhas",
-    /<strong>86<\/strong>/.test(styleguide) && /11 521 linhas/.test(styleguide)
-  );
-  ok(
     "o guia diz que todos os botoes partilham altura, padding e estados",
     /todos os botões partilham altura, padding e estados/.test(styleguide)
-  );
-  ok(
-    "o proximo passo e' so' reduzir os raios ad hoc",
-    /Reduzir os raios ad hoc com os tokens/.test(styleguide) &&
-      !/Unificar os raios e o padding dos botões/.test(styleguide)
   );
 }
 

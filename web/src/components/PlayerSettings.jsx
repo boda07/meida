@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useClickOutside } from "./useClickOutside.js";
+import { useTeclaEsc } from "./useTeclaEsc.js";
 import { VELOCIDADES_PLAYER } from "./useVelocidade.js";
 import { ASPETOS_PLAYER, BRILHO_MIN, BRILHO_MAX } from "./useAspeto.js";
 import { MINUTOS_SONO } from "./useTemporizadorSono.js";
@@ -9,10 +10,11 @@ import { formatarTempo } from "./pularIntro.js";
 // Botao de definicoes do leitor (engrenagem) com um painel unico: velocidade,
 // encaixe da imagem, brilho e temporizador de sono. O estado e os efeitos vivem
 // nos ganchos (`useVelocidade`, `useAspeto`, `useTemporizadorSono`), chamados
-// pelo `PlayerControls`; aqui so' se desenha. As fontes tem botao proprio na
-// barra (`SourceMenu.jsx`), como o "Servers" do cinejoy — o painel fica curto e
-// cabe inteiro dentro do player.
+// pelo `PlayerControls`; aqui so' se desenha.
 export default function PlayerSettings({
+  opcoes,
+  ciclo,
+  janela,
   velocidade = 1,
   onVelocidade,
   aspeto = "original",
@@ -26,7 +28,12 @@ export default function PlayerSettings({
   const t = useT();
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef(null);
-  useClickOutside(caixaRef, () => setAberto(false), { active: aberto });
+  const botaoRef = useRef(null);
+  useClickOutside(caixaRef, () => setAberto(false), { active: aberto, escape: false });
+  useTeclaEsc(() => {
+    if (caixaRef.current?.contains(document.activeElement)) botaoRef.current?.focus();
+    setAberto(false);
+  }, { active: aberto });
 
   const rotuloAspeto = (id) =>
     id === "original" ? t("Original") : id === "preencher" ? t("Preencher") : t("Esticar");
@@ -34,6 +41,7 @@ export default function PlayerSettings({
   return (
     <div className="pc-config" ref={caixaRef}>
       <button
+        ref={botaoRef}
         type="button"
         className="pc-btn pc-config-btn"
         onClick={() => setAberto((a) => !a)}
@@ -50,8 +58,12 @@ export default function PlayerSettings({
           role="dialog"
           aria-label={t("Definições do leitor")}
         >
+          <div className="pc-opcoes">{opcoes}{janela}</div>
           <div className="pc-pop-sec">
-            <p className="pc-pop-titulo">{t("Velocidade")}</p>
+            <div className="pc-ritmo">
+              <p className="pc-pop-titulo">{t("Velocidade")}</p>
+              {ciclo}
+            </div>
             <div className="pc-chips" role="group" aria-label={t("Velocidade")}>
               {VELOCIDADES_PLAYER.map((v) => (
                 <button

@@ -240,7 +240,6 @@ function problemasStyleguide(jsx, cssGuia) {
   if (/\.sg-radius-field\s*\{[^}]*border-radius:\s*4px/.test(cssGuia)) {
     p.push(".sg-radius-field ainda com 4px");
   }
-  if (!/11 521 linhas/.test(jsx)) p.push("contagem de linhas do guia desactualizada");
   return p;
 }
 

@@ -105,6 +105,9 @@ export default function AllRow() {
       {erro ? (
         <div className="status error">
           <p>{t("Não consegui carregar esta lista.")}</p>
+          <button type="button" className="btn ghost" onClick={() => setParams((prev) => new URLSearchParams(prev))}>
+            {t("Tentar de novo")}
+          </button>
         </div>
       ) : loading && !itens.length ? (
         <GridSkeleton count={12} label={t("A carregar")} />
@@ -117,7 +120,16 @@ export default function AllRow() {
               ))}
             </div>
           ) : (
-            <p className="muted">{t("Não há títulos nesta página.")}</p>
+            <div className="empty-state">
+              <p>{t("Não há títulos nesta página.")}</p>
+              {page > 1 && (
+                <button type="button" className="btn ghost" onClick={() => setParams((prev) => {
+                  const next = new URLSearchParams(prev);
+                  next.set("page", String(page - 1));
+                  return next;
+                })}>{t("Voltar atrás")}</button>
+              )}
+            </div>
           )}
           <Pagination
             page={dados?.page || page}

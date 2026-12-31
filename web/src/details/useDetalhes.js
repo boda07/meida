@@ -12,7 +12,7 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
   // Estado de series
   const [season, setSeason] = useState(1);
   const [episodes, setEpisodes] = useState([]);
-  const [episode, setEpisode] = useState(1);
+  const [episode, setEpisode] = useState(() => resumeRef.current.episode || 1);
   const [similar, setSimilar] = useState([]); // "Se gostaste disto"
 
   // Anime: episodios reais do MAL agrupados por temporada (uma vez por titulo).
@@ -57,9 +57,12 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
   // Carregar episodios quando a temporada muda
   useEffect(() => {
     if (details?.type !== "tv") return;
+    let active = true;
+    setEpisodes([]);
     api
       .season(details.id, season)
       .then((d) => {
+        if (!active) return;
         setEpisodes(d.episodes);
         // Aplica o episodio de retoma apenas na 1a carga efetiva desta temporada.
         // Re-invocacoes do efeito (StrictMode/refetch) deixam o episodio atual
@@ -69,7 +72,10 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
           setEpisode(takeResumeEpisode());
         }
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => { active = false; };
   }, [details, season, settings.overviewLang, loadedSeasonRef, takeResumeEpisode]);
 
   // "Se gostaste disto" (TMDB similar / recomendacoes do MAL). Uma vez por titulo.

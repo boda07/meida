@@ -5,7 +5,8 @@
 // biblioteca/listas (canView=false) e mostramos um aviso.
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, imageUrl } from "../api/client.js";
+import { api } from "../api/client.js";
+import ImagemCapa from "../components/ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import Avatar from "../components/Avatar.jsx";
@@ -36,6 +37,7 @@ function displayTitle(it, romaji) {
 // 60 por pagina e' o mesmo que a biblioteca principal, para o dedo saber onde
 // esta o "Seguinte" sem o procurar.
 function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
+  const { settings } = useSettings();
   const t = useT();
   // Os hooks ficam ANTES de qualquer return. "A carregar" e' null, nao lista
   // vazia, e devolver mais cedo mudaria a ordem dos hooks entre renders — o que
@@ -88,11 +90,12 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
             className="card card-portrait"
           >
             <div className="card-poster">
-              {imageUrl(it.poster, "w342") ? (
-                <img src={imageUrl(it.poster, "w342")} alt={titulo} loading="lazy" />
-              ) : (
-                <div className="card-noposter">{titulo}</div>
-              )}
+              <ImagemCapa
+                path={it.poster}
+                alt={titulo}
+                largura={settings.cardW}
+                fallback={<div className="card-noposter">{titulo}</div>}
+              />
               <div className="card-scrim" />
               {it.score ? <NotaBarra nota={it.score} /> : null}
               {it.score ? <span className="card-rating">{it.score}/100</span> : null}

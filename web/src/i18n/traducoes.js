@@ -262,6 +262,9 @@ export const DICIONARIO = {
     "Séries": "Séries",
     "Anime": "Anime",
     "Pesquisar": "Pesquisar",
+    "Pesquisas recentes": "Pesquisas recentes",
+    "Limpar pesquisas": "Limpar pesquisas",
+    "Não foi possível carregar os resultados.": "Não foi possível carregar os resultados.",
     "Títulos, pessoas, géneros": "Títulos, pessoas, géneros",
     "Escolhe algo para mim": "Escolhe algo para mim",
 
@@ -832,6 +835,12 @@ export const DICIONARIO = {
     "para veres as tuas conquistas.": "para veres as tuas conquistas.",
     "Episódio {n}": "Episódio {n}",
     "T{s} · E{e}": "T{s} · E{e}",
+    "T{s} E{e}": "T{s} E{e}",
+    "Continuar {episodio}": "Continuar {episodio}",
+    "Falta 1 min": "Falta 1 min",
+    "Faltam {n} min": "Faltam {n} min",
+    "Episódio visto": "Episódio visto",
+    "Progresso de reprodução": "Progresso de reprodução",
     "Ep. {n}": "Ep. {n}",
     "Atualizaste a MEIDA para a versão {v}. Novidades:":
       "Atualizaste a MEIDA para a versão {v}. Novidades:",
@@ -1103,6 +1112,7 @@ export const DICIONARIO = {
     "Paginação": "Paginação",
     "Não consegui carregar esta lista.": "Não consegui carregar esta lista.",
     "Não há títulos nesta página.": "Não há títulos nesta página.",
+    "Não consegui carregar esta pessoa.": "Não consegui carregar esta pessoa.",
     "Recomendações com base nas tags que mais lês na tua lista do MAL{analisados}. Nunca te recomendo nada que já tenhas na lista.":
       "Recomendações com base nas tags que mais lês na tua lista do MAL{analisados}. Nunca te recomendo nada que já tenhas na lista.",
     "({n} títulos analisados)": "({n} títulos analisados)",
@@ -1175,6 +1185,7 @@ export const DICIONARIO = {
     "+ Watchlist": "+ Watchlist",
     "✓ Em pausa": "✓ Em pausa",
     "Pausar": "Pausar",
+    "Mudar de fonte": "Mudar de fonte",
     "Pausar vídeo": "Pausar vídeo",
     "✓ Abandonado": "✓ Abandonado",
     "Abandonar": "Abandonar",
@@ -1392,6 +1403,7 @@ export const DICIONARIO = {
     // --- titulos das rows do catalogo (vêm do servidor; traduzem-se no cliente) ---
     "Em tendência": "Em tendência",
     "Filmes populares": "Filmes populares",
+    "Top 10 da semana": "Top 10 da semana",
     "Séries populares": "Séries populares",
     "Filmes mais bem avaliados": "Filmes mais bem avaliados",
     "Mais bem avaliados": "Mais bem avaliados",
@@ -1698,12 +1710,25 @@ export const DICIONARIO = {
     "Descendente": "Descendente",
     "Ascendente": "Ascendente",
     "Abrir lista {nome}": "Abrir lista {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.":
-      "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.",
+    "Regras visuais, componentes da app e verificações para alterações à interface.":
+      "Regras visuais, componentes da app e verificações para alterações à interface.",
     "Regras visuais": "Regras visuais",
-    "Nada de texto sobre capas": "Nada de texto sobre capas",
-    "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.":
-      "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.",
+    "Capas de catálogo com pouco texto": "Capas de catálogo com pouco texto",
+    "Nas capas do catálogo, revela o título ao passar o rato ou com o foco do teclado. Em «Continua a ver», mantém o título e o progresso visíveis.":
+      "Nas capas do catálogo, revela o título ao passar o rato ou com o foco do teclado. Em «Continua a ver», mantém o título e o progresso visíveis.",
+    "Controlos essenciais no leitor": "Controlos essenciais no leitor",
+    "Mantém a reprodução, o progresso e as legendas acessíveis. Agrupa as restantes opções nas definições e ajusta a barra à largura do vídeo.":
+      "Mantém a reprodução, o progresso e as legendas acessíveis. Agrupa as restantes opções nas definições e ajusta a barra à largura do vídeo.",
+    "As cores partilhadas são definidas em `:root`.": "As cores partilhadas são definidas em `:root`.",
+    "Alguns ecrãs ainda repetem a marcação dos estados de erro e vazio.":
+      "Alguns ecrãs ainda repetem a marcação dos estados de erro e vazio.",
+    "Reutiliza a escala de espaçamento e os raios de pílula, cartão, modal e campo.":
+      "Reutiliza a escala de espaçamento e os raios de pílula, cartão, modal e campo.",
+    "Verificações de interface": "Verificações de interface",
+    "Reutiliza as cores, o espaçamento e os raios de `:root`.": "Reutiliza as cores, o espaçamento e os raios de `:root`.",
+    "Verifica se os controlos e os menus cabem num ecrã pequeno.": "Verifica se os controlos e os menus cabem num ecrã pequeno.",
+    "Percorre a interface com Tab e confirma que o foco está sempre visível.": "Percorre a interface com Tab e confirma que o foco está sempre visível.",
+    "Confirma o comportamento com `prefers-reduced-motion`.": "Confirma o comportamento com `prefers-reduced-motion`.",
     "Uma ação principal por ecrã": "Uma ação principal por ecrã",
     "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.":
       "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.",
@@ -1950,6 +1975,9 @@ export const DICIONARIO = {
     "Séries": "TV Shows",
     "Anime": "Anime",
     "Pesquisar": "Search",
+    "Pesquisas recentes": "Recent searches",
+    "Limpar pesquisas": "Clear searches",
+    "Não foi possível carregar os resultados.": "Couldn't load the search results.",
     "Títulos, pessoas, géneros": "Titles, people, genres",
     "Escolhe algo para mim": "Pick something for me",
 
@@ -2516,6 +2544,12 @@ export const DICIONARIO = {
     "para veres as tuas conquistas.": "to see your achievements.",
     "Episódio {n}": "Episode {n}",
     "T{s} · E{e}": "S{s} · E{e}",
+    "T{s} E{e}": "S{s} E{e}",
+    "Continuar {episodio}": "Continue {episodio}",
+    "Falta 1 min": "1 min left",
+    "Faltam {n} min": "{n} min left",
+    "Episódio visto": "Episode watched",
+    "Progresso de reprodução": "Playback progress",
     "Ep. {n}": "Episode {n}",
     "Atualizaste a MEIDA para a versão {v}. Novidades:":
       "You updated MEIDA to version {v}. What's new:",
@@ -2783,6 +2817,7 @@ export const DICIONARIO = {
     "Paginação": "Pagination",
     "Não consegui carregar esta lista.": "Could not load this list.",
     "Não há títulos nesta página.": "There are no titles on this page.",
+    "Não consegui carregar esta pessoa.": "Couldn't load this person.",
     "Recomendações com base nas tags que mais lês na tua lista do MAL{analisados}. Nunca te recomendo nada que já tenhas na lista.":
       "Recommendations based on the tags you read most in your MAL list{analisados}. I never recommend anything you already have.",
     "({n} títulos analisados)": "({n} titles analysed)",
@@ -2855,6 +2890,7 @@ export const DICIONARIO = {
     "+ Watchlist": "+ Watchlist",
     "✓ Em pausa": "✓ On hold",
     "Pausar": "Put on hold",
+    "Mudar de fonte": "Switch source",
     "Pausar vídeo": "Pause",
     "✓ Abandonado": "✓ Dropped",
     "Abandonar": "Drop",
@@ -3072,6 +3108,7 @@ export const DICIONARIO = {
     // --- titulos das rows do catalogo (vêm do servidor; traduzem-se no cliente) ---
     "Em tendência": "Trending",
     "Filmes populares": "Popular movies",
+    "Top 10 da semana": "Top 10 this week",
     "Séries populares": "Popular TV shows",
     "Filmes mais bem avaliados": "Top rated movies",
     "Mais bem avaliados": "Top rated",
@@ -3370,12 +3407,25 @@ export const DICIONARIO = {
     "Descendente": "Descending",
     "Ascendente": "Ascending",
     "Abrir lista {nome}": "Open list {nome}",
-    "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app.":
-      "The base is good, but it is not a system yet: 11,179 lines in the app's `styles.css`.",
+    "Regras visuais, componentes da app e verificações para alterações à interface.":
+      "Visual rules, app components, and checks for interface changes.",
     "Regras visuais": "Visual rules",
-    "Nada de texto sobre capas": "No text on covers",
-    "O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.":
-      "The poster shows the title; card text appears only on hover or keyboard focus.",
+    "Capas de catálogo com pouco texto": "Keep catalog artwork clear",
+    "Nas capas do catálogo, revela o título ao passar o rato ou com o foco do teclado. Em «Continua a ver», mantém o título e o progresso visíveis.":
+      "Reveal catalog card titles on hover or keyboard focus. Keep titles and progress visible in Continue Watching.",
+    "Controlos essenciais no leitor": "Keep essential player controls visible",
+    "Mantém a reprodução, o progresso e as legendas acessíveis. Agrupa as restantes opções nas definições e ajusta a barra à largura do vídeo.":
+      "Keep playback, progress, and subtitles within reach. Group the remaining options in settings and adapt the controls to the video width.",
+    "As cores partilhadas são definidas em `:root`.": "Shared colors are defined in `:root`.",
+    "Alguns ecrãs ainda repetem a marcação dos estados de erro e vazio.":
+      "Some screens still duplicate the markup for error and empty states.",
+    "Reutiliza a escala de espaçamento e os raios de pílula, cartão, modal e campo.":
+      "Reuse the spacing scale and the pill, card, modal, and field radii.",
+    "Verificações de interface": "Interface checks",
+    "Reutiliza as cores, o espaçamento e os raios de `:root`.": "Reuse the colors, spacing, and radii from `:root`.",
+    "Verifica se os controlos e os menus cabem num ecrã pequeno.": "Check that controls and menus fit on a small screen.",
+    "Percorre a interface com Tab e confirma que o foco está sempre visível.": "Tab through the interface and check that focus is always visible.",
+    "Confirma o comportamento com `prefers-reduced-motion`.": "Check the interface with `prefers-reduced-motion` enabled.",
     "Uma ação principal por ecrã": "One primary action per screen",
     "Cada ecrã tem um botão principal; as restantes ações ficam secundárias ou no menu.":
       "Each screen has one primary button; other actions are secondary or in the menu.",

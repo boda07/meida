@@ -42,6 +42,7 @@ export default function Player({
   title,
   startIndex = 0,
   manual = false,
+  autoIniciar = false,
   startAt,
   onProgress,
   audio,
@@ -61,10 +62,12 @@ export default function Player({
   const t = useT();
   const iframeRef = useRef(null);
   const { settings } = useSettings();
+  const autoplay = settings.autoplay || autoIniciar;
 
   // Com o autoplay DESLIGADO, o iframe so nasce depois de um clique.
-  const [arrancado, setArrancado] = useState(() => settings.autoplay);
+  const [arrancado, setArrancado] = useState(() => autoplay);
   // Estado de erro da fonte nativa (separado do fallback).
+  const [retoma, setRetoma] = useState(null);
   const [erroFonte, setErroFonte] = useState(null);
 
   // Só entram fontes com URL http(s) — um `data:` URL não é um player.
@@ -77,8 +80,8 @@ export default function Player({
   // aparecer se o autoplay estiver desligado. Nao se mexe quando so o indice muda,
   // para o auto-fallback de 15s poder trocar de fonte sem pedir outro clique.
   useEffect(() => {
-    setArrancado(settings.autoplay);
-  }, [lista, settings.autoplay]);
+    setArrancado(autoplay);
+  }, [lista, autoplay]);
 
   // Auto-fallback de fontes: index, active, loaded, reloadKey, trocada, marcarCarregado.
   // O hook gere o index (troca por timeout, health-check ou erro fatal) e devolve
@@ -112,7 +115,7 @@ export default function Player({
 
   // O VixSrc aceita `startAt` no URL; no VidRift a retoma vai por postMessage.
   const finalSrc = active
-    ? adicionarInicioNoEmbed(applyPlaybackPrefs(active.embedUrl, settings), startAt)
+    ? adicionarInicioNoEmbed(applyPlaybackPrefs(active.embedUrl, { autoplay, autoskip: settings.autoskip }), startAt)
     : null;
 
   // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
@@ -202,6 +205,9 @@ export default function Player({
 
   if (!active) return null;
 
+  const mesmaTentativa = retoma?.fonte === nativoUrl && retoma.audio === audio &&
+    retoma.season === season && retoma.episode === episode && retoma.reloadKey === reloadKey;
+
   return (
     <>
       {arrancado && isNativoPronto ? (
@@ -212,12 +218,14 @@ export default function Player({
           fonte={active?.name || ""}
           tipo={tipo}
           id={id}
-          startAt={startAt}
+          startAt={mesmaTentativa ? retoma.tempo : startAt}
+          autoIniciar={autoIniciar}
           onProgress={onProgress}
           onLoaded={marcarCarregado}
           onErro={onErroNativo}
           erro={erroFonte}
-          onTentar={() => {
+          onTentar={(tempo) => {
+            setRetoma({ fonte: nativoUrl, audio, season, episode, tempo, reloadKey: reloadKey + 1 });
             setErroFonte(null);
             setReloadKey((k) => k + 1);
             setLoaded(false);
@@ -276,7 +284,7 @@ export default function Player({
               // para fora e' bloqueado SEM abrir o browser. Os popups ja sao
               // negados pelo `setWindowOpenHandler` do Electron.
               onLoad={marcarCarregado}
-              allow={`${settings.autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; picture-in-picture`}
+              allow={`${autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; picture-in-picture`}
             />
           ) : (
             <button

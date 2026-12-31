@@ -35,7 +35,7 @@ const PT = /\b(que|de|do|da|dos|das|para|com|sem|não|nao|vai|foi|ser|está|esta
 // Atributos cujo valor NAO e' texto visivel (mesmo que tenha palavras).
 const NAO_E_TEXTO = [
   /^key=/, /^id=/, /^to=/, /^path=/, /^href=/, /^src=/, /^type=/,
-  /^name=/, /^data-/, /^className=/, /^style=/, /^htmlFor=/, /^value=/,
+  /^name=/, /^data-/, /^className=/, /^style=/, /^sizes=/, /^htmlFor=/, /^value=/,
   /^autoComplete=/, /^inputMode=/, /^method=/, /^action=/, /^formAction=/,
   // Atributos de SVG e de seguranca. `d="M12 2c-2 2-4 4..."` e' a geometria
   // de um caminho do SVG e tem duas palavras que parecem texto; `rel="noopener

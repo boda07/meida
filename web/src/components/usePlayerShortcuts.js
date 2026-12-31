@@ -52,6 +52,7 @@ export function usePlayerShortcuts(videoRef, containerRef, { onAtraso } = {}) {
       const t = e.target;
       // Não interfere enquanto o utilizador escreve (pesquisa, etc.).
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === " " && t?.closest?.("button, select, [role='button']")) return;
       const active = activeRef.current || document.fullscreenElement === container;
       if (!active) return;
       const video = videoRef.current;

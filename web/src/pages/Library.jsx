@@ -1,7 +1,8 @@
 import Timeline from "../components/Timeline.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, imageUrl } from "../api/client.js";
+import { api } from "../api/client.js";
+import ImagemCapa from "../components/ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { GridSkeleton } from "../components/Skeletons.jsx";
@@ -908,11 +909,12 @@ export default function Library() {
               onFocus={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
             >
               <div className="card-poster">
-                {imageUrl(it.poster, "w342") ? (
-                  <img src={imageUrl(it.poster, "w342")} alt={titulo} loading="lazy" />
-                ) : (
-                  <div className="card-noposter">{titulo}</div>
-                )}
+                <ImagemCapa
+                  path={it.poster}
+                  alt={titulo}
+                  largura={settings.cardW}
+                  fallback={<div className="card-noposter">{titulo}</div>}
+                />
                 <div className="card-scrim" />
                 {it.score ? <NotaBarra nota={it.score} /> : null}
                 {it.score ? <span className="card-rating">{it.score}/100</span> : null}

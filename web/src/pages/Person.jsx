@@ -29,6 +29,7 @@ export default function Person() {
   const [person, setPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let vivo = true;
@@ -48,10 +49,15 @@ export default function Person() {
     return () => {
       vivo = false;
     };
-  }, [source, id]);
+  }, [source, id, tentativa]);
 
   if (loading) return <LoadingStatus>{t("A carregar a pessoa")}</LoadingStatus>;
-  if (error) return <p className="status error">{error}</p>;
+  if (error) return (
+    <div className="status error">
+      <p>{t("Não consegui carregar esta pessoa.")}</p>
+      <button type="button" className="btn ghost" onClick={() => setTentativa((n) => n + 1)}>{t("Tentar de novo")}</button>
+    </div>
+  );
   if (!person) return null;
 
   const foto = imageUrl(person.image, "h632");

@@ -26,6 +26,7 @@ function normalizeEpisode(ep) {
     name: ep.name || "",
     overview: cleanHtml(ep.summary),
     still: ep.image?.medium || null,
+    runtime: ep.runtime ?? null,
     airDate: ep.airdate || null,
     rating: ep.rating?.average || null,
   };

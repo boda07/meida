@@ -137,6 +137,7 @@ export async function getSeason(id, seasonNumber, opts = {}) {
     name: e.name,
     overview: e.overview,
     still: e.still_path,
+    runtime: e.runtime ?? null,
     airDate: e.air_date,
     rating: e.vote_average ? Math.round(e.vote_average * 10) / 10 : null,
   }));

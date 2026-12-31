@@ -76,8 +76,9 @@ export function useProgresso({
       .then((d) => {
         const it = d.item;
         setSaved(
-          it?.position
+          it
             ? {
+                status: it.status,
                 position: it.position,
                 duration: it.duration ?? null,
                 season: details.type === "tv" ? it.season : null,

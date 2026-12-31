@@ -15,6 +15,7 @@ export function useVideoState(videoRef) {
   const [buffering, setBuffering] = useState(false);
   const [piP, setPiP] = useState(false);
 
+  const arrastoRef = useRef(null);
   const preenchimentoRef = useRef(null);
   const bolinhaRef = useRef(null);
   const carregadoRef = useRef(null);
@@ -24,7 +25,7 @@ export function useVideoState(videoRef) {
     if (!video) return;
     const d = Number.isFinite(video.duration) ? video.duration : 0;
     const frac = d > 0 ? Math.min(1, Math.max(0, video.currentTime / d)) : 0;
-    const pct = (frac * 100).toFixed(2) + "%";
+    const pct = ((arrastoRef.current ?? frac) * 100).toFixed(2) + "%";
     if (preenchimentoRef.current) preenchimentoRef.current.style.width = pct;
     if (bolinhaRef.current) bolinhaRef.current.style.left = pct;
 
@@ -112,6 +113,8 @@ export function useVideoState(videoRef) {
     mudo,
     buffering,
     piP,
+    arrastoRef,
+    pintar,
     preenchimentoRef,
     bolinhaRef,
     carregadoRef,

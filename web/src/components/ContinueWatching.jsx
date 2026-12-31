@@ -1,42 +1,98 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, imageUrl } from "../api/client.js";
+import { api } from "../api/client.js";
+import ImagemCapa from "./ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
-
-// Link de detalhe que retoma na posição guardada (?s=temporada&e=episódio&t=seg).
-function resumeLink(it) {
-  const q = new URLSearchParams();
-  if (it.season != null) q.set("s", it.season);
-  if (it.episode != null) q.set("e", it.episode);
-  // Retoma a meio quando há posição guardada (e não está quase no fim).
-  if (it.position != null && it.duration != null && it.position > 20 && it.duration - it.position > 30) {
-    q.set("t", it.position);
-  }
-  const qs = q.toString();
-  return `/details/${it.type}/${it.tmdbId}${qs ? `?${qs}` : ""}`;
-}
+import { useSettings } from "../settings/SettingsContext.jsx";
+import { resumeLink } from "../details/retomaLink.js";
+import { PlayIcon } from "./icons.jsx";
+import ProgressoVisual from "./ProgressoVisual.jsx";
 
 function posLabel(it, t) {
-  if (it.type === "movie") return t("Filme");
-  if (it.season != null) return t("T{s} · E{e}", { s: it.season, e: it.episode });
+  if (it.episode == null) return it.type === "movie" ? t("Filme") : "";
+  if (it.season != null) return t("T{s} E{e}", { s: it.season, e: it.episode });
   return t("Ep. {n}", { n: it.episode });
 }
 
-// Barra de progresso do episódio (posição guardada / duração).
-function cwProgress(it) {
-  if (!it.position || !it.duration) return null;
-  const pct = Math.max(0, Math.min(100, (it.position / it.duration) * 100));
+function ContinueWatchingCard({ item, onRemove, overviewLang }) {
+  const t = useT();
+  const cardRef = useRef(null);
+  const [metadata, setMetadata] = useState(null);
+  const { type, tmdbId, season, episode } = item;
+
+  useEffect(() => {
+    if (type !== "tv" || season == null || episode == null) return;
+    let active = true;
+    const load = () => {
+      api.season(tmdbId, season).then(({ episodes }) => {
+        if (active) {
+          setMetadata({ season, episode, data: episodes.find((ep) => ep.episodeNumber === episode) });
+        }
+      }).catch(() => {});
+    };
+    // Só pede metadados para cartões próximos da área visível.
+    const observer = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        load();
+      }, { rootMargin: "200px" })
+      : null;
+    if (observer) observer.observe(cardRef.current);
+    else load();
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
+  }, [type, tmdbId, season, episode, overviewLang]);
+
+  const data = metadata?.season === season && metadata?.episode === episode ? metadata.data : null;
+  const duration = item.duration > 0 ? item.duration : data?.runtime * 60;
+  const remaining = Math.ceil((duration - (item.position ?? 0)) / 60);
+  const caption = [
+    posLabel(item, t),
+    remaining === 1 ? t("Falta 1 min") : remaining > 1 ? t("Faltam {n} min", { n: remaining }) : "",
+  ].filter(Boolean).join(" · ");
+
   return (
-    <span className="cw-progress">
-      <span className="cw-progress-fill" style={{ width: `${pct}%` }} />
-    </span>
+    <article className="card cw-card" ref={cardRef}>
+      <Link to={resumeLink(item)} className="cw-link">
+        <div className="card-poster">
+          <ImagemCapa
+            path={data?.still}
+            alternativo={item.poster}
+            formato="episodio"
+            sizes="(max-width: 538px) 226px, (max-width: 761px) 42vw, 320px"
+          />
+          <div className="card-scrim" />
+          <div className="cw-caption">
+            <span className="cw-play"><PlayIcon /></span>
+            <div className="cw-copy">
+              <h3 className="card-title">{item.title || t("Sem título")}</h3>
+              {caption && <p className="cw-meta">{caption}</p>}
+            </div>
+          </div>
+          <ProgressoVisual position={item.position} duration={duration} />
+        </div>
+      </Link>
+      <button
+        type="button"
+        className="cw-remove"
+        onClick={() => onRemove(item)}
+        title={t("Remover")}
+        aria-label={t("Remover de Continua a ver")}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </article>
   );
 }
 
 export default function ContinueWatching() {
   const t = useT();
   const { user } = useAuth();
+  const { settings } = useSettings();
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -44,17 +100,19 @@ export default function ContinueWatching() {
       setItems([]);
       return;
     }
+    let active = true;
     api
       .progress()
-      .then((d) => setItems((d.items || []).filter((i) => i.status === "watching")))
+      .then((d) => {
+        if (active) setItems((d.items || []).filter((i) => i.status === "watching"));
+      })
       .catch(() => {});
-  }, [user]);
+    return () => { active = false; };
+  }, [user, settings.titleLang, t.idioma]);
 
   if (!user || !items.length) return null;
 
-  async function remove(e, it) {
-    e.preventDefault();
-    e.stopPropagation();
+  function remove(it) {
     setItems((prev) => prev.filter((x) => !(x.type === it.type && x.tmdbId === it.tmdbId)));
     api.progressRemove(it.type, it.tmdbId).catch(() => {});
   }
@@ -66,33 +124,12 @@ export default function ContinueWatching() {
       </div>
       <div className="row-scroll">
         {items.map((it) => (
-          <Link
+          <ContinueWatchingCard
             key={`${it.type}-${it.tmdbId}`}
-            to={resumeLink(it)}
-            className="card card-portrait cw-card"
-          >
-            <div className="card-poster">
-              {imageUrl(it.poster, "w342") ? (
-                <img src={imageUrl(it.poster, "w342")} alt={it.title} loading="lazy" />
-              ) : (
-                <div className="card-noposter">{it.title}</div>
-              )}
-              <div className="card-scrim" />
-              <button
-                className="cw-remove"
-                onClick={(e) => remove(e, it)}
-                title={t("Remover")}
-                aria-label={t("Remover de Continua a ver")}
-              >
-                ✕
-              </button>
-              <span className="cw-badge">{posLabel(it, t)}</span>
-              {cwProgress(it)}
-              <div className="card-footer">
-                <h3 className="card-title">{it.title}</h3>
-              </div>
-            </div>
-          </Link>
+            item={it}
+            onRemove={remove}
+            overviewLang={settings.overviewLang || t.idioma}
+          />
         ))}
       </div>
     </section>

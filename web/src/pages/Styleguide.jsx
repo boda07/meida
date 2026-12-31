@@ -1,11 +1,5 @@
-// Guia de estilo vivo: mostra os componentes que a app ja' usa e mede o que
-// falta para serem um sistema. Nao e' uma maqueta: os botoes, campos e
-// superficies abaixo sao as classes reais de `styles.css`. Se uma classe mudar,
-// esta pagina muda com ela — e' esse o ponto.
-//
-// O CSS desta pagina vive em `Styleguide.css`, separado do CSS da app. Assim as
-// medidas abaixo contam so o `styles.css` e nao se contaminam com a moldura do
-// proprio guia.
+// Os exemplos reutilizam as classes e os componentes da app.
+// Styleguide.css trata da apresentação dos exemplos.
 import { Link } from "react-router-dom";
 import { useT } from "../i18n/I18nContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
@@ -103,19 +97,6 @@ function Demo({ code, children }) {
 
 export default function Styleguide() {
   const t = useT();
-  // Numeros medidos a 2026-12-31 em `styles.css` (a app), sem `Styleguide.css`:
-  // 86 tokens; 0 brancos rgba e 0 hex fora do `:root`; 6 passos de texto;
-  // 7 passos de espaco; 10 pontos de quebra; 27 valores de raio (6 em tokens);
-  // 11 521 linhas.
-  const rows = [
-    {
-      issue: t("Raios ad hoc"),
-      proof: t("27 valores de raio; 6 usam tokens e 21 são crus."),
-      why: t("Ajustar o aspeto exige editar regras uma a uma."),
-      next: t("Usar os tokens de raio em vez de valores crus."),
-    },
-  ];
-
   return (
     <div className="sub-page sg-page">
       <header className="sg-head">
@@ -126,51 +107,16 @@ export default function Styleguide() {
         <h1>{t("Guia de estilo")}</h1>
         <p className="sg-lead">
           {t(
-            "Os exemplos são componentes reais da app. A auditoria no fim mostra o que está inconsistente e o que falta."
+            "Regras visuais, componentes da app e verificações para alterações à interface."
           )}
         </p>
       </header>
 
-      <Section title={t("Resumo")}>
-        <div className="sg-metrics">
-          <div className="sg-metric">
-            <strong>86</strong>
-            <span>{t("tokens com nome")}</span>
-          </div>
-          <div className="sg-metric">
-            <strong>0</strong>
-            <span>{t("brancos rgba à mão")}</span>
-          </div>
-          <div className="sg-metric">
-            <strong>6</strong>
-            <span>{t("tamanhos de letra")}</span>
-          </div>
-          <div className="sg-metric">
-            <strong>10</strong>
-            <span>{t("pontos de quebra")}</span>
-          </div>
-        </div>
-        <p className="sg-callout">
-          <ComCodigo
-            texto={t(
-              "A base é boa, mas ainda não é um sistema: 11 521 linhas no `styles.css` da app."
-            )}
-          />
-        </p>
-        <p className="sg-note">
-          <ComCodigo
-            texto={t(
-              "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-31."
-            )}
-          />
-        </p>
-      </Section>
-
       <Section title={t("Regras visuais")}>
         <div className="sg-rules">
           <div className="sg-rule">
-            <strong>{t("Nada de texto sobre capas")}</strong>
-            <p>{t("O cartaz mostra o título; o texto do cartão aparece só no hover ou com foco do teclado.")}</p>
+            <strong>{t("Capas de catálogo com pouco texto")}</strong>
+            <p>{t("Nas capas do catálogo, revela o título ao passar o rato ou com o foco do teclado. Em «Continua a ver», mantém o título e o progresso visíveis.")}</p>
           </div>
           <div className="sg-rule">
             <strong>{t("Uma ação principal por ecrã")}</strong>
@@ -179,6 +125,10 @@ export default function Styleguide() {
           <div className="sg-rule">
             <strong>{t("A primeira fila vê-se sem scroll")}</strong>
             <p>{t("O hero ocupa cerca de 80% do ecrã para a primeira fila espreitar por baixo.")}</p>
+          </div>
+          <div className="sg-rule">
+            <strong>{t("Controlos essenciais no leitor")}</strong>
+            <p>{t("Mantém a reprodução, o progresso e as legendas acessíveis. Agrupa as restantes opções nas definições e ajusta a barra à largura do vídeo.")}</p>
           </div>
         </div>
       </Section>
@@ -231,7 +181,7 @@ export default function Styleguide() {
             <li>
               <ComCodigo
                 texto={t(
-                  "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`."
+                  "As cores partilhadas são definidas em `:root`."
                 )}
               />
             </li>
@@ -247,7 +197,7 @@ export default function Styleguide() {
           <ul className="sg-list">
             <li>
               {t(
-                "Sem componentes de estado: erro, vazio e carregamento repetem marcação."
+                "Alguns ecrãs ainda repetem a marcação dos estados de erro e vazio."
               )}
             </li>
           </ul>
@@ -379,7 +329,7 @@ export default function Styleguide() {
         </div>
         <p className="sg-note">
           {t(
-            "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo."
+            "Reutiliza a escala de espaçamento e os raios de pílula, cartão, modal e campo."
           )}
         </p>
       </Section>
@@ -596,35 +546,19 @@ export default function Styleguide() {
         </div>
       </Section>
 
-      <Section title={t("Auditoria")}>
-        <div className="sg-table-wrap">
-          <table className="sg-table">
-            <thead>
-              <tr>
-                <th>{t("O que está mal")}</th>
-                <th>{t("Prova")}</th>
-                <th>{t("Porque importa")}</th>
-                <th>{t("Próximo passo")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.issue}>
-                  <td>{row.issue}</td>
-                  <td>{row.proof}</td>
-                  <td>{row.why}</td>
-                  <td>{row.next}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Section title={t("Verificações de interface")}>
+        <div className="sg-panel">
+          <ul className="sg-list">
+            <li>
+              <ComCodigo texto={t("Reutiliza as cores, o espaçamento e os raios de `:root`.")} />
+            </li>
+            <li>{t("Verifica se os controlos e os menus cabem num ecrã pequeno.")}</li>
+            <li>{t("Percorre a interface com Tab e confirma que o foco está sempre visível.")}</li>
+            <li>
+              <ComCodigo texto={t("Confirma o comportamento com `prefers-reduced-motion`.")} />
+            </li>
+          </ul>
         </div>
-        <p className="sg-callout">
-          <strong>{t("Próximo passo")}:</strong>{" "}
-          {t(
-            "não redesenhar. Reduzir os raios ad hoc com os tokens. O aspeto fica igual; as exceções desaparecem."
-          )}
-        </p>
       </Section>
     </div>
   );

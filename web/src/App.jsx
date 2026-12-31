@@ -9,6 +9,7 @@ import ChangelogAdiado from "./components/ChangelogAdiado.jsx";
 import BackButton from "./components/BackButton.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
+import FichaACarregar from "./details/FichaACarregar.jsx";
 import PaletaComandos from "./components/PaletaComandos.jsx";
 import { useT } from "./i18n/I18nContext.jsx";
 import { useAuth } from "./auth/AuthContext.jsx";
@@ -153,7 +154,10 @@ export default function App() {
               <Route path="/anime" element={<Category key="anime" category="anime" title={t("Anime")} />} />
               <Route path="/search" element={<Search />} />
               <Route path="/all/:rowId" element={<AllRow />} />
-              <Route path="/details/:type/:id" element={<Details />} />
+              <Route
+                path="/details/:type/:id"
+                element={<Suspense fallback={<FichaACarregar />}><Details /></Suspense>}
+              />
               <Route path="/person/:source/:id" element={<Person />} />
               <Route path="/collection/:id" element={<Collection />} />
               <Route path="/library" element={<Library />} />

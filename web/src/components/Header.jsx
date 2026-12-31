@@ -8,6 +8,8 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { abreAoMontar, fechaNoBlur, textoParaGuardar } from "./headerPesquisa.js";
 import { noBrowser, URL_RELEASE } from "../lib/web.js";
 import { rotaPesquisa } from "./paleta.js";
+import { guardarPesquisa } from "../storage/pesquisasRecentes.js";
+import { useAtalhoPesquisa } from "./useAtalhoPesquisa.js";
 
 function HomeIcon() {
   return (
@@ -80,6 +82,8 @@ export default function Header() {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
 
+  useAtalhoPesquisa(navigate, onSearchPage);
+
   // Foca o input assim que a pesquisa abre; tira-lhe o foco quando fecha.
   // O `blur` do fecho e' que abaixa o teclado no telefone: o input continua no
   // DOM (so' encolhe para 0 px), portanto fechar sem largar o foco deixava a
@@ -91,12 +95,10 @@ export default function Header() {
     else if (document.activeElement === el) el.blur();
   }, [searchOpen]);
 
-  // Se chegamos a /search?q=... por URL/refresh, preenche o input.
+  // Mantém a caixa do cabeçalho em sincronia com o URL fora da edição.
   useEffect(() => {
-    if (onSearchPage) setQuery(textoParaGuardar(textoNaUrl));
-    // só na montagem inicial
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (onSearchPage && !searchOpen) setQuery(textoParaGuardar(textoNaUrl));
+  }, [onSearchPage, searchOpen, textoNaUrl]);
 
   // Pesquisa instantanea (estilo Netflix): cada tecla atualiza os resultados.
   // A barra fica aberta enquanto se escreve — e' a pesquisa a vivo que se quer
@@ -106,7 +108,7 @@ export default function Header() {
     const q = value.trim();
     if (q) {
       // replace: não enche o histórico a cada tecla.
-      navigate(rotaPesquisa(q), { replace: true });
+      navigate(rotaPesquisa(q), { replace: onSearchPage });
     } else if (onSearchPage) {
       navigate("/search", { replace: true });
     }
@@ -115,6 +117,8 @@ export default function Header() {
   const submitSearch = (e) => {
     e.preventDefault();
     const q = query.trim();
+    guardarPesquisa(q);
+    if (!q) navigate("/search", { state: { focarPesquisa: true } });
     if (q) navigate(rotaPesquisa(q));
     // Fecha para o menu voltar aos botoes. O `query` NAO e' limpo: e' o que
     // permite tocar outra vez na pesquisa e acertar o que se escreveu.
@@ -176,6 +180,7 @@ export default function Header() {
             type="button"
             className="icon-btn"
             aria-label={t("Pesquisar")}
+            aria-keyshortcuts="/"
             title={t("Pesquisar")}
             onClick={() => {
               if (searchOpen) submitSearch({ preventDefault: () => {} });

@@ -184,12 +184,12 @@ async function handle(res) {
   return res.json();
 }
 
-async function get(path, params = {}) {
+async function get(path, params = {}, signal) {
   const url = new URL(fullUrl(path));
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
   }
-  return handle(await fetch(url, { headers: authHeaders() }));
+  return handle(await fetch(url, { headers: authHeaders(), signal }));
 }
 
 async function post(path, body) {
@@ -229,7 +229,7 @@ export const api = {
   // Lista completa de uma row do catalogo ("Ver todos"), com pagina.
   catalogRow: (row, opts = {}) =>
     get(`/api/rows/${encodeURIComponent(row)}`, { ...opts, ...langParams() }),
-  search: (q) => get("/api/search", { q, ...langParams() }),
+  search: (q, signal) => get("/api/search", { q, ...langParams() }, signal),
   details: (type, id) => get("/api/details", { type, id, ...langParams() }),
   collection: (id) => get("/api/collection", { id, ...langParams() }),
   person: (source, id, opts = {}) =>
@@ -396,6 +396,7 @@ export const api = {
   // Posição guardada de UM episódio (para voltar ao 12 depois do 13).
   episodeProgress: (type, tmdb, season, episode) =>
     get("/api/progress/episode", { type, tmdb, season, episode }),
+  seasonProgress: (type, tmdb, season) => get("/api/progress/episodes", { type, tmdb, season }),
   progressUpdate: (patch) => patch_("/api/progress/item", patch),
   progressRemove: (type, tmdb) => del("/api/progress/item", { type, tmdb }),
 
