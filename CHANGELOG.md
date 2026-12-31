@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+Correção do workflow de testes: o ESLint da raiz passa a ser instalado na CI, para o teste do hook de pre-commit não falhar por falta do binário.
+
+- **CI (Testes)** — `.github/workflows/testes.yml` corre `npm ci --ignore-scripts` na raiz (sem descarregar o Electron) antes de instalar `server/` e `web/`; o cache de npm inclui o `package-lock.json` da raiz. Assim `scripts/testar-gancho-commit.mjs`, que usa o ESLint da raiz, passa a correr no GitHub em vez de parar a suite no 19.º teste.
+- **Verificação** — `node scripts/testar-gancho-commit.mjs`, `testar-i18n.mjs`, `verificar-cjk.mjs` e `git diff --check` limpos; a suite rápida local já passava com as dependências da raiz instaladas. O workflow novo será confirmado na run do GitHub após o push.
+
 ## 2.0.1
 
 Revisão visual: capas limpas, hero a 80dvh com logotipo TMDB, navegação em «Mais», destaques com nota mínima 7 e guia com regras e exemplos.

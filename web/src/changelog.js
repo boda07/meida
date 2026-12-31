@@ -5,6 +5,15 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.2",
+    items: [
+      "Corrigido: as verificações automáticas da app voltaram a correr como deve ser, para os próximos testes e versões serem validados sem falhas falsas.",
+    ],
+    items_en: [
+      "Fixed: the app's automatic checks run properly again, so future tests and releases are validated without false failures.",
+    ],
+  },
+  {
     version: "2.0.1",
     items: [
       "Melhorado: as capas na página inicial estão mais limpas. O título e o texto aparecem só quando passas o rato por cima ou usas o teclado.",

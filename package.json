@@ -1,6 +1,6 @@
 {
   "name": "streamapp",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "App pessoal tipo Stremio: catalogo TMDB + embed providers + torrents",
   "main": "electron/main.cjs",
