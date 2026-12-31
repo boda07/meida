@@ -89,8 +89,8 @@ export const DICIONARIO = {
     "pontos de quebra": "pontos de quebra",
     "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.":
       "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.",
-    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.":
-      "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.",
+    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-31.":
+      "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-31.",
     "O que está bem": "O que está bem",
     "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.":
       "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.",
@@ -98,8 +98,12 @@ export const DICIONARIO = {
       "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca.",
     "Os três raios principais e as superfícies escuras já estão em tokens.":
       "Os três raios principais e as superfícies escuras já estão em tokens.",
-    "Foco visível e `prefers-reduced-motion` já existem.":
-      "Foco visível e `prefers-reduced-motion` já existem.",
+    "Os quatro raios principais (pílula, cartão, modal e campo) e as superfícies escuras já estão em tokens.":
+      "Os quatro raios principais (pílula, cartão, modal e campo) e as superfícies escuras já estão em tokens.",
+    "Um só anel de foco (`--focus-ring`) em todos os controlos, campos incluídos, e `prefers-reduced-motion`.":
+      "Um só anel de foco (`--focus-ring`) em todos os controlos, campos incluídos, e `prefers-reduced-motion`.",
+    "Um só campo (`.field`) com label, ajuda e erro em todos os formulários.":
+      "Um só campo (`.field`) com label, ajuda e erro em todos os formulários.",
     "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.":
       "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.",
     "O perigo, o sucesso e o aviso já são tokens.":
@@ -167,6 +171,8 @@ export const DICIONARIO = {
       "A escala de texto (6 passos) e a de espaço (7 passos) já está aplicada.",
     "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.":
       "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; todos os botões partilham altura, padding e estados.":
+      "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; todos os botões partilham altura, padding e estados.",
     "As cores de estado já são tokens e não há valores crus no CSS.":
       "As cores de estado já são tokens e não há valores crus no CSS.",
     "As cores de estado já são tokens.":
@@ -174,8 +180,12 @@ export const DICIONARIO = {
     "Escala em uso": "Escala em uso",
     "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.":
       "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.",
+    "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo.":
+      "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo.",
     "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.":
       "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. Todos os botões — as classes antigas incluídas — partilham a altura (`--btn-h`), o padding (`--btn-pad`) e os estados.":
+      "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. Todos os botões — as classes antigas incluídas — partilham a altura (`--btn-h`), o padding (`--btn-pad`) e os estados.",
     "Paddings de botão diferentes": "Paddings de botão diferentes",
     "As classes antigas já partilham a base, mas cada uma tem o seu padding.":
       "As classes antigas já partilham a base, mas cada uma tem o seu padding.",
@@ -186,6 +196,10 @@ export const DICIONARIO = {
     "Raios ad hoc": "Raios ad hoc",
     "27 valores de raio; 6 raios são tokens.":
       "27 valores de raio; 6 raios são tokens.",
+    "27 valores de raio; 6 usam tokens e 21 são crus.":
+      "27 valores de raio; 6 usam tokens e 21 são crus.",
+    "Usar os tokens de raio em vez de valores crus.":
+      "Usar os tokens de raio em vez de valores crus.",
     "Usar `--radius-sm/md/lg`.": "Usar `--radius-sm/md/lg`.",
     "Campos sem componente": "Campos sem componente",
     "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias.":
@@ -196,10 +210,14 @@ export const DICIONARIO = {
       "Um `.field` com label, ajuda e erro.",
     "Sem componentes de estado: erro, vazio e carregamento repetem marcação.":
       "Sem componentes de estado: erro, vazio e carregamento repetem marcação.",
-    "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.":
-      "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.",
-    "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.":
-      "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.",
+    "não redesenhar. Unificar os raios e o padding dos botões. O aspeto fica igual; as exceções desaparecem.":
+      "não redesenhar. Unificar os raios e o padding dos botões. O aspeto fica igual; as exceções desaparecem.",
+    "não redesenhar. Reduzir os raios ad hoc com os tokens. O aspeto fica igual; as exceções desaparecem.":
+      "não redesenhar. Reduzir os raios ad hoc com os tokens. O aspeto fica igual; as exceções desaparecem.",
+    "A base é boa, mas ainda não é um sistema: 10 707 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 10 707 linhas no `styles.css` da app.",
+    "A base é boa, mas ainda não é um sistema: 10 794 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 10 794 linhas no `styles.css` da app.",
 
     // --- historico por episodio, presets e saude das fontes (2026-12-11) ---
     "Histórico": "Histórico",
@@ -299,6 +317,7 @@ export const DICIONARIO = {
       "Ainda não há durações medidas no histórico. Acaba um episódio no player e o tempo aparece aqui.",
     "O resto": "O resto",
     "Como distribuis as notas": "Como distribuis as notas",
+    "Por estado": "Por estado",
     "Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.":
       "Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.",
     "Ainda não deste nota a nenhum título. Dá nota a um e o histograma aparece aqui.":
@@ -308,7 +327,7 @@ export const DICIONARIO = {
     "Entrar": "Entrar",
     "Criar conta": "Criar conta",
     "Utilizador": "Utilizador",
-    "Password": "Password",
+    "Palavra-passe": "Palavra-passe",
     "Utilizador ou password inválidos.": "Utilizador ou password inválidos.",
 
     // --- definicoes ---
@@ -349,11 +368,13 @@ export const DICIONARIO = {
     "A sincronizar...": "A sincronizar...",
     "Conta ligada. Carrega em Importar para trazer os teus filmes.":
       "Conta ligada. Carrega em Importar para trazer os teus filmes.",
-    "username do Letterboxd": "username do Letterboxd",
+    "Username do Letterboxd": "Username do Letterboxd",
+    "URL da imagem": "URL da imagem",
+    "Ligar": "Ligar",
     "A ligar...": "A ligar...",
     "Real-Debrid ligado. Os torrents em cache no DeBrid reproduzem logo.":
       "Real-Debrid ligado. Os torrents em cache no DeBrid reproduzem logo.",
-    "token do Real-Debrid": "token do Real-Debrid",
+    "Token do Real-Debrid": "Token do Real-Debrid",
     "Não foi possível guardar.": "Não foi possível guardar.",
     "Guardado. A reiniciar...": "Guardado. A reiniciar...",
     "Ficheiro descarregado. Vai à pasta de downloads do teu sistema.":
@@ -431,6 +452,11 @@ export const DICIONARIO = {
       "Procurar género/tema (ex.: time travel)",
     "A carregar géneros...": "A carregar géneros...",
     "Perfil privado": "Perfil privado",
+    // --- faixa de numeros do perfil (UserProfile.jsx) ---
+    "Seguidores": "Seguidores",
+    "A seguir": "A seguir",
+    "Ver seguidores": "Ver seguidores",
+    "Ver a seguir": "Ver a seguir",
     // --- bloqueios (UserProfile.jsx, Settings.jsx) ---
     "Bloquear": "Bloquear",
     "Desbloquear": "Desbloquear",
@@ -448,17 +474,17 @@ export const DICIONARIO = {
     "Apagar conta": "Apagar conta",
     "Apagar a minha conta": "Apagar a minha conta",
     "A apagar...": "A apagar...",
-    "Password atual": "Password atual",
+    "Palavra-passe atual": "Palavra-passe atual",
     "Escreve DELETE para confirmar.": "Escreve DELETE para confirmar.",
     "para apagares a conta.": "para apagares a conta.",
     "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.":
       "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.",
-    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.":
-      "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.",
+    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a palavra-passe, só o administrador a pode repor.":
+      "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a palavra-passe, só o administrador a pode repor.",
     "Password invalida.": "Password invalida.",
     "Conta apagada": "Conta apagada",
-    "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.":
-      "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.",
+    "Esqueceste-te da palavra-passe? Sem email, pede ao administrador do servidor para a repor.":
+      "Esqueceste-te da palavra-passe? Sem email, pede ao administrador do servidor para a repor.",
     "em pausa": "em pausa",
     "média": "média",
     "Segue o utilizador, mas a biblioteca só ele a vê.":
@@ -768,10 +794,10 @@ export const DICIONARIO = {
     "alguém": "alguém",
     "como visto na ficha do título (ou na \"A minha lista\") e volta aqui.":
       "como visto na ficha do título (ou na \"A minha lista\") e volta aqui.",
-    "Esta lista esta vazia. Abre um filme/série e usa o botao \"+ Lista\".":
-      "Esta lista esta vazia. Abre um filme/série e usa o botao \"+ Lista\".",
-    "A tua lista esta vazia. Abre um filme/série e adiciona a watchlist, marca como visto ou da nota.":
-      "A tua lista esta vazia. Abre um filme/série e adiciona a watchlist, marca como visto ou da nota.",
+    "Esta lista está vazia. Abre um filme/série e usa o botão «+ Lista».":
+      "Esta lista está vazia. Abre um filme/série e usa o botão «+ Lista».",
+    "A tua lista está vazia. Abre um filme/série e adiciona à watchlist, marca como visto ou dá nota.":
+      "A tua lista está vazia. Abre um filme/série e adiciona à watchlist, marca como visto ou dá nota.",
     "Remover {t} da lista": "Remover {t} da lista",
     "Importados {n} filmes vistos.": "Importados {n} filmes vistos.",
     "Importados {n} vistos + {w} da watchlist.":
@@ -1631,6 +1657,49 @@ export const DICIONARIO = {
         "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.": "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.",
     // --- "Podias gostar": sugestoes a partir das notas altas (2026-12-28) ---
     "Podias gostar": "Podias gostar",
+    // --- «Escolher para os dois» e compatibilidade de gosto (2026-12-30) ---
+    "Compatibilidade de gosto": "Compatibilidade de gosto",
+    "Ainda não há títulos com nota dos dois lados.": "Ainda não há títulos com nota dos dois lados.",
+    "Ainda não têm títulos vistos em comum.": "Ainda não têm títulos vistos em comum.",
+    "Com base em 1 título que os dois viram e avaliaram.": "Com base em 1 título que os dois viram e avaliaram.",
+    "Com base em {n} títulos que os dois viram e avaliaram.": "Com base em {n} títulos que os dois viram e avaliaram.",
+    "{n} títulos vistos pelos dois, sem nota dos dois lados.": "{n} títulos vistos pelos dois, sem nota dos dois lados.",
+    "Maiores divergências": "Maiores divergências",
+    "Tu: {a} · {nome}: {b}": "Tu: {a} · {nome}: {b}",
+    "Tirar da lista": "Tirar da lista",
+    "Guardado na lista dos dois.": "Guardado na lista dos dois.",
+    "Escolher para os dois": "Escolher para os dois",
+    "Entra na tua conta para escolher o que ver com outra pessoa.": "Entra na tua conta para escolher o que ver com outra pessoa.",
+    "O que os dois querem ver, num só sítio.": "O que os dois querem ver, num só sítio.",
+    "Ver perfil": "Ver perfil",
+    "Watchlist em comum": "Watchlist em comum",
+    "Ainda não há títulos na watchlist dos dois.": "Ainda não há títulos na watchlist dos dois.",
+    "1 título que os dois querem ver.": "1 título que os dois querem ver.",
+    "{n} títulos que os dois querem ver.": "{n} títulos que os dois querem ver.",
+    "🎲 Escolher outra": "🎲 Escolher outra",
+    "🎲 Escolher para os dois": "🎲 Escolher para os dois",
+    "A escolha para os dois": "A escolha para os dois",
+    "Guardar na lista dos dois": "Guardar na lista dos dois",
+    "Lista dos dois": "Lista dos dois",
+    "Ainda não há nada guardado. Escolhe um título e guarda-o aqui.": "Ainda não há nada guardado. Escolhe um título e guarda-o aqui.",
+    "A lista dos dois está vazia.": "A lista dos dois está vazia.",
+    "{n}% em comum": "{n}% em comum",
+    // --- revisão externa apple-design-skill (2026-12-31) ---
+    "Voltar ao catálogo": "Voltar ao catálogo",
+    "Explorar catálogo": "Explorar catálogo",
+    "Ler mais": "Ler mais",
+    "Ler menos": "Ler menos",
+    "Pausar destaques": "Pausar destaques",
+    "Retomar destaques": "Retomar destaques",
+    "Destaque {n}": "Destaque {n}",
+    "Filtrar por tipo": "Filtrar por tipo",
+    "Listas": "Listas",
+    "Género": "Género",
+    "Descendente": "Descendente",
+    "Ascendente": "Ascendente",
+    "Abrir lista {nome}": "Abrir lista {nome}",
+    "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.":
+      "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.",
   },
 
   en: {
@@ -1689,8 +1758,8 @@ export const DICIONARIO = {
     "pontos de quebra": "breakpoints",
     "A base é boa, mas ainda não é um sistema: 8 920 linhas no `styles.css` da app.":
       "The base is good, but it is not a system yet: 8,920 lines in the app's `styles.css`.",
-    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12.":
-      "The counts cover only `styles.css` (the app). This page's CSS is in `Styleguide.css` and is not counted. Measured on 2026-12-12.",
+    "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-31.":
+      "The counts cover only `styles.css` (the app). This page's CSS is in `Styleguide.css` and is not counted. Measured on 2026-12-31.",
     "O que está bem": "What works",
     "Duas famílias com papéis claros: Archivo para títulos, Manrope para texto.":
       "Two families with clear roles: Archivo for titles, Manrope for text.",
@@ -1698,8 +1767,12 @@ export const DICIONARIO = {
       "The text accent (`--accent-text`) fixes contrast without changing the brand colour.",
     "Os três raios principais e as superfícies escuras já estão em tokens.":
       "The three main radii and the dark surfaces are already tokens.",
-    "Foco visível e `prefers-reduced-motion` já existem.":
-      "Visible focus and `prefers-reduced-motion` already exist.",
+    "Os quatro raios principais (pílula, cartão, modal e campo) e as superfícies escuras já estão em tokens.":
+      "The four main radii (pill, card, modal and field) and the dark surfaces are already tokens.",
+    "Um só anel de foco (`--focus-ring`) em todos os controlos, campos incluídos, e `prefers-reduced-motion`.":
+      "One focus ring (`--focus-ring`) on every control, fields included, and `prefers-reduced-motion`.",
+    "Um só campo (`.field`) com label, ajuda e erro em todos os formulários.":
+      "One field (`.field`) with label, help and error across all forms.",
     "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem.":
       "The base `.btn` and the `ghost`, `danger` and `icon` variants already exist.",
     "O perigo, o sucesso e o aviso já são tokens.":
@@ -1767,6 +1840,8 @@ export const DICIONARIO = {
       "The type scale (6 steps) and spacing scale (7 steps) are applied.",
     "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma.":
       "The base `.btn` and the `ghost`, `danger` and `icon` variants exist; the old classes now share the same shape.",
+    "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; todos os botões partilham altura, padding e estados.":
+      "The base `.btn` and the `ghost`, `danger` and `icon` variants exist; all buttons share height, padding and states.",
     "As cores de estado já são tokens e não há valores crus no CSS.":
       "State colours are tokens and there are no raw values in the CSS.",
     "As cores de estado já são tokens.":
@@ -1774,8 +1849,12 @@ export const DICIONARIO = {
     "Escala em uso": "Scale in use",
     "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo.":
       "The CSS already uses the 7 spacing steps. 27 radius values remain; these 3 radii would cover almost everything.",
+    "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo.":
+      "The CSS already uses the 7 spacing steps. There are 27 radius values; 6 use tokens and 21 are raw. The four radii shown cover almost everything.",
     "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding.":
       "The last four buttons are the base and the `ghost`, `danger` and `icon` variants. The old classes now share the same shape; their padding still differs.",
+    "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. Todos os botões — as classes antigas incluídas — partilham a altura (`--btn-h`), o padding (`--btn-pad`) e os estados.":
+      "The last four buttons are the base and the `ghost`, `danger` and `icon` variants. All buttons — old classes included — share the height (`--btn-h`), padding (`--btn-pad`) and states.",
     "Paddings de botão diferentes": "Different button paddings",
     "As classes antigas já partilham a base, mas cada uma tem o seu padding.":
       "The old classes share the base, but each one has its own padding.",
@@ -1786,6 +1865,10 @@ export const DICIONARIO = {
     "Raios ad hoc": "Ad-hoc radii",
     "27 valores de raio; 6 raios são tokens.":
       "27 radius values; 6 radii are tokens.",
+    "27 valores de raio; 6 usam tokens e 21 são crus.":
+      "27 radius values; 6 use tokens and 21 are raw.",
+    "Usar os tokens de raio em vez de valores crus.":
+      "Use the radius tokens instead of raw values.",
     "Usar `--radius-sm/md/lg`.": "Use `--radius-sm/md/lg`.",
     "Campos sem componente": "Fields without a component",
     "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias.":
@@ -1796,10 +1879,14 @@ export const DICIONARIO = {
       "One `.field` with label, help and error.",
     "Sem componentes de estado: erro, vazio e carregamento repetem marcação.":
       "No state components: error, empty and loading repeat markup.",
-    "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem.":
-      "do not redesign. Unify radii, button padding and the focus ring; then create the field component. The look stays the same; the exceptions disappear.",
-    "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app.":
-      "The base is good, but it is not a system yet: 9,194 lines in the app's `styles.css`.",
+    "não redesenhar. Unificar os raios e o padding dos botões. O aspeto fica igual; as exceções desaparecem.":
+      "do not redesign. Unify radii and button padding. The look stays the same; the exceptions disappear.",
+    "não redesenhar. Reduzir os raios ad hoc com os tokens. O aspeto fica igual; as exceções desaparecem.":
+      "do not redesign. Reduce ad-hoc radii with tokens. The look stays the same; the exceptions disappear.",
+    "A base é boa, mas ainda não é um sistema: 10 794 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 10,794 lines in the app's `styles.css`.",
+    "A base é boa, mas ainda não é um sistema: 10 707 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 10,707 lines in the app's `styles.css`.",
 
     // --- episode history, presets and source health (2026-12-11) ---
     "Histórico": "History",
@@ -1898,6 +1985,7 @@ export const DICIONARIO = {
       "No episode durations are measured yet. Finish an episode in the player and the time appears here.",
     "O resto": "The rest",
     "Como distribuis as notas": "How your ratings are spread",
+    "Por estado": "By status",
     "Ainda não há títulos na biblioteca, por isso ainda não há nada para contar.":
       "There are no titles in your library yet, so there is nothing to count.",
     "Ainda não deste nota a nenhum título. Dá nota a um e o histograma aparece aqui.":
@@ -1907,7 +1995,7 @@ export const DICIONARIO = {
     "Entrar": "Log in",
     "Criar conta": "Sign up",
     "Utilizador": "Username",
-    "Password": "Password",
+    "Palavra-passe": "Password",
     "Utilizador ou password inválidos.": "Wrong username or password.",
 
     // --- definicoes ---
@@ -1949,11 +2037,13 @@ export const DICIONARIO = {
     "A sincronizar...": "Syncing...",
     "Conta ligada. Carrega em Importar para trazer os teus filmes.":
       "Account connected. Click Import to bring in your movies.",
-    "username do Letterboxd": "Letterboxd username",
+    "Username do Letterboxd": "Letterboxd username",
+    "URL da imagem": "Image URL",
+    "Ligar": "Connect",
     "A ligar...": "Connecting...",
     "Real-Debrid ligado. Os torrents em cache no DeBrid reproduzem logo.":
       "Real-Debrid connected. Cached torrents on DeBrid start right away.",
-    "token do Real-Debrid": "Real-Debrid token",
+    "Token do Real-Debrid": "Real-Debrid token",
     "Não foi possível guardar.": "Couldn't save.",
     "Guardado. A reiniciar...": "Saved. Restarting...",
     "Ficheiro descarregado. Vai à pasta de downloads do teu sistema.":
@@ -2027,6 +2117,11 @@ export const DICIONARIO = {
       "Search genre/theme (e.g. time travel)",
     "A carregar géneros...": "Loading genres...",
     "Perfil privado": "Private profile",
+    // --- profile number strip (UserProfile.jsx) ---
+    "Seguidores": "Followers",
+    "A seguir": "Following",
+    "Ver seguidores": "See followers",
+    "Ver a seguir": "See following",
     // --- blocks (UserProfile.jsx, Settings.jsx) ---
     "Bloquear": "Block",
     "Desbloquear": "Unblock",
@@ -2044,16 +2139,16 @@ export const DICIONARIO = {
     "Apagar conta": "Delete account",
     "Apagar a minha conta": "Delete my account",
     "A apagar...": "Deleting...",
-    "Password atual": "Current password",
+    "Palavra-passe atual": "Current password",
     "Escreve DELETE para confirmar.": "Type DELETE to confirm.",
     "para apagares a conta.": "to delete the account.",
     "Apagar a conta é permanente. Perdes a biblioteca, as listas, o histórico, os comentários, os seguidores e as notificações.":
       "Deleting the account is permanent. You lose your library, lists, history, comments, followers and notifications.",
-    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a password, só o administrador a pode repor.":
+    "Os teus comentários ficam como apagados, para não quebrar as conversas dos outros. Não há email de recuperação; se esqueceres a palavra-passe, só o administrador a pode repor.":
       "Your comments stay as deleted, so other people's conversations do not break. There is no recovery email; if you forget your password, only the administrator can reset it.",
     "Password invalida.": "Invalid password.",
     "Conta apagada": "Deleted account",
-    "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor.":
+    "Esqueceste-te da palavra-passe? Sem email, pede ao administrador do servidor para a repor.":
       "Forgot your password? With no email, ask the server administrator to reset it.",
     "em pausa": "on pause",
     "média": "average",
@@ -2364,10 +2459,10 @@ export const DICIONARIO = {
     "alguém": "someone",
     "como visto na ficha do título (ou na \"A minha lista\") e volta aqui.":
       "as watched on the title page (or in \"My list\") and come back here.",
-    "Esta lista esta vazia. Abre um filme/série e usa o botao \"+ Lista\".":
+    "Esta lista está vazia. Abre um filme/série e usa o botão «+ Lista».":
       "This list is empty. Open a movie/series and use the \"+ List\" button.",
-    "A tua lista esta vazia. Abre um filme/série e adiciona a watchlist, marca como visto ou da nota.":
-      "Your library is empty. Open a movie/series and add it to your watchlist, mark it as watched or rate it.",
+    "A tua lista está vazia. Abre um filme/série e adiciona à watchlist, marca como visto ou dá nota.":
+      "Your library is empty. Open a movie/series and add it to your watchlist, mark it as watched or give it a rating.",
     "Remover {t} da lista": "Remove {t} from the list",
     "Importados {n} filmes vistos.": "Imported {n} watched films.",
     "Importados {n} vistos + {w} da watchlist.":
@@ -3214,6 +3309,49 @@ export const DICIONARIO = {
     "Dica: passa o rato ou foca um título e carrega em «o» para marcar visto e dar nota.":
       "Tip: hover or focus a title and press “o” to mark it watched and rate it.",
     "Podias gostar": "You might like",
+    // --- «Escolher para os dois» e compatibilidade de gosto (2026-12-30) ---
+    "Compatibilidade de gosto": "Taste compatibility",
+    "Ainda não há títulos com nota dos dois lados.": "You have not both rated any titles yet.",
+    "Ainda não têm títulos vistos em comum.": "You have no titles watched in common yet.",
+    "Com base em 1 título que os dois viram e avaliaram.": "Based on 1 title you both watched and rated.",
+    "Com base em {n} títulos que os dois viram e avaliaram.": "Based on {n} titles you both watched and rated.",
+    "{n} títulos vistos pelos dois, sem nota dos dois lados.": "{n} titles watched by both, with no score from both.",
+    "Maiores divergências": "Biggest differences",
+    "Tu: {a} · {nome}: {b}": "You: {a} · {nome}: {b}",
+    "Tirar da lista": "Remove from list",
+    "Guardado na lista dos dois.": "Saved to your shared list.",
+    "Escolher para os dois": "Pick for both",
+    "Entra na tua conta para escolher o que ver com outra pessoa.": "Sign in to pick what to watch with someone else.",
+    "O que os dois querem ver, num só sítio.": "What you both want to watch, in one place.",
+    "Ver perfil": "View profile",
+    "Watchlist em comum": "Shared watchlist",
+    "Ainda não há títulos na watchlist dos dois.": "No titles are on both watchlists yet.",
+    "1 título que os dois querem ver.": "1 title you both want to watch.",
+    "{n} títulos que os dois querem ver.": "{n} titles you both want to watch.",
+    "🎲 Escolher outra": "🎲 Pick another",
+    "🎲 Escolher para os dois": "🎲 Pick for both",
+    "A escolha para os dois": "The pick for both",
+    "Guardar na lista dos dois": "Save to shared list",
+    "Lista dos dois": "Shared list",
+    "Ainda não há nada guardado. Escolhe um título e guarda-o aqui.": "Nothing saved yet. Pick a title and save it here.",
+    "A lista dos dois está vazia.": "Your shared list is empty.",
+    "{n}% em comum": "{n}% in common",
+    // --- apple-design-skill external review (2026-12-31) ---
+    "Voltar ao catálogo": "Back to catalog",
+    "Explorar catálogo": "Browse catalog",
+    "Ler mais": "Read more",
+    "Ler menos": "Read less",
+    "Pausar destaques": "Pause featured",
+    "Retomar destaques": "Resume featured",
+    "Destaque {n}": "Featured {n}",
+    "Filtrar por tipo": "Filter by type",
+    "Listas": "Lists",
+    "Género": "Genre",
+    "Descendente": "Descending",
+    "Ascendente": "Ascending",
+    "Abrir lista {nome}": "Open list {nome}",
+    "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app.":
+      "The base is good, but it is not a system yet: 11,053 lines in the app's `styles.css`.",
   },
 };
 

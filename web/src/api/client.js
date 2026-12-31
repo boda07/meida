@@ -279,7 +279,8 @@ export const api = {
   deleteAccount: (password) => post("/api/auth/account/delete", { password }),
 
   // Perfis e seguir utilizadores
-  userProfile: (username) => get(`/api/users/${encodeURIComponent(username)}`),
+  userProfile: (username) =>
+    get(`/api/users/${encodeURIComponent(username)}`, langParams()),
   userLibrary: (username) =>
     get(`/api/users/${encodeURIComponent(username)}/library`, langParams()),
   userLists: (username) => get(`/api/users/${encodeURIComponent(username)}/lists`),
@@ -307,6 +308,15 @@ export const api = {
   unblock: (id) => del(`/api/users/${id}/block`),
   blockedUsers: () => get("/api/blocks"),
   userAvatar: (id) => get(`/api/users/${encodeURIComponent(id)}/avatar`),
+  // «Escolher para os dois»: compatibilidade, watchlist em comum e listas dos dois.
+  duo: (username) => get(`/api/users/${encodeURIComponent(username)}/duo`, langParams()),
+  saveDuoPick: (username, entry) =>
+    post(
+      `/api/users/${encodeURIComponent(username)}/duo/list?${new URLSearchParams({
+        titleLang: langParams().titleLang,
+      })}`,
+      entry
+    ),
 
   // Watch Party: envia um evento para a sala (o servidor difunde aos outros).
   wpSend: (payload) => post("/api/wp/send", payload),

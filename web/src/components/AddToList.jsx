@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useClickOutside } from "./useClickOutside.js";
+import Field from "./Field.jsx";
 
 // Botao "Adicionar a lista": abre um menu com as listas do utilizador (+ criar
 // nova). Ao escolher uma lista, adiciona o titulo atual a essa lista.
@@ -98,13 +99,14 @@ export default function AddToList({ details }) {
                 <p className="muted">{t("Ainda nao tens listas.")}</p>
               )}
               <div className="addtolist-new">
-                <input
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && createAndAdd()}
-                  placeholder={t("Nome da nova lista")}
-                  maxLength={60}
-                />
+                <Field label={t("Nome da nova lista")}>
+                  <input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && createAndAdd()}
+                    maxLength={60}
+                  />
+                </Field>
                 <button
                   className="modal-btn ghost"
                   disabled={busy || !newName.trim()}

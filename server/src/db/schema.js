@@ -661,4 +661,25 @@ export const MIGRATIONS = [
       `);
     },
   },
+
+  {
+    version: 17,
+    name: "listas-partilhadas",
+    up(db) {
+      // Listas de duas pessoas (ex.: «Escolher para os dois»). O dono continua
+      // em `lists.user_id`; `list_shares` guarda quem mais pode ver e editar a
+      // lista. E' uma tabela e nao uma coluna `shared` para permitir mais do
+      // que um membro no futuro e para o CASCADE apagar a partilha quando a
+      // conta ou a lista desaparece.
+      db.exec(`
+        CREATE TABLE list_shares (
+          list_id    INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          created_at TEXT    NOT NULL,
+          PRIMARY KEY (list_id, user_id)
+        );
+        CREATE INDEX idx_list_shares_user ON list_shares(user_id);
+      `);
+    },
+  },
 ];

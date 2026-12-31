@@ -26,6 +26,15 @@ function InfoIcon() {
   );
 }
 
+function PauseIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="4" width="4" height="16" />
+      <rect x="14" y="4" width="4" height="16" />
+    </svg>
+  );
+}
+
 function ChevronLeftIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -83,6 +92,10 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
   );
 
   const [idx, setIdx] = useState(0);
+  const [pausado, setPausado] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  });
   const lastIdxRef = useRef(0);
   const touchStartRef = useRef(null);
 
@@ -94,13 +107,12 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
   }, [firstId]);
 
   // Avanca sozinho; cada mudanca re-arma o temporizador (manual tambem).
-  // Quem pediu menos movimento fica no slide que escolheu.
+  // Com `prefers-reduced-motion` comeca parado; a pausa fica sempre na mao.
   useEffect(() => {
-    if (list.length <= 1) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setIdx((i) => (i + 1) % list.length), 7000);
-    return () => clearTimeout(t);
-  }, [idx, list.length]);
+    if (list.length <= 1 || pausado) return undefined;
+    const temporizador = setTimeout(() => setIdx((i) => (i + 1) % list.length), 7000);
+    return () => clearTimeout(temporizador);
+  }, [idx, list.length, pausado]);
 
   // Guarda o indice anterior (mantem-se opaco por baixo durante o crossfade).
   const prevIdx = lastIdxRef.current;
@@ -181,7 +193,7 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
           </div>
           {current.overview ? <p className="body-text">{current.overview}</p> : null}
           <div className="hero-actions">
-            <Link className="btn-play" to={to}>
+            <Link className="btn-play" to={`${to}?play=1`}>
               <PlayIcon />
               {t("Reproduzir")}
             </Link>
@@ -193,10 +205,23 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
         </div>
       </div>
 
+      {/* Pausa/retoma o avanço automático do slideshow. */}
+      {list.length > 1 && (
+        <button
+          type="button"
+          className="hero-pause"
+          onClick={() => setPausado((p) => !p)}
+          aria-label={pausado ? t("Retomar destaques") : t("Pausar destaques")}
+        >
+          {pausado ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      )}
+
       {/* Setas esquerda/direita. */}
       {list.length > 1 && (
         <>
           <button
+            type="button"
             className="hero-arrow hero-arrow-left"
             onClick={() => go(-1)}
             aria-label={t("Anterior")}
@@ -204,6 +229,7 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
             <ChevronLeftIcon />
           </button>
           <button
+            type="button"
             className="hero-arrow hero-arrow-right"
             onClick={() => go(1)}
             aria-label={t("Seguinte")}
@@ -219,9 +245,11 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
           {list.map((it, i) => (
             <button
               key={it.id}
+              type="button"
               className={`hero-dot ${i === safe ? "active" : ""}`}
               onClick={() => setIdx(i)}
-              aria-label={`Destaque ${i + 1}`}
+              aria-label={t("Destaque {n}", { n: i + 1 })}
+              aria-current={i === safe ? "true" : undefined}
             />
           ))}
         </div>

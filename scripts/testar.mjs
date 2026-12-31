@@ -7,7 +7,7 @@
 //   lento    — rede externa (APIs reais) e browser (fumo Edge/Chrome).
 //
 // `completo` corre as tres camadas por esta ordem (e' o que o `npm test` e a
-// CI correm). Todos os passos antigos continuam aqui, uma vez cada: 103.
+// CI correm). Todos os passos antigos continuam aqui, uma vez cada: 111.
 //
 // Uso:
 //   node scripts/testar.mjs                 # completo (rapido + servidor + lento)
@@ -70,6 +70,13 @@ const RAPIDOS = [
   "testar-tempo.mjs",
   "testar-fundo.mjs",
   "testar-acento.mjs",
+  "testar-tokens-css.mjs",
+  "testar-faixa-perfil.mjs",
+  "testar-perfil-privado.mjs",
+  "testar-anel-foco.mjs",
+  "testar-campo.mjs",
+  "testar-botoes.mjs",
+  "testar-revisao-apple.mjs",
   "testar-heatmap.mjs",
   "testar-histograma.mjs",
   "testar-serie-stats.mjs",
@@ -111,6 +118,7 @@ const RAPIDOS = [
   "testar-colecao.mjs",
   "testar-contraste-acento.mjs",
   "testar-podias-gostar.mjs",
+  "testar-do-dois.mjs",
   "testar-episodios-anime.mjs",
   "testar-publicar.mjs",
   "testar-idioma-titulos.mjs",

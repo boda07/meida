@@ -60,6 +60,14 @@ export default function Users() {
               <Link to={`/u/${encodeURIComponent(u.username)}`} className="people-link">
                 <Avatar avatar={u.avatar} name={u.username} size={40} userId={u.id} />
                 <span>{u.username}</span>
+                {u.compatibility?.percent != null && (
+                  <span
+                    className="people-compat"
+                    title={t("Compatibilidade de gosto")}
+                  >
+                    {t("{n}% em comum", { n: u.compatibility.percent })}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

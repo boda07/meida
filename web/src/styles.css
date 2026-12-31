@@ -46,6 +46,8 @@
    unica fonte de cor, raio, espaco, texto e movimento. */
 :root {
   --bg-dark: #070708;
+  --bg-fallback: #0e0b0d;
+  --bg-glow: #1d1318;
   --bg-surface: #101015;
   --bg-surface2: #15151b;
   --bg-surface3: #1b1b22;
@@ -61,6 +63,7 @@
   --alpha-16: 0.16;
   --alpha-18: 0.18;
   --alpha-20: 0.2;
+  --alpha-24: 0.24;
   --alpha-25: 0.25;
   --alpha-30: 0.3;
   --alpha-35: 0.35;
@@ -130,6 +133,11 @@
   --text-16: 16px;
   --text-21: 21px;
   --text-28: 28px;
+  /* Botoes: altura e padding unicos para todas as variantes. */
+  --btn-h: 40px;
+  --btn-pad: var(--space-2) var(--space-5);
+  /* Anel de foco unico (teclado): 2 px no acento, em todos os controlos. */
+  --focus-ring: 2px solid var(--accent);
   /* Movimento curto e previsivel. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
@@ -143,12 +151,124 @@
   box-sizing: border-box;
 }
 
-/* Acessibilidade: foco visivel quando se navega com teclado (Tab/Shift+Tab).
-   Os inputs com bordo proprio (borda a acender no :focus) ficam de fora. */
+/* Acessibilidade: um so' anel de foco quando se navega com teclado
+   (Tab/Shift+Tab), em todos os controlos — incluindo inputs, selects e
+   textareas. O anel segue o raio da caixa e os campos nao o desligam; o
+   `:focus` pode acender a borda como reforco. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 4px;
+}
+
+/* ===== Campo unico =====
+   Todo o formulario usa `.field`: label por cima, controlo, ajuda e erro por
+   baixo. O aspeto do controlo vive aqui uma vez so'; o layout (na mesma linha,
+   com botao ao lado, compacto) fica em classes da forma. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field-label {
+  font-size: var(--text-14);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Label so' para leitores de ecra (campo sem titulo visivel). */
+.field-oculta .field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.field-help,
+.field-error {
+  margin: 0;
+  font-size: var(--text-12);
+  line-height: 1.4;
+}
+
+.field-help {
+  color: var(--text-secondary);
+}
+
+.field-error {
+  color: var(--danger-text);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-14);
+}
+
+.field textarea {
+  padding: var(--space-3);
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+}
+
+.field-com-erro input,
+.field-com-erro select,
+.field-com-erro textarea {
+  border-color: var(--danger);
+}
+
+/* Campo com um botao ao lado (URL + acao, codigo + entrar). */
+.field-com-acao {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.field-com-acao > .field {
+  flex: 1 1 220px;
+}
+
+.field-acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Campo compacto na mesma linha (nota do comparador). */
+.field-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field-inline .field-label {
+  white-space: nowrap;
 }
 
 html,
@@ -438,7 +558,7 @@ h2 {
 }
 
 .nav-links a:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
 }
 
 .nav-links a.active {
@@ -502,17 +622,6 @@ h2 {
   margin-left: var(--space-3);
 }
 
-.icon-btn {
-  width: 38px;
-  height: 38px;
-  background: transparent;
-  color: var(--text);
-}
-
-.icon-btn:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
-}
-
 .icon-btn svg {
   width: 17px;
   height: 17px;
@@ -569,9 +678,9 @@ h2 {
   /* O cursor na cor de destaque da app: e' o sinal de "podes escrever
      aqui", e nao precisa de moldura nem de fundo. */
   caret-color: var(--accent);
-  /* O input nao leva contorno: o foco e' desenhado pela propria pilula
-     (`.search:focus-within`, com `box-shadow: inset`), que fica preso dentro
-     dela. Um `outline` aqui saia da barra. */
+  /* O input nao desenha contorno: o foco e' desenhado pela propria pilula
+     (`.search:focus-within`), com o mesmo anel e um offset negativo para
+     ficar dentro dela. Um outline aqui saia da barra. */
   outline: none;
   transition: width 0.25s ease, padding 0.25s ease, opacity 0.15s ease;
 }
@@ -586,13 +695,12 @@ h2 {
   pointer-events: auto;
 }
 
-/* O foco e' desenhado pela PILULA (esta regra), nao pelo input.
-   Motivo: um `outline` no input desenha-se por FORA da caixa e nao e' recortado
-   pelo border-radius da pilula — a linha vermelha saia da barra. Um
-   `box-shadow: inset` desenha-se sempre para dentro, respeita o raio da pilula
-   e nunca pode transbordar. Fica uma linha de 1 px mesmo na borda. */
+/* O foco e' desenhado pela PILULA (esta regra), com o mesmo anel dos outros
+   controlos. O `outline-offset` negativo desenha o anel por dentro da pilula,
+   para nao sair da barra nem tapar os botoes ao lado. */
 .search:focus-within {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 /* O nav-left encolhe para 0 quando a pesquisa abre, dando espaco ao input que
@@ -656,7 +764,7 @@ h2 {
 }
 
 .avatar-emoji {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
 }
 
 .avatar-initial {
@@ -677,7 +785,7 @@ h2 {
   min-width: 180px;
   background: rgba(20, 20, 26, 0.96);
   backdrop-filter: blur(20px);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   border-radius: var(--radius-modal);
   padding: var(--space-2) 0;
   display: flex;
@@ -688,7 +796,7 @@ h2 {
   padding: var(--space-2) var(--space-4);
   color: var(--accent-text);
   font-weight: 700;
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border-bottom: 1px solid var(--line);
   margin-bottom: var(--space-1);
   font-size: var(--text-14);
 }
@@ -707,7 +815,7 @@ h2 {
 
 .profile-menu a:hover,
 .profile-menu button:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
 }
 
 .profile-upd-msg {
@@ -1054,7 +1162,6 @@ h2 {
 }
 
 .feed-empty .modal-btn {
-  display: inline-flex;
   text-decoration: none;
 }
 
@@ -1127,7 +1234,7 @@ h2 {
 
 .cal-seta:hover:not(:disabled) {
   border-color: var(--accent);
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .cal-seta:disabled {
@@ -1379,7 +1486,7 @@ h2 {
   padding: var(--space-2);
   border-radius: 12px;
   background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-06));
+  border: 1px solid var(--line-soft);
   transition: border-color 0.15s, background 0.15s;
 }
 
@@ -1402,23 +1509,6 @@ h2 {
   flex: 0 0 auto;
 }
 
-.diary-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-18));
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-14);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.diary-btn:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
-  border-color: rgb(var(--overlay) / var(--alpha-35));
-}
-
 .diary-form {
   display: flex;
   flex-direction: column;
@@ -1426,32 +1516,12 @@ h2 {
   padding: var(--space-1) var(--space-5);
 }
 
-.diary-form label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-14);
-  font-weight: 600;
-  color: var(--text-secondary, rgb(var(--overlay) / var(--alpha-60)));
-}
-
-.diary-form input,
-.diary-form select {
-  padding: var(--space-2) var(--space-3);
-  border-radius: 10px;
-  background: var(--bg, var(--bg-surface));
-  border: 1px solid var(--neutral-600);
-  color: var(--text);
-  font-size: var(--text-14);
-  font-weight: 600;
-}
-
 .diary-form-row {
   display: flex;
   gap: var(--space-3);
 }
 
-.diary-form-row label {
+.diary-form-row .field {
   flex: 1;
 }
 
@@ -1516,7 +1586,7 @@ h2 {
 }
 
 .load-more:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
 }
 
 /* ===== Hero (slideshow numa CAIXA, estilo miruro) =====
@@ -1600,8 +1670,8 @@ h2 {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1100px 620px at 50% 0%, #1d1318 0%, transparent 70%),
-    linear-gradient(180deg, #0e0b0d 0%, var(--bg-dark) 100%);
+    radial-gradient(1100px 620px at 50% 0%, var(--bg-glow) 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg-fallback) 0%, var(--bg-dark) 100%);
 }
 
 [data-bg="none"] .home-feed-page .hero-content {
@@ -2293,7 +2363,7 @@ h2 {
 .skeleton-line,
 .skeleton-pill {
   display: block;
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
   border-radius: var(--radius-pill);
 }
 
@@ -2419,7 +2489,7 @@ h2 {
 
 .skeleton-hero-title .skeleton-line {
   height: clamp(30px, 4.8vw, 58px);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .skeleton-hero-title .skeleton-line:first-child {
@@ -2549,7 +2619,7 @@ h2 {
   top: 8px;
   z-index: 2;
   padding: var(--space-1) var(--space-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-11);
   font-weight: 800;
   backdrop-filter: blur(4px);
@@ -2620,7 +2690,6 @@ h2 {
 }
 .manga-empty .pick-btn {
   text-decoration: none;
-  display: inline-block;
 }
 
 /* ===== Status ===== */
@@ -2657,7 +2726,7 @@ h2 {
   max-width: 90%;
   overflow: auto;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.3);
   font-size: var(--text-12);
@@ -2941,7 +3010,7 @@ h2 {
   width: 270px;
   background: rgba(20, 20, 26, 0.96);
   backdrop-filter: blur(20px);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   border-radius: var(--radius-modal);
   padding: var(--space-4);
   z-index: 50;
@@ -2957,27 +3026,8 @@ h2 {
   margin: 0 0 var(--space-3);
 }
 
-.wp-label {
-  display: block;
-  font-size: var(--text-12);
-  font-weight: 700;
-  color: var(--text-secondary);
-  margin: var(--space-1) 0 var(--space-2);
-}
-
-.wp-input {
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: rgb(var(--overlay) / var(--alpha-06));
-  color: var(--text);
+.wp-panel .field {
   margin-bottom: var(--space-2);
-  outline: none;
-}
-
-.wp-input:focus {
-  border-color: var(--accent);
 }
 
 .wp-block {
@@ -2994,11 +3044,17 @@ h2 {
 
 .wp-join {
   display: flex;
+  align-items: flex-end;
   gap: var(--space-2);
 }
 
-.wp-join .wp-input {
+.wp-join .field {
+  flex: 1;
+  min-width: 0;
   margin-bottom: 0;
+}
+
+.wp-join .field input {
   text-transform: uppercase;
   letter-spacing: 2px;
   font-weight: 700;
@@ -3059,28 +3115,6 @@ h2 {
   gap: var(--space-4);
   margin: var(--space-5) 0 var(--space-6);
   flex-wrap: wrap;
-}
-
-.lib-pager-btn {
-  background: var(--bg-surface);
-  color: var(--text);
-  border: 1px solid var(--border, rgb(var(--overlay) / var(--alpha-12)));
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: var(--text-14);
-  cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
-}
-
-.lib-pager-btn:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--text);
-}
-
-.lib-pager-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .lib-pager-info {
@@ -3304,7 +3338,7 @@ h2 {
 }
 
 .changelog-version:hover {
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
   color: var(--text);
 }
 
@@ -3323,55 +3357,115 @@ h2 {
 }
 
 /* ===== Botoes =====
-   A forma (inline-flex, pilula, cursor e transicao) e' comum. As classes
-   antigas (`modal-btn`, `pick-btn`, `set-clear`, `icon-btn`, `scrobble-btn`,
-   `tf-chip`) e o contentor `mode-tabs` entram neste grupo para nao repetirem
-   a mesma forma; cada uma mantem o seu padding, cor e peso. */
+   Base unica: forma, altura (`--btn-h`), padding (`--btn-pad`), tipografia e
+   estados. As classes antigas acrescentam so' a cor, a borda ou o peso que as
+   distingue; nao repetem medidas. As excecoes sao os botoes so' de icone ou
+   numero (quadrado de `--btn-h`, sem padding) e as barras compactas em ecra
+   estreito. */
 .btn,
 .modal-btn,
 .pick-btn,
 .set-clear,
-.icon-btn,
+.set-choice,
+.lib-watchlist,
+.lib-watched,
+.lib-estado,
+.lib-trailer,
+.lib-letterboxd,
+.lib-pager-btn,
 .scrobble-btn,
+.cmp-btn,
 .tf-chip,
-.mode-tabs {
+.genre-chip,
+.page-btn,
+.mode-tabs button,
+.icon-btn,
+.diary-btn,
+.lib-sort-dir {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: var(--radius-pill);
-  font: inherit;
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out),
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-/* Aspeto por omissao do .btn. */
-.btn {
   gap: var(--space-2);
-  min-height: 40px;
-  padding: var(--space-2) var(--space-5);
-  background: var(--accent);
-  color: var(--text);
+  min-height: var(--btn-h);
+  padding: var(--btn-pad);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
   font-size: var(--text-14);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* Estados comuns: carregar encolhe, desativado apaga e perde o cursor de
+   clique; o foco fica com o anel global `:focus-visible`. */
+:is(
+  .btn,
+  .modal-btn,
+  .pick-btn,
+  .set-clear,
+  .set-choice,
+  .lib-watchlist,
+  .lib-watched,
+  .lib-estado,
+  .lib-trailer,
+  .lib-letterboxd,
+  .lib-pager-btn,
+  .scrobble-btn,
+  .cmp-btn,
+  .tf-chip,
+  .genre-chip,
+  .page-btn,
+  .mode-tabs button,
+  .icon-btn,
+  .diary-btn,
+  .lib-sort-dir
+):active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+:is(
+  .btn,
+  .modal-btn,
+  .pick-btn,
+  .set-clear,
+  .set-choice,
+  .lib-watchlist,
+  .lib-watched,
+  .lib-estado,
+  .lib-trailer,
+  .lib-letterboxd,
+  .lib-pager-btn,
+  .scrobble-btn,
+  .cmp-btn,
+  .tf-chip,
+  .genre-chip,
+  .page-btn,
+  .mode-tabs button,
+  .icon-btn,
+  .diary-btn,
+  .lib-sort-dir
+):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Aspeto por omissao do .btn. */
+.btn {
+  background: var(--accent);
+  color: var(--text);
 }
 
 .btn:hover:not(:disabled) {
   background: var(--accent-hover, var(--accent));
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
 }
 
 .btn.ghost {
@@ -3385,21 +3479,32 @@ h2 {
 
 /* Perigo: acao destrutiva. Texto escuro sobre o vermelho para o contraste
    passar; o vermelho cheio nao serve para texto branco. */
-.btn.danger {
+.btn.danger,
+.modal-btn.danger {
   background: var(--danger);
   color: var(--ink);
 }
 
-.btn.danger:hover:not(:disabled) {
+.btn.danger:hover:not(:disabled),
+.modal-btn.danger:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 82%, var(--text));
 }
 
-/* Icone: 40x40, sem padding. O nome acessivel vai no `aria-label`. */
-.btn.icon {
-  width: 40px;
-  min-width: 40px;
-  flex: 0 0 auto;
+/* Icone ou numero: quadrado de `--btn-h`, sem padding. O nome acessivel vai
+   no `aria-label`. */
+.btn.icon,
+.icon-btn,
+.diary-btn,
+.lib-sort-dir {
+  width: var(--btn-h);
+  min-width: var(--btn-h);
+  height: var(--btn-h);
   padding: 0;
+  flex: 0 0 auto;
+  gap: 0;
+}
+
+.btn.icon {
   font-size: var(--text-16);
 }
 
@@ -3408,16 +3513,37 @@ h2 {
   height: 18px;
 }
 
+.icon-btn {
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.diary-btn {
+  border: 1px solid rgb(var(--overlay) / var(--alpha-18));
+  background: transparent;
+  color: var(--text);
+}
+
+.diary-btn:hover:not(:disabled) {
+  background: var(--line);
+  border-color: rgb(var(--overlay) / var(--alpha-35));
+}
+
 .modal-btn {
-  padding: var(--space-2) var(--space-5);
   background: var(--text);
   color: var(--ink);
-  font-size: var(--text-14);
-  font-weight: 700;
+}
+
+.modal-btn:hover:not(:disabled) {
+  background: rgb(var(--overlay) / var(--alpha-90));
 }
 
 .modal-btn.ghost {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
   color: var(--text);
 }
 
@@ -3425,9 +3551,16 @@ h2 {
   background: rgb(var(--overlay) / var(--alpha-18));
 }
 
-.modal-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.lib-pager-btn {
+  border-color: var(--border, rgb(var(--overlay) / var(--alpha-12)));
+  background: var(--bg-surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lib-pager-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--text);
 }
 
 /* ===== Escolhe algo para mim ===== */
@@ -3446,30 +3579,25 @@ h2 {
 }
 
 .genre-chip {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
+  border-color: var(--neutral-600);
   background: var(--bg-surface);
-  border: 1px solid var(--neutral-600);
   color: var(--text-secondary);
-  cursor: pointer;
-  font-size: var(--text-14);
   font-weight: 600;
-  transition: all 0.15s;
 }
 
-.genre-chip:hover {
+.genre-chip:hover:not(:disabled):not(.want):not(.avoid) {
   color: var(--text);
   border-color: var(--neutral-400);
 }
 
 .genre-chip.want {
-  background: rgba(29, 185, 84, 0.16);
+  background: color-mix(in srgb, var(--success) 16%, transparent);
   border-color: var(--success);
   color: var(--success-text);
 }
 
 .genre-chip.avoid {
-  background: rgba(255, 107, 107, 0.14);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
   border-color: var(--danger);
   color: var(--danger-text);
   text-decoration: line-through;
@@ -3477,22 +3605,14 @@ h2 {
 
 .pick-btn {
   margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-5);
   background: var(--accent);
   color: var(--text);
   font-size: var(--text-16);
   font-weight: 800;
-  transition: transform 0.15s, filter 0.15s;
 }
 
 .pick-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-}
-
-.pick-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  background: var(--accent-hover, var(--accent));
 }
 
 .pick-result {
@@ -3609,11 +3729,11 @@ h2 {
 
 .set-clear.danger {
   color: var(--danger);
-  border-color: rgba(255, 107, 107, 0.4);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
 }
 
-.set-clear.danger:hover {
-  background: rgba(255, 107, 107, 0.12);
+.set-clear.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .color-custom {
@@ -3887,67 +4007,50 @@ a.credito-link:hover strong {
 .lib-watchlist,
 .lib-watched,
 .lib-estado {
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  border-color: rgb(var(--overlay) / var(--alpha-25));
   background: transparent;
   color: var(--text);
-  cursor: pointer;
-  font-weight: 700;
-  font-size: var(--text-14);
-  transition: all 0.2s;
 }
 
-/* "Pausar" e "Abandonar" sao acoes menos-lined than as outras, por isso sao
-   menores e mais discretas: sao o caso raro, nao o caminho normal. O "on" usa
+/* "Pausar" e "Abandonar" sao acoes menos-lined than as outras: o peso menor e
+   a borda mais apagada deixam-nas discretas ao lado das restantes. O "on" usa
    uma cor diferente em cada um para se ler de relance qual esta posto. */
 .lib-estado {
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-14);
   font-weight: 600;
   border-color: rgb(var(--overlay) / var(--alpha-16));
 }
 
 .lib-estado.on.pausa {
   border-color: rgb(var(--overlay) / var(--alpha-50));
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
 }
 
 .lib-estado.on.largo {
   border-color: rgb(var(--overlay) / var(--alpha-30));
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
   /* Barrado, como quem risca um titulo. E' o unico sinal visual de "isto nao
      vai acontecer" que a app tem, e e' o que o MyAnimeList faz tambem. */
   text-decoration: line-through;
 }
 
-.lib-watchlist:hover,
-.lib-watched:hover,
-.lib-estado:hover {
+.lib-watchlist:hover:not(:disabled):not(.on),
+.lib-watched:hover:not(:disabled):not(.on),
+.lib-estado:hover:not(:disabled):not(.on) {
   border-color: rgb(var(--overlay) / var(--alpha-50));
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 /* Botao "Trailer" com o mesmo aspeto dos controlos da biblioteca. */
 .lib-trailer {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
   margin-top: var(--space-4);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  border-color: rgb(var(--overlay) / var(--alpha-25));
   background: transparent;
   color: var(--text);
-  cursor: pointer;
-  font-weight: 700;
-  font-size: var(--text-14);
-  transition: all 0.2s;
 }
 
-.lib-trailer:hover {
+.lib-trailer:hover:not(:disabled) {
   border-color: rgb(var(--overlay) / var(--alpha-50));
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .lib-watchlist.on,
@@ -3959,18 +4062,9 @@ a.credito-link:hover strong {
 
 /* Botao "abrir no Letterboxd" (cores da marca: laranja/verde/azul). */
 .lib-letterboxd {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  border-color: rgb(var(--overlay) / var(--alpha-25));
   background: var(--bg-surface2);
   color: var(--text);
-  cursor: pointer;
-  font-weight: 700;
-  font-size: var(--text-14);
-  transition: all 0.2s;
 }
 
 .lib-letterboxd::before {
@@ -3983,7 +4077,7 @@ a.credito-link:hover strong {
     radial-gradient(circle at 25px 50%, var(--lb-blue) 4px, transparent 4px);
 }
 
-.lib-letterboxd:hover {
+.lib-letterboxd:hover:not(:disabled) {
   border-color: rgb(var(--overlay) / var(--alpha-50));
   background: var(--bg-surface2);
 }
@@ -4222,7 +4316,7 @@ a.credito-link:hover strong {
 
 .lib-list-chip.active {
   border-color: var(--accent);
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .lib-list-open {
@@ -4266,7 +4360,7 @@ a.credito-link:hover strong {
 }
 
 .lib-list-btn:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
+  background: var(--line);
   color: var(--text);
 }
 
@@ -4276,22 +4370,6 @@ a.credito-link:hover strong {
 
 .lib-list-new {
   border-style: dashed;
-}
-
-.lib-list-name-input {
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  color: var(--text);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
-  font-family: inherit;
-  font-size: var(--text-14);
-}
-
-.lib-list-name-input:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 
 /* Botao de remover titulo de uma lista (so visivel quando ha lista aberta). */
@@ -4379,21 +4457,6 @@ a.credito-link:hover strong {
   gap: var(--space-2);
 }
 
-.addtolist-new input {
-  padding: var(--space-2) var(--space-3);
-  border-radius: 10px;
-  background: var(--bg-surface);
-  color: var(--text);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
-  font-family: inherit;
-  font-size: var(--text-14);
-}
-
-.addtolist-new input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
 .addtolist-msg {
   margin: 0;
   font-size: var(--text-14);
@@ -4437,22 +4500,14 @@ a.credito-link:hover strong {
 }
 
 .lib-sort-dir {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--neutral-600);
+  border-color: var(--neutral-600);
   background: var(--bg-surface);
   color: var(--text);
   font-size: var(--text-16);
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.lib-sort-dir:hover {
-  background: rgb(var(--overlay) / var(--alpha-10));
+.lib-sort-dir:hover:not(:disabled) {
+  background: var(--line);
 }
 
 .lib-filters {
@@ -4484,16 +4539,13 @@ a.credito-link:hover strong {
 }
 
 .tf-chip {
-  padding: var(--space-2) var(--space-3);
+  border-color: var(--neutral-600);
   background: var(--bg-surface);
-  border: 1px solid var(--neutral-600);
   color: var(--text-secondary);
-  font-size: var(--text-14);
   font-weight: 600;
-  transition: all 0.2s;
 }
 
-.tf-chip:hover {
+.tf-chip:hover:not(:disabled) {
   color: var(--text);
 }
 
@@ -4543,7 +4595,7 @@ a.credito-link:hover strong {
   right: 6px;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: rgba(7, 7, 8, 0.8);
   border: 1px solid var(--neutral-700);
   color: var(--text);
@@ -4587,34 +4639,8 @@ a.credito-link:hover strong {
   font-size: var(--text-28);
 }
 
-.auth-card label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-14);
-  color: var(--text-secondary);
-}
-
-.auth-card input {
-  padding: var(--space-3) var(--space-3);
-  border-radius: 4px;
-  border: 1px solid var(--neutral-500);
-  background: var(--neutral-600);
-  color: var(--text);
-}
-
 .auth-card button[type="submit"] {
-  padding: var(--space-3);
-  border: none;
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--text);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.auth-card button[type="submit"]:hover {
-  background: var(--accent);
+  width: 100%;
 }
 
 /* Enquanto o login espera pela resposta do servidor, o botao mostra o anel
@@ -4622,7 +4648,6 @@ a.credito-link:hover strong {
    a app continua a funcionar ou se a password esta errada. */
 .auth-card button[type="submit"]:disabled {
   cursor: wait;
-  opacity: 0.92;
 }
 
 .auth-card button[type="submit"] .loading-status {
@@ -4983,21 +5008,11 @@ a.credito-link:hover strong {
 }
 
 .page-btn {
-  min-width: 38px;
-  height: 38px;
+  min-width: var(--btn-h);
   padding: 0 var(--space-2);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  border-radius: 9px;
+  border-color: rgb(var(--overlay) / var(--alpha-14));
   background: var(--bg-surface);
   color: var(--text);
-  font: inherit;
-  font-size: var(--text-14);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .page-btn:hover:not(:disabled):not(.active) {
@@ -5011,13 +5026,8 @@ a.credito-link:hover strong {
   color: var(--text);
 }
 
-.page-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 .page-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5163,7 +5173,7 @@ a.credito-link:hover strong {
 }
 
 .pc-seek:focus-visible .pc-seek-trilho {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -5201,7 +5211,7 @@ a.credito-link:hover strong {
 }
 
 .pc-btn:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -5489,7 +5499,7 @@ a.credito-link:hover strong {
   min-height: 30px;
   padding: var(--space-1) var(--space-2);
   border-radius: 999px;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
   font-size: var(--text-12);
   font-weight: 600;
   text-align: center;
@@ -5725,11 +5735,6 @@ a.credito-link:hover strong {
   transform: scale(0.92);
 }
 
-.sub-cc-btn:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
-  outline-offset: -2px;
-}
-
 /* Legenda ligada: fundo marcado com a cor de destaque, para se ver sem abrir
    o menu. */
 .sub-cc-btn.on {
@@ -5739,7 +5744,7 @@ a.credito-link:hover strong {
 }
 
 .sub-cc-btn:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5911,7 +5916,7 @@ a.credito-link:hover strong {
 /* A linha realca ao passar o rato: sem isto nao se percebia que o nome e' o
    rotulo do controlo que esta' ao lado. */
 .pc-pop-linha:hover {
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .pc-pop-linha > span {
@@ -5931,7 +5936,7 @@ a.credito-link:hover strong {
   padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
   border-radius: 8px;
   border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background-color: rgb(var(--overlay) / var(--alpha-06));
+  background-color: var(--line-soft);
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 8px center;
@@ -5946,7 +5951,7 @@ a.credito-link:hover strong {
 
 .pc-pop-linha select:hover {
   border-color: rgb(var(--overlay) / var(--alpha-25));
-  background-color: rgb(var(--overlay) / var(--alpha-10));
+  background-color: var(--line);
 }
 
 /* A lista aberta e' do sistema, mas o fundo das opcoes pode ser escuro. */
@@ -6165,7 +6170,7 @@ a.credito-link:hover strong {
 
 /* Celula sem atividade: a malha, tao discreta como a do Github. */
 .heatmap-celula {
-  fill: rgb(var(--overlay) / var(--alpha-06));
+  fill: var(--line-soft);
 }
 
 /* Os cinco degraus. Derivados do acento para dentro do claro, para que o
@@ -6286,7 +6291,7 @@ a.credito-link:hover strong {
   display: inline-block;
   margin-right: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-11);
   font-weight: 800;
   letter-spacing: 0.3px;
@@ -6315,7 +6320,7 @@ a.credito-link:hover strong {
   display: inline-block;
   margin-left: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-11);
   font-weight: 800;
   letter-spacing: 0.3px;
@@ -6328,7 +6333,7 @@ a.credito-link:hover strong {
   display: inline-block;
   margin-left: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-11);
   font-weight: 800;
   letter-spacing: 0.3px;
@@ -6343,7 +6348,7 @@ a.credito-link:hover strong {
   display: inline-block;
   margin-left: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-11);
   font-weight: 800;
   letter-spacing: 0.3px;
@@ -6416,7 +6421,7 @@ a.credito-link:hover strong {
 }
 
 .player-arrancar:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: -4px;
 }
 
@@ -6481,7 +6486,7 @@ a.credito-link:hover strong {
 }
 
 .skip-btn:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -6634,7 +6639,7 @@ a.credito-link:hover strong {
   flex: 0 0 auto;
   padding: var(--space-1) var(--space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--text);
   font: inherit;
@@ -6690,7 +6695,7 @@ a.credito-link:hover strong {
   background: var(--accent);
   color: var(--text);
   font-size: var(--text-12);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
 }
 
@@ -6722,7 +6727,7 @@ a.credito-link:hover strong {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #000;
+  background: var(--black);
   pointer-events: none;
   transition: opacity 0.08s linear;
 }
@@ -6792,11 +6797,11 @@ a.credito-link:hover strong {
 }
 
 .player-proximo-cancelar {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgb(var(--overlay) / var(--alpha-14));
 }
 
 .player-proximo-cancelar:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgb(var(--overlay) / var(--alpha-24));
 }
 
 /* ===== Mini-player global ===== */
@@ -6809,7 +6814,7 @@ a.credito-link:hover strong {
   overflow: hidden;
   border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
   border-radius: 12px;
-  background: #070708;
+  background: var(--bg-dark);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   color: var(--text);
 }
@@ -6819,7 +6824,7 @@ a.credito-link:hover strong {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--overlay) / var(--alpha-04));
 }
 
 .mini-titulo {
@@ -6850,14 +6855,14 @@ a.credito-link:hover strong {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  background: rgb(var(--overlay) / var(--alpha-08));
   color: var(--text);
   cursor: pointer;
 }
 
 .mini-fechar:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgb(var(--overlay) / var(--alpha-18));
 }
 
 .mini-player .mini-player-video {
@@ -6901,7 +6906,7 @@ a.credito-link:hover strong {
   height: 3px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgb(var(--overlay) / var(--alpha-25));
 }
 
 .mini-progresso span {
@@ -6921,7 +6926,7 @@ a.credito-link:hover strong {
   flex: none;
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgb(var(--overlay) / var(--alpha-25));
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: mini-girar 0.8s linear infinite;
@@ -7097,29 +7102,18 @@ a.credito-link:hover strong {
 .scrobble-btn {
   background: var(--accent);
   color: var(--text);
-  padding: var(--space-2) var(--space-4);
-  font-weight: 700;
-  font-size: var(--text-14);
-  transition: opacity 0.2s, background 0.2s;
 }
-
-.scrobble-btn:hover:not(:disabled) {
-  background: var(--accent-hover, var(--accent));
-}
-
-.scrobble-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
 .mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-1);
   padding: var(--space-2);
   background: var(--bg-surface);
   border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: var(--radius-pill);
   margin-bottom: var(--space-4);
   cursor: default;
-  transition: none;
 }
 
 .anime-audio-bar {
@@ -7133,24 +7127,12 @@ a.credito-link:hover strong {
   margin-bottom: 0;
 }
 
-.anime-audio-bar .mode-tabs button {
-  padding: var(--space-2) var(--space-4);
-}
-
 .mode-tabs button {
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
-  border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-family: inherit;
-  font-size: var(--text-14);
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
 }
 
-.mode-tabs button:hover {
+.mode-tabs button:hover:not(:disabled):not(.active) {
   color: var(--text);
 }
 
@@ -7182,7 +7164,7 @@ a.credito-link:hover strong {
 }
 
 .source-btn.external-btn {
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
   border-color: rgb(var(--overlay) / var(--alpha-14));
   color: var(--text-secondary);
   text-decoration: none;
@@ -7213,7 +7195,7 @@ a.credito-link:hover strong {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   color: var(--text-secondary);
   font-family: inherit;
   font-size: var(--text-14);
@@ -7271,7 +7253,7 @@ a.credito-link:hover strong {
   margin-left: var(--space-2);
   padding: var(--space-1) var(--space-2);
   border: 1px solid rgba(255, 80, 80, 0.5);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 80, 80, 0.12);
   color: var(--danger-text);
   font-size: var(--text-12);
@@ -7365,6 +7347,20 @@ a.credito-link:hover strong {
   font-size: var(--text-14);
 }
 
+.set-section .field {
+  max-width: 520px;
+  margin-bottom: var(--space-3);
+}
+
+.set-section .field-com-acao {
+  margin-bottom: var(--space-3);
+}
+
+.set-section .field-com-acao > .field {
+  max-width: none;
+  margin-bottom: 0;
+}
+
 .set-guia {
   margin: 0;
   font-size: var(--text-14);
@@ -7387,19 +7383,12 @@ a.credito-link:hover strong {
 }
 
 .set-choice {
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-pill);
+  border-color: rgb(var(--overlay) / var(--alpha-12));
   background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
   color: var(--text-secondary);
-  font-family: inherit;
-  font-size: var(--text-14);
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
 }
 
-.set-choice:hover {
+.set-choice:hover:not(:disabled):not(.active) {
   color: var(--text);
   border-color: rgb(var(--overlay) / var(--alpha-25));
 }
@@ -7408,23 +7397,6 @@ a.credito-link:hover strong {
   background: var(--text);
   border-color: var(--text);
   color: var(--ink);
-}
-
-.set-input {
-  width: 100%;
-  max-width: 520px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: rgb(var(--overlay) / var(--alpha-06));
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  outline: none;
-}
-
-.set-input:focus {
-  border-color: var(--accent);
 }
 
 /* Avatar picker */
@@ -7462,50 +7434,15 @@ a.credito-link:hover strong {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.set-img-url {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-3);
-}
-
-.set-img-url input {
-  flex: 1;
-  min-width: 220px;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  outline: none;
-}
-
-.set-img-url input:focus {
-  border-color: rgb(var(--overlay) / var(--alpha-30));
-}
-
 .set-clear {
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-18));
+  border-color: rgb(var(--overlay) / var(--alpha-18));
   background: transparent;
   color: var(--text-secondary);
-  font-weight: 700;
-  font-size: var(--text-14);
-  transition: all 0.2s;
 }
 
-.set-clear:hover {
+.set-clear:hover:not(:disabled) {
   color: var(--text);
   border-color: rgb(var(--overlay) / var(--alpha-35));
-}
-
-/* Um botao desativado nao pode parecer que esta' a pedir um clique. */
-.set-clear:disabled,
-.set-clear.danger:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* Pre-visualizacao da imagem de fundo escolhida (URL ou ficheiro do PC). */
@@ -7537,6 +7474,178 @@ a.credito-link:hover strong {
   gap: var(--space-4);
   align-items: stretch;
   margin-top: var(--space-4);
+}
+
+/* ===== Compatibilidade de gosto e «Escolher para os dois» ===== */
+.profile-compat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.profile-compat-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.profile-compat-num {
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-compat-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.profile-compat-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-16);
+}
+
+.profile-compat-sub {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.profile-compat-div h4 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-14);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.profile-compat-div ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.profile-compat-div li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-14);
+}
+
+.profile-compat-item {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-compat-item:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.profile-compat-scores {
+  font-size: var(--text-12);
+}
+
+.profile-compat-diff {
+  margin-left: auto;
+  color: var(--danger-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-page {
+  width: 100%;
+}
+
+.duo-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.duo-head-id {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.duo-head-id .row-title {
+  margin-bottom: var(--space-1);
+}
+
+.duo-section {
+  margin-top: var(--space-6);
+}
+
+.duo-hint {
+  margin-bottom: var(--space-3);
+}
+
+.duo-save-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.duo-save-block .pick-btn {
+  margin-top: 0;
+}
+
+.duo-msg {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.duo-watchlist-grid {
+  margin-top: var(--space-5);
+}
+
+.duo-card {
+  position: relative;
+}
+
+.duo-card-remove {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgb(0 0 0 / 0.65);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.duo-card-remove:hover {
+  background: var(--danger);
+}
+
+.people-compat {
+  margin-left: auto;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.lib-list-owner {
+  font-size: var(--text-12);
+  margin-left: var(--space-1);
 }
 
 /* ===== Responsividade ===== */
@@ -7714,7 +7823,7 @@ a.credito-link:hover strong {
 
 .compare-center {
   background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: var(--space-3);
   display: flex;
@@ -7753,12 +7862,6 @@ a.credito-link:hover strong {
 
 .compare-score input {
   width: 90px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: 12px;
-  background: var(--bg-surface2);
-  color: var(--text);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-20));
-  font-family: inherit;
   font-size: var(--text-16);
   font-weight: 700;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -7772,7 +7875,6 @@ a.credito-link:hover strong {
 
 .compare-score input:focus {
   border-color: var(--accent);
-  outline: none;
 }
 
 /* Esconde as setas de incremento do input number (fica mais limpo). */
@@ -7795,20 +7897,10 @@ a.credito-link:hover strong {
 .cmp-btn {
   flex: 1;
   min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: 12px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  border-color: rgb(var(--overlay) / var(--alpha-14));
   background: var(--bg-surface2);
   color: var(--text);
-  font-family: inherit;
   font-weight: 800;
-  font-size: var(--text-14);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s, filter 0.2s;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -7822,15 +7914,6 @@ a.credito-link:hover strong {
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   border-color: rgb(var(--overlay) / var(--alpha-35));
-}
-
-.cmp-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.cmp-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .cmp-up {
@@ -7869,7 +7952,6 @@ a.credito-link:hover strong {
 .cmp-keep-all {
   flex: 0 0 auto;
   width: 100%;
-  padding: var(--space-2) var(--space-3);
 }
 
 .compare-nav {
@@ -7898,23 +7980,6 @@ a.credito-link:hover strong {
 .comment-form-main {
   flex: 1;
   min-width: 0;
-}
-
-.comment-input {
-  width: 100%;
-  padding: var(--space-3) var(--space-3);
-  border-radius: 12px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: var(--bg-surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  resize: vertical;
-  outline: none;
-}
-
-.comment-input:focus {
-  border-color: var(--accent);
 }
 
 .comment-form-foot {
@@ -7974,8 +8039,8 @@ a.credito-link:hover strong {
 .mencao-opcao.on,
 .mencao-opcao:hover {
   background: rgba(201, 3, 3, 0.16);
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .mencao-nome {
@@ -8015,52 +8080,32 @@ a.credito-link:hover strong {
 .comment-at {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   font-size: var(--text-12);
   color: var(--text-secondary);
 }
 
-.comment-at input {
-  width: 74px;
-  padding: var(--space-2) var(--space-2);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-16));
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  font-variant-numeric: tabular-nums;
-}
-
-.comment-at input::placeholder {
+.comment-at .field-label {
+  order: 2;
+  font-size: var(--text-12);
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
-.comment-at input:focus {
-  outline: none;
-  border-color: var(--accent);
+.comment-at input {
+  order: 1;
+  width: 74px;
+  padding: var(--space-2) var(--space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .comment-at.erro input {
-  border-color: var(--like);
+  border-color: var(--danger);
 }
 
 .comment-aviso {
   margin: var(--space-2) 0 0;
   font-size: var(--text-12);
-  color: var(--like);
-}
-
-.comment-at input {
-  width: 70px;
-  padding: var(--space-2) var(--space-2);
-  border-radius: 8px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: var(--bg-surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  outline: none;
+  color: var(--danger-text);
 }
 
 .comment-list {
@@ -8157,19 +8202,19 @@ a.credito-link:hover strong {
 }
 
 .comment-like:hover:not(:disabled) {
-  background: rgba(255, 90, 122, 0.1);
-  border-color: rgba(255, 90, 122, 0.35);
+  background: color-mix(in srgb, var(--like) 10%, transparent);
+  border-color: color-mix(in srgb, var(--like) 35%, transparent);
   color: var(--like);
 }
 
 .comment-like.on {
   color: var(--like);
-  border-color: rgba(255, 90, 122, 0.45);
-  background: rgba(255, 90, 122, 0.12);
+  border-color: color-mix(in srgb, var(--like) 45%, transparent);
+  background: color-mix(in srgb, var(--like) 12%, transparent);
 }
 
 .comment-like:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -8341,30 +8386,14 @@ a.credito-link:hover strong {
   max-width: 62ch;
 }
 
-/* seguidores / a seguir: sao ligacoes, nao numeros principais — por isso sao
-   discretos, ao contrario dos numeros da biblioteca. */
+/* Selo de perfil privado, por baixo do nome. As contagens de seguidores e a
+   seguir vivem na faixa de numeros abaixo do cabecalho, nao aqui. */
 .profile-social {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-3);
   flex-wrap: wrap;
-}
-
-.profile-social-link {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: var(--text-14);
-  cursor: pointer;
-  padding: 0;
-  border-bottom: 1px solid transparent;
-}
-
-.profile-social-link:hover {
-  color: var(--text);
-  border-bottom-color: rgb(var(--overlay) / var(--alpha-35));
 }
 
 .profile-private {
@@ -8385,13 +8414,14 @@ a.credito-link:hover strong {
 }
 
 /* Numeros. `<dl>` porque sao mesmo pares de termo/descricao: o rotulo e' o
-   termo (dt) e o numero e' a descricao (dd), que e' a semantica certa.
-   Cifras tabulares para os numeros ficarem alinhados uns com os outros. */
+   termo (dt) e o numero e' a descricao (dd), que e' a semantica certa. Cada par
+   leva o numero grande no acento de texto e o rotulo pequeno em maiusculas, com
+   uma linha vertical de 1px (`--line`) entre um e o seguinte. Cifras tabulares
+   para os numeros ficarem alinhados uns com os outros. */
 .profile-stats {
   /* A hairline separa "quem e'" de "o que viu". E' a unica regra do perfil
      que nao diz nada sobre o conteudo: so divide as duas zonas. */
   display: flex;
-  gap: var(--space-6);
   flex-wrap: wrap;
   margin: var(--space-5) 0 var(--space-5);
   padding-top: var(--space-5);
@@ -8402,10 +8432,20 @@ a.credito-link:hover strong {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-1);
+  padding: 0 var(--space-5);
+  border-left: 1px solid var(--line);
+}
+
+/* O primeiro numero nao leva linha a esquerda: a faixa comeca sem traco. */
+.profile-stat:first-child {
+  padding-left: 0;
+  border-left: none;
 }
 
 .profile-stat dt {
-  font-size: var(--text-12);
+  font-size: var(--text-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -8417,7 +8457,35 @@ a.credito-link:hover strong {
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+
+/* Seguidores e a seguir: o botao cobre o par inteiro (rotulo e numero) sem
+   tirar a semantica de `<dl>`. O sublinhado no numero e o rotulo aceso dizem
+   que se pode clicar. */
+.profile-stat-btn {
+  position: relative;
+}
+
+.profile-stat-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.profile-stat-btn:hover dt,
+.profile-stat-btn:focus-within dt {
   color: var(--text);
+}
+
+.profile-stat-btn:hover dd,
+.profile-stat-btn:focus-within dd {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
 }
 
 
@@ -8477,8 +8545,8 @@ a.credito-link:hover strong {
     width: 100%;
   }
 
-  .profile-stats {
-    gap: var(--space-4) var(--space-5);
+  .profile-stat {
+    padding: 0 var(--space-4);
   }
 
   .profile-stat dd {
@@ -8528,7 +8596,7 @@ a.credito-link:hover strong {
   gap: var(--space-1);
   padding: 0 var(--space-6) 0 0;
   margin-right: var(--space-6);
-  border-right: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border-right: 1px solid var(--line);
 }
 
 .st-cifra:last-child {
@@ -8691,7 +8759,7 @@ a.credito-link:hover strong {
 .st-bar {
   height: 8px;
   border-radius: 2px;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
   overflow: hidden;
 }
 
@@ -8727,7 +8795,7 @@ a.credito-link:hover strong {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-06));
+  border-bottom: 1px solid var(--line-soft);
   text-decoration: none;
   color: var(--text);
 }
@@ -8746,7 +8814,7 @@ a.credito-link:hover strong {
   flex: 0 0 auto;
   object-fit: cover;
   border-radius: 3px;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 /* Titulo sem cartaz: um rectangulo cinzento com o mesmo tamanho, para a linha
@@ -8969,7 +9037,7 @@ a.credito-link:hover strong {
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .st-tempo-mes-trilho > span {
@@ -9008,7 +9076,7 @@ a.credito-link:hover strong {
 }
 
 .people-row {
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-06));
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .people-link {
@@ -9038,39 +9106,9 @@ a.credito-link:hover strong {
   color: var(--text);
   font-family: inherit;
   font-size: var(--text-16);
-  outline: none;
 }
 
 .users-search:focus {
-  border-color: var(--accent);
-}
-
-/* ===== Perfil nas definicoes ===== */
-.set-field {
-  display: block;
-  margin-bottom: var(--space-3);
-  color: var(--text-secondary);
-  font-size: var(--text-14);
-  font-weight: 700;
-}
-
-.set-bio {
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-3);
-  border-radius: 12px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: var(--bg-surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  resize: vertical;
-  outline: none;
-}
-
-.set-bio:focus {
   border-color: var(--accent);
 }
 
@@ -9121,25 +9159,6 @@ a.credito-link:hover strong {
   font-weight: 700;
 }
 
-.set-text {
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-3);
-  border-radius: 12px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
-  background: var(--bg-surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--text-14);
-  outline: none;
-}
-
-.set-text:focus {
-  border-color: var(--accent);
-}
-
 /* ===== Notificacoes: o sino ===== */
 
 .notif {
@@ -9169,7 +9188,7 @@ a.credito-link:hover strong {
 }
 
 .notif-sino:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -9204,7 +9223,7 @@ a.credito-link:hover strong {
   max-height: 420px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg-surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -9248,7 +9267,7 @@ a.credito-link:hover strong {
 }
 
 .notif-item:hover {
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .notif-texto {
@@ -9874,7 +9893,7 @@ a.credito-link:hover strong {
     overflow-y: auto;
     background: var(--bg-surface2);
     border-radius: 18px 18px 0 0;
-    border-top: 1px solid rgb(var(--overlay) / var(--alpha-10));
+    border-top: 1px solid var(--line);
     padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   }
 
@@ -9950,7 +9969,7 @@ a.credito-link:hover strong {
   flex-direction: column;
   background: rgba(16, 16, 21, 0.97);
   backdrop-filter: blur(20px);
-  border-left: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border-left: 1px solid var(--line);
   box-shadow: var(--shadow-nav);
 }
 
@@ -10032,29 +10051,6 @@ a.credito-link:hover strong {
   padding: var(--space-3);
   border: 1px solid rgb(var(--overlay) / var(--alpha-08));
   border-radius: 12px;
-}
-
-/* O input do username do Letterboxd tem de ser largo: e' o campo que a
-   pessoa preenche, e num campo estreito o username dela nao cabe. */
-.ob-porta label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-12);
-  color: var(--text-secondary);
-}
-
-.ob-porta input[type='text'],
-.ob-porta input:not([type]) {
-  width: 100%;
-  min-height: 40px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: 9px;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-14);
 }
 
 .ob-generos {
@@ -10226,7 +10222,7 @@ a.credito-link:hover strong {
   height: 44px;
   border-radius: 5px;
   object-fit: cover;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .hist-por-titulo-nome {
@@ -10254,7 +10250,7 @@ a.credito-link:hover strong {
   height: 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .hist-por-titulo-trilho > span {
@@ -10283,7 +10279,7 @@ a.credito-link:hover strong {
 }
 
 .hist-item {
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-06));
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .hist-link {
@@ -10298,9 +10294,9 @@ a.credito-link:hover strong {
   flex: 0 0 auto;
   width: 38px;
   height: 56px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
-  background: rgb(var(--overlay) / var(--alpha-06));
+  background: var(--line-soft);
 }
 
 .hist-sem-cartaz {
@@ -10408,7 +10404,7 @@ a.credito-link:hover strong {
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted, var(--neutral-200));
   cursor: pointer;
@@ -10441,7 +10437,7 @@ a.credito-link:hover strong {
 
 .st-fontes th {
   padding: var(--space-2) var(--space-2);
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-10));
+  border-bottom: 1px solid var(--line);
   color: var(--muted, var(--neutral-200));
   font-size: var(--text-11);
   font-weight: 500;
@@ -10452,7 +10448,7 @@ a.credito-link:hover strong {
 
 .st-fontes td {
   padding: var(--space-2) var(--space-2);
-  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-06));
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .st-fontes td:nth-child(n + 2),
@@ -10511,7 +10507,6 @@ a.credito-link:hover strong {
   flex: 1 1 auto;
   min-width: 0;
   border: none;
-  outline: none;
   background: transparent;
   color: var(--text);
   font-family: inherit;
@@ -10698,36 +10693,361 @@ a.credito-link:hover strong {
 }
 
 .nota-rapida-campo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   padding: 0 20px;
-  font-weight: 600;
 }
 
 .nota-rapida-campo input {
   width: 96px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--bg-surface);
-  color: var(--text);
-  font: inherit;
-}
-
-.nota-rapida-dica {
-  margin: 6px 0 0;
-  padding: 0 20px;
-  font-size: var(--text-12);
-}
-
-.nota-rapida-falha {
-  margin: 8px 0 0;
-  padding: 0 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card-nota-fill {
     transition: none;
+  }
+}
+
+/* ===== Revisão externa: alvos de toque, pesquisa, ficha, biblioteca, hero ===== */
+
+/* Pesquisa: campo visivel na propria pagina, para nao depender da lupa do topo. */
+.search-page-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 640px;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.search-page-form input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--neutral-600);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-16);
+}
+
+.search-page-form input:focus {
+  border-color: var(--accent);
+}
+
+.search-page-form input::placeholder {
+  color: var(--text-secondary);
+}
+
+.search-page-form .btn {
+  flex: 0 0 auto;
+}
+
+/* Ficha: botao Reproduzir, sinopse recolhida e destino do scroll. */
+.details-overview p {
+  margin: 0;
+}
+
+.details-overview.curta p {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.details-ler-mais {
+  margin-top: var(--space-1);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+
+.details-ler-mais:hover {
+  text-decoration: underline;
+}
+
+.details-play {
+  min-height: 44px;
+}
+
+.watch {
+  scroll-margin-top: 84px;
+}
+
+/* Hero: meta com espacamento e botao de pausa/retoma do slideshow. */
+.hero-content .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-pause {
+  position: absolute;
+  top: 88px;
+  right: 16px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.hero-pause:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.hero-pause svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Entrar/criar conta sem navegacao: cartao centrado e link de volta. */
+.auth-page {
+  align-items: center;
+  min-height: 100vh;
+  padding: 80px var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.auth-voltar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-voltar:hover {
+  color: var(--text);
+}
+
+/* Biblioteca: grupos de filtros, acao secundaria e estado vazio. */
+.lib-filtros-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.lib-grupo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lib-grupo-rot {
+  flex: 0 0 auto;
+  min-width: 64px;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.lib-grupo .lib-filters {
+  flex: 1 1 auto;
+}
+
+.lib-grupo-listas {
+  margin-bottom: var(--space-4);
+}
+
+.lib-grupo-listas .lib-lists {
+  margin-bottom: 0;
+}
+
+.lib-acoes-secundarias {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--space-3);
+}
+
+.lib-vazio {
+  max-width: 560px;
+  padding: var(--space-5) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.lib-vazio-texto {
+  margin: 0;
+  font-size: var(--text-16);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Definicoes: abas numa so linha, com scroll horizontal em ecras estreitos. */
+.settings-tabs {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-tabs button {
+  flex: 1 0 auto;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Seletor de ficheiro nativo do onboarding com o botao estilizado. */
+.field input[type="file"] {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: var(--space-3);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  background: var(--bg-surface3);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button:hover {
+  background: var(--bg-surface2);
+}
+
+/* Alvos de toque: 44 px em telemovel (e ponteiro grosso), como pede a Apple. */
+@media (pointer: coarse), (max-width: 720px) {
+  :root {
+    --btn-h: 44px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .field input[type="file"] {
+    min-height: 44px;
+  }
+
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]) {
+    min-height: 44px;
+  }
+
+  .hero-content {
+    padding-left: 64px;
+    padding-right: 64px;
+    padding-bottom: 56px;
+  }
+
+  .hero-dot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .row-more {
+    min-height: 44px;
+  }
+
+  .lib-aba {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .lib-vista {
+    min-height: 44px;
+  }
+
+  .lib-list-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .lib-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .source-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pc-btn,
+  .sub-cc-btn,
+  .pc-linha .pc-config-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .pc-qual-btn {
+    width: auto;
+    min-width: 44px;
+  }
+
+  .pc-btn-fonte {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ob-genero {
+    min-height: 44px;
+  }
+
+  .details-ler-mais {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .lib-grupo {
+    align-items: flex-start;
+  }
+
+  .lib-grupo-rot {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }

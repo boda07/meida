@@ -5,6 +5,7 @@
    aponta. */
 .sg-page {
   max-width: 1120px;
+  margin-inline: auto;
 }
 
 .sg-head {
@@ -278,7 +279,7 @@
 }
 
 .sg-radius-field {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .sg-space {
@@ -346,21 +347,8 @@
   background: var(--bg-surface);
 }
 
-.sg-form-card .set-input {
-  max-width: none;
+.sg-form-card .field {
   margin-top: 10px;
-}
-
-.sg-auth-card {
-  width: 100%;
-  max-width: none;
-  margin-top: 10px;
-  padding: 12px;
-  background: var(--bg-surface2);
-}
-
-.sg-auth-card input {
-  width: 100%;
 }
 
 .sg-states {

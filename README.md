@@ -102,7 +102,7 @@ npm test                     # suite completa: rapido + servidor + lento
 - O backend carrega `server/.env` independentemente da pasta de onde é
   arrancado.
 - Sem chave TMDB o backend arranca, mas o catálogo devolve erros.
-- `npm test` é a suite completa (103 passos nas camadas `rapido`, `servidor` e
+- `npm test` é a suite completa (111 passos nas camadas `rapido`, `servidor` e
   `lento`). O runner `scripts/testar.mjs` mostra o tempo de cada passo, esconde
   a saída dos que passam e lista só as falhas; por omissão para na primeira
   (`node scripts/testar.mjs --continuar` corre tudo). Para iterar:

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
+import Field from "../components/Field.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 
 export default function Login({ mode = "login" }) {
@@ -33,25 +34,34 @@ export default function Login({ mode = "login" }) {
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={onSubmit}>
+        <Link className="auth-voltar" to="/">
+          <span aria-hidden="true">←</span> {t("Voltar ao catálogo")}
+        </Link>
         <h1>{isRegister ? t("Criar conta") : t("Entrar")}</h1>
         {error && <p className="auth-error">{error}</p>}
-        <label>
-          {t("Utilizador")}
+        <Field label={t("Utilizador")}>
           <input
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoFocus
           />
-        </label>
-        <label>
-          {t("Password")}
+        </Field>
+        <Field label={t("Palavra-passe")}>
           <input
+            name="password"
             type="password"
+            autoComplete={isRegister ? "new-password" : "current-password"}
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-        </label>
-        <button type="submit" disabled={busy}>
+        </Field>
+        <button type="submit" className="btn" disabled={busy}>
           {busy ? (
             <LoadingStatus compact muted>
               {t("A entrar")}
@@ -76,7 +86,7 @@ export default function Login({ mode = "login" }) {
         {!isRegister && (
           <p className="auth-switch">
             {t(
-              "Esqueceste-te da password? Sem email, pede ao administrador do servidor para a repor."
+              "Esqueceste-te da palavra-passe? Sem email, pede ao administrador do servidor para a repor."
             )}
           </p>
         )}

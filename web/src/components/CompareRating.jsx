@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { imageUrl } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useCompareRating } from "./useCompareRating.js";
+import Field from "./Field.jsx";
+import { useFocoDialogo } from "./useFocoDialogo.js";
 
 // Título a mostrar: para anime respeita a opção ingles/romaji.
 function displayTitle(it, romaji) {
@@ -62,8 +64,7 @@ function CenterControls({ it, busy, onScore, onAdjust }) {
   return (
     <div className="compare-center">
       <span className="cmp-label">{t("A tua nota")}</span>
-      <label className="compare-score">
-        {t("Nota:")}
+      <Field label={t("Nota:")} className="field-inline compare-score">
         <input
           type="number"
           min={1}
@@ -77,7 +78,7 @@ function CenterControls({ it, busy, onScore, onAdjust }) {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
         />
-      </label>
+      </Field>
       <div className="compare-btns">
         <button className="cmp-btn cmp-down" disabled={busy} onClick={() => onAdjust(-1)} title={t("Baixar 1")}>
           <span className="cmp-ico" aria-hidden="true">↓</span>
@@ -100,6 +101,8 @@ export default function CompareRating({ details, onClose }) {
   const { user } = useAuth();
   const { settings } = useSettings();
   const [other, setOther] = useState(null);
+  const caixaRef = useRef(null);
+  useFocoDialogo(Boolean(user), caixaRef, onClose);
 
   const {
     current,
@@ -139,10 +142,23 @@ export default function CompareRating({ details, onClose }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal compare-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={caixaRef}
+        className="modal compare-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="compare-modal-titulo"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-head">
-          <h3>{t("Comparar avaliação")}</h3>
-          <button className="modal-close" aria-label="Fechar" onClick={onClose}>
+          <h3 id="compare-modal-titulo">{t("Comparar avaliação")}</h3>
+          <button
+            type="button"
+            className="modal-close"
+            aria-label={t("Fechar")}
+            onClick={onClose}
+          >
             ✕
           </button>
         </div>

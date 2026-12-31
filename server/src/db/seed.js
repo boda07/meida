@@ -37,6 +37,7 @@ export function seedFromJson(raw, { force = false } = {}) {
     episodeHistory: 0,
     episodeProgress: 0,
     lists: 0,
+    listShares: 0,
     listItems: 0,
     tokens: 0,
     follows: 0,
@@ -269,6 +270,15 @@ export function seedFromJson(raw, { force = false } = {}) {
       for (const i of l.items || []) {
         insItem.run(lr.lastInsertRowid, i.type, i.tmdb_id, i.title ?? null, i.poster ?? null, i.added_at ?? null);
         counts.listItems++;
+      }
+      const insShare = db.prepare(
+        "INSERT OR IGNORE INTO list_shares (list_id, user_id, created_at) VALUES (?, ?, ?)"
+      );
+      for (const memberId of l.shared_with || []) {
+        const uidMember = idMap.get(memberId);
+        if (uidMember == null || uidMember === uid) continue;
+        insShare.run(lr.lastInsertRowid, uidMember, l.created_at || now());
+        counts.listShares++;
       }
     }
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useT } from "../../i18n/I18nContext.jsx";
 import { api } from "../../api/client.js";
+import Field from "../../components/Field.jsx";
 
 export default function LetterboxdSection({ user }) {
   const t = useT();
@@ -119,20 +120,21 @@ export default function LetterboxdSection({ user }) {
           <p className="muted">
             {t("Indica o teu username do Letterboxd para importar a tua watchlist e os filmes vistos (com as tuas notas), e usar a nota da comunidade do Letterboxd.")}
           </p>
-          <div className="set-img-url">
-            <input
-              type="text"
-              placeholder={t("username do Letterboxd")}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && input.trim() && link()}
-            />
+          <div className="field-com-acao">
+            <Field label={t("Username do Letterboxd")}>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && input.trim() && link()}
+              />
+            </Field>
             <button
               className="lib-watched"
               onClick={link}
               disabled={busy || !input.trim()}
             >
-              {busy ? t("A ligar...") : "Ligar"}
+              {busy ? t("A ligar...") : t("Ligar")}
             </button>
           </div>
         </>

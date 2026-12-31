@@ -861,7 +861,7 @@ async function principal() {
       verificar("Watch Party abre o painel no cabecalho", Boolean(painelOk));
       if (painelOk) {
         const nickPosto = await js(`(() => {
-          const el = document.querySelectorAll(".wp-panel .wp-input")[0];
+          const el = document.querySelectorAll(".wp-panel .field input")[0];
           if (!el) return false;
           const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
           setter.call(el, "Fumo");

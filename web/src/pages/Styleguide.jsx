@@ -8,6 +8,7 @@
 // proprio guia.
 import { useT } from "../i18n/I18nContext.jsx";
 import LoadingStatus from "../components/LoadingStatus.jsx";
+import Field from "../components/Field.jsx";
 import "./Styleguide.css";
 
 // Valores tecnicos do guia: nao sao interface, sao a medida que se mostra.
@@ -35,14 +36,14 @@ const RAIOS = {
   card: "--radius-card · 11px",
   // i18n: valor do token
   modal: "--radius-modal · 18px",
-  // i18n: valor do exemplo
-  field: "4px · login",
+  // i18n: valor do token
+  field: "--radius-sm · 6px",
 };
 
 // i18n: nome de classe CSS
-const CLASSE_SELECT = ".set-input · select";
+const CLASSE_SELECT = ".field select";
 // i18n: nome de classe CSS
-const CLASSE_AUTH = ".auth-card input";
+const CLASSE_ERRO = ".field-com-erro";
 
 function Section({ title, children }) {
   return (
@@ -81,6 +82,14 @@ function TypeRow({ label, spec, children }) {
   );
 }
 
+// O guia tinha backticks de markdown a aparecer no ecra ("`--btn-h`").
+// Converte-os em `<code>` sem mexer nas chaves de traducao.
+function ComCodigo({ texto }) {
+  return String(texto)
+    .split("`")
+    .map((parte, i) => (i % 2 ? <code key={i}>{parte}</code> : parte));
+}
+
 function Demo({ code, children }) {
   return (
     <div className="sg-demo">
@@ -92,37 +101,16 @@ function Demo({ code, children }) {
 
 export default function Styleguide() {
   const t = useT();
-  // Numeros medidos a 2026-12-12 em `styles.css` (a app), sem `Styleguide.css`:
-  // 80 tokens; 0 brancos rgba e 0 hex fora do `:root`; 6 passos de texto;
-  // 7 passos de espaco; 27 valores de raio (6 em tokens).
+  // Numeros medidos a 2026-12-31 em `styles.css` (a app), sem `Styleguide.css`:
+  // 86 tokens; 0 brancos rgba e 0 hex fora do `:root`; 6 passos de texto;
+  // 7 passos de espaco; 10 pontos de quebra; 27 valores de raio (6 em tokens);
+  // 11 053 linhas.
   const rows = [
     {
-      issue: t("Paddings de botão diferentes"),
-      proof: t(
-        "As classes antigas já partilham a base, mas cada uma tem o seu padding."
-      ),
-      why: t("O mesmo gesto ainda parece outra coisa em cada ecrã."),
-      next: t("Unificar o padding e a cor com os tokens."),
-    },
-    {
       issue: t("Raios ad hoc"),
-      proof: t("27 valores de raio; 6 raios são tokens."),
+      proof: t("27 valores de raio; 6 usam tokens e 21 são crus."),
       why: t("Ajustar o aspeto exige editar regras uma a uma."),
-      next: t("Usar `--radius-sm/md/lg`."),
-    },
-    {
-      issue: t("Campos sem componente"),
-      proof: t(
-        "`.set-input`, `.auth-card input` e a pesquisa têm regras próprias."
-      ),
-      why: t("O mesmo campo parece diferente em cada formulário."),
-      next: t("Um `.field` com label, ajuda e erro."),
-    },
-    {
-      issue: t("Foco inconsistente"),
-      proof: t("`.set-input` tira o outline e só muda a borda."),
-      why: t("O teclado perde a pista do sítio onde está."),
-      next: t("Um só anel de foco em todos os controlos."),
+      next: t("Usar os tokens de raio em vez de valores crus."),
     },
   ];
 
@@ -144,7 +132,7 @@ export default function Styleguide() {
       <Section title={t("Resumo")}>
         <div className="sg-metrics">
           <div className="sg-metric">
-            <strong>80</strong>
+            <strong>86</strong>
             <span>{t("tokens com nome")}</span>
           </div>
           <div className="sg-metric">
@@ -156,19 +144,23 @@ export default function Styleguide() {
             <span>{t("tamanhos de letra")}</span>
           </div>
           <div className="sg-metric">
-            <strong>7</strong>
+            <strong>10</strong>
             <span>{t("pontos de quebra")}</span>
           </div>
         </div>
         <p className="sg-callout">
-          {t(
-            "A base é boa, mas ainda não é um sistema: 9 194 linhas no `styles.css` da app."
-          )}
+          <ComCodigo
+            texto={t(
+              "A base é boa, mas ainda não é um sistema: 11 053 linhas no `styles.css` da app."
+            )}
+          />
         </p>
         <p className="sg-note">
-          {t(
-            "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-12."
-          )}
+          <ComCodigo
+            texto={t(
+              "As contagens medem só `styles.css` (a app). O CSS desta página está em `Styleguide.css` e fica fora da conta. Medido a 2026-12-31."
+            )}
+          />
         </p>
       </Section>
 
@@ -182,30 +174,47 @@ export default function Styleguide() {
               )}
             </li>
             <li>
-              {t(
-                "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca."
-              )}
+              <ComCodigo
+                texto={t(
+                  "O acento de texto (`--accent-text`) resolve o contraste sem mudar a cor da marca."
+                )}
+              />
             </li>
             <li>
               {t(
-                "Os três raios principais e as superfícies escuras já estão em tokens."
+                "Os quatro raios principais (pílula, cartão, modal e campo) e as superfícies escuras já estão em tokens."
               )}
             </li>
             <li>
-              {t("Foco visível e `prefers-reduced-motion` já existem.")}
+              <ComCodigo
+                texto={t(
+                  "Um só anel de foco (`--focus-ring`) em todos os controlos, campos incluídos, e `prefers-reduced-motion`."
+                )}
+              />
             </li>
             <li>
-              {t(
-                "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; as classes antigas já partilham a forma."
-              )}
+              <ComCodigo
+                texto={t(
+                  "Um só campo (`.field`) com label, ajuda e erro em todos os formulários."
+                )}
+              />
+            </li>
+            <li>
+              <ComCodigo
+                texto={t(
+                  "O `.btn` base e as variantes `ghost`, `danger` e `icon` já existem; todos os botões partilham altura, padding e estados."
+                )}
+              />
             </li>
             <li>
               {t("O perigo, o sucesso e o aviso já são tokens.")}
             </li>
             <li>
-              {t(
-                "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`."
-              )}
+              <ComCodigo
+                texto={t(
+                  "Os brancos rgba e os hex da app já são tokens: 0 valores crus fora do `:root`."
+                )}
+              />
             </li>
             <li>
               {t(
@@ -217,11 +226,6 @@ export default function Styleguide() {
         <div className="sg-panel">
           <h3 className="sg-subtitle">{t("O que falta")}</h3>
           <ul className="sg-list">
-            <li>
-              {t(
-                "Sem componente de campo: cada formulário tem o seu input."
-              )}
-            </li>
             <li>
               {t(
                 "Sem componentes de estado: erro, vazio e carregamento repetem marcação."
@@ -349,7 +353,7 @@ export default function Styleguide() {
         </div>
         <p className="sg-note">
           {t(
-            "O CSS já usa os 7 passos de espaço. Restam 27 valores de raio; estes 3 raios chegavam para quase tudo."
+            "O CSS já usa os 7 passos de espaço. Há 27 valores de raio; 6 usam tokens e 21 são crus. Os quatro raios mostrados cobrem quase tudo."
           )}
         </p>
       </Section>
@@ -421,30 +425,36 @@ export default function Styleguide() {
           </Demo>
         </div>
         <p className="sg-note">
-          {t(
-            "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. As classes antigas já partilham a forma; falta unificar o padding."
-          )}
+          <ComCodigo
+            texto={t(
+              "Os quatro últimos botões são a base e as variantes `ghost`, `danger` e `icon`. Todos os botões — as classes antigas incluídas — partilham a altura (`--btn-h`), o padding (`--btn-pad`) e os estados."
+            )}
+          />
         </p>
       </Section>
 
       <Section title={t("Formulários e estados")}>
         <div className="sg-form-grid">
           <div className="sg-form-card">
-            <code className="sg-code">.set-input</code>
-            <input className="set-input" placeholder="email@example.com" />
+            <code className="sg-code">.field</code>
+            <Field label={t("Utilizador")} help={t("Como queres aparecer")}>
+              <input placeholder="email@example.com" />
+            </Field>
           </div>
           <div className="sg-form-card">
             <code className="sg-code">{CLASSE_SELECT}</code>
-            <select className="set-input" defaultValue="pt">
-              <option value="pt">PT</option>
-              <option value="en">EN</option>
-            </select>
+            <Field label={t("Estado")}>
+              <select defaultValue="watching">
+                <option value="watching">{t("A ver")}</option>
+                <option value="finished">{t("Terminado")}</option>
+              </select>
+            </Field>
           </div>
           <div className="sg-form-card">
-            <code className="sg-code">{CLASSE_AUTH}</code>
-            <div className="auth-card sg-auth-card">
-              <input placeholder="email@example.com" />
-            </div>
+            <code className="sg-code">{CLASSE_ERRO}</code>
+            <Field label={t("Palavra-passe")} error={t("Erro")}>
+              <input type="password" placeholder="••••••••" />
+            </Field>
           </div>
         </div>
 
@@ -492,7 +502,7 @@ export default function Styleguide() {
         <p className="sg-callout">
           <strong>{t("Próximo passo")}:</strong>{" "}
           {t(
-            "não redesenhar. Unificar os raios, o padding dos botões e o anel de foco; depois criar o componente de campo. O aspeto fica igual; as exceções desaparecem."
+            "não redesenhar. Reduzir os raios ad hoc com os tokens. O aspeto fica igual; as exceções desaparecem."
           )}
         </p>
       </Section>

@@ -47,6 +47,7 @@ export function anonymizeUserAccount(userId) {
     db.prepare("DELETE FROM episode_history WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM episode_progress WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM play_sessions WHERE user_id = ?").run(userId);
+    db.prepare("DELETE FROM list_shares WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM lists WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM activity WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM user_tokens WHERE user_id = ?").run(userId);

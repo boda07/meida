@@ -58,7 +58,7 @@ function Bloco({ titulo, nota, linhas, maior }) {
  */
 // `aVerAgora` foi removido daqui: o "a ver agora" e' identidade, e identidade esta
 // no header do perfil. Passar a prop era so' contexto morto.
-export default function ProfileStats({ items }) {
+export default function ProfileStats({ items, dono = false }) {
   const t = useT();
   if (items === null) return <p className="muted st-vazio">{t("A carregar...")}</p>;
   if (!items.length) {
@@ -70,9 +70,18 @@ export default function ProfileStats({ items }) {
   }
 
   const s = detalheStats(items);
+  // O grafico de meses e a distribuicao por estado sao privados: so' quem e'
+  // dono do perfil os ve. Para os outros nem a serie se calcula.
   // A serie temporal sai da MESMA lista que o resto (o mesmo filtro de genero
   // que `detalheStats` ve), para o grafico nunca discordar dos numeros de cima.
-  const serie = serieMensal(items);
+  const serie = dono ? serieMensal(items) : [];
+  // Os quatro estados da biblioteca: a barra de cada um cresce contra o maior.
+  const estados = [
+    { nome: t("vistos"), n: s.vistos },
+    { nome: t("para ver"), n: s.aVer },
+    { nome: t("em pausa"), n: s.emPausa },
+    { nome: t("abandonados"), n: s.abandonados },
+  ].filter((e) => e.n > 0);
 
   // Os "top titulos" sao os cinco mais vistos, ou os cinco com nota mais alta
   // quando a pessoa ainda nao viu nada — para o bloco nunca ficar vazio num
@@ -102,18 +111,6 @@ export default function ProfileStats({ items }) {
           <dt>{t("com nota")}</dt>
           <dd>{s.comNota}</dd>
         </div>
-        {s.emPausa > 0 && (
-          <div className="st-cifra">
-            <dt>{t("em pausa")}</dt>
-            <dd>{s.emPausa}</dd>
-          </div>
-        )}
-        {s.abandonados > 0 && (
-          <div className="st-cifra">
-            <dt>{s.abandonados === 1 ? t("abandonado") : t("abandonados")}</dt>
-            <dd>{s.abandonados}</dd>
-          </div>
-        )}
         {s.mediana !== null && (
           <div className="st-cifra">
             <dt>{t("mediana")}</dt>
@@ -141,13 +138,25 @@ export default function ProfileStats({ items }) {
           unica coisa que responde a "como estou a ir", e os numeros de cima so' dao
           o estado. O componente esconde-se sozinho se a serie for curta demais
           para valer alguma coisa (menos de 3 meses). */}
-      {serie.length >= 3 && (
+      {dono && serie.length >= 3 && (
         <section className="st-bloco">
           <div className="st-bloco-topo">
             <h3 className="st-titulo">{t("Ao longo do ano")}</h3>
           </div>
           <GraficoMensal serie={serie} />
         </section>
+      )}
+
+      {/* Distribuicao por estado: privada, como o grafico de meses. So' quem
+          e' dono do perfil ve estes quatro numeros (vistos / para ver / em
+          pausa / abandonados) em barras; os outros veem o resto das
+          estatisticas, mas nao a forma como a biblioteca se reparte. */}
+      {dono && estados.length > 0 && (
+        <Bloco
+          titulo={t("Por estado")}
+          linhas={estados}
+          maior={Math.max(...estados.map((e) => e.n))}
+        />
       )}
 
       {s.generos.length > 0 && (
