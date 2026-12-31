@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3
+
+Controlos do leitor nativo HLS mais claros, com cores do sistema de tokens e alvos de 44 px no telemóvel; atualização de segurança de `ws` e `js-yaml` pelo Dependabot.
+
+- **Leitor nativo HLS (PR #51)** — `web/src/styles.css` ganha uma camada para `.vplayer`: gradiente e barra de progresso, botão principal de reprodução em destaque, volume, menus (`.pc-pop`), ecrã inteiro e botões de saltar a abertura/fim; os tamanhos adaptam-se ao ecrã e `prefers-reduced-motion` desliga transições. Os valores crus de cor foram substituídos por tokens e `color-mix`, e o bloco de toque `@media (pointer: coarse), (max-width: 720px)` mantém 44 px nos controlos do player e nos botões dos menus. O guia atualiza a contagem para 86 tokens e 11 521 linhas. Testes: `testar-tokens-css.mjs` (24), `testar-anel-foco.mjs` (13), `testar-revisao-apple.mjs` (19), `testar-player-melhorias.mjs` (212), `testar-barra-player.mjs` (27), `testar-icone-velocidade.mjs` (25) e suite rápida 83 OK.
+- **Segurança de dependências (PR #50)** — Dependabot atualiza `ws` de `8.23.1` para `8.23.4` em `server/package-lock.json` e `js-yaml` de `4.3.2` para `4.3.3` no `package-lock.json` da raiz, com correções de DoS e limitação de comprimento de chaves; CI `Testes` completo passou no PR.
+- **Integração** — PRs #51 e #50 integrados em `main` com CI verde (`Testes`, CodeQL e Analyze); o workflow `Testes` instalou o ESLint da raiz com `npm ci --ignore-scripts` desde a 2.0.2.
+- **Verificação** — `node scripts/testar-i18n.mjs`, `verificar-cjk.mjs` e `git diff --check` limpos; a release 2.0.3 foi publicada e verificada pelo `app:publish` (3 assets, `latest.yml` com `sha512` certo, instalador x64).
+
 ## 2.0.2
 
 Correção do workflow de testes: o ESLint da raiz passa a ser instalado na CI, para o teste do hook de pre-commit não falhar por falta do binário.

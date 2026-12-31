@@ -5,6 +5,17 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.3",
+    items: [
+      "Melhorado: os controlos do leitor nativo estão mais claros. A barra de progresso, o botão de reprodução, o volume, os menus e os botões de saltar a abertura ou o fim ficaram mais fáceis de ver e de usar.",
+      "Corrigido: atualizámos bibliotecas usadas pelo servidor e pelas ferramentas do projeto para corrigir falhas de segurança.",
+    ],
+    items_en: [
+      "Improved: the native player controls are clearer. The progress bar, play button, volume, menus and skip intro or credits buttons are easier to see and use.",
+      "Fixed: we updated libraries used by the server and project tools to fix security issues.",
+    ],
+  },
+  {
     version: "2.0.2",
     items: [
       "Corrigido: as verificações automáticas da app voltaram a correr como deve ser, para os próximos testes e versões serem validados sem falhas falsas.",
