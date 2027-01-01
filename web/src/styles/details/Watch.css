@@ -36,7 +36,9 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--bg-surface);
+  background: var(--glass-layer);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
   color: var(--text);
   font-size: var(--text-12);
   font-weight: 700;
@@ -52,10 +54,11 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--bg-surface);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--glass-shadow);
 }
 
 .menu-reproducao .mode-tabs {
@@ -154,8 +157,9 @@
   justify-content: center;
   gap: var(--space-1);
   padding: var(--space-2);
-  background: var(--bg-surface);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  background: var(--glass-layer);
+  box-shadow: var(--glass-rim);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-pill);
   margin-bottom: var(--space-4);
   cursor: default;

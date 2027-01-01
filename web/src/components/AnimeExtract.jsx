@@ -57,6 +57,8 @@ export default function AnimeExtract({ details, episode, startAt, onProgress, au
         fonte={data.provider}
         tipo="anime"
         id={details.id ?? details.title}
+        episode={details.isMovie ? null : episode}
+        recap={data.recap}
         startAt={startAt}
         onProgress={onProgress}
       />

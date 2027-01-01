@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import { ecraInteiro } from "./ecraInteiro.js";
+import { intervaloSalto } from "./tempoPlayer.js";
 
 // Atalhos de teclado para os players HTML5 próprios (torrent/HLS).
 // Ativos quando o rato está por cima do player, quando o player tem foco
 // (ex.: depois de clicar no vídeo) ou em ecrã inteiro — para não interferir
 // com a navegação da página (ex.: setas a fazer scroll).
 //   Espaco / K  -> reproduzir / pausar
-//   Setas < >   -> saltar 10s
+//   Setas < >   -> saltar o intervalo configurado
 //   Setas ^ v   -> volume
 //   M           -> mudo
 //   F           -> ecra inteiro
@@ -15,7 +16,8 @@ import { ecraInteiro } from "./ecraInteiro.js";
 //
 // As teclas do atraso so' existem quando o player as pede (`onAtraso`): um
 // player sem legendas nao ganha teclas que nao fazem nada.
-export function usePlayerShortcuts(videoRef, containerRef, { onAtraso } = {}) {
+export function usePlayerShortcuts(videoRef, containerRef, { onAtraso, saltoSegundos } = {}) {
+  const salto = intervaloSalto(saltoSegundos);
   const activeRef = useRef(false);
   // O callback vive num ref porque o `useEffect` abaixo monta o listener UMA
   // vez: sem isto ficava com o `onAtraso` da primeira renderizacao (e com o
@@ -86,11 +88,11 @@ export function usePlayerShortcuts(videoRef, containerRef, { onAtraso } = {}) {
           break;
         case "ArrowLeft":
           e.preventDefault();
-          seek(-10);
+          seek(-salto);
           break;
         case "ArrowRight":
           e.preventDefault();
-          seek(10);
+          seek(salto);
           break;
         case "ArrowUp":
           e.preventDefault();
@@ -139,5 +141,5 @@ export function usePlayerShortcuts(videoRef, containerRef, { onAtraso } = {}) {
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [videoRef, containerRef]);
+  }, [videoRef, containerRef, salto]);
 }

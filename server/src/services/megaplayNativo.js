@@ -256,6 +256,7 @@ export async function extrairMegaPlayNativo({ embedUrl, dataId, audio = "sub" })
     tracks: dados.tracks || [],
     intro: dados.intro || null,
     outro: dados.outro || null,
+    recap: dados.recap || null,
     audio,
   };
 }

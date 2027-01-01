@@ -15,12 +15,15 @@ const express = (await import("express")).default;
 const { register } = await import("../src/services/auth.js");
 const { progressRouter } = await import("../src/routes/progress.js");
 const { commentsRouter } = await import("../src/routes/comments.js");
+const { statsRouter } = await import("../src/routes/stats.js");
+const { recordActivity, upsertLibrary } = await import("../src/store.js");
 const { closeDb } = await import("../src/db/index.js");
 
 const app = express();
 app.use(express.json({ limit: "400kb" }));
 app.use("/api", progressRouter);
 app.use("/api", commentsRouter);
+app.use("/api", statsRouter);
 
 const servidor = await new Promise((ok) => {
   const s = app.listen(0, "127.0.0.1", () => ok(s));
@@ -122,4 +125,34 @@ test("comments: season/episode nao numericos viram null e nao NaN", async () => 
   const r = await pedir("GET", "/comments?type=movie&tmdbId=1&season=abc&episode=xyz");
   assert.equal(r.status, 200);
   assert.ok(Array.isArray(r.json.comments));
+});
+
+test("o Diário recebe a capa enviada pelo player e recupera a capa da biblioteca para registos antigos", async () => {
+  const userId = user.user.id;
+  upsertLibrary({ userId, type: "anime", tmdbId: 81, title: "Da biblioteca", poster: "/biblioteca.jpg" });
+  for (const [tmdbId, meta] of [
+    [80, { title: "Do player", poster: "/player.jpg" }],
+    [81, {}],
+  ]) {
+    const r = await pedir("POST", "/progress/position", { type: "anime", tmdbId, episode: 1, position: 15, ...meta });
+    assert.equal(r.status, 200);
+  }
+  await pedir("POST", "/progress/position", { type: "anime", tmdbId: 80, episode: 1, position: 30, poster: "" });
+  const diario = await pedir("GET", "/progress");
+  assert.equal(diario.status, 200);
+  const entradas = diario.json.items.filter((item) => item.type === "anime");
+  assert.deepEqual(entradas.map(({ title, poster }) => [title, poster]).sort(), [
+    ["Da biblioteca", "/biblioteca.jpg"], ["Do player", "/player.jpg"],
+  ]);
+});
+
+test("GET Wrapped de 2026 aceita géneros antigos misturados com os atuais", async () => {
+  const userId = user.user.id;
+  const item = { userId, type: "movie", tmdbId: 1026, title: "Filme de teste" };
+  upsertLibrary({ ...item, genres: [{ id: 1, name: "Drama" }, "Drama", "Mistério", null, 2] });
+  recordActivity({ ...item, kind: "movie", watchedAt: "2026-02-01T12:00:00Z" });
+  const resumo = await pedir("GET", "/stats/wrapped?year=2026&tz=Europe%2FLisbon");
+  assert.equal(resumo.status, 200);
+  assert.equal(resumo.json.ano, 2026);
+  assert.deepEqual(resumo.json.generos, [["Drama", 1], ["Mistério", 1]]);
 });

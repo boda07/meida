@@ -306,8 +306,8 @@ console.log("  3) O teste ainda apanha a regressao (mutacao)");
     problemasCss(mutBase).some((x) => x.includes("regra base"))
   );
   const mutPadding = css.replace(
-    ".modal-btn {\n  background: var(--text);",
-    ".modal-btn {\n  padding: var(--space-3) var(--space-5);\n  background: var(--text);"
+    /^\.modal-btn\s*\{/m,
+    "$&\n  padding: var(--space-3) var(--space-5);"
   );
   ok(
     "voltar a dar padding proprio ao .modal-btn e' apanhado",

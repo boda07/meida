@@ -119,8 +119,8 @@ console.log("  2) a Home volta a abrir com o slideshow");
   );
   ok_(
     "as capas escondem titulo e veu ate hover/foco",
-    /\.card-portrait:not\(:has\(\.card-role\)\)\s+:is\(\.card-footer,\s*\.card-scrim\)\s*\{[^}]*opacity:\s*0;/s.test(css) &&
-      /\.card-portrait:not\(:has\(\.card-role\)\):is\(:hover, :focus-visible, :focus-within\)[\s\S]{0,80}opacity:\s*1;/s.test(css)
+    /\.card-portrait:not\(\.cw-card,\s*:has\(\.card-role\)\)\s+:is\(\.card-footer,\s*\.card-scrim\)\s*\{[^}]*opacity:\s*0;/s.test(css) &&
+      /\.card-portrait:not\(\.cw-card,\s*:has\(\.card-role\)\):is\(:hover, :focus-visible, :focus-within\)[\s\S]{0,80}opacity:\s*1;/s.test(css)
   );
   ok_(
     "e marca o hero para a transicao sem preto",

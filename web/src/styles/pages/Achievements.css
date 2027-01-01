@@ -58,7 +58,6 @@
 }
 
 .ach-card.locked {
-  opacity: 0.45;
   border-color: var(--neutral-700);
 }
 
@@ -74,7 +73,7 @@
 }
 
 .ach-card.locked .ach-icon {
-  color: var(--neutral-400);
+  color: var(--neutral-200);
 }
 
 .ach-body h3 {

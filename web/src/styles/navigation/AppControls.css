@@ -12,10 +12,10 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-pill);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
-  background: rgba(18, 18, 22, 0.72);
-  backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-nav);
+  background: var(--glass-light) var(--glass-bar);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
   color: var(--text);
   cursor: pointer;
   transition: background 0.2s;
@@ -51,5 +51,5 @@
 .app-back-btn:hover,
 .app-fwd-btn:hover,
 .app-news-btn:hover {
-  background: rgba(40, 40, 48, 0.85);
+  background-color: var(--bg-surface3);
 }

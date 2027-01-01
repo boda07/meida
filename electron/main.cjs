@@ -14,7 +14,7 @@ if (!process.versions?.electron) {
   );
   process.exit(1);
 }
-const { app, BrowserWindow, shell, dialog, ipcMain, Menu, session } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain, Menu, screen, session } = require("electron");
 const http = require("http");
 const path = require("path");
 const fs = require("fs");
@@ -24,6 +24,7 @@ const discordPresence = require("./discord-presence.cjs");
 const { installAdBlock } = require("./adblock.cjs");
 const { definirAutoplay } = require("./autoplay.cjs");
 const { deveBloquear } = require("./navegacao.cjs");
+const { restaurarJanela } = require("./estado-janela.cjs");
 
 // ===== Servidor: local (video) + remoto (dados) =====
 // A app corre SEMPRE localmente (serve o UI e o video/streaming). Em modo "dados
@@ -41,15 +42,52 @@ function readConfig() {
   }
 }
 
-function writeConfig(cfg) {
+function writeConfig(alteracoes) {
+  const ficheiro = CONFIG_FILE();
+  const temporario = `${ficheiro}.tmp`;
   try {
     fs.mkdirSync(app.getPath("userData"), { recursive: true });
-    fs.writeFileSync(CONFIG_FILE(), JSON.stringify(cfg, null, 2), "utf8");
+    const cfg = { ...readConfig(), ...alteracoes };
+    fs.writeFileSync(temporario, JSON.stringify(cfg, null, 2), "utf8");
+    fs.renameSync(temporario, ficheiro);
     return true;
   } catch (e) {
+    try { fs.unlinkSync(temporario); } catch { /* pode ainda não existir */ }
     console.error("[config] falha a gravar:", e?.message || e);
     return false;
   }
+}
+
+async function limparCacheDaVersao(cfg) {
+  if (isDev) {
+    tempos?.marcar("cache-ignorada");
+    return;
+  }
+  const versao = app.getVersion();
+  if (cfg.ultimaVersao === versao) {
+    tempos?.marcar("cache-ignorada");
+    return;
+  }
+
+  // A primeira versão sem registo também limpa, para cobrir a atualização de
+  // instalações antigas. Mantém sessões, cookies, preferências e dados locais.
+  tempos?.marcar("cache-inicio");
+  const sess = session.defaultSession;
+  const resultados = await Promise.allSettled([
+    Promise.resolve().then(() => sess.clearCache()),
+    Promise.resolve().then(() => sess.clearStorageData({
+      storages: ["serviceworkers", "cachestorage"],
+    })),
+  ]);
+  const falhas = resultados.filter((resultado) => resultado.status === "rejected");
+  tempos?.marcar("cache-fim", { falhas: falhas.length });
+  if (falhas.length) {
+    // Arranca depois de ambas as operações terminarem. Sem marcar a versão,
+    // o próximo arranque pode voltar a tentar a limpeza.
+    for (const { reason } of falhas) console.error("[cache] falha a limpar:", reason?.message || reason);
+    return;
+  }
+  writeConfig({ ultimaVersao: versao });
 }
 
 // "exemplo.com", "http://exemplo.com/" ou "https://exemplo.com/sub" ->
@@ -102,14 +140,21 @@ ipcMain.handle("app-version", (event) => {
   return app.getVersion();
 });
 
-// Procurar atualizacao a pedido (botao nas Definicoes/menu). Se houver uma nova,
-// o autoUpdater descarrega-a e o evento "update-downloaded" mostra o dialogo para
-// reiniciar. Devolve um estado simples para a UI dar feedback imediato.
+let versaoPendente = null;
+
+ipcMain.handle("get-update-ready", (event) => {
+  if (!isTrustedSender(event)) return null;
+  return versaoPendente;
+});
+
+// Uma verificação manual também pode encontrar uma atualização já descarregada.
 ipcMain.handle("check-update", async (event) => {
   if (!isTrustedSender(event)) return { ok: false, error: "Origem nao autorizada." };
   if (!app.isPackaged) return { status: "dev" };
+  if (versaoPendente) return { status: "ready", version: versaoPendente };
   try {
     const r = await autoUpdater.checkForUpdates();
+    if (versaoPendente) return { status: "ready", version: versaoPendente };
     const latest = r?.updateInfo?.version || null;
     const current = app.getVersion();
     if (latest && latest !== current) return { status: "available", version: latest };
@@ -140,6 +185,7 @@ ipcMain.handle("uninstall-app", async (event) => {
   } catch (e) {
     return { ok: false, error: e.message };
   }
+  autoUpdater.autoInstallOnAppQuit = false;
   stopServer();
   setTimeout(() => app.quit(), 400);
   return { ok: true };
@@ -190,8 +236,7 @@ ipcMain.handle("set-server-config", (event, cfg) => {
 
 ipcMain.handle("restart-app", (event) => {
   if (!isTrustedSender(event)) return { ok: false, error: "Origem nao autorizada." };
-  app.relaunch();
-  app.quit();
+  reiniciarApp();
   return { ok: true };
 });
 
@@ -261,6 +306,18 @@ const PORT_FILE = () => path.join(app.getPath("userData"), "porta.txt");
 // (URLs enormes, stack traces). Usado nas mensagens de erro para o utilizador
 // saber onde ir buscar o detalhe.
 const LOG_DIR = () => path.join(app.getPath("userData"), "logs");
+const tempos = process.env.MEIDA_DIAGNOSTICO_ARRANQUE === "1"
+  ? require("./diagnostico-arranque.cjs").diagnosticoArranque(LOG_DIR())
+  : null;
+let envTempos;
+if (tempos) {
+  ipcMain.on("tempos-arranque-web", (evento, dados) => {
+    if (win?.webContents === evento.sender && evento.senderFrame === evento.sender.mainFrame &&
+        URL.parse(evento.senderFrame?.url)?.hostname === (isDev ? "localhost" : "127.0.0.1")) {
+      tempos.receberWeb(dados ?? {});
+    }
+  });
+}
 // Apaga a porta de uma sessao anterior. Sem isto a app pode ir buscar o
 // servidor a uma porta onde ele ja nao esta (porque na sessao passada ficou
 // noutra), e a janela falha ao abrir com um erro interno.
@@ -277,20 +334,32 @@ async function prodUrl() {
   // (5175), que pode estar ocupada por outro processo, fazendo com que a janela
   // nao consiga ligar e fique em branco.
   for (let i = 0; i < 50; i++) {
+    if (portaBackend) return `http://127.0.0.1:${portaBackend}`;
     try {
       const p = parseInt(fs.readFileSync(PORT_FILE(), "utf8").trim(), 10);
       if (p > 0 && p < 65536) return `http://127.0.0.1:${p}`;
     } catch {
       /* sem ficheiro ainda: o servidor nao terminou de arrancar */
     }
-    // Aguarda 100ms antes de tentar novamente (sem bloquear o processo principal).
-    await new Promise((r) => setTimeout(r, 100));
+    // O IPC acorda a espera imediatamente. A leitura do ficheiro fica como
+    // fallback se a mensagem não chegar.
+    await new Promise((resolve) => {
+      const concluir = () => {
+        clearTimeout(prazo);
+        acordarPorta = null;
+        resolve();
+      };
+      const prazo = setTimeout(concluir, 100);
+      acordarPorta = concluir;
+    });
   }
-  return `http://127.0.0.1:${PROD_PORT_DEFAULT}`;
+  return `http://127.0.0.1:${portaBackend || PROD_PORT_DEFAULT}`;
 }
 const PROD_URL = isDev ? "http://localhost:5175" : "http://127.0.0.1:5175";
 
 let serverProc = null;
+let portaBackend = null;
+let acordarPorta = null;
 let win = null;
 let splash = null;
 let serverMode = "local"; // "local" | "remote"
@@ -310,6 +379,25 @@ function createSplash() {
     backgroundColor: "#0a1226",
     webPreferences: { contextIsolation: true },
   });
+  if (tempos) {
+    const janelaSplash = splash;
+    let registada = false;
+    const registarVisivel = () => {
+      if (registada || !janelaSplash.isVisible()) return;
+      registada = true;
+      tempos.marcar("splash-visivel");
+    };
+    registarVisivel();
+    janelaSplash.once("show", registarVisivel);
+    janelaSplash.webContents.once("did-finish-load", () => {
+      tempos.marcar("splash-carregada");
+      registarVisivel();
+    });
+    janelaSplash.once("close", () => {
+      registarVisivel();
+      if (!registada) tempos.marcar("splash-sem-visibilidade");
+    });
+  }
   splash.loadFile(path.join(__dirname, "splash.html"));
 }
 
@@ -346,9 +434,11 @@ function startServer() {
     : path.join(__dirname, "..", "web", "dist");
 
   const serverEntry = path.join(serverBase, "src", "index.js");
+  tempos?.marcar("backend-spawn-pedido");
   serverProc = spawn(process.execPath, [serverEntry], {
     env: {
       ...process.env,
+      ...envTempos,
       ELECTRON_RUN_AS_NODE: "1",
       SERVE_WEB: "1",
       WEB_DIST: webDist,
@@ -371,8 +461,15 @@ function startServer() {
     // do Electron, que numa app instalada nao existe - por isso, se o backend
     // morresse ao arrancar (falta uma dependencia, permissao negada), nao
     // aparecia nada em lado nenhum e a janela ficava preta sem explicacao.
-    stdio: ["ignore", logFd, logFd],
+    stdio: ["ignore", logFd, logFd, "ipc"],
   });
+  serverProc.on("message", (mensagem) => {
+    if (mensagem?.tipo !== "backend-listening" || !Number.isInteger(mensagem.porta) ||
+        mensagem.porta < 1 || mensagem.porta > 65535) return;
+    portaBackend = mensagem.porta;
+    acordarPorta?.();
+  });
+  if (tempos) serverProc.once("spawn", () => tempos.marcar("backend-lancado"));
 
   // Se o backend morrer, escreve no log porque. Antes falhava em silencio.
   serverProc.on("exit", (code, signal) => {
@@ -385,7 +482,7 @@ function startServer() {
     } catch {
       /* ate o log falhou: nao ha mais nada a fazer, e partir aqui seria pior */
     }
-    if (code !== 0 && code !== null) {
+    if (!paragemServidor && code !== 0 && code !== null) {
       try {
         dialog.showMessageBox({
           type: "error",
@@ -424,6 +521,7 @@ let tentativasRestantes = 0;
 
 function loadWithRetry(url, tries = 0) {
   tentativasRestantes = 80 - tries;
+  tempos?.marcar("load-url", { tentativa: tries + 1 });
   win.loadURL(url).catch(() => {
     if (tries < 80) setTimeout(() => loadWithRetry(url, tries + 1), 500);
   });
@@ -432,6 +530,12 @@ function loadWithRetry(url, tries = 0) {
 // Volta ao backend embutido. Guarda o URL remoto para se poder trocar depois.
 function useLocalServer() {
   writeConfig({ mode: "local", url: remoteUrl });
+  reiniciarApp();
+}
+
+function reiniciarApp() {
+  // Uma reinicialização de configuração não deve competir com o instalador.
+  autoUpdater.autoInstallOnAppQuit = false;
   app.relaunch();
   app.quit();
 }
@@ -478,11 +582,11 @@ function setupMenu() {
 }
 
 function createWindow() {
-  win = new BrowserWindow({
-    width: 1320,
-    height: 840,
-    minWidth: 900,
-    minHeight: 600,
+  const estado = restaurarJanela(readConfig().janela, screen.getAllDisplays(), screen.getPrimaryDisplay());
+  const janela = new BrowserWindow({
+    ...estado.bounds,
+    minWidth: estado.minWidth,
+    minHeight: estado.minHeight,
     title: "MEIDA",
     backgroundColor: "#070708",
     autoHideMenuBar: true,
@@ -495,8 +599,31 @@ function createWindow() {
       nodeIntegration: false,
       webSecurity: true,
       contextIsolation: true,
+      ...(tempos ? { additionalArguments: ["--meida-tempos-arranque"] } : {}),
       preload: path.join(__dirname, "preload.cjs"),
     },
+  });
+  win = janela;
+  if (tempos) janela.once("show", () => tempos.marcar("janela-visivel"));
+
+  let restaurada = false;
+  let maximizada = estado.maximizada;
+  let limitesIniciais;
+  function guardarModo() {
+    if (restaurada && !janela.isMinimized() && !janela.isFullScreen()) maximizada = janela.isMaximized();
+  }
+  for (const evento of ["maximize", "unmaximize", "restore", "leave-full-screen"]) {
+    janela.on(evento, guardarModo);
+  }
+  janela.on("close", () => {
+    guardarModo();
+    const limites = janela.getNormalBounds();
+    // O Windows pode arredondar os limites na escala do monitor. Guarda os
+    // valores pedidos nos campos que não mudaram para evitar desvios a cada arranque.
+    const bounds = Object.fromEntries(Object.entries(estado.bounds).map(([campo, valor]) =>
+      [campo, !limitesIniciais || limites[campo] === limitesIniciais[campo] ? valor : limites[campo]]
+    ));
+    writeConfig({ janela: { ...bounds, maximizada } });
   });
 
   // Bloqueia popups (ex.: anuncios dos providers) em vez de abrir novas janelas.
@@ -622,11 +749,19 @@ win.webContents.session.setPermissionCheckHandler(
 
   // Quando a app estiver carregada, mostra a janela e fecha a splash.
   const reveal = () => {
-    if (win && !win.isVisible()) win.show();
+    if (janela.isDestroyed()) return;
+    if (!restaurada) {
+      restaurada = true;
+      if (process.platform === "win32") janela.setBounds(estado.bounds);
+      limitesIniciais = janela.getNormalBounds();
+      if (estado.maximizada) janela.maximize();
+    }
+    if (!janela.isVisible()) janela.show();
     closeSplash();
   };
   win.once("ready-to-show", reveal);
   win.webContents.on("did-finish-load", () => {
+    tempos?.marcar("did-finish-load");
     // A janela carregou: acabou o arranque, ja nao ha tentativas pendentes.
     // Sem isto, um servidor que caia mais tarde (-102) ficava silenciado para
     // sempre, e o utilizador via so uma janela em branco sem aviso.
@@ -696,8 +831,10 @@ win.webContents.session.setPermissionCheckHandler(
     // porta por omissao) antes de abrir a interface.
     const abrir = async (tentativas) => {
       const url = await prodUrl();
+      tempos?.marcar("health-pedido");
       const teste = http
         .get(`${url}/api/health`, (res) => {
+          tempos?.marcar("health-primeira-resposta", { status: res.statusCode });
           res.resume();
           loadWithRetry(url);
         })
@@ -717,29 +854,17 @@ win.webContents.session.setPermissionCheckHandler(
   if (isDev) win.webContents.openDevTools({ mode: "detach" });
 }
 
-// Atualizacao automatica (estilo Spotify): verifica, descarrega em fundo e
-// pergunta para reiniciar quando estiver pronta. So funciona no app empacotado.
+// O updater instala silenciosamente no evento quit. O will-quit abaixo
+// espera pelo backend antes de deixar o processo chegar a esse evento.
 function setupAutoUpdate() {
   if (!app.isPackaged) return;
 
-  autoUpdater.on("update-downloaded", async (info) => {
-    const { response } = await dialog.showMessageBox(win, {
-      type: "info",
-      buttons: ["Reiniciar e atualizar", "Mais tarde"],
-      defaultId: 0,
-      cancelId: 1,
-      title: "Atualizacao disponivel",
-      message: `Nova versao ${info.version} pronta a instalar.`,
-      detail: "A app reinicia para aplicar a atualizacao.",
-    });
-    if (response === 0) {
-      // Mata o backend e espera que ele desapareca antes de chamar o instalador:
-      // o backend e outro processo do MESMO MEIDA.exe, e se ainda estiver vivo o
-      // NSIS nao consegue substituir os ficheiros (update a meio = atalho
-      // partido). Ver stopServer().
-      await stopServer(true);
-      autoUpdater.quitAndInstall(false, true);
-    }
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoRunAppAfterInstall = false;
+  autoUpdater.on("update-downloaded", ({ version }) => {
+    if (!version || version === versaoPendente) return;
+    versaoPendente = version;
+    if (win && !win.isDestroyed()) win.webContents.send("update-ready", version);
   });
 
   autoUpdater.on("error", (e) => console.error("[update]", e?.message || e));
@@ -766,15 +891,20 @@ if (!instanceLock) {
 } else {
   app.on("second-instance", () => {
     if (!win) return;
+    if (aEncerrar || win.isDestroyed()) return;
     if (win.isMinimized()) win.restore();
     win.show();
     win.focus();
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // A tranca pode ter sido negada entre o pedido e o ready: nao arrancar nada.
   if (!instanceLock) return;
+  if (tempos) {
+    envTempos = tempos.abrir();
+    tempos.marcar("app-ready");
+  }
   const cfg = readConfig();
   remoteUrl = normalizeServerUrl(cfg.url);
   if (cfg.mode === "remote") {
@@ -790,31 +920,7 @@ app.whenReady().then(() => {
   } else {
     serverMode = "local";
   }
-  createSplash();
-  // Limpa o cache da interface ao arrancar. Sem isto, depois de uma
-  // atualizacao a app abre com o index.html e os ficheiros JS de uma versao
-  // antiga que ficaram no perfil do Electron: a lista de novidades prende-se
-  // numa versao velha, o bundle antigo pede ficheiros que ja nao existem
-  // ("fail to fetch") e a janela fica preta. E o pior sintoma de todos porque
-  // parece que a app esta partida.
-  //
-  // "serviceworkers" e "cachestorage" sao os culpados: o service worker segura
-  // uma copia antiga da interface e so se larga se for explicitamente
-  // descartado - o clearCache() sozinho nao chega.
-  //
-  // So na app instalada (em dev o Vite nao quer cache limpo). Nao apaga nada do
-  // utilizador: toco-se em "serviceworkers" e "cachestorage", nunca em
-  // "localstorage", "indexdb" ou "cookies", que e' onde estao as listas, as
-  // notas e a sessao.
-  if (!isDev) {
-    const sess = session.defaultSession;
-    sess.clearCache().catch(() => {});
-    sess
-      .clearStorageData({
-        storages: ["serviceworkers", "cachestorage"],
-      })
-      .catch(() => {});
-  }
+  const cachePronta = limparCacheDaVersao(cfg);
   // O servidor local arranca SEMPRE (serve a app + o video). Em modo "dados na
   // nuvem" as rotas de dados vao para o servidor remoto partilhado, mas o UI e o
   // streaming continuam a correr neste computador.
@@ -823,11 +929,14 @@ app.whenReady().then(() => {
     limparPortaAntiga();
     startServer();
   }
+  await cachePronta;
+  if (aEncerrar) return;
+  createSplash();
   createWindow();
   setupMenu();
   setupAutoUpdate();
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (!aEncerrar && BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
@@ -838,31 +947,41 @@ app.whenReady().then(() => {
 // — o .exe antigo desaparece, o novo nao fica, e o atalho do Menu Iniciar passa
 // a apontar para um ficheiro que nao existe ("este atalho foi alterado ou
 // removido").
-function stopServer(waitForExit = false) {
+let paragemServidor = null;
+let aEncerrar = false;
+let backendParadoParaSair = false;
+
+function stopServer() {
+  if (paragemServidor) return paragemServidor;
   const proc = serverProc;
-  serverProc = null;
-  if (!proc) return Promise.resolve();
-  const exited = new Promise((resolve) => {
-    proc.once("exit", () => resolve("exit"));
-    proc.once("error", () => resolve("error"));
-  });
-  try {
-    proc.kill();
-  } catch {
-    /* ja estava morto */
-  }
-  if (!waitForExit) return exited;
-  return Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]).then(() => {
-    // 5 s e ainda esta vivo: forcamos o fim.
-    if (proc.exitCode === null && proc.signalCode === null) {
+  if (!proc || proc.exitCode != null || proc.signalCode != null) return Promise.resolve(true);
+
+  paragemServidor = new Promise((resolve) => {
+    const saiu = () => concluir(true);
+    const forcar = setTimeout(() => {
       try {
         proc.kill("SIGKILL");
       } catch {
-        /* nada a fazer */
+        /* o prazo final decide se é seguro instalar */
       }
+    }, 5000);
+    const limite = setTimeout(() => concluir(false), 7000);
+    function concluir(parou) {
+      clearTimeout(forcar);
+      clearTimeout(limite);
+      proc.off("exit", saiu);
+      if (parou) serverProc = null;
+      resolve(parou);
     }
-    return exited;
+
+    proc.once("exit", saiu);
+    try {
+      proc.kill();
+    } catch {
+      /* aguarda o exit ou o prazo final */
+    }
   });
+  return paragemServidor;
 }
 
 // Antes de sair: esconder a presenca no Discord (senao fica "A ver" para sempre)
@@ -870,7 +989,20 @@ function stopServer(waitForExit = false) {
 app.on("before-quit", () => discordPresence.shutdown());
 
 app.on("window-all-closed", () => {
-  stopServer();
   if (process.platform !== "darwin") app.quit();
 });
-app.on("quit", stopServer);
+
+app.on("will-quit", (event) => {
+  if (backendParadoParaSair || (!serverProc && !paragemServidor)) return;
+  event.preventDefault();
+  if (aEncerrar) return;
+  aEncerrar = true;
+  stopServer().then((parou) => {
+    if (!parou) {
+      autoUpdater.autoInstallOnAppQuit = false;
+      console.error("[update] instalação adiada: o servidor interno não terminou.");
+    }
+    backendParadoParaSair = true;
+    app.quit();
+  });
+});

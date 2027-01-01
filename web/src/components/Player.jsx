@@ -197,6 +197,7 @@ export default function Player({
           onTentar={repetir}
           intro={nativoPronto.intro}
           outro={nativoPronto.outro}
+          recap={nativoPronto.recap}
           season={season}
           episode={episode}
           titulo={title}

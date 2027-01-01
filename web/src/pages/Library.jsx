@@ -376,7 +376,7 @@ export default function Library() {
 
   // Sobe ao topo ao trocar de página (mais agradavel em listas grandes).
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [safePage]);
 
   if (ready && !user)

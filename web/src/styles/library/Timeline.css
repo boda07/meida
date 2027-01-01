@@ -190,3 +190,20 @@
   background: var(--accent);
   color: var(--text);
 }
+
+@media (max-width: 560px) {
+  .lib-abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .lib-abas .lib-aba {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: var(--space-1);
+    text-align: center;
+    white-space: normal;
+  }
+}

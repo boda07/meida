@@ -88,7 +88,7 @@ export default function AllRow() {
     const proximos = new URLSearchParams(params);
     proximos.set("page", String(p));
     setParams(proximos);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (

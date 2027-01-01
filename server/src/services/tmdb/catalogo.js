@@ -6,6 +6,7 @@
 import { langsFrom, tmdbFetch } from "./base.js";
 import { applyMeta, normalizeMedia } from "./normalizar.js";
 import { resolveTitleMeta } from "./titulos.js";
+import { marcarBackend, medirArranqueBackend } from "../temposArranque.js";
 
 /**
  * Busca uma lista no idioma da sinopse e resolve titulos + cartazes no idioma
@@ -47,6 +48,7 @@ async function topRatedMovies(opts = {}) {
     tmdbList("/movie/top_rated", { page: 2 }, opts),
   ]);
   const pool = [...p1, ...p2];
+  marcarBackend("catalogo-letterboxd-inicio");
   try {
     const { getRatings } = await import("../letterboxd.js");
     const lb = await comPrazo(getRatings(pool.map((i) => i.id)), PRAZO_LETTERBOXD_MS);
@@ -60,16 +62,24 @@ async function topRatedMovies(opts = {}) {
     }
   } catch {
     /* sem Letterboxd -> fica o top_rated do TMDB */
+  } finally {
+    marcarBackend("catalogo-letterboxd-fim");
   }
   return p1;
 }
 
+function medirFila(fila, carregar) {
+  if (!medirArranqueBackend) return carregar();
+  marcarBackend("catalogo-fila-inicio", { fila });
+  return carregar().finally(() => marcarBackend("catalogo-fila-fim", { fila }));
+}
+
 export async function getCatalog(opts = {}) {
   const [trending, popularMovies, popularTv, topRated] = await Promise.all([
-    tmdbList("/trending/all/week", {}, opts),
-    tmdbList("/movie/popular", {}, opts),
-    tmdbList("/tv/popular", {}, opts),
-    topRatedMovies(opts),
+    medirFila("tendencias", () => tmdbList("/trending/all/week", {}, opts)),
+    medirFila("filmes-populares", () => tmdbList("/movie/popular", {}, opts)),
+    medirFila("series-populares", () => tmdbList("/tv/popular", {}, opts)),
+    medirFila("mais-bem-avaliados", () => topRatedMovies(opts)),
   ]);
 
   return [

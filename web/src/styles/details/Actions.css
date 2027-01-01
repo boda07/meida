@@ -11,13 +11,6 @@
   margin-top: 0;
 }
 
-.details-actions .lib-trailer {
-  background: color-mix(in srgb, var(--black) 38%, transparent);
-}
-
-.details-actions .lib-trailer:hover:not(:disabled) {
-  background: var(--bg-surface3);
-}
 
 .trailer-frame {
   padding: 0 var(--space-5) var(--space-5);

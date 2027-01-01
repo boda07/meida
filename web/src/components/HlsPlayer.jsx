@@ -16,6 +16,7 @@ import { useSubtitleSelection } from "./useSubtitleSelection.js";
 import { useAvisoRapido } from "./useAvisoRapido.js";
 import { useLegendasProprias } from "./useLegendasProprias.js";
 import { usePlayerGestos } from "./usePlayerGestos.js";
+import { chaveDaRecap } from "./recapPlayer.js";
 import MiniBarra from "./MiniBarra.jsx";
 import { api } from "../api/client.js";
 
@@ -37,6 +38,7 @@ export default function HlsPlayer({
   onTentar, // (tempo) => void — o Player recria o hls.js e tenta outra vez
   intro = null,
   outro = null,
+  recap = null,
   fonte = "", // quem serve este video (o atraso das legendas e' por fonte)
   tipo = "", // "movie" | "tv" | "anime" — com o `id`, identifica o titulo
   id = "",
@@ -118,10 +120,11 @@ export default function HlsPlayer({
   const isM3U8 = sources[0]?.isM3U8;
   useVideoSync(videoRef); // Watch Party: sincroniza play/pause/seek
   usePlayerShortcuts(videoRef, containerRef, {
+    saltoSegundos: settings.saltoSegundos,
     // `[` / `]` / `\`: atraso das legendas, com o valor no ecra.
     onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),
   });
-  const gestos = usePlayerGestos({ videoRef, containerRef, ativo: !mini });
+  const gestos = usePlayerGestos({ videoRef, containerRef, ativo: !mini, saltoSegundos: settings.saltoSegundos });
 
   // ── Engine hls.js (qualidade + recuperacao de erros) ──
   const { niveis, nivelAuto, ativo, mudarQualidade } = useHlsEngine({
@@ -354,7 +357,8 @@ export default function HlsPlayer({
   let avisoGesto = null;
   if (gestos.aviso) {
     if (gestos.aviso.tipo === "seek") {
-      avisoGesto = gestos.aviso.delta < 0 ? t("Retroceder 10 segundos") : t("Avançar 10 segundos");
+      const n = Math.abs(gestos.aviso.delta);
+      avisoGesto = gestos.aviso.delta < 0 ? t("Retroceder {n} segundos", { n }) : t("Avançar {n} segundos", { n });
     } else {
       const rotulo = gestos.aviso.tipo === "brilho" ? t("Brilho") : t("Volume");
       avisoGesto = `${rotulo} ${gestos.aviso.valor}%`;
@@ -516,6 +520,8 @@ export default function HlsPlayer({
           isM3U8={isM3U8 !== false}
           intro={intro}
           outro={outro}
+          recap={recap}
+          chaveRecap={chaveDaRecap(tipo, id, season, episode)}
           erro={erroFonte}
           opcoes={(
             <>

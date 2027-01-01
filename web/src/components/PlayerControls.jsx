@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
 // O pedido de ecra inteiro passa pelo modulo para o erro deixar de ir para o
 // lixo. O nome local abaixo (`ecraInteiro_`) e' para nao chocar com o import.
@@ -11,7 +11,9 @@ import EnviarParaTv from "./EnviarParaTv.jsx";
 import { useVelocidade } from "./useVelocidade.js";
 import { useAspeto } from "./useAspeto.js";
 import { useTemporizadorSono } from "./useTemporizadorSono.js";
-import { destinoDoSalto } from "./tempoPlayer.js";
+import { destinoDoSalto, intervaloSalto } from "./tempoPlayer.js";
+import { useSettings } from "../settings/SettingsContext.jsx";
+import { destinoRecap, guardarRecap, lerRecap, recapNoVideo } from "./recapPlayer.js";
 
 import { formatarTempo } from "./pularIntro.js";
 
@@ -36,8 +38,13 @@ import { formatarTempo } from "./pularIntro.js";
 
 const OCULTAR_MS = 2600;
 
-export default function PlayerControls({ videoRef, children, opcoes, intro, outro, erro, src, isM3U8 }) {
+export default function PlayerControls({ videoRef, children, opcoes, intro, outro, erro, src, isM3U8, recap, chaveRecap }) {
   const t = useT();
+  const { settings, update } = useSettings();
+  const salto = intervaloSalto(settings.saltoSegundos);
+  const [recapManual, setRecapManual] = useState(null);
+  const [marcaRecap, setMarcaRecap] = useState(null);
+  const recapGuardado = useMemo(() => chaveRecap ? lerRecap(chaveRecap) : null, [chaveRecap]);
   const [aDar, setADar] = useState(true); // a reproduzir? (para esconder a barra)
   const [barraVisivel, setBarraVisivel] = useState(true);
 
@@ -66,6 +73,38 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
     arrastoRef,
     pintar,
   } = useVideoState(videoRef);
+  const intervaloManual = recapManual && recapManual.chave === chaveRecap ? recapManual.valor : recapGuardado;
+  const janelaRecap = recapNoVideo(intervaloManual ?? recap, duracao);
+  const pularRecap = destinoRecap(janelaRecap, segundo, duracao);
+  const inicioRecap = marcaRecap?.chave === chaveRecap ? marcaRecap?.tempo : null;
+
+  function marcarInicioRecap() {
+    const tempo = videoRef.current?.currentTime;
+    if (Number.isFinite(tempo)) setMarcaRecap({ chave: chaveRecap, tempo });
+  }
+
+  function alterarRecap(valor) {
+    if (!chaveRecap) return;
+    guardarRecap(chaveRecap, valor);
+    setRecapManual({ chave: chaveRecap, valor });
+    setMarcaRecap(null);
+  }
+
+  function marcarFimRecap() {
+    if (inicioRecap == null) return;
+    const video = videoRef.current;
+    const janela = recapNoVideo({ start: inicioRecap, end: video?.currentTime }, video?.duration);
+    if (janela) alterarRecap(janela);
+  }
+
+  function saltarRecap() {
+    const video = videoRef.current;
+    if (!video) return;
+    const destino = destinoRecap(janelaRecap, video.currentTime, video.duration);
+    if (destino == null) return;
+    video.currentTime = destino;
+    video.dispatchEvent(new Event("seeked"));
+  }
 
   // Persiste volume/mudo no localStorage e restaura ao montar um video novo.
   useVolumeMemory(videoRef);
@@ -259,7 +298,7 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
           onPointerCancel={terminar}
           onKeyDown={(e) => {
             if (!duracao || e.altKey || e.ctrlKey || e.metaKey) return;
-            const passos = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, Home: -duracao, End: duracao };
+            const passos = { ArrowRight: salto, ArrowUp: salto, ArrowLeft: -salto, ArrowDown: -salto, Home: -duracao, End: duracao };
             if (!Object.hasOwn(passos, e.key)) return;
             e.preventDefault();
             e.stopPropagation();
@@ -300,20 +339,20 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
           <button
             type="button"
             className="pc-btn pc-btn-skip"
-            onClick={() => saltar(-10)}
-            title={t("Retroceder 10 segundos")}
-            aria-label={t("Retroceder 10 segundos")}
+            onClick={() => saltar(-salto)}
+            title={t("Retroceder {n} segundos", { n: salto })}
+            aria-label={t("Retroceder {n} segundos", { n: salto })}
           >
-            <IconSaltar />
+            <IconSaltar segundos={salto} />
           </button>
           <button
             type="button"
             className="pc-btn pc-btn-skip"
-            onClick={() => saltar(10)}
-            title={t("Avançar 10 segundos")}
-            aria-label={t("Avançar 10 segundos")}
+            onClick={() => saltar(salto)}
+            title={t("Avançar {n} segundos", { n: salto })}
+            aria-label={t("Avançar {n} segundos", { n: salto })}
           >
-            <IconSaltar avancar />
+            <IconSaltar avancar segundos={salto} />
           </button>
 
           <span className="pc-tempo">
@@ -358,6 +397,18 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
 
           <PlayerSettings
             opcoes={opcoes}
+            salto={salto}
+            onSalto={(valor) => update({ saltoSegundos: valor })}
+            recap={chaveRecap ? {
+              janela: janelaRecap,
+              manual: Boolean(intervaloManual),
+              inicio: inicioRecap,
+              podeMarcar: Number.isFinite(duracao) && duracao > 0,
+              podeFechar: inicioRecap != null && Boolean(recapNoVideo({ start: inicioRecap, end: segundo }, duracao)),
+              marcarInicio: marcarInicioRecap,
+              marcarFim: marcarFimRecap,
+              limpar: () => alterarRecap(null),
+            } : null}
             ciclo={(
               <button
                 type="button"
@@ -403,6 +454,11 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
           </button>
         </div>
       </div>
+      {pularRecap != null && !erro && (
+        <button type="button" className="skip-btn pc-saltar-recap" onClick={saltarRecap}>
+          {t("Saltar recapitulação")}
+        </button>
+      )}
     </>
   );
 }
@@ -473,7 +529,7 @@ function IconPiP({ ativo }) {
 // seta a apontar para TRAS (para a esquerda). `avancar` espelha-o para a frente.
 // Estava ao contrario: o botao de retroceder recebia a seta espelhada (para a
 // frente) e o de avancar a seta para tras.
-function IconSaltar({ avancar = false }) {
+function IconSaltar({ avancar = false, segundos }) {
   return (
     <span className="pc-skip" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
@@ -481,7 +537,7 @@ function IconSaltar({ avancar = false }) {
           <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
         </g>
       </svg>
-      <span className="pc-skip-n">10</span>
+      <span className="pc-skip-n">{segundos}</span>
     </span>
   );
 }

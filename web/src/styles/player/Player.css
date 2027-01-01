@@ -120,6 +120,11 @@
   background: rgba(0, 0, 0, 0.9);
 }
 
+.player .pc-saltar-recap {
+  right: auto;
+  left: var(--space-3);
+}
+
 .skip-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;

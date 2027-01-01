@@ -37,6 +37,7 @@ import { useWatchPartySync } from "../details/useWatchPartySync.js";
 import { useBlocos, EP_BLOCK } from "../details/useBlocos.js";
 import { useMiniPlayer } from "../miniplayer/MiniPlayerContext.jsx";
 import { protocoloDoEmbed } from "../lib/embedSync.js";
+import { chaveDaRecap } from "../components/recapPlayer.js";
 
 // O player (HlsPlayer + controlos + legendas, ~55 KB / 17 KB br) e' o maior
 // peso da ficha e so' faz falta depois de o titulo e a sinopse aparecerem.
@@ -553,6 +554,7 @@ function Ficha() {
                   episode={isMovieLike ? 1 : episode}
                   anime={details.isAnime}
                   defaultAudio={animeAudio}
+                  chaveRecap={chaveDaRecap(details.type, details.id, season, isMovieLike ? null : episode)}
                   onAudioChange={escolherAudio}
                   startAt={startAtEfetivo}
                   onProgress={aoProgresso}

@@ -69,14 +69,14 @@ ok_("duracao 0 + 10 = tempo + 10", destinoDoSalto(30, 0, 10) === 40);
 ok_("tempo NaN conta como 0", destinoDoSalto(NaN, 600, 10) === 10);
 ok_("delta 0 nao mexe", destinoDoSalto(42, 600, 0) === 42);
 
-console.log("  2) a barra tem os botoes de retroceder e avancar 10 s");
-ok_("PlayerControls usa o salto puro", pc.includes('import { destinoDoSalto } from "./tempoPlayer.js"'));
+console.log("  2) a barra usa a duração de salto escolhida");
+ok_("PlayerControls usa o salto puro", pc.includes('import { destinoDoSalto, intervaloSalto } from "./tempoPlayer.js"'));
 ok_("define saltar(delta)", /const saltar = \(delta\) => \{/.test(pc));
-ok_("o botao de tras chama saltar(-10)", pc.includes("onClick={() => saltar(-10)}"));
-ok_("o botao da frente chama saltar(10)", pc.includes("onClick={() => saltar(10)}"));
-ok_("o botao de tras diz Retroceder 10 segundos", pc.includes('t("Retroceder 10 segundos")'));
-ok_("o botao da frente diz Avançar 10 segundos", pc.includes('t("Avançar 10 segundos")'));
-ok_("o numero 10 fica dentro do icone", /<span className="pc-skip-n">10<\/span>/.test(pc));
+ok_("o botao de tras usa o intervalo escolhido", pc.includes("onClick={() => saltar(-salto)}"));
+ok_("o botao da frente usa o intervalo escolhido", pc.includes("onClick={() => saltar(salto)}"));
+ok_("o rotulo de retrocesso acompanha o intervalo", pc.includes('t("Retroceder {n} segundos", { n: salto })'));
+ok_("o rotulo de avanço acompanha o intervalo", pc.includes('t("Avançar {n} segundos", { n: salto })'));
+ok_("o numero escolhido fica dentro do icone", /<span className="pc-skip-n">\{segundos\}<\/span>/.test(pc));
 ok_("ha dois botoes com a classe pc-btn-skip", (pc.match(/pc-btn pc-btn-skip/g) || []).length === 2);
 
 console.log("  3) o painel de definicoes (engrenagem)");
@@ -223,8 +223,8 @@ ok_("Player passa pedirConfirmacao ao HlsPlayer", /pedirConfirmacao = false,[\s\
 ok_("HlsPlayer pergunta Ainda estas a ver em vez de contar", hls.includes("pedirConfirmacao = false") && hls.includes('setFim(pedirConfirmacao ? "pergunta" : 5)') && hls.includes('t("Ainda estás a ver?")') && hls.includes('t("Continuar a ver")') && hls.includes('t("Parar")') && hls.includes("onProximoRef.current?.(true)"));
 ok_("HlsPlayer usa um so' estado para a contagem/pergunta", hls.includes("const [fim, setFim] = useState(null);") && !hls.includes("restaProximo") && !hls.includes("avisoMaratona"));
 ok_("traducoes do aviso de maratona existem nos dois idiomas", ["Ainda estás a ver?", "Continuar a ver", "Parar"].every((k) => i18n.includes('"' + k + '":')));
-ok_("HlsPlayer usa os gestos e o veu de brilho", hls.includes("usePlayerGestos({ videoRef, containerRef, ativo: !mini })") && hls.includes('className="player-brilho"'));
-ok_("gancho dos gestos: duplo toque +-10 s, volume e brilho", GEST.includes("touchstart") && GEST.includes("touchmove") && GEST.includes("{ passive: false }") && GEST.includes('t.lado === "esq" ? -10 : 10') && GEST.includes("video.volume = novo") && GEST.includes("setBrilho(novo)"));
+ok_("HlsPlayer usa o intervalo escolhido nos gestos e mantém o brilho", hls.includes("usePlayerGestos({ videoRef, containerRef, ativo: !mini, saltoSegundos: settings.saltoSegundos })") && hls.includes('className="player-brilho"'));
+ok_("gancho dos gestos: duplo toque usa o intervalo escolhido, volume e brilho", GEST.includes("touchstart") && GEST.includes("touchmove") && GEST.includes("{ passive: false }") && GEST.includes('t.lado === "esq" ? -salto : salto') && GEST.includes("video.volume = novo") && GEST.includes("setBrilho(novo)"));
 ok_("botoes da ficha usam o estado partilhado", LIBCTRL.includes("useLibraryEntry(details)") && LIBHOOK.includes("lib.getEntry") && LIBHOOK.includes("lib.saveEntry") && LIBHOOK.includes("loadEntry(type, id)"));
 ok_("o estado partilhado vive no LibraryContext (load + save no mesmo mapa)", LIBCTX.includes("const loadEntry = useCallback(") && LIBCTX.includes("const saveEntry = useCallback(") && /loadEntry,\s*saveEntry/.test(LIBCTX) && LIBCTX.includes("mergeEntry(d.item)"));
 ok_("a ficha nao guarda copia local do item", !LIBCTRL.includes("api.libraryItem(") && !LIBCTRL.includes("const [entry, setEntry]"));
@@ -245,7 +245,7 @@ for (const rel of [PC, PS, SM, HLS, ENG, VSTATE, PLAYER, FB, DETAILS, VEL, ASP, 
 
 console.log("  11) mutacoes: o teste apanha regressoes");
 const mutacoes = [
-  ["tirar o botao de retroceder", pc.replace("onClick={() => saltar(-10)}", ""), (s) => s.includes("onClick={() => saltar(-10)}")],
+  ["tirar o botao de retroceder", pc.replace("onClick={() => saltar(-salto)}", ""), (s) => s.includes("onClick={() => saltar(-salto)}")],
   ["tirar fontes do HlsPlayer", hls.replace("fontes={fontes}", ""), (s) => /<SourceMenu[\s\S]*?fontes=\{fontes\}/.test(s)],
   ["tirar o chip do sono", pc.replace('className="pc-sono"', 'className="pc-outro"'), (s) => s.includes('className="pc-sono"')],
   ["tirar o 1 h do temporizador", ps.replace(/m === 60 \? t\("1 h"\) : /, ""), (s) => s.includes('m === 60 ? t("1 h")')],

@@ -178,6 +178,7 @@ Ao refatorar: identificar responsabilidades → extrair ganchos → o componente
 
 ### Testes (lições que valem para qualquer teste novo)
 
+- **Validar cada alteração com testes antes de a dar por concluída.** Para alterações visíveis, percorrer o fluxo afetado no navegador. Se mostrar imagens, confirmar que foram carregadas e aparecem no sítio certo.
 - **Uma mutação que não aplica não testa nada.** Ancorar numa linha só (o repo é CRLF) e confirmar que o código mudou. Se o sub-teste morrer por `ERR_MODULE_NOT_FOUND`/`JSON.parse`, o harness lê "sem resumo" como "não apanhada" — guardar os parses e mostrar `ATIROU: ...`.
 - **Um teste que pode pendurar pendura a CI.** Todo o `fetch` leva `AbortSignal.timeout(...)`; o servidor de mentira tem tecto (ex.: 20 redirects).
 - **Não engolir `uncaughtException`/`unhandledRejection` no teste** — o módulo aborta e o Node sai com 0, que parece sucesso. A única prova de que chegou ao fim é `resumoImpresso` antes do fim.

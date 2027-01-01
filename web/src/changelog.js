@@ -5,6 +5,21 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.8",
+    items: [
+      "A navegação, os menus e o leitor têm um novo visual translúcido. No telemóvel, as abas da biblioteca ocupam duas filas.",
+      "Podes escolher o intervalo dos saltos e definir que parte da recapitulação queres saltar.",
+      "A app lembra a posição e o tamanho da janela e instala as atualizações quando fechas.",
+      "Melhorámos as capas no diário, o gráfico de atividade, os destaques e o MEIDA Wrapped.",
+    ],
+    items_en: [
+      "Navigation, menus and the player have a new translucent look. On phones, the library tabs fit into two rows.",
+      "Choose the skip interval and set which part of the recap you want to skip.",
+      "The app remembers its window position and size and installs updates when you close it.",
+      "We improved diary covers, the activity chart, featured titles and MEIDA Wrapped.",
+    ],
+  },
+  {
     version: "2.0.7",
     items: [
       "O MEIDA Wrapped fica visível na página inicial até 7 de janeiro. Em janeiro abre no ano que acabou.",

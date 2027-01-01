@@ -18,7 +18,110 @@
 .pc-pop.pc-config-pop {
   width: 312px;
   max-height: min(62vh, 480px, calc(47.5vw - 100px));
+  padding: 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 18px;
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
 }
+
+.pc-config-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pc-config-cabecalho .pc-pop-titulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pc-config-pop .pc-config-fechar {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 22px;
+}
+
+.pc-config-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pc-config-pop .pc-config-resumo > button {
+  display: grid;
+  justify-content: stretch;
+  gap: 6px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 13px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--glass-light);
+  box-shadow: var(--glass-rim);
+}
+
+.pc-config-pop .pc-config-resumo > button:hover {
+  border-color: rgb(255 255 255 / 24%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.pc-config-pop :is(button, input):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pc-config-pop button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pc-config-resumo span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pc-config-resumo strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.pc-config-grupo {
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.pc-config-grupo summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  list-style: none;
+}
+
+.pc-config-grupo summary::-webkit-details-marker { display: none; }
+.pc-config-grupo summary:hover { background: rgb(255 255 255 / 7%); }
+.pc-config-grupo summary:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.pc-config-grupo summary span { margin-left: auto; color: rgb(255 255 255 / 65%); font-weight: 500; }
+.pc-config-grupo summary::after { content: "›"; margin-left: auto; font-size: 20px; line-height: 1; }
+.pc-config-grupo summary:has(span)::after { margin-left: 0; }
+.pc-config-grupo[open] summary::after { transform: rotate(90deg); }
+.pc-config-grupo > .pc-pop-sec > .pc-pop-titulo { display: none; }
+.pc-config-grupo > .pc-pop-sec { padding-bottom: 10px; }
 
 /* Painel mais compacto que os menus de lista: sao cinco secoes, e o topo nao
    pode passar do topo do player (1000 px de largura = 562 px de altura). */

@@ -30,7 +30,7 @@
 /* Sem a barra a' vista, o cursor tambem sai. Os elementos que continuam
    clicaveis (ex.: "Saltar a abertura") tem o seu proprio `cursor: pointer`,
    por isso nao ficam sem cursor. */
-.player:has(.pc-barra.escondida) {
+.player:has(.pc-barra.escondida):not(:has(.pc-pop)) {
   cursor: none;
 }
 

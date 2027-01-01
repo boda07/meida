@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS = {
   cardW: 184, // largura dos cartazes (px)
   cardH: 272, // altura dos cartazes (px)
   autoplay: true, // reproduzir automaticamente ao abrir uma fonte
+  saltoSegundos: 10,
   autoskip: false, // tentar saltar intro/genericos automaticamente
   discordPresence: true, // mostrar no Discord o que se está a ver (grátis, local)
   // A ultima fonte escolhida, POR TIPO de titulo: { movie: "", tv: "", anime: "" }.

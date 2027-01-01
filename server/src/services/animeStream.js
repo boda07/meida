@@ -38,5 +38,6 @@ export async function extractAnime({ title, episode, audio }) {
     referer: data.referer || "",
     intro: data.intro || null,
     outro: data.outro || null,
+    recap: data.recap || null,
   };
 }

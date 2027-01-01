@@ -7,6 +7,7 @@ import NavBaixo from "./components/NavBaixo.jsx";
 import MiniPlayer from "./miniplayer/MiniPlayerAdiado.jsx";
 import Home from "./pages/Home.jsx";
 import ChangelogAdiado from "./components/ChangelogAdiado.jsx";
+import AvisoAtualizacao from "./components/AvisoAtualizacao.jsx";
 import BackButton from "./components/BackButton.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LoadingStatus from "./components/LoadingStatus.jsx";
@@ -108,6 +109,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <AvisoAtualizacao />
       {/* O Header e o BackButton ficam FORA do boundary, e nao e' um detalhe de
           estilo: e' o que garante que uma pagina que rebenta NAO leva a
           navegacao com ela. Com o header dentro, o "ecra em branco" do teu

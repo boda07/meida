@@ -10,6 +10,7 @@ import { HeroSkeleton, RowsSkeleton } from "../components/Skeletons.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import { pickHeroes } from "../home/destaques.js";
 import { useCatalogo } from "../home/useCatalogo.js";
+import { useTemposHome } from "../home/useTemposHome.js";
 
 // Quem nao tem sessao nao tem "continua a ver": o componente so' e' pedido a
 // quem esta' autenticado.
@@ -30,13 +31,14 @@ export default function Home({ generos = "" }) {
   const { user } = useAuth();
   const { settings } = useSettings();
   const { rows, porGenero, error, loading, tentarDeNovo } = useCatalogo(generos);
+  const raiz = useTemposHome({ loading, error });
   const faltaTmdb = error?.code === "tmdb-por-configurar" || /TMDB_API_KEY|TMDB_ACCESS_TOKEN/.test(error?.message ?? "");
   const heroes = useMemo(() => pickHeroes(rows), [rows]);
   const temHero = !error && (loading || heroes.length > 0);
   const fundoAmbiente = (settings.bgStyle || "none") === "none";
 
   return (
-    <div className={`catalog-page home home-page${temHero ? " com-hero" : ""}`}>
+    <div ref={raiz} className={`catalog-page home home-page${temHero ? " com-hero" : ""}`}>
       {fundoAmbiente ? <div className="home-fundo" aria-hidden="true" /> : null}
       {error ? null : loading ? (
         <HeroSkeleton />

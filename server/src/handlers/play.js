@@ -90,6 +90,7 @@ export async function megaplay({ url, audio, imdb }) {
       audio: r.audio,
       intro: r.intro,
       outro: r.outro,
+      recap: r.recap ?? null,
       // O m3u8 vai pelo nosso proxy: e' ele que poem o `Referer` que o MegaPlay
       // exige e que reescreve os segmentos da playlist tambem por aqui.
       sources: [{ isM3U8: true, url: buildProxyUrl(r.m3u8, "https://megaplay.buzz/") }],
@@ -197,7 +198,7 @@ export async function extrairAnime({ title, episode, audio }) {
     url: buildSubtitleVttUrl(sub.url),
     source: "hianime",
   }));
-  return { provider: r.provider, sources, subtitles, intro: r.intro, outro: r.outro };
+  return { provider: r.provider, sources, subtitles, intro: r.intro, outro: r.outro, recap: r.recap };
 }
 
 // Extrai stream sem anuncios e devolve URLs ja encaminhadas pelo proxy.
@@ -236,7 +237,7 @@ export async function extrair({ query }) {
     source: "stream",
   }));
 
-  return { provider: result.provider, sources, subtitles };
+  return { provider: result.provider, sources, subtitles, recap: result.recap };
 }
 
 // Lista legendas do OpenSubtitles para um titulo.

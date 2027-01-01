@@ -96,7 +96,8 @@
 
 /* Aspeto por omissao do .btn. */
 .btn {
-  background: var(--accent);
+  background: linear-gradient(rgb(var(--overlay) / var(--alpha-08)), transparent) var(--accent);
+  box-shadow: var(--glass-rim);
   color: var(--text);
 }
 
@@ -104,13 +105,21 @@
   background: var(--accent-hover, var(--accent));
 }
 
-.btn.ghost {
-  background: rgb(var(--overlay) / var(--alpha-08));
+.btn.ghost,
+.modal-btn.ghost,
+.diary-btn {
+  background: var(--glass-layer);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  border-color: var(--glass-edge);
   color: var(--text);
 }
 
-.btn.ghost:hover:not(:disabled) {
-  background: rgb(var(--overlay) / var(--alpha-14));
+.btn.ghost:hover:not(:disabled),
+.modal-btn.ghost:hover:not(:disabled),
+.diary-btn:hover:not(:disabled) {
+  background-color: var(--neutral-700);
+  border-color: rgb(var(--overlay) / var(--alpha-35));
 }
 
 /* Perigo: acao destrutiva. Texto escuro sobre o vermelho para o contraste
@@ -158,33 +167,14 @@
   background: var(--line);
 }
 
-.diary-btn {
-  border: 1px solid rgb(var(--overlay) / var(--alpha-18));
-  background: transparent;
-  color: var(--text);
-}
-
-.diary-btn:hover:not(:disabled) {
-  background: var(--line);
-  border-color: rgb(var(--overlay) / var(--alpha-35));
-}
-
 .modal-btn {
-  background: var(--text);
+  background: var(--glass-primary);
+  box-shadow: var(--glass-rim);
   color: var(--ink);
 }
 
 .modal-btn:hover:not(:disabled) {
-  background: rgb(var(--overlay) / var(--alpha-90));
-}
-
-.modal-btn.ghost {
-  background: var(--line);
-  color: var(--text);
-}
-
-.modal-btn.ghost:hover:not(:disabled) {
-  background: rgb(var(--overlay) / var(--alpha-18));
+  background: var(--text);
 }
 
 .lib-pager-btn {

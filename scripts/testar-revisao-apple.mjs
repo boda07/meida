@@ -127,7 +127,7 @@ function problemasHero(fonte, textoCss) {
   if (/⭐/.test(fonte) || !/className="hero-rating"/.test(fonte)) p.push("nota do hero sem icone proprio");
   if (!/height:\s*80dvh;/.test(textoCss) || /height:\s*100dvh;/.test(textoCss)) p.push("hero ainda ocupa 100dvh");
   if (!/\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(textoCss)) p.push("bloco do hero ainda separado");
-  if (!/\.card-portrait:not\(:has\(\.card-role\)\)/.test(textoCss)) p.push("capas ainda com texto fixo");
+  if (!/\.card-portrait:not\(\.cw-card,\s*:has\(\.card-role\)\)/.test(textoCss)) p.push("capas ainda com texto fixo");
   return p;
 }
 

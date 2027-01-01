@@ -93,9 +93,10 @@
 }
 
 .set-choice {
-  border-color: rgb(var(--overlay) / var(--alpha-12));
-  background: var(--bg-surface);
-  color: var(--text-muted);
+  border-color: var(--glass-edge);
+  background: var(--glass-layer);
+  box-shadow: var(--glass-rim);
+  color: var(--text-secondary);
 }
 
 .set-choice:hover:not(:disabled):not(.active) {

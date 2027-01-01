@@ -41,7 +41,7 @@ export default function MediaRow({ title, items, href, ranked = false, landscape
       const amount = scrollRef.current.clientWidth * 0.85;
       scrollRef.current.scrollBy({
         left: direction === "left" ? -amount : amount,
-        behavior: "smooth",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       });
     }
   };

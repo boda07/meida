@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { destinoDoSalto } from "./tempoPlayer.js";
+import { destinoDoSalto, intervaloSalto } from "./tempoPlayer.js";
 
 // Gestos no ecra tatil (o rato continua igual):
-//   * duplo toque na metade esquerda/direita -> -10 s / +10 s
+//   * duplo toque na metade esquerda/direita -> recua ou avança o intervalo configurado
 //   * deslizar na vertical na metade esquerda -> brilho (veu preto por cima)
 //   * deslizar na vertical na metade direita -> volume
 //
@@ -17,7 +17,8 @@ const TOQUE_MS = 280;
 const TAP_LONGO_MS = 450;
 const BRILHO_MIN = 0.15;
 
-export function usePlayerGestos({ videoRef, containerRef, ativo = true }) {
+export function usePlayerGestos({ videoRef, containerRef, ativo = true, saltoSegundos }) {
+  const salto = intervaloSalto(saltoSegundos);
   const [aviso, setAviso] = useState(null);
   const [brilho, setBrilho] = useState(1);
   const brilhoRef = useRef(1);
@@ -140,7 +141,7 @@ export function usePlayerGestos({ videoRef, containerRef, ativo = true }) {
         ultimo = null;
         const video = videoRef.current;
         if (!video) return;
-        const delta = t.lado === "esq" ? -10 : 10;
+        const delta = t.lado === "esq" ? -salto : salto;
         const destino = destinoDoSalto(video.currentTime, video.duration, delta);
         if (Number.isFinite(destino)) {
           video.currentTime = destino;
@@ -175,7 +176,7 @@ export function usePlayerGestos({ videoRef, containerRef, ativo = true }) {
       el.removeEventListener("touchend", aoTerminar);
       el.removeEventListener("touchcancel", aoCancelar);
     };
-  }, [ativo, containerRef, videoRef, mostrarAviso]);
+  }, [ativo, containerRef, videoRef, mostrarAviso, salto]);
 
   const foiToque = useCallback(() => Date.now() - toqueRef.current < 800, []);
 

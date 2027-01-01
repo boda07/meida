@@ -124,6 +124,18 @@
   --dur-base: 200ms;
   --dur-slow: 280ms;
   --shadow-nav: 0 10px 34px rgba(0, 0, 0, 0.5);
+
+  /* Reflexo no topo e luz difusa na base, sem pseudo-elementos sobre os controlos. */
+  --glass-edge: rgb(var(--overlay) / var(--alpha-16));
+  --glass-light: linear-gradient(155deg, rgb(var(--overlay) / var(--alpha-14)), rgb(var(--overlay) / var(--alpha-04)) 58%, rgb(var(--overlay) / var(--alpha-08)));
+  --glass-rim: inset 0 1px 0 rgb(var(--overlay) / var(--alpha-18)), inset 0 -1px 0 rgb(var(--overlay) / var(--alpha-04));
+  --glass-shadow: var(--glass-rim), 0 8px 26px rgb(0 0 0 / 28%);
+  --glass-filter: none;
+  --glass-bar: var(--bg-surface2);
+  --glass-panel: var(--bg-surface);
+  --glass-control: var(--bg-surface3);
+  --glass-primary: var(--text);
+  --glass-layer: var(--glass-light) var(--glass-control);
   --shadow-card-hover: 0 18px 44px rgba(0, 0, 0, 0.6);
 }
 
@@ -201,6 +213,31 @@ html[data-bg="grid"] body::before {
 html[data-bg="image"] body::before {
   background-image: linear-gradient(rgba(7, 7, 8, 0.55), rgba(7, 7, 8, 0.78)),
     var(--app-bg-image, none);
+}
+
+/* A base opaca funciona também nos motores sem suporte para desfocagem. */
+@supports (backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root {
+      --glass-filter: blur(24px) saturate(155%);
+      --glass-bar: rgb(12 12 16 / 64%);
+      --glass-panel: rgb(16 16 21 / 84%);
+      --glass-control: rgb(20 20 24 / 65%);
+      --glass-primary: rgb(var(--overlay) / var(--alpha-90));
+    }
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --glass-filter: none;
+    --glass-bar: var(--bg-surface);
+    --glass-panel: var(--bg-surface);
+    --glass-control: var(--bg-surface);
+    --glass-primary: var(--text);
+    --glass-edge: currentColor;
+    --glass-light: linear-gradient(transparent, transparent);
+  }
 }
 
 /* ===== Scrollbar (estilo "glass" como o menu) ===== */

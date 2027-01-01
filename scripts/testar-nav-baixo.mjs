@@ -236,7 +236,10 @@ console.log("  6) O LIMITE: a barra e os botoes no mesmo sitio  <-- a assercao c
 
   // O iPhone tem o traco da home por baixo: sem `safe-area-inset` o ultimo
   // separador fica por baixo dele e nao se toca.
-  ok_("a barra respeita a area segura do ecra", /padding-bottom:\s*env\(safe-area-inset-bottom/.test(CSS));
+  ok_("a barra flutua acima da area segura do ecra",
+    /\.nav-baixo\s*\{[^}]*\bbottom:\s*calc\([^;]*\+\s*env\(safe-area-inset-bottom/.test(blocoDaBarra));
+  ok_("o conteudo reserva a margem e a area segura da barra",
+    /\.app\s*\{[^}]*padding-bottom:\s*calc\(84px\s*\+\s*env\(safe-area-inset-bottom/.test(blocoDaBarra));
   // 56 px e' o minimo do guideline de toque. Com `height` em vez de
   // `min-height` o texto em ingles empurrava o icone para o meio.
   const regraItem = (CSS.match(/\.nav-baixo-item\s*\{([^{}]*)\}/) || [])[1] || "";

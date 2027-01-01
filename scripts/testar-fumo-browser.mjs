@@ -321,6 +321,7 @@ class Cdp {
 
 async function principal() {
   const semBuild = process.argv.includes("--sem-build");
+  const soDiarioWrapped = process.argv.includes("--diario-wrapped");
   const limiteTotal = Date.now() + 180000;
 
   let base = "";
@@ -414,7 +415,7 @@ async function principal() {
       process.exitCode = 1;
       return;
     }
-    if (!saude.tmdbConfigured) {
+    if (!saude.tmdbConfigured && !soDiarioWrapped) {
       console.log(
         "[fumo-browser] TMDB nao configurado (server/.env ou TMDB_API_KEY) — teste saltado."
       );
@@ -425,6 +426,17 @@ async function principal() {
 
     const conta = await semearContaTeste({ base });
     console.log(`[fumo-browser] conta de teste ${conta.username} semeada`);
+    const capaDiario = await fetch(`${base}/api/progress/position`, {
+      method: "POST",
+      signal: AbortSignal.timeout(8000),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${conta.token}` },
+      body: JSON.stringify({
+        type: "anime", tmdbId: 7202601, title: "Capa de regressão", episode: 2,
+        poster: `${base}/logo.png?diario=fumo`, position: 3,
+      }),
+    });
+    verificar("guarda a capa enviada pelo player no Diário", capaDiario.ok &&
+      (await capaDiario.json()).item?.poster?.endsWith("logo.png?diario=fumo"));
 
     // ── Browser headless + CDP ─────────────────────────────────────────────
     const binBrowser = encontrarBrowser();
@@ -579,6 +591,15 @@ async function principal() {
           }
           return;
         }
+        if (soDiarioWrapped && new URL(url).pathname === "/api/catalog") {
+          await pageCdp.send("Fetch.fulfillRequest", {
+            requestId: params.requestId,
+            responseCode: 200,
+            responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+            body: Buffer.from(JSON.stringify({ rows: [] })).toString("base64"),
+          });
+          return;
+        }
         if (url.includes("/api/sources")) {
           const corpo = JSON.stringify({
             embeds: [
@@ -708,7 +729,7 @@ async function principal() {
     }
 
     // ── 2) Home ────────────────────────────────────────────────────────────
-    if (entrou) {
+    if (entrou && !soDiarioWrapped) {
       verificar("Home tem o cabecalho", Boolean(await esperar('!!document.querySelector("header.nav-bar")', 8000)));
       const continuaOk = await esperar(
         `document.querySelectorAll(".cw-card").length >= ${conta.progresso.length}`,
@@ -726,10 +747,39 @@ async function principal() {
       );
       const catalogoOk = await esperar('document.querySelectorAll(".rows a.row-more").length >= 1', 25000);
       verificar("Home mostra pelo menos uma linha do catalogo", catalogoOk);
+      const contrasteHero = await js(`(() => {
+        const hero = document.querySelector(".hero");
+        const ativa = hero?.querySelector('.hero-bg[style*="opacity: 1"]');
+        return !!ativa && Number(getComputedStyle(hero, "::before").zIndex) >
+          Number(getComputedStyle(ativa).zIndex);
+      })()`);
+      verificar("gradiente de legibilidade cobre a imagem do destaque", contrasteHero);
+      if (continuaOk) {
+        const tituloVisivel = await js(`(() => {
+          const titulo = document.querySelector(".cw-card .card-title");
+          return !!titulo && titulo.getClientRects().length > 0 &&
+            getComputedStyle(titulo.closest(".cw-caption")).opacity === "1";
+        })()`);
+        verificar("titulo de Continua a ver fica visivel sem hover", tituloVisivel);
+      }
+      if (catalogoOk) {
+        await pageCdp.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+        });
+        const movimentoReduzido = await js(`(() => {
+          const fila = document.querySelector(".catalog-page.home .rows > .row");
+          const card = document.querySelector(".rows .card");
+          return !!fila && !!card &&
+            parseFloat(getComputedStyle(fila).animationDuration) <= 0.00001 &&
+            parseFloat(getComputedStyle(card).transitionDuration) <= 0.00001;
+        })()`);
+        verificar("movimento reduzido limita animacoes e transicoes da Home", movimentoReduzido);
+        await pageCdp.send("Emulation.setEmulatedMedia", { features: [] });
+      }
     }
 
     // ── 2b) Comparar notas: os botoes ↑/↓ atualizam o par mostrado ─────────
-    if (entrou) {
+    if (entrou && !soDiarioWrapped) {
       const abriuComparar = await navegarAte(`${base}/compare`);
       const temComparar =
         abriuComparar &&
@@ -778,15 +828,15 @@ async function principal() {
     }
 
     // ── 3) Ficha + player ──────────────────────────────────────────────────
-    if (entrou) {
+    if (entrou && !soDiarioWrapped) {
       const abriuFicha = await navegarAte(`${base}/details/movie/550`);
       const tituloOk =
         abriuFicha &&
         (await esperar(
-          '(() => { const h = document.querySelector(".details h1"); return !!h && h.textContent.trim().length > 0; })()',
+          '(() => { const h = document.querySelector(".details h1"); return !!h && Boolean(h.textContent.trim() || h.querySelector("img[alt]")?.alt.trim()); })()',
           30000
         ));
-      const titulo = tituloOk ? await js('document.querySelector(".details h1").textContent.trim()') : "";
+      const titulo = tituloOk ? await js('(() => { const h = document.querySelector(".details h1"); return h.textContent.trim() || h.querySelector("img[alt]")?.alt.trim(); })()') : "";
       verificar("ficha /details/movie/550 mostra o titulo", tituloOk, titulo);
       verificar("ficha sem aviso de erro", !(await js('!!document.querySelector(".status.error")')));
 
@@ -828,6 +878,9 @@ async function principal() {
       }
 
       if (tituloOk) {
+        verificar("ficha só abre o player depois de Reproduzir", !(await js('!!document.querySelector(".watch-player")')));
+        await clicar(".details-play");
+        await esperar('!!document.querySelector(".menu-reproducao")', 8000);
         const fonteOk = await esperar(
           '[...document.querySelectorAll(".sources-list .source-btn")].some((b) => b.textContent.includes("Fonte de teste"))',
           12000
@@ -854,7 +907,7 @@ async function principal() {
     }
 
     // ── 4) Watch Party (painel do cabecalho + criar sala) ──────────────────
-    if (entrou) {
+    if (entrou && !soDiarioWrapped) {
       const botaoOk = await esperar('!!document.querySelector(".wp > button.icon-btn")', 8000);
       if (botaoOk) await clicar(".wp > button.icon-btn");
       const painelOk = botaoOk && (await esperar('!!document.querySelector(".wp-panel .wp-block")', 10000));
@@ -893,7 +946,51 @@ async function principal() {
       }
     }
 
-    // ── 5) Consola e rede ──────────────────────────────────────────────────
+    // O Diário e o Wrapped usam as rotas reais do servidor temporário.
+    if (entrou) {
+      const abriuPerfil = await navegarAte(`${base}/u/${encodeURIComponent(conta.username)}`);
+      const diarioOk = abriuPerfil && await esperar(
+        `[...document.querySelectorAll(".profile-tab")].some((b) => /^(Diário|Diary)$/.test(b.textContent.trim()))`,
+        12000
+      );
+      verificar("perfil tem separador Diário", Boolean(diarioOk));
+      if (diarioOk) {
+        await js(`[...document.querySelectorAll(".profile-tab")].find((b) => /^(Diário|Diary)$/.test(b.textContent.trim())).click()`);
+        const seletor = '.diary-poster img[src$="logo.png?diario=fumo"]';
+        const capaExiste = await esperar(`!!document.querySelector(${JSON.stringify(seletor)})`, 8000);
+        if (capaExiste) await js(`document.querySelector(${JSON.stringify(seletor)}).scrollIntoView()`);
+        const capaVisivel = capaExiste && await esperar(`(() => {
+          const img = document.querySelector(${JSON.stringify(seletor)});
+          if (!img?.naturalWidth || !img.hasAttribute("data-carregada")) return false;
+          const a = img.getBoundingClientRect();
+          const b = img.parentElement.getBoundingClientRect();
+          const iguais = (x, y) => Math.abs(x - y) < 1;
+          return a.width > 0 && iguais(a.width, b.width) && iguais(a.height, b.height) &&
+            iguais(a.left, b.left) && iguais(a.top, b.top);
+        })()`, 8000);
+        verificar("Diário carrega a imagem dentro da moldura da capa", Boolean(capaVisivel));
+      }
+
+      const abriuWrapped = await navegarAte(`${base}/wrapped`);
+      if (abriuWrapped && await esperar('!!document.querySelector(".wrapped-header select")', 8000)) {
+        await js(`(() => {
+          const anos = document.querySelector(".wrapped-header select");
+          if (anos.value !== "2026" && [...anos.options].some((opcao) => opcao.value === "2026")) {
+            anos.value = "2026";
+            anos.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        })()`);
+      }
+      const resumoVisivel = abriuWrapped && await esperar(`(() => {
+        const pagina = document.querySelector(".wrapped-page");
+        if (!pagina || pagina.querySelector('[role="alert"]')) return false;
+        return !!pagina.querySelector(".wrapped-slide") ||
+          /ainda não tens filmes|haven't completed any films/i.test(pagina.textContent);
+      })()`, 12000);
+      verificar("Wrapped mostra o resumo ou o estado vazio com dados reais", Boolean(resumoVisivel));
+    }
+
+    // ── 6) Consola e rede ──────────────────────────────────────────────────
     const consola = [...new Set(estado.console)];
     const rede = [];
     const vistos = new Set();

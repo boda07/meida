@@ -104,7 +104,7 @@
     linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 26%, transparent 46%),
     linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 30%, transparent 58%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 55%);
-  z-index: 1;
+  z-index: 2;
 }
 
 .hero-watermark {
@@ -125,7 +125,7 @@
 
 .hero-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   max-width: 680px;
   /* Sem isto, o min-content dos dois botoes (com `nowrap`) esticava a coluna
      para 429 px num hero de 366 px e o "Mais info" era cortado em mobile. */
@@ -255,7 +255,7 @@
   font-size: var(--text-16);
   border: none;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--dur-base), box-shadow var(--dur-base), scale var(--dur-fast);
   white-space: nowrap;
 }
 .btn-play svg,
@@ -266,29 +266,38 @@
 }
 
 .btn-play {
-  background: var(--text);
+  background: var(--glass-primary);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
   color: var(--ink);
 }
 
 .btn-play:hover {
-  background: rgb(var(--overlay) / var(--alpha-90));
+  background: var(--text);
 }
 
-.btn-info {
-  background: rgb(var(--overlay) / var(--alpha-16));
+:is(.btn-play, .btn-info):active:not(:disabled) {
+  scale: 0.97;
+}
+
+.btn-info, .btn-mute, .hero-scroll-down, .hero-arrow, .hero-pause {
+  background: var(--glass-layer);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  border: 1px solid var(--glass-edge);
   color: var(--text);
 }
 
-.btn-info:hover {
-  background: rgb(var(--overlay) / var(--alpha-25));
+:is(.btn-info, .btn-mute, .hero-scroll-down, .hero-arrow, .hero-pause):hover {
+  background-color: var(--neutral-700);
+  border-color: rgb(var(--overlay) / var(--alpha-35));
 }
 
 .btn-mute {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-35));
-  background: transparent;
+
   color: var(--text);
   cursor: pointer;
   display: flex;
@@ -305,8 +314,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-35));
-  background: transparent;
+
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -337,9 +345,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(6px);
+
   color: var(--text);
   cursor: pointer;
   opacity: 0.85; /* acessibilidade: nunca ficar quase invisivel */
@@ -355,9 +361,7 @@
   opacity: 1;
 }
 
-.hero-arrow:hover {
-  background: rgba(0, 0, 0, 0.65);
-}
+
 
 .hero-arrow-left {
   left: 16px;
@@ -458,16 +462,19 @@
   justify-content: center;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(6px);
   color: var(--text);
   cursor: pointer;
   transition: background 0.2s, opacity 0.2s;
 }
 
-.hero-pause:hover {
-  background: rgba(0, 0, 0, 0.65);
+@media (max-width: 720px) {
+  .hero-pause {
+    inset: auto auto var(--space-2) var(--space-3);
+  }
+
+  .hero-dots {
+    max-width: calc(100% - 72px);
+  }
 }
 
 .hero-pause svg {
@@ -488,7 +495,7 @@
   display: block;
   width: auto;
   height: auto;
-  max-width: min(420px, 70vw);
+  max-width: min(420px, 70vw, 100%);
   max-height: clamp(72px, 14vw, 150px);
   object-fit: contain;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.75));

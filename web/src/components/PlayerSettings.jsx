@@ -6,6 +6,7 @@ import { VELOCIDADES_PLAYER } from "./useVelocidade.js";
 import { ASPETOS_PLAYER, BRILHO_MIN, BRILHO_MAX } from "./useAspeto.js";
 import { MINUTOS_SONO } from "./useTemporizadorSono.js";
 import { formatarTempo } from "./pularIntro.js";
+import { INTERVALOS_SALTO } from "./tempoPlayer.js";
 
 // Botao de definicoes do leitor (engrenagem) com um painel unico: velocidade,
 // encaixe da imagem, brilho e temporizador de sono. O estado e os efeitos vivem
@@ -15,6 +16,9 @@ export default function PlayerSettings({
   opcoes,
   ciclo,
   janela,
+  salto,
+  onSalto,
+  recap,
   velocidade = 1,
   onVelocidade,
   aspeto = "original",
@@ -29,6 +33,8 @@ export default function PlayerSettings({
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef(null);
   const botaoRef = useRef(null);
+  const velocidadeRef = useRef(null);
+  const aspetoRef = useRef(null);
   useClickOutside(caixaRef, () => setAberto(false), { active: aberto, escape: false });
   useTeclaEsc(() => {
     if (caixaRef.current?.contains(document.activeElement)) botaoRef.current?.focus();
@@ -37,6 +43,13 @@ export default function PlayerSettings({
 
   const rotuloAspeto = (id) =>
     id === "original" ? t("Original") : id === "preencher" ? t("Preencher") : t("Esticar");
+
+  function abrirGrupo(ref) {
+    if (!ref.current) return;
+    ref.current.open = true;
+    ref.current.querySelector("summary")?.focus();
+    ref.current.scrollIntoView({ block: "nearest", behavior: "auto" });
+  }
 
   return (
     <div className="pc-config" ref={caixaRef}>
@@ -58,7 +71,52 @@ export default function PlayerSettings({
           role="dialog"
           aria-label={t("Definições do leitor")}
         >
+          <div className="pc-config-cabecalho">
+            <p className="pc-pop-titulo">{t("Definições do leitor")}</p>
+            <button type="button" className="pc-config-fechar" aria-label={t("Fechar")} onClick={() => { setAberto(false); botaoRef.current?.focus(); }}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <div className="pc-config-resumo">
+            <button type="button" onClick={() => abrirGrupo(velocidadeRef)}><span>{t("Velocidade")}</span><strong>{velocidade}x</strong></button>
+            <button type="button" onClick={() => abrirGrupo(aspetoRef)}><span>{t("Encaixe")}</span><strong>{rotuloAspeto(aspeto)}</strong></button>
+          </div>
           <div className="pc-opcoes">{opcoes}{janela}</div>
+          <details className="pc-config-grupo">
+            <summary>{t("Intervalo dos saltos")} <span>{salto} s</span></summary>
+          <div className="pc-pop-sec">
+            <p className="pc-pop-titulo">{t("Intervalo dos saltos")}</p>
+            <div className="pc-chips" role="group" aria-label={t("Intervalo dos saltos")}>
+              {INTERVALOS_SALTO.map((n) => (
+                <button key={n} type="button" className={salto === n ? "on" : ""} aria-pressed={salto === n} onClick={() => onSalto(n)}>
+                  {n} s
+                </button>
+              ))}
+            </div>
+          </div>
+          </details>
+          {recap && (
+            <details className="pc-config-grupo">
+              <summary>{t("Recapitulação")}</summary>
+            <div className="pc-pop-sec">
+              <p className="pc-pop-titulo">{t("Recapitulação")}</p>
+              <p className="muted" role="status">
+                {recap.inicio != null
+                  ? t("Início marcado em {tempo}. Avança até ao fim e marca-o.", { tempo: formatarTempo(recap.inicio) })
+                  : recap.janela
+                    ? `${formatarTempo(recap.janela.start)} – ${formatarTempo(recap.janela.end)}`
+                    : t("Marca o início e o fim no vídeo.")}
+              </p>
+              <div className="pc-chips">
+                <button type="button" disabled={!recap.podeMarcar} onClick={recap.marcarInicio}>{t("Marcar início aqui")}</button>
+                <button type="button" disabled={!recap.podeFechar} onClick={recap.marcarFim}>{t("Marcar fim aqui")}</button>
+                {recap.manual && <button type="button" onClick={recap.limpar}>{t("Apagar intervalo")}</button>}
+              </div>
+            </div>
+            </details>
+          )}
+          <details className="pc-config-grupo" ref={velocidadeRef}>
+            <summary>{t("Velocidade")} <span>{velocidade}x</span></summary>
           <div className="pc-pop-sec">
             <div className="pc-ritmo">
               <p className="pc-pop-titulo">{t("Velocidade")}</p>
@@ -78,7 +136,10 @@ export default function PlayerSettings({
               ))}
             </div>
           </div>
+          </details>
 
+          <details className="pc-config-grupo" ref={aspetoRef}>
+            <summary>{t("Encaixe")} <span>{rotuloAspeto(aspeto)}</span></summary>
           <div className="pc-pop-sec">
             <p className="pc-pop-titulo">{t("Encaixe")}</p>
             <div className="pc-chips" role="group" aria-label={t("Encaixe")}>
@@ -95,7 +156,10 @@ export default function PlayerSettings({
               ))}
             </div>
           </div>
+          </details>
 
+          <details className="pc-config-grupo">
+            <summary>{t("Brilho")} <span>{brilho}%</span></summary>
           <div className="pc-pop-sec">
             <p className="pc-pop-titulo">{t("Brilho")}</p>
             <div className="pc-config-brilho">
@@ -111,7 +175,10 @@ export default function PlayerSettings({
               <em>{brilho}%</em>
             </div>
           </div>
+          </details>
 
+          <details className="pc-config-grupo">
+            <summary>{t("Temporizador de sono")} <span>{sono ? (sono === 60 ? t("1 h") : t("{n} min", { n: sono })) : t("Desligado")}</span></summary>
           <div className="pc-pop-sec">
             <p className="pc-pop-titulo">{t("Temporizador de sono")}</p>
             <div className="pc-chips" role="group" aria-label={t("Temporizador de sono")}>
@@ -139,6 +206,7 @@ export default function PlayerSettings({
               <p className="pc-config-nota">{t("Falta {t}", { t: formatarTempo(sonoRestante) })}</p>
             )}
           </div>
+          </details>
         </div>
       )}
     </div>

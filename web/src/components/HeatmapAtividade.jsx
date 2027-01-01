@@ -9,6 +9,7 @@ import {
   nivel,
   textoDoDia,
   chaveDia,
+  rotulosMeses,
 } from "./heatmap.js";
 import { useHeatmapDestaque } from "./useHeatmapDestaque.js";
 import { useHeatmapPeriodo } from "./useHeatmapPeriodo.js";
@@ -56,17 +57,7 @@ export default function HeatmapAtividade({ dias = [], semanas = undefined }) {
   const altura = DIAS_SEMANA * PASSO - VAO;
 
   // Meses no topo: quando a chave do dia da coluna muda de mes, escreve-se o nome.
-  const meses = [];
-  let mesAtual = "";
-  cols.forEach((col, ci) => {
-    const d = col[0]?.dia;
-    if (!d) return;
-    const mes = d.slice(0, 7);
-    if (mes !== mesAtual) {
-      meses.push({ i: ci, mes });
-      mesAtual = mes;
-    }
-  });
+  const meses = rotulosMeses(cols);
 
   if (!totalDias) {
     return (

@@ -158,7 +158,9 @@ export default function PainelDiario({ items, setItems, loading, erro, tentar })
           <ul className="diary-list">
             {grupo.entradas.map(({ item: it, data, evento }) => {
               const episodio = pos(it, t);
-              const nota = lib?.getEntry(it.type, it.tmdbId)?.score;
+              const biblioteca = lib?.getEntry(it.type, it.tmdbId);
+              const nota = biblioteca?.score;
+              const titulo = it.title || biblioteca?.title || t("Sem título");
               const registo = evento === "inicio" ? t("Começou") : evento === "fim"
                 ? (it.type === "movie" ? t("Visto") : t("Terminado"))
                 : t("A ver");
@@ -171,10 +173,10 @@ export default function PainelDiario({ items, setItems, loading, erro, tentar })
                   ) : <span className="diary-dia" aria-hidden="true">–</span>}
                   <LinkFicha to={resumeLink(it)} className="diary-main">
                     <div className="diary-poster" aria-hidden="true">
-                      <ImagemCapa path={it.poster} sizes="48px" fallback={it.title?.trim().slice(0, 1)} />
+                      <ImagemCapa path={it.poster} alternativo={biblioteca?.poster} sizes="48px" fallback={titulo.trim().slice(0, 1)} />
                     </div>
                     <div className="diary-info">
-                      <h4 className="diary-title">{it.title || t("Sem título")}</h4>
+                      <h4 className="diary-title">{titulo}</h4>
                       <div className="diary-dates">
                         <span>{registo}</span>
                         {episodio && evento !== "inicio" && <span>{episodio}</span>}

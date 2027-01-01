@@ -173,7 +173,7 @@ progressRouter.patch("/progress/item", (req, res) => {
 // Guarda a posicao atual (para retomar a meio de um episodio). Chamado com
 // frequencia pelo player; cria a entrada se ainda nao existir.
 progressRouter.post("/progress/position", (req, res) => {
-  const { type, tmdbId, position, duration, season, episode, provider } = req.body || {};
+  const { type, tmdbId, position, duration, season, episode, provider, title, poster } = req.body || {};
   if (!type || !tmdbId || position == null) {
     return erro(res, 400, "parametros-em-falta", "faltam type, tmdbId e position");
   }
@@ -192,6 +192,8 @@ progressRouter.post("/progress/position", (req, res) => {
   }
   res.json({
     item: setProgressPosition(req.user.id, type, tmdbNum, {
+      title,
+      poster,
       position: pos,
       duration: dur,
       season: s,

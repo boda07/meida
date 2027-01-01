@@ -9,6 +9,7 @@
   padding: var(--space-5);
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(2px);
+  animation: modal-fundo-entrar var(--dur-fast) ease-out both;
 }
 
 .modal {
@@ -16,10 +17,22 @@
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
-  border: 1px solid var(--neutral-600);
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-modal);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--glass-shadow);
+  animation: modal-entrar var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes modal-fundo-entrar {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-entrar {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
 }
 
 .modal-head {

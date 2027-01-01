@@ -10,10 +10,10 @@
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-pill);
-  background: rgba(18, 18, 22, 0.72);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
-  box-shadow: var(--shadow-nav);
+  background: var(--glass-light) var(--glass-bar);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
 }
 
 .nav-left {
@@ -64,7 +64,7 @@
   font-weight: 600;
   font-size: var(--text-14);
   color: rgb(var(--overlay) / var(--alpha-80));
-  transition: all 0.2s;
+  transition: background-color var(--dur-base), box-shadow var(--dur-base);
 }
 
 .nav-links a:hover {
@@ -72,8 +72,9 @@
 }
 
 .nav-links a.active {
-  background: var(--text);
-  color: var(--ink);
+  background: var(--glass-light) rgb(var(--overlay) / var(--alpha-14));
+  box-shadow: var(--glass-rim), 0 2px 6px rgb(0 0 0 / 16%);
+  color: var(--text);
 }
 
 /* Atalho "Escolhe algo para mim": so o dado, sem texto. */

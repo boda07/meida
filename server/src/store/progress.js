@@ -31,9 +31,15 @@ function toApiProgress(r) {
 
 export function listProgress(userId) {
   return db
-    .prepare("SELECT * FROM progress WHERE user_id = ? ORDER BY updated_at DESC")
+    .prepare(`
+      SELECT p.*, COALESCE(NULLIF(p.title, ''), l.title) AS titulo_diario,
+        COALESCE(NULLIF(p.poster, ''), l.poster) AS cartaz_diario
+      FROM progress p LEFT JOIN library l
+        ON l.user_id = p.user_id AND l.media_type = p.media_type AND l.external_id = p.external_id
+      WHERE p.user_id = ? ORDER BY p.updated_at DESC
+    `)
     .all(userId)
-    .map((r) => toApiProgress(r));
+    .map((r) => toApiProgress({ ...r, title: r.titulo_diario, poster: r.cartaz_diario }));
 }
 
 /* ===== Atividade (feed) ===== */
@@ -638,11 +644,13 @@ export function updateProgress(userId, type, tmdbId, patch) {
 
 // Guarda a posicao atual (segundos) para retomar a meio. Cria a entrada se nao
 // existir (ex.: utilizador saiu antes dos 5 min que o diario exige).
-export function setProgressPosition(userId, type, tmdbId, { position, duration, season, episode, provider }) {
+export function setProgressPosition(userId, type, tmdbId, { position, duration, season, episode, provider, title, poster }) {
   return tx(() => {
     ensureProgressRow(userId, type, tmdbId);
     const cur = readProgress(userId, type, tmdbId);
     patchProgress(userId, type, tmdbId, {
+      title: typeof title === "string" && title.trim() ? title : undefined,
+      poster: typeof poster === "string" && poster.trim() ? poster : undefined,
       season,
       episode,
       provider,

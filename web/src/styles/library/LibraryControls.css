@@ -9,9 +9,12 @@
 
 .lib-watchlist,
 .lib-watched,
-.lib-estado {
-  border-color: rgb(var(--overlay) / var(--alpha-25));
-  background: transparent;
+.lib-estado,
+.lib-trailer {
+  border-color: var(--glass-edge);
+  background: var(--glass-layer);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim);
   color: var(--text);
 }
 
@@ -38,22 +41,14 @@
 
 .lib-watchlist:hover:not(:disabled):not(.on),
 .lib-watched:hover:not(:disabled):not(.on),
-.lib-estado:hover:not(:disabled):not(.on) {
-  border-color: rgb(var(--overlay) / var(--alpha-50));
-  background: var(--line-soft);
-}
-
-/* Botao "Trailer" com o mesmo aspeto dos controlos da biblioteca. */
-.lib-trailer {
-  margin-top: var(--space-4);
-  border-color: rgb(var(--overlay) / var(--alpha-25));
-  background: transparent;
-  color: var(--text);
-}
-
+.lib-estado:hover:not(:disabled):not(.on),
 .lib-trailer:hover:not(:disabled) {
   border-color: rgb(var(--overlay) / var(--alpha-50));
-  background: var(--line-soft);
+  background-color: var(--neutral-700);
+}
+
+.lib-trailer {
+  margin-top: var(--space-4);
 }
 
 .lib-watchlist.on,

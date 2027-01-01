@@ -101,7 +101,7 @@
 .vplayer .sub-cc-btn {
   width: var(--btn-h);
   height: var(--btn-h);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-pill);
   color: var(--text);
   transition:
     background var(--dur-fast) var(--ease-out),
@@ -115,10 +115,13 @@
 
 .vplayer .pc-linha > .pc-btn:first-child {
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--glass-primary);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
 }
 
 .vplayer .pc-linha > .pc-btn:first-child:hover {
+  color: var(--text);
   background: var(--accent-hover);
 }
 
@@ -164,11 +167,11 @@
   inset: auto var(--space-3) 62px auto;
   max-width: calc(100cqw - 2 * var(--space-3));
   max-height: min(520px, 100cqh - 74px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--bg-surface);
-  box-shadow: 0 var(--space-2) var(--space-5) color-mix(in srgb, var(--black) 35%, transparent);
-  backdrop-filter: none;
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--glass-shadow);
   scroll-padding: var(--space-2);
   z-index: 10;
 }
@@ -207,7 +210,7 @@
   min-width: 0;
   width: 100%;
   max-height: none;
-  background: var(--bg-surface2);
+  background: var(--line-soft);
   box-shadow: none;
   border-color: var(--line);
   backdrop-filter: none;
@@ -337,6 +340,25 @@
 
 @container leitor (max-width: 305px) {
   .vplayer .pc-tempo-de { display: none; }
+}
+
+/* Num player baixo, o painel usa a área do vídeo para mostrar mais opções. */
+@container leitor (max-width: 600px) {
+  .vplayer .pc-config > .pc-pop {
+    inset: auto var(--space-2) var(--space-2);
+    width: auto;
+    max-width: none;
+    max-height: calc(100cqh - 2 * var(--space-2));
+  }
+
+  .vplayer .pc-config-cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--glass-panel);
+    backdrop-filter: var(--glass-filter);
+    border-radius: var(--radius-card);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -17,6 +17,9 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { mkdirSync } from "node:fs";
 import { MIGRATIONS } from "./schema.js";
+import { marcarBackend } from "../services/temposArranque.js";
+
+marcarBackend("sqlite-inicio");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -35,11 +38,13 @@ db.exec("PRAGMA journal_mode = WAL");
 db.exec("PRAGMA foreign_keys = ON");
 db.exec("PRAGMA busy_timeout = 5000");
 db.exec("PRAGMA synchronous = NORMAL");
+marcarBackend("sqlite-fim");
 
 /* ===== Migracoes ===== */
 // Cada migracao e um numero + uma funcao. O numero ja aplicado fica registado
 // em schema_migrations, por isso correr duas vezes nao faz nada e da para
 // acrescentar schemas novos sem mexer no que ja foi feito.
+marcarBackend("migracoes-inicio");
 db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
   version    INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL
@@ -49,6 +54,7 @@ const applied = new Set(
   db.prepare("SELECT version FROM schema_migrations").all().map((r) => r.version)
 );
 
+let executadas = 0;
 for (const m of MIGRATIONS) {
   if (applied.has(m.version)) continue;
   db.exec("BEGIN");
@@ -59,12 +65,14 @@ for (const m of MIGRATIONS) {
       new Date().toISOString()
     );
     db.exec("COMMIT");
+    executadas++;
     logInfo(`migracao ${m.version} (${m.name}) aplicada`);
   } catch (err) {
     db.exec("ROLLBACK");
     throw new Error(`migracao ${m.version} (${m.name}) falhou: ${err.message}`, { cause: err });
   }
 }
+marcarBackend("migracoes-fim", { executadas });
 
 /* ===== Utilitarios ===== */
 

@@ -298,21 +298,6 @@
 }
 
 @media (max-width: 560px) {
-  .stats-page > .lib-abas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-1);
-  }
-
-  .stats-page > .lib-abas .lib-aba {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    padding: var(--space-1);
-    text-align: center;
-    white-space: normal;
-  }
-
   .profile-overview .profile-id {
     flex-basis: 110px;
   }

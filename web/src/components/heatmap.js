@@ -243,3 +243,18 @@ export function semanasAte(dias, { fim = null } = {}) {
   const semanas = Math.ceil(quantos / DIAS_SEMANA) + 1;
   return Math.max(PERIODO_OMISSAO, semanas);
 }
+
+// No início do período pode restar apenas uma semana do mês anterior.
+// Nesse caso o seu nome ficaria sobreposto ao do mês seguinte.
+export function rotulosMeses(cols) {
+  const meses = [];
+  let anterior = "";
+  cols.forEach((col, i) => {
+    const mes = col[0]?.dia?.slice(0, 7);
+    if (!mes || mes === anterior) return;
+    meses.push({ i, mes });
+    anterior = mes;
+  });
+  if (meses.length > 1 && meses[1].i - meses[0].i < 3) meses.shift();
+  return meses;
+}

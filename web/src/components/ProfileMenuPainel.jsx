@@ -3,7 +3,7 @@
 import { Link } from "react-router-dom";
 import { useT } from "../i18n/I18nContext.jsx";
 
-export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, onSair }) {
+export default function ProfileMenuPainel({ user, updMsg, updBusy, onProcurar, onFechar, onSair }) {
   const t = useT();
   return (
     <div className="profile-menu">
@@ -28,7 +28,7 @@ export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, 
           >
             {t("Novidades")}
           </button>
-          <button onClick={onProcurar}>{t("Procurar atualização")}</button>
+          <button type="button" onClick={onProcurar} disabled={updBusy}>{t("Procurar atualização")}</button>
           {updMsg && <span className="profile-upd-msg">{updMsg}</span>}
           <button type="button" className="profile-sair" onClick={onSair}>
             {t("Sair")}

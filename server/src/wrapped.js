@@ -51,7 +51,11 @@ export function resumirAno({ ano, tz, biblioteca, episodios, filmes }) {
   contagem.series = lista.filter((item) => !item.filme).length;
   const generos = new Map();
   for (const item of lista) {
-    for (const nome of new Set(item.genres || [])) generos.set(nome, (generos.get(nome) ?? 0) + 1);
+    const nomes = (Array.isArray(item.genres) ? item.genres : [])
+      .map((genero) => typeof genero === "string" ? genero : genero?.name)
+      .filter((nome) => typeof nome === "string" && nome.trim())
+      .map((nome) => nome.trim());
+    for (const nome of new Set(nomes)) generos.set(nome, (generos.get(nome) ?? 0) + 1);
   }
   const notas = lista.filter((item) => Number.isFinite(item.score));
   notas.sort((a, b) => b.score - a.score || (a.title || "").localeCompare(b.title || "") || chave(a).localeCompare(chave(b)));

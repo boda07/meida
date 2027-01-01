@@ -7,6 +7,7 @@ import Avatar from "./Avatar.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import LimiteAdiado from "./LimiteAdiado.jsx";
 import { useClickOutside } from "./useClickOutside.js";
+import { useAtualizacao } from "../settings/useAtualizacao.js";
 
 const ProfileMenuPainel = lazy(() => import("./ProfileMenuPainel.jsx"));
 
@@ -14,27 +15,8 @@ export default function ProfileMenu() {
   const { user, logout } = useAuth();
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [updMsg, setUpdMsg] = useState(null);
+  const { updMsg, updBusy, checkUpdate } = useAtualizacao();
   const ref = useRef(null);
-
-  async function checkUpdate() {
-    // Fora da app instalada (browser) nao ha atualizacao automatica.
-    if (!window.electronAPI?.checkForUpdates) {
-      setUpdMsg(t("Atualizações automáticas só na app instalada."));
-      return;
-    }
-    setUpdMsg(t("A procurar..."));
-    try {
-      const r = await window.electronAPI.checkForUpdates();
-      if (r?.status === "available")
-        setUpdMsg(t("Nova versão {v} — a descarregar...", { v: r.version }));
-      else if (r?.status === "latest") setUpdMsg(t("Já tens a versão mais recente. ✓"));
-      else if (r?.status === "dev") setUpdMsg(t("Indisponível em desenvolvimento."));
-      else setUpdMsg(t("Não foi possível verificar agora."));
-    } catch {
-      setUpdMsg(t("Não foi possível verificar agora."));
-    }
-  }
 
   // Fecha ao clicar fora. Fica sempre ligado (o menu não tem estado "aberto"
   // aqui — o `open` decide só o que se desenha).
@@ -64,6 +46,7 @@ export default function ProfileMenu() {
             <ProfileMenuPainel
               user={user}
               updMsg={updMsg}
+              updBusy={updBusy}
               onProcurar={checkUpdate}
               onFechar={() => setOpen(false)}
               onSair={() => {

@@ -6,6 +6,14 @@
 import { config, assertTmdbConfigured } from "../../config.js";
 import { cacheGet, cacheSet } from "../cache.js";
 import { netFetch } from "../net.js";
+import { marcarBackend, medirArranqueBackend } from "../temposArranque.js";
+
+const ROTAS_CATALOGO = new Map([
+  ["/trending/all/week", "tendencias"],
+  ["/movie/popular", "filmes-populares"],
+  ["/tv/popular", "series-populares"],
+  ["/movie/top_rated", "mais-bem-avaliados"],
+]);
 
 const { baseUrl, language, titleLanguage } = config.tmdb;
 
@@ -94,8 +102,12 @@ export async function tmdbFetch(path, params = {}, lang = language) {
   if (emVoo.has(chave)) return emVoo.get(chave);
 
   const pedido = (async () => {
+    const fila = medirArranqueBackend && ROTAS_CATALOGO.get(path);
+    const inicio = fila ? performance.now() : 0;
+    let status = 0;
     try {
       const res = await netFetch(url, { headers });
+      status = res.status;
       if (!res.ok) {
         const body = await res.text().catch(() => "");
         throw new Error(`TMDB ${res.status} em ${path}: ${body.slice(0, 200)}`);
@@ -112,6 +124,7 @@ export async function tmdbFetch(path, params = {}, lang = language) {
       }
       throw err;
     } finally {
+      if (fila) marcarBackend("tmdb-pedido", { fila, status, duracao_ms: Math.round((performance.now() - inicio) * 10) / 10 });
       emVoo.delete(chave);
     }
   })();

@@ -82,7 +82,7 @@ export default function Wrapped() {
   const atual = agora.getFullYear();
   const [ano, setAno] = useState(anoInicialWrapped(PRIMEIRO_ANO, agora));
   const [dados, setDados] = useState(null);
-  const [erro, setErro] = useState(false);
+  const [falha, setFalha] = useState(null);
   const [tentativa, setTentativa] = useState(0);
   const [passo, setPasso] = useState(0);
   const foco = useRef(null);
@@ -92,9 +92,11 @@ export default function Wrapped() {
     if (!user?.id) return;
     const pedido = new AbortController();
     api.wrapped(ano, pedido.signal).then((valor) => {
-      if (!pedido.signal.aborted) setDados({ userId: user.id, resumo: valor });
-    }).catch(() => {
-      if (!pedido.signal.aborted) setErro(true);
+      if (pedido.signal.aborted) return;
+      if (valor?.ano !== ano || !valor.contagem) throw new Error("Invalid Wrapped response");
+      setDados({ userId: user.id, resumo: valor });
+    }).catch((erro) => {
+      if (!pedido.signal.aborted) setFalha({ userId: user.id, ano, status: erro.status });
     });
     return () => pedido.abort();
   }, [ano, tentativa, user?.id]);
@@ -174,11 +176,13 @@ export default function Wrapped() {
   let aviso = null;
   if (!user) {
     aviso = <p>{t("Entra na tua conta para ver a retrospectiva.")}</p>;
-  } else if (erro) {
+  } else if (falha?.userId === user.id && falha.ano === ano) {
     aviso = (
       <div role="alert">
-        <p>{t("Não foi possível carregar a retrospectiva.")}</p>
-        <button className="btn" onClick={() => { setErro(false); setTentativa((n) => n + 1); }}>{t("Tentar de novo")}</button>
+        <p>{falha.status === 404
+          ? t("O servidor de dados ainda não disponibiliza a retrospectiva.")
+          : t("Não foi possível carregar a retrospectiva.")}</p>
+        <button className="btn" onClick={() => { setFalha(null); setTentativa((n) => n + 1); }}>{t("Tentar de novo")}</button>
       </div>
     );
   } else if (!pronto) {
@@ -199,7 +203,7 @@ export default function Wrapped() {
           setAno(Number(e.target.value));
           setDados(null);
           setPasso(0);
-          setErro(false);
+          setFalha(null);
         }}>
           {Array.from({ length: Math.max(1, atual - PRIMEIRO_ANO + 1) }, (_, i) => <option key={atual - i} value={atual - i}>{atual - i}</option>)}
         </select>

@@ -18,6 +18,7 @@
 import { tokenStore } from "../storage/token.js";
 import { settingsStore } from "../storage/settings.js";
 import { baseNativo, ehApiNativo } from "../lib/nativoWeb.js";
+import { medirPedidoArranque } from "../lib/temposArranque.js";
 const LOCAL_API_PREFIXES = [
   "/api/health",
   "/api/catalog",
@@ -189,7 +190,16 @@ async function get(path, params = {}, signal) {
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
   }
-  return handle(await fetch(url, { headers: authHeaders(), signal }));
+  const terminarMedicao = medirPedidoArranque(path, url);
+  if (!terminarMedicao) return handle(await fetch(url, { headers: authHeaders(), signal }));
+  let status = 0;
+  try {
+    const resposta = await fetch(url, { headers: authHeaders(), signal });
+    status = resposta.status;
+    return await handle(resposta);
+  } finally {
+    terminarMedicao(status);
+  }
 }
 
 const fichas = new Map();

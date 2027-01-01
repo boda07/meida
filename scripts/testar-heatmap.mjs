@@ -27,9 +27,20 @@ import {
   semanasAte,
   DIAS_SEMANA,
   NIVEIS,
+  rotulosMeses,
 } from "../web/src/components/heatmap.js";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+{
+  const coluna = (dia) => [{ dia }];
+  const proximo = [coluna("2025-12-28"), coluna("2026-01-04"), coluna("2026-01-11")];
+  if (JSON.stringify(rotulosMeses(proximo)) !== JSON.stringify([{ i: 1, mes: "2026-01" }])) {
+    throw new Error("Os nomes de meses próximos não devem sobrepor-se");
+  }
+  const afastado = [coluna("2025-12-07"), coluna("2025-12-14"), coluna("2025-12-21"), coluna("2026-01-04")];
+  if (rotulosMeses(afastado).length !== 2) throw new Error("Os meses com espaço devem manter o rótulo");
+}
 
 let ok = 0;
 let falhou = 0;

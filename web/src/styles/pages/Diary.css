@@ -96,6 +96,7 @@
 }
 
 .diary-poster {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 auto;

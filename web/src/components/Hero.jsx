@@ -188,7 +188,7 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
             sizes={carregar ? "100vw" : undefined}
             style={{
               opacity: ativo || i === prevIdx ? 1 : 0,
-              zIndex: ativo ? 2 : i === prevIdx ? 1 : 0,
+              zIndex: ativo ? 1 : 0,
             }}
           />
         );

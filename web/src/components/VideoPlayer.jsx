@@ -26,6 +26,7 @@ export default function VideoPlayer({
   fonte = "", // de onde vem o video (o atraso das legendas e' por fonte)
   tipo = "",
   id = "",
+  chaveRecap,
 }) {
   const t = useT();
   const videoRef = useRef(null);
@@ -48,6 +49,7 @@ export default function VideoPlayer({
 
   useVideoSync(videoRef); // Watch Party: sincroniza play/pause/seek
   usePlayerShortcuts(videoRef, containerRef, {
+    saltoSegundos: settings.saltoSegundos,
     // `[` / `]` / `\`: atraso das legendas, com o valor no ecra.
     onAtraso: (direcao) => mostrarAvisoAtraso(ajustar(direcao)),
   });
@@ -109,7 +111,7 @@ export default function VideoPlayer({
         {avisoAtraso !== null && <AtrasoLegendaAviso segundos={avisoAtraso} />}
         {/* O ecra inteiro ja vem na barra (ultimo botao), por isso o
             `FullscreenButton` de topo nao se usa aqui. */}
-        <PlayerControls videoRef={videoRef} src={src}>
+        <PlayerControls videoRef={videoRef} src={src} chaveRecap={chaveRecap}>
           <SubtitleMenu
             videoRef={videoRef}
             subtitles={subtitles}

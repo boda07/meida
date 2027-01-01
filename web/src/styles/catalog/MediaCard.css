@@ -264,23 +264,23 @@
 /* Capas limpas: o cartaz ja' traz o titulo; o texto e o veu aparecem so' no
    hover ou com foco do teclado. Cartoes com papel (filmografia) continuam a
    mostrar o rodape sempre. */
-.card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+.card-portrait:not(.cw-card, :has(.card-role)) :is(.card-footer, .card-scrim) {
   opacity: 0;
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.card-portrait:not(:has(.card-role)):is(:hover, :focus-visible, :focus-within)
+.card-portrait:not(.cw-card, :has(.card-role)):is(:hover, :focus-visible, :focus-within)
   :is(.card-footer, .card-scrim) {
   opacity: 1;
 }
 
-.card-portrait:not(:has(.card-role)):is(:focus-visible, :focus-within) .card-poster img {
+.card-portrait:not(.cw-card, :has(.card-role)):is(:focus-visible, :focus-within) .card-poster img {
   filter: brightness(0.68);
   transform: scale(1.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+  .card-portrait:not(.cw-card, :has(.card-role)) :is(.card-footer, .card-scrim) {
     transition: none;
   }
 }

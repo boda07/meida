@@ -52,13 +52,21 @@
   right: 0;
   top: 50px;
   min-width: 180px;
-  background: rgba(20, 20, 26, 0.96);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--line);
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-modal);
+  box-shadow: var(--glass-shadow);
   padding: var(--space-2) 0;
   display: flex;
   flex-direction: column;
+  transform-origin: top right;
+  animation: menu-entrar var(--dur-fast) var(--ease-out) both;
+}
+
+@keyframes menu-entrar {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
 }
 
 .profile-name {
@@ -72,6 +80,8 @@
 
 .profile-menu a,
 .profile-menu button {
+  margin-inline: var(--space-2);
+  border-radius: var(--radius-card);
   padding: var(--space-2) var(--space-4);
   text-align: left;
   background: none;
@@ -96,4 +106,23 @@
   padding: var(--space-1) var(--space-4) var(--space-2);
   font-size: var(--text-12);
   color: var(--text-muted);
+}
+.aviso-atualizacao {
+  position: fixed;
+  z-index: 55;
+  top: 84px;
+  right: var(--space-4);
+  max-width: min(320px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.aviso-atualizacao > span {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-12);
+  line-height: 1.5;
 }

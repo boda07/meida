@@ -15,7 +15,7 @@
   transform: translateY(var(--sub-posicao, 0%));
 }
 
-.player:has(.pc-barra:not(.escondida)) video::-webkit-media-text-track-container {
+.player:has(.pc-barra:not(.escondida), .pc-pop) video::-webkit-media-text-track-container {
   transform: translateY(calc(var(--sub-posicao, 0%) - 64px));
 }
 

@@ -24,8 +24,9 @@
 }
 
 .nav-mais-btn.on {
-  background: var(--text);
-  color: var(--ink);
+  background: var(--glass-light) rgb(var(--overlay) / var(--alpha-14));
+  box-shadow: var(--glass-rim), 0 2px 6px rgb(0 0 0 / 16%);
+  color: var(--text);
 }
 
 .nav-mais-menu {
@@ -36,14 +37,17 @@
   padding: var(--space-2) 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface2);
-  border: 1px solid var(--line);
+  background: var(--glass-light) var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-modal);
-  box-shadow: var(--shadow-nav);
+  box-shadow: var(--glass-shadow);
   z-index: 70;
 }
 
 .nav-mais-menu a {
+  margin-inline: var(--space-2);
+  border-radius: var(--radius-card);
   padding: var(--space-2) var(--space-4);
   color: var(--text);
   font-size: var(--text-14);

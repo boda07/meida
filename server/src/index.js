@@ -1,3 +1,4 @@
+import { marcarBackend } from "./services/temposArranque.js";
 import express from "express";
 import cors from "cors";
 import { fileURLToPath } from "node:url";
@@ -38,6 +39,8 @@ import { lerConfigRuntime, paginaIndex } from "./services/htmlIndex.js";
 // processo. Tem de ser importado antes de o servidor atender a um pedido
 // qualquer (ver o ficheiro para o porque).
 import { proteccaoActiva } from "./services/asyncRotas.js";
+
+marcarBackend("backend-imports-fim");
 
 if (!proteccaoActiva()) {
   log.error("backend", "AVISO: handlers async sem proteccao; um erro pode matar o servidor");
@@ -254,9 +257,16 @@ function tentar(indice) {
     process.exit(1);
   }
   const porta = PORTAS[indice];
+  marcarBackend("backend-listen-pedido");
   const servidor = app.listen(porta, config.host);
 
   servidor.once("listening", () => {
+    marcarBackend("backend-listening");
+    // O Electron pode começar o health check sem esperar pela próxima leitura
+    // do ficheiro de porta. O ficheiro continua a servir de fallback.
+    if (process.env.MEIDA_PORT_FILE && process.send && process.connected) {
+      process.send({ tipo: "backend-listening", porta }, () => {});
+    }
     // Catalogo do Anikoto: duas paginas em segundo plano, para o catalogo
     // estar em cache quando a primeira pessoa pedir um anime. Nao bloqueia o
     // arranque (e' um `catch` vazio — falhar aqui e' o mesmo que nao ter
@@ -267,6 +277,7 @@ function tentar(indice) {
     try {
       if (process.env.MEIDA_PORT_FILE) {
         writeFileSync(process.env.MEIDA_PORT_FILE, String(porta));
+        marcarBackend("backend-porta-publicada");
       }
     } catch {
       /* sem ficheiro de porta e' normal em dev */

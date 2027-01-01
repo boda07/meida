@@ -75,6 +75,9 @@ export default function Extract({ details, season, episode, startAt, onProgress 
         fonte={data.provider}
         tipo={details.type}
         id={details.id}
+        season={season}
+        episode={episode}
+        recap={data.recap}
         startAt={startAt}
         onProgress={onProgress}
       />

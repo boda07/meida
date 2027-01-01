@@ -8,7 +8,7 @@ import { useTorrentPlayer } from "./useTorrentPlayer.js";
 // Procura torrents (Torrentio + YTS...) e reproduz o escolhido no nosso player.
 // Se o Real-Debrid estiver ligado, os torrents em cache reproduzem logo (sem
 // esperar por peers); os outros caem para o WebTorrent local.
-export default function Torrents({ type, imdb, title, season, episode, anime, defaultAudio, startAt, onProgress, onAudioChange }) {
+export default function Torrents({ type, imdb, title, season, episode, anime, defaultAudio, startAt, onProgress, onAudioChange, chaveRecap }) {
   const t = useT();
 
   // Busca, Debrid e legendas.
@@ -67,6 +67,7 @@ export default function Torrents({ type, imdb, title, season, episode, anime, de
               fonte="torrents"
               tipo={type}
               id={imdb}
+              chaveRecap={chaveRecap}
               startAt={startAt}
               onProgress={onProgress}
               onRemoved={() => {

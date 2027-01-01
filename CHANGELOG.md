@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.8
+
+- Superfícies translúcidas na navegação, menus, botões e leitor nativo, com fundos opacos para preferências de acessibilidade. As abas da biblioteca ocupam duas filas no telemóvel.
+- Definições do leitor reorganizadas, saltos de 5, 10, 15 ou 30 segundos e configuração de intervalos de recapitulação.
+- O Electron guarda a posição e o tamanho da janela, com instalação de atualizações ao sair. A limpeza de cache ocorre no primeiro arranque após uma mudança de versão. Os diagnósticos opcionais registam os tempos de arranque da app, do backend e da Home.
+- Correções no diário, na leitura dos gráficos de atividade, no Wrapped e na apresentação dos destaques.
+
 ## 2.0.7
 
 - **MEIDA Wrapped até 7 de janeiro** — novo `web/src/components/wrappedJanela.js` (`wrappedVisivel`, `anoInicialWrapped`, `JANEIRO_ATE = 7`): a Home mostra `WrappedLink` em dezembro e de 1 a 7 de janeiro (`Home.jsx`), e em janeiro a página `/wrapped` abre no ano que acabou em vez do ano novo vazio (`Wrapped.jsx`, `useState(anoInicialWrapped(PRIMEIRO_ANO, agora))`). A opção do seletor continua a incluir o ano atual.
