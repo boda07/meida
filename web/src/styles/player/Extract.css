@@ -1,0 +1,17 @@
+/* ===== Modo extrator (legendas) ===== */
+.extract-empty {
+  background: var(--bg-surface);
+  border: 1px solid var(--neutral-600);
+  border-radius: var(--radius-card);
+  padding: var(--space-4) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.extract-empty p {
+  margin: 0 0 var(--space-2);
+}
+
+.extract-empty p:last-child {
+  margin-bottom: 0;
+  font-size: var(--text-14);
+}

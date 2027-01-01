@@ -77,6 +77,8 @@ export default function Torrents({ type, imdb, title, season, episode, anime, de
           )}
         </>
       )}
+      <details className="lista-opcoes-torrent" open={!videoSrc}>
+      <summary>{t("Escolher torrent")}</summary>
       <div className="torrent-filters">
         <div className="tf-qualities">
           <button
@@ -221,6 +223,7 @@ export default function Torrents({ type, imdb, title, season, episode, anime, de
           <p className="muted">{t("Nenhum torrent nesta qualidade.")}</p>
         )}
       </div>
+      </details>
     </div>
   );
 }

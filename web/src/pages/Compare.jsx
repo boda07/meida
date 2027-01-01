@@ -1,3 +1,4 @@
+import LinkFicha from "../components/LinkFicha.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import NavBiblioteca from "../components/NavBiblioteca.jsx";
@@ -31,7 +32,7 @@ function SideCard({ it, label, settings }) {
   const titulo = displayTitle(it, settings.animeTitleLang === "romaji");
   return (
     <div className={`compare-side ${label === "left" ? "cmp-left" : "cmp-right"}`}>
-      <Link to={`/details/${it.type}/${it.tmdbId}`} className="compare-poster-link">
+      <LinkFicha to={`/details/${it.type}/${it.tmdbId}`} className="compare-poster-link">
         <div className="compare-poster">
           {imageUrl(it.poster, "w342") ? (
             <img src={imageUrl(it.poster, "w342")} alt={titulo} loading="lazy" />
@@ -39,10 +40,10 @@ function SideCard({ it, label, settings }) {
             <div className="card-noposter">{titulo}</div>
           )}
         </div>
-      </Link>
-      <Link to={`/details/${it.type}/${it.tmdbId}`} className="compare-title">
+      </LinkFicha>
+      <LinkFicha to={`/details/${it.type}/${it.tmdbId}`} className="compare-title">
         {titulo}
-      </Link>
+      </LinkFicha>
       <div className="compare-ratings">
         <span className="compare-comm">⭐ {fmtRating(it.rating)}</span>
         <span className="compare-mine">

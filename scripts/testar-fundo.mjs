@@ -13,6 +13,7 @@
 // branco antes de o `styles.css` carregar) mas o `body` ter de ficar
 // TRANSPARENTE. E' uma regra pequena que ninguem vai notar se desaparecer.
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ function ok_(nome, cond, extra = "") {
 }
 
 const html = ler("web/index.html");
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 
 console.log("");
 console.log("  1) O index.html nao pode pintar o body por cima do fundo");

@@ -7,6 +7,7 @@ import { useVideoState } from "./useVideoState.js";
 import { useVolumeMemory } from "./useVolumeMemory.js";
 import { ligarEventosDaBarra } from "./barraPlayer.js";
 import PlayerSettings from "./PlayerSettings.jsx";
+import EnviarParaTv from "./EnviarParaTv.jsx";
 import { useVelocidade } from "./useVelocidade.js";
 import { useAspeto } from "./useAspeto.js";
 import { useTemporizadorSono } from "./useTemporizadorSono.js";
@@ -35,7 +36,7 @@ import { formatarTempo } from "./pularIntro.js";
 
 const OCULTAR_MS = 2600;
 
-export default function PlayerControls({ videoRef, children, opcoes, intro, outro, erro }) {
+export default function PlayerControls({ videoRef, children, opcoes, intro, outro, erro, src, isM3U8 }) {
   const t = useT();
   const [aDar, setADar] = useState(true); // a reproduzir? (para esconder a barra)
   const [barraVisivel, setBarraVisivel] = useState(true);
@@ -390,6 +391,7 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
             sonoRestante={sonoRestante}
             onSono={definirSono}
           />
+          <EnviarParaTv key={src} videoRef={videoRef} src={src} isM3U8={isM3U8} />
           <button
             type="button"
             className="pc-btn"

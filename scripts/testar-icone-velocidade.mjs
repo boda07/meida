@@ -7,13 +7,13 @@
 // nada que se possa confundir com play. Este teste le o componente e o CSS e
 // falha se o triangulo voltar, se o multiplicador desaparecer ou se o botao
 // deixar de ciclar as quatro velocidades.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PC = path.join(RAIZ, "web", "src", "components", "PlayerControls.jsx");
-const CSS = path.join(RAIZ, "web", "src", "styles.css");
 const ESTE = fileURLToPath(import.meta.url);
 
 let ok = 0;
@@ -29,7 +29,7 @@ function ok_(nome, cond, extra) {
 }
 
 const pc = fs.readFileSync(PC, "utf8");
-const css = fs.readFileSync(CSS, "utf8");
+const css = lerEstilos();
 
 // O bloco da funcao IconVelocidade: do `function` ate' ao proximo `function`
 // do modulo. Tudo o que la' estiver e' o que o botao desenha.

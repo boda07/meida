@@ -99,10 +99,8 @@ console.log("  3) o `playerIndex` anda com o `active` (o bug invisivel)");
   ok_("ativa essa fonte", /setActive\(escolhido\)/.test(corpo));
   ok_("**e posiciona o player nela**", /setPlayerIndex\(idx >= 0 \? idx : 0\)/.test(corpo),
     "o Player arrancava no indice 0 e o video comecava noutra fonte");
-  // E os dois sitios onde as fontes chegam tem de a usar, senao um dos dois
-  // caminhos (anime e filme/serie) fica com o bug e o outro nao.
-  const usos = FONTES.split("abrirEscolhendo(d.embeds)").length - 1;
-  ok_("e usada nos dois sitios onde as fontes chegam", usos === 2, usos + " uso(s)");
+  ok_("anime, filmes e séries usam a mesma lista ao escolher a fonte inicial",
+    /const opts = details.isAnime[\s\S]*?\.sources\(opts\)[\s\S]*?abrirEscolhendo\(lista\)/.test(FONTES));
   ok_("e nao sobra nenhum `setActive(pickDefault(...))", !/setActive\(pickDefault/.test(FONTES));
 
   // **O bug do fecho de caixa.** `fonteSalva` era um VALOR calculado no render a
@@ -145,11 +143,11 @@ console.log("  4) escolher guarda, e a escolha nao se perde nos outros tipos");
 }
 
 console.log("");
-console.log("  5) os dois SourceSelector usam a mesma funcao");
+console.log("  5) o menu usa a escolha de fonte partilhada");
 {
-  const usos = DETAILS.split("onSelect={escolherFonte}").length - 1;
-  ok_("os dois botoes de fonte chamam a mesma funcao", usos === 2, usos + " uso(s)");
-  ok_("nao ha nenhum `onSelect` com a logica escrita a ma", !/onSelect=\{\(e\) =>/.test(DETAILS));
+  ok_("a escolha no menu chama a mesma funcao e volta ao player de fontes",
+    /<SourceSelector[\s\S]*?onSelect=\{\(fonte\) => \{\s*escolherFonte\(fonte\);\s*setMode\("providers"\);/.test(DETAILS));
+  ok_("o player nativo tambem usa a escolha partilhada", DETAILS.includes("onEscolherFonte={escolherFonte}"));
 }
 
 console.log("");

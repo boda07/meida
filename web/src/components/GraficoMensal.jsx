@@ -34,15 +34,14 @@ import { useId, useState } from "react";
 import { rotuloEixo } from "./profileStats.js";
 import { indicesRotulados } from "./serieStats.js";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useLarguraGrafico } from "./useLarguraGrafico.js";
 
 // Altura total em unidades de desenho. A largura e' 100%; o `viewBox` usa a
 // largura real porque os cantos arredondados nao podem distorcer.
-const L = 600;
 const A = 190; // altura da area do grafico
-const M = { topo: 14, dir: 8, base: 26, esq: 26 };
+const M = { topo: 18, dir: 14, base: 26, esq: 34 };
 
 const P = A - M.topo - M.base; // altura util
-const U = L - M.esq - M.dir; // largura util
 
 /**
  * @param serie  [{chave, rotulo, n}] — o que `serieMensal()` devolve, e o que
@@ -59,6 +58,7 @@ export default function GraficoMensal({ serie, legenda = null }) {
   const t = useT();
 
   const dados = Array.isArray(serie) ? serie : [];
+  const [figuraRef, L] = useLarguraGrafico(dados.length >= 3);
   // Sem dados suficientes nao ha grafico: uma linha so' e' ruido, e dois pontos
   // nao fazem uma serie. Abaixo disso a UI diz o que quiser em vez de desenhar.
   if (dados.length < 3) return null;
@@ -70,7 +70,7 @@ export default function GraficoMensal({ serie, legenda = null }) {
   const passo = escalaBonita(maximo);
   const topo = Math.max(passo, Math.ceil(maximo / passo) * passo);
 
-  const passoX = U / dados.length;
+  const passoX = (L - M.esq - M.dir) / dados.length;
   const larguraBarra = Math.min(38, passoX * 0.62);
   const total = dados.reduce((a, d) => a + d.n, 0);
 
@@ -82,7 +82,7 @@ export default function GraficoMensal({ serie, legenda = null }) {
   const mudaAnoEm = (i) => mudaAno && i > 0 && dados[i - 1].ano !== dados[i].ano;
 
   return (
-    <figure className="gm">
+    <figure className="gm" ref={figuraRef}>
       <svg
         viewBox={`0 0 ${L} ${A}`}
         width="100%"
@@ -149,7 +149,7 @@ export default function GraficoMensal({ serie, legenda = null }) {
         {/* O valor aparece em cima da coluna que esta' sob o rato. So' esse: um
             numero em todas as 12 colunas seria ilegivel e a barra ja' diz o
             resto. */}
-        {foco !== null && dados[foco].n > 0 && (
+        {foco !== null && dados[foco]?.n > 0 && (
           <text
             x={M.esq + foco * passoX + passoX / 2}
             y={M.topo + P - (dados[foco].n / topo) * P - 6}

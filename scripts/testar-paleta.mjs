@@ -14,6 +14,7 @@
 //   6. A paleta e' so' atalho (sem botao no cabecalho nem entrada no menu), o
 //      App tem um boundary proprio para ela e o texto invalido nao rebenta o
 //      render (o ecra em branco reportado a 2026-12-29).
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -193,7 +194,7 @@ console.log("  7) a componente, o atalho e o App");
   const header = ler("web", "src", "components", "Header.jsx");
   const nav = ler("web", "src", "components", "NavBaixo.jsx");
   const app = ler("web", "src", "App.jsx");
-  const css = ler("web", "src", "styles.css");
+  const css = lerEstilos();
   const boundary = ler("web", "src", "components", "ErrorBoundary.jsx");
 
   ok_("a componente e' um dialog com aria-modal", /role="dialog"/.test(comp) && /aria-modal="true"/.test(comp));

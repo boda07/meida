@@ -1,0 +1,161 @@
+.metas {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--neutral-700);
+}
+
+.metas-alvo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.metas-alvo-texto {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.metas-alvo-titulo {
+  font-weight: 600;
+  font-size: var(--text-16);
+  margin: 0 0 var(--space-1);
+}
+
+.metas-alvo-nota {
+  font-size: var(--text-14);
+  margin: var(--space-1) 0 0;
+}
+
+.anel-meta {
+  flex: 0 0 auto;
+}
+.anel-meta.cumprida .anel-meta-arco {
+  stroke: var(--success);
+}
+
+.anel-meta-num {
+  fill: var(--text);
+  font-weight: 700;
+  font-size: var(--text-28);
+  font-family: inherit;
+}
+
+.metas-escolha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+  font-size: var(--text-14);
+  color: var(--text-muted);
+}
+
+.metas-escolha-btn {
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-700);
+  background: var(--bg-surface2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.metas-escolha-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.metas-escolha-btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.metas-escolha-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.metas-desafio-titulo {
+  margin-top: var(--space-5);
+}
+
+.desafio {
+  background: var(--bg-surface2);
+  border: 1px solid var(--neutral-700);
+  border-radius: 12px;
+  padding: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.desafio-regra {
+  font-weight: 600;
+  font-size: var(--text-16);
+  margin: 0;
+}
+
+.desafio-progresso {
+  font-size: var(--text-14);
+  color: var(--text-muted);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.desafio-decadas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.decada {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-14);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--neutral-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.decada.feita {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--accent);
+}
+
+.decada.falta {
+  color: var(--neutral-300);
+  border-style: dashed;
+}
+
+.decada-n {
+  font-weight: 700;
+}
+
+.decada.falta .decada-n {
+  font-weight: 400;
+}
+
+.desafio-nota {
+  font-size: var(--text-12);
+  margin: var(--space-3) 0 0;
+}
+
+/* Em ecrã estreito o anel e o texto ficavam lado a lado espremidos: o numero
+   ficava com 30 px numa coluna de 140. Abaixo de 480 px o anel sobe para
+   cima do texto. */
+@media (max-width: 480px) {
+  .metas-alvo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}

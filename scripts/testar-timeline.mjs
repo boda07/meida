@@ -16,6 +16,7 @@
 // Por isso: `watchedAt` quando existe, e quando nao existe o item vai para um
 // grupo "sem data", separado e no fim. Nao se cai no `updatedAt` "para nao perder
 // nada": perde-se a data, que e' o que se nao sabe, e diz-se.
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -203,7 +204,7 @@ console.log("  8) a vista esta ligada, e nao mexe na ordenacao");
   ok_("passa `shown` (filtrada), nao `paged`", /<Timeline[\s\S]{0,160}itens=\{shown\}/.test(lib));
   ok_("e nao passa o `sort` (a timeline e' sempre cronologica)", !/<Timeline[\s\S]{0,220}sort=/.test(lib));
 
-  const css = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const css = lerEstilos();
   ok_("a linha vertical do cronologico existe", /\.tl-grupo::before \{[^}]*width: 2px/.test(css));
   ok_("e o ponto de cada mes", /\.tl-mes::before \{[^}]*border-radius: 50%/.test(css));
   // O ponto do "sem data" nao pode existir: dava a ler um mes que nao la esta.

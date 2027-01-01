@@ -1,5 +1,5 @@
+import LinkFicha from "./LinkFicha.jsx";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import ImagemCapa from "./ImagemCapa.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -57,7 +57,7 @@ function ContinueWatchingCard({ item, onRemove, overviewLang }) {
 
   return (
     <article className="card cw-card" ref={cardRef}>
-      <Link to={resumeLink(item)} className="cw-link">
+      <LinkFicha to={resumeLink(item)} className="cw-link">
         <div className="card-poster">
           <ImagemCapa
             path={data?.still}
@@ -75,7 +75,7 @@ function ContinueWatchingCard({ item, onRemove, overviewLang }) {
           </div>
           <ProgressoVisual position={item.position} duration={duration} />
         </div>
-      </Link>
+      </LinkFicha>
       <button
         type="button"
         className="cw-remove"

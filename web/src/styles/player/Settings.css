@@ -1,0 +1,181 @@
+.pc-config {
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.pc-config-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.pc-config-btn[aria-expanded="true"] {
+  background: rgb(var(--overlay) / var(--alpha-16));
+}
+
+/* Dupla classe: `.pc-pop` (mais abaixo no ficheiro, para as legendas e a
+   qualidade) tambem define `width: 268px` e ganhava por vir depois. */
+.pc-pop.pc-config-pop {
+  width: 312px;
+  max-height: min(62vh, 480px, calc(47.5vw - 100px));
+}
+
+/* Painel mais compacto que os menus de lista: sao cinco secoes, e o topo nao
+   pode passar do topo do player (1000 px de largura = 562 px de altura). */
+.pc-config-pop .pc-pop-titulo {
+  margin: var(--space-1) var(--space-2) 2px;
+}
+
+.pc-config-pop .pc-pop-sec + .pc-pop-sec {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+/* A primeira seccao ja' esta' no topo do popup: nao leva divisor nem margem. */
+.pc-config-pop .pc-pop-sec:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.pc-config-pop .pc-pop-sec:first-child .pc-pop-titulo {
+  margin-top: 0;
+}
+
+.pc-config-pop .pc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1);
+}
+
+.pc-config-pop .pc-chips button {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 30px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--line-soft);
+  font-size: var(--text-12);
+  font-weight: 600;
+  text-align: center;
+}
+
+.pc-config-pop .pc-chips button:hover {
+  background: rgb(var(--overlay) / var(--alpha-12));
+}
+
+.pc-config-pop .pc-chips button.on {
+  background: rgba(201, 3, 3, 0.24);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(201, 3, 3, 0.6);
+  font-weight: 700;
+}
+
+.pc-config-pop .pc-chips button.on:hover {
+  background: rgba(201, 3, 3, 0.32);
+}
+
+/* O visto da opcao escolhida (`.pc-pop button.on::after`) nao faz sentido numa
+   pilula: o destaque e' o proprio fundo. */
+.pc-config-pop .pc-chips button.on::after {
+  content: none;
+}
+
+.pc-config-brilho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1);
+}
+
+.pc-config-brilho input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  accent-color: var(--accent, var(--accent));
+  cursor: pointer;
+}
+
+.pc-config-brilho em {
+  min-width: 40px;
+  text-align: right;
+  font-style: normal;
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--overlay) / var(--alpha-70));
+}
+
+/* Quanto falta para o temporizador de sono desligar. */
+.pc-config-nota {
+  margin: 0 var(--space-2) var(--space-1);
+  font-size: var(--text-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text, var(--accent-text));
+}
+@media (max-width: 700px) {
+  .pc-pop.pc-config-pop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    margin: 0 auto;
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(70vh, 460px);
+    z-index: 50;
+  }
+}
+
+/* Icone de saltar 10 s: seta circular com o numero por dentro, como no player
+   de referencia. O botao e' o mesmo `.pc-btn` da barra. */
+.pc-skip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-skip-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 7px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Temporizador de sono ligado: fica a' vista ao lado do tempo, para nao ser
+   preciso abrir o painel para saber que esta' ligado (nem quanto falta). */
+.pc-sono {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-11);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text, var(--accent-text));
+  white-space: nowrap;
+}
+
+/* As regras de ecras estreitos tem de vir DEPOIS das regras base deste bloco:
+   `.pc-config-btn` e `.pc-sono` sao definidos aqui, mais abaixo do media query
+   do volume, e com a mesma especificidade ganhavam por vir depois. */
+@media (max-width: 420px) {
+  .pc-config-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pc-sono {
+    gap: 0;
+    font-size: 0;
+  }
+}

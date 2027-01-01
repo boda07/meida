@@ -1,0 +1,26 @@
+/* ===== Pesquisa por categorias ===== */
+.search-group {
+  margin-top: var(--space-5);
+}
+
+.search-group-title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search-count {
+  font-size: var(--text-12);
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgb(var(--overlay) / var(--alpha-08));
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+}
+
+.search-group .grid {
+  margin-top: var(--space-4);
+}

@@ -1,0 +1,55 @@
+/* Menu "Mais" do cabecalho no computador (o telefone usa a folha do NavBaixo). */
+.nav-mais-wrap {
+  position: relative;
+}
+
+.nav-mais-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgb(var(--overlay) / var(--alpha-80));
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-mais-btn:hover {
+  background: var(--line);
+}
+
+.nav-mais-btn.on {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.nav-mais-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  min-width: 230px;
+  padding: var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-nav);
+  z-index: 70;
+}
+
+.nav-mais-menu a {
+  padding: var(--space-2) var(--space-4);
+  color: var(--text);
+  font-size: var(--text-14);
+  text-decoration: none;
+}
+
+.nav-mais-menu a:hover {
+  background: var(--line);
+}

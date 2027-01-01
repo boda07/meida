@@ -1,0 +1,72 @@
+/* ===== Detalhes ===== */
+.details {
+  --ficha-gutter: clamp(16px, 5vw, 88px);
+  --ficha-width: 1440px;
+  padding-bottom: var(--space-7);
+  overflow: hidden;
+}
+
+.details-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(480px, 68svh, 720px);
+  padding: 112px max(var(--ficha-gutter), (100% - var(--ficha-width)) / 2) var(--space-7);
+}
+
+.details-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(var(--black) 75%, transparent);
+}
+
+.details-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+[data-capa-partilhada] {
+  view-transition-name: meida-capa;
+}
+
+::view-transition-group(meida-capa) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(meida-capa),
+::view-transition-new(meida-capa) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+.details-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 90%), transparent 62%),
+    linear-gradient(90deg, rgb(0 0 0 / 92%), rgb(0 0 0 / 73%) 32%, rgb(0 0 0 / 32%) 61%, transparent 88%);
+}
+
+.details-meta {
+  width: min(100%, 640px);
+  min-width: 0;
+}

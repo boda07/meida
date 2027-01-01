@@ -213,7 +213,9 @@ if (process.env.SERVE_WEB === "1") {
 // Express saber que isto e um error handler (4 argumentos).
 app.use((err, req, res, _next) => {
   log.error("backend", err.message, { url: req.path, status: err.status });
-  res.status(err.status || 500).json({ error: err.message });
+  const body = { error: err.message };
+  if (err.code === "tmdb-por-configurar") body.code = err.code;
+  res.status(err.status || 500).json(body);
 });
 
 // Arranca a escutar. Se a porta estiver ocupada, tenta a seguinte em vez de

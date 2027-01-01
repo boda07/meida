@@ -3,13 +3,9 @@
 // ecra). O critico e' injetado em linha no index.html; o restante sai num
 // chunk proprio, pedido so' quando o conteudo util ja' esta' visivel.
 //
-// O ficheiro `styles.css` nao muda: os testes e o Styleguide continuam a ler
-// a folha inteira. A divisao acontece so' nesta camada de build.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { entradaCss, lerEstilos } from "./lerEstilos.js";
 import { transformSync } from "esbuild";
 
-const FICHEIRO = fileURLToPath(new URL("./src/styles.css", import.meta.url));
 const ID_VIRTUAL = "virtual:estilos-restantes.css";
 const ID_RESOLVIDO = "\0" + ID_VIRTUAL;
 
@@ -151,38 +147,39 @@ function classificarNos(css) {
   return { critico, restante };
 }
 
-const divisao = { valor: null, inline: null };
-
-function dividirEstilos() {
-  if (!divisao.valor) {
-    const fonte = readFileSync(FICHEIRO, "utf8").replace(/\r\n/g, "\n");
-    divisao.valor = classificarNos(fonte);
-  }
-  return divisao.valor;
-}
-
 export function cssCritico() {
-  const caminho = FICHEIRO.replace(/\\/g, "/");
+  const caminho = entradaCss.replace(/\\/g, "/");
+  let producao = false;
+  let divisao;
   return {
     name: "meida-css-critico",
+    configResolved(config) {
+      producao = config.command === "build";
+    },
+    buildStart() {
+      if (producao) divisao = classificarNos(lerEstilos().replace(/\r\n/g, "\n"));
+    },
     resolveId(id) {
       if (id === ID_VIRTUAL) return ID_RESOLVIDO;
       return null;
     },
     load(id) {
+      // Em desenvolvimento o Vite processa os @import e atualiza cada módulo.
+      if (!producao) return id === ID_RESOLVIDO ? "" : null;
       const base = id.split("?")[0].replace(/\\/g, "/");
       // O CSS principal nao vira asset: o critico entra em linha no HTML
       // (transformIndexHtml) para nao bloquear a pintura nem entrar nas
       // dependencias de pre-carregamento dos chunks lazy.
       if (base === caminho) return "";
-      if (id === ID_RESOLVIDO) return dividirEstilos().restante;
+      if (id === ID_RESOLVIDO) return divisao.restante;
       return null;
     },
     transformIndexHtml: {
       order: "pre",
       handler() {
+        if (!producao) return;
         if (divisao.inline == null) {
-          divisao.inline = transformSync(dividirEstilos().critico, {
+          divisao.inline = transformSync(divisao.critico, {
             loader: "css",
             minify: true,
           }).code;

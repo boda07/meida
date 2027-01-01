@@ -41,7 +41,6 @@ export const DEFAULT_SETTINGS = {
   // e nao uma referencia: mudar a lista de presets nao muda o que a pessoa
   // escolheu.
   subPresetGuardado: null,
-  defaultTab: "providers", // separador inicial: providers | extract | torrents
   animeAudio: "sub", // anime: "sub" (legendado) ou "dub" (dobrado)
   showAdult: false, // mostrar conteudo adulto (anime NSFW/hentai) na pesquisa/filtros
   accent: "#c90303", // cor de destaque da UI (botoes, realces)

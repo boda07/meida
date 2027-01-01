@@ -6,6 +6,7 @@
 // na quinta. Nos ecrans isso nao se ve — so se descobre contando as datas, que
 // e' exactamente o que este ficheiro faz.
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -306,7 +307,7 @@ console.log("");
 console.log("  14) o desenho: a coluna dos dias nao desliza com o mapa");
 {
   const JSX = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "HeatmapAtividade.jsx"), "utf8");
-  const CSS = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const CSS = lerEstilos();
   ok_("a coluna dos dias existe", /className="heatmap-lateral"/.test(JSX));
   ok_("e escreve as tres abreviaturas", /ROTULOS_DIA\.map/.test(JSX));
   // **O que importa:** o rotulo tem de estar FORA do contentor que desliza, senao
@@ -373,7 +374,7 @@ console.log("");
 console.log("  15) o texto do dia esta' NO DOM, e funciona ao toque");
 {
   const JSX = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "HeatmapAtividade.jsx"), "utf8");
-  const CSS = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const CSS = lerEstilos();
   const DESTAQUE = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "useHeatmapDestaque.js"), "utf8");
   const JSX_TUDO = JSX + "\n" + DESTAQUE;
 

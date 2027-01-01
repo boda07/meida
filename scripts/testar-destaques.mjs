@@ -6,6 +6,7 @@
 //   - a Home a desenhar o `Hero` e a Categoria a usar a MESMA funcao.
 //
 // Sem ele, "o slideshow desapareceu da Home" volta a passar sem ninguem ver.
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import os from "node:os";
 import fs from "node:fs";
@@ -99,7 +100,7 @@ console.log("  2) a Home volta a abrir com o slideshow");
   );
   const hero = fs.readFileSync(path.join(RAIZ, "web/src/components/Hero.jsx"), "utf8");
   const logos = fs.readFileSync(path.join(RAIZ, "web/src/components/useLogosTitulos.js"), "utf8");
-  const css = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
+  const css = lerEstilos();
   ok_("o Hero ja' nao desenha a camada desfocada", !/hero-ambiente/.test(hero));
   ok_(
     "o hero usa estrela SVG em vez do emoji",
@@ -128,17 +129,17 @@ console.log("  2) a Home volta a abrir com o slideshow");
   ok_(
     "a CSS tira o gradiente preto de baixo",
     /\.hero\.com-ambiente::before \{[\s\S]*?linear-gradient\(180deg, rgba\(0, 0, 0, 0\.85\)[\s\S]*?\}\n/.test(
-      fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8")
+      lerEstilos()
     )
   );
   ok_(
     "a CSS ja' nao tem a camada desfocada",
-    !/\.hero-ambiente/.test(fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8"))
+    !/\.hero-ambiente/.test(lerEstilos())
   );
   ok_(
     "o fim do slide desvanece para a cor do fundo, sem mascara nem animacao",
     (() => {
-      const css = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
+      const css = lerEstilos();
       const bloco = css.match(/\.hero\.com-ambiente::after \{[\s\S]*?\n\}/);
       return (
         Boolean(bloco) &&
@@ -154,7 +155,7 @@ console.log("  2) a Home volta a abrir com o slideshow");
     /\{fundoAmbiente \? <div className="home-fundo"/.test(home)
   );
   {
-    const css = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
+    const css = lerEstilos();
     const bloco = css.match(/\.home-fundo \{[\s\S]*?\n\}/);
     ok_(
       "a rede de seguranca e' um gradiente fixo, sem animacao",

@@ -1,4 +1,5 @@
-import { Link, useNavigate } from "react-router-dom";
+import LinkFicha from "./LinkFicha.jsx";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLibrary } from "../library/LibraryContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
@@ -62,7 +63,7 @@ export default function MediaCard({ item, landscape = false }) {
 
   return (
     <>
-    <Link
+    <LinkFicha
       to={path}
       className={`card ${landscape ? "card-landscape" : "card-portrait"}`}
       onClick={(event) => abrirComTransicaoCapa(
@@ -158,7 +159,7 @@ export default function MediaCard({ item, landscape = false }) {
           <div className="card-progress-bar" style={{ width: `${item.progress}%` }} />
         </div>
       )}
-    </Link>
+    </LinkFicha>
     {preview.anchor && (
       <PreviaCartao
         item={item}

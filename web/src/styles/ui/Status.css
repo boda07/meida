@@ -1,0 +1,27 @@
+/* ===== Status ===== */
+.status {
+  padding: 120px 4% var(--space-6);
+  text-align: center;
+}
+
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.empty-state p,
+.status p {
+  margin: 0;
+}
+
+.status.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}

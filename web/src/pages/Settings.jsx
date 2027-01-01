@@ -379,22 +379,6 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="set-section" data-tab="reproducao">
-        <h3>{t("Separador inicial")}</h3>
-        <p className="muted">{t("Onde abrir por defeito ao ver um título.")}</p>
-        <div className="set-row">
-          <Choice value="providers" current={settings.defaultTab} onPick={(v) => update({ defaultTab: v })}>
-            {t("Providers")}
-          </Choice>
-          <Choice value="extract" current={settings.defaultTab} onPick={(v) => update({ defaultTab: v })}>
-            {t("Sem anúncios")}
-          </Choice>
-          <Choice value="torrents" current={settings.defaultTab} onPick={(v) => update({ defaultTab: v })}>
-            {t("Torrents")}
-          </Choice>
-        </div>
-      </section>
-
       {/* ===== Reprodução ===== */}
       <section className="set-section" data-tab="reproducao">
         <h3>{t("Reprodução")}</h3>

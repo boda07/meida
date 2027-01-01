@@ -1,0 +1,55 @@
+/* ===== Botoes fixos da APP: voltar (esquerda) + ecra inteiro (direita) ===== */
+.app-fs-btn,
+.app-back-btn,
+.app-fwd-btn,
+.app-news-btn {
+  position: fixed;
+  top: 18px;
+  z-index: 70;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  background: rgba(18, 18, 22, 0.72);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-nav);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.app-fs-btn {
+  right: 18px;
+}
+
+.nav-right .app-fs-compacto {
+  display: none;
+}
+
+.app-back-btn {
+  left: 18px;
+}
+
+.app-fwd-btn {
+  left: 64px;
+}
+
+/* Botao isolado das novidades, no canto superior direito (a esquerda do fullscreen). */
+.app-news-btn {
+  right: 64px;
+}
+
+.app-news-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.app-fs-btn:hover,
+.app-back-btn:hover,
+.app-fwd-btn:hover,
+.app-news-btn:hover {
+  background: rgba(40, 40, 48, 0.85);
+}

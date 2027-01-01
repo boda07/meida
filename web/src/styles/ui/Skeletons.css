@@ -1,0 +1,204 @@
+/* ===== Esqueletos de carregamento =====
+   A forma segue o hero e os cartoes reais para o espaco nao saltar quando os
+   dados chegam. So' o brilho se move; com `prefers-reduced-motion` fica parado. */
+.skeleton-line,
+.skeleton-pill {
+  display: block;
+  background: var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--overlay) / var(--alpha-08)),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s var(--ease-out) infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-grid {
+  position: relative;
+}
+
+.skeleton-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skeleton-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--card-w, 184px);
+  aspect-ratio: var(--poster-ratio, 184 / 272);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  box-shadow: 0 0 0 1px var(--line-soft);
+}
+
+.skeleton-card-poster {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.skeleton-card-footer {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeleton-card-title {
+  width: 88%;
+  height: var(--text-14);
+}
+
+.skeleton-card-title.sk-short {
+  width: 58%;
+}
+
+.skeleton-card-sub {
+  width: 32%;
+  height: var(--text-11);
+}
+
+.skeleton-row-title {
+  width: 170px;
+  height: var(--text-21);
+}
+
+.skeleton-row-more {
+  width: 64px;
+  height: var(--text-12);
+}
+
+.hero-skeleton {
+  background: var(--bg-surface2);
+}
+
+.hero-skeleton::before {
+  content: none;
+}
+
+.hero-skeleton .hero-content {
+  /* O conteudo real cresce com o texto; o esqueleto nao tem texto, por isso
+     precisa da largura toda para as barras ficarem no sitio do titulo real. */
+  width: 100%;
+  animation: none;
+}
+
+.skeleton-hero-bg {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.skeleton-hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(82%, 520px);
+}
+
+.skeleton-hero-title .skeleton-line {
+  height: clamp(30px, 4.8vw, 58px);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-hero-title .skeleton-line:first-child {
+  width: 92%;
+}
+
+.skeleton-hero-title .skeleton-line:last-child {
+  width: 58%;
+}
+
+.skeleton-hero-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.skeleton-hero-meta {
+  width: 140px;
+  height: var(--text-12);
+}
+
+.skeleton-hero-body {
+  width: min(78%, 440px);
+  height: var(--text-14);
+}
+
+.skeleton-hero-body.sk-short {
+  width: min(48%, 280px);
+}
+
+.skeleton-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.skeleton-pill {
+  width: 150px;
+  height: 44px;
+  background: rgb(var(--overlay) / var(--alpha-14));
+}
+
+.skeleton-pill.sk-ghost {
+  width: 125px;
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+@media (max-width: 600px) {
+  .skeleton-pill {
+    width: 133px;
+  }
+
+  .skeleton-pill.sk-ghost {
+    width: 119px;
+  }
+}
+
+/* A revelacao das filas normais nao se aplica ao esqueleto: ele tem de estar
+   visivel enquanto espera, nao escondido ate' entrar no ecra. */
+.catalog-page.home .rows > .skeleton-row {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -11,23 +11,24 @@
 //     faixas ficariam todas a parecer igualmente cheias. Aqui topo = maximo.
 //   - **Uma faixa vazia continua visivel**, com 3 px como os meses. O zero e'
 //     informacao: "ninguem te deu nota abaixo de 40" e' parte da leitura.
-const L = 600;
 const A = 200;
-const M = { topo: 14, dir: 8, base: 30, esq: 26 };
+const M = { topo: 14, dir: 12, base: 30, esq: 34 };
 const P = A - M.topo - M.base;
-const U = L - M.esq - M.dir;
 
 /**
  * @param barras [{de, a, n}] as 10 faixas, ja ordenadas
  */
 import { useT } from "../i18n/I18nContext.jsx";
+import { useLarguraGrafico } from "./useLarguraGrafico.js";
 
 export default function HistogramaNotas({ barras }) {
   const t = useT();
   const dados = Array.isArray(barras) ? barras : [];
+  const [figuraRef, L] = useLarguraGrafico(dados.length > 0);
   if (!dados.length) return null;
 
   const maximo = Math.max(...dados.map((b) => b.n), 1);
+  const U = L - M.esq - M.dir;
   const passoX = U / dados.length;
   const largura = Math.min(48, passoX * 0.66);
   const total = dados.reduce((a, b) => a + b.n, 0);
@@ -37,7 +38,7 @@ export default function HistogramaNotas({ barras }) {
   const poucas = dados.length <= 6;
 
   return (
-    <figure className="hs">
+    <figure className="hs" ref={figuraRef}>
       <svg
         viewBox={`0 0 ${L} ${A}`}
         width="100%"
@@ -97,7 +98,8 @@ export default function HistogramaNotas({ barras }) {
         })}
       </svg>
       <figcaption className="gm-legenda">
-        {t("{titulos} com nota, por faixa de 10 pontos. Passa o rato sobre uma barra para o número exacto.", {
+        {t("{n} {titulos} com nota, por faixa de 10 pontos.", {
+          n: total,
           titulos: t(total === 1 ? "título" : "títulos"),
         })}
       </figcaption>

@@ -1,0 +1,387 @@
+.pc-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: var(--space-5) var(--space-2) var(--space-2);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.pc-barra.escondida {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* O menu das legendas vive DENTRO da barra. Se o temporizador a esconder
+   correr com o menu aberto, o menu desaparecia a meio da leitura. Enquanto
+   houver um `.pc-pop` aberto, a barra fica a' vista. */
+.player:has(.pc-pop) .pc-barra.escondida {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.player:has(.pc-pop) {
+  cursor: default;
+}
+
+/* Sem a barra a' vista, o cursor tambem sai. Os elementos que continuam
+   clicaveis (ex.: "Saltar a abertura") tem o seu proprio `cursor: pointer`,
+   por isso nao ficam sem cursor. */
+.player:has(.pc-barra.escondida) {
+  cursor: none;
+}
+
+/* A barra do seek: o alvo do rato e' uma faixa alta (a do browser tambem e'),
+   para nao ser preciso acertar numa linha de 4 px. */
+.pc-seek {
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pc-seek-trilho {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--overlay) / var(--alpha-25));
+  transition: height 0.12s ease;
+}
+
+.pc-seek:hover .pc-seek-trilho,
+.pc-seek:focus-visible .pc-seek-trilho {
+  height: 6px;
+}
+
+/* O preenchimento e' escrito por um REF (nao por estado): o `timeupdate` dispara
+   4x por segundo e um render por quarto de segundo redesenharia o componente
+   inteiro. Ver o comentario em `PlayerControls.jsx`. */
+.pc-seek-cheio {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 2px;
+  background: var(--accent, var(--accent));
+}
+
+/* Zona carregada (buffered): faixa fina atras da barra de progresso, mais escura. */
+.pc-seek-carregado {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--overlay) / var(--alpha-16));
+  pointer-events: none;
+  transition: height 0.12s ease;
+}
+
+.pc-seek:hover .pc-seek-carregado,
+.pc-seek:focus-visible .pc-seek-carregado {
+  height: 6px;
+}
+
+.pc-seek-bolinha {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent));
+  /* Anel escuro a volta da bolinha: sem ele, no canto de um video claro, a
+     bolinha vermelha confundia-se com a imagem por tras. */
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4), 0 1px 6px rgba(0, 0, 0, 0.45);
+  transform: translateY(-50%) scale(0);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pc-seek:hover .pc-seek-bolinha,
+.pc-seek:focus-visible .pc-seek-bolinha {
+  transform: translateY(-50%) scale(1);
+}
+
+.pc-seek:focus-visible .pc-seek-trilho {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.pc-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* Arrastar o slider do volume nao pode seleccionar o texto da barra. */
+  user-select: none;
+}
+
+.pc-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.pc-btn:hover {
+  background: rgb(var(--overlay) / var(--alpha-16));
+}
+
+.pc-tv {
+  position: relative;
+  flex: none;
+}
+
+.pc-tv-btn[data-ligado="true"] {
+  color: var(--accent-text);
+}
+
+.pc-tv-btn:disabled {
+  opacity: 0.6;
+}
+
+.pc-tv-icone {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 100%, 45% 45%, 0 45%);
+}
+
+.pc-tv-btn::after {
+  content: "";
+  position: absolute;
+  bottom: calc(50% - 8px);
+  left: calc(50% - 10px);
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle at 0 100%, currentColor 2px, transparent 2px 4px, currentColor 4px 5.5px, transparent 5.5px 7px, currentColor 7px 8px, transparent 8px);
+  pointer-events: none;
+}
+
+.pc-tv-erro {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  width: max-content;
+  max-width: min(220px, 42vw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-12);
+}
+
+/* Feedback de pressao: num ecra sensivel ao toque nao ha' hover, por isso sem
+   isto o botao nao responde ao dedo (e parece que o toque se perdeu). */
+.pc-btn:active {
+  transform: scale(0.92);
+}
+
+.pc-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* A velocidade e' so' o multiplicador (1x, 1.5x, 2x), sem triangulo: o
+   triangulo era o mesmo desenho do play e, com o texto por cima, parecia um
+   segundo play avariado. */
+.pc-velocidade {
+  font-size: var(--text-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pc-tempo {
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+/* Indicador de buffering (a aguardar dados) ao lado do tempo: um anel que
+   roda, e nao o glifo "⟳" (que rodava sobre si proprio e parecia um erro de
+   codificacao em algumas fontes). */
+.pc-buffering {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-1);
+  border: 2px solid rgb(var(--overlay) / var(--alpha-30));
+  border-top-color: var(--accent, var(--accent));
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: pc-girar 0.8s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes pc-girar {
+  to { transform: rotate(360deg); }
+}
+
+.pc-tempo-de {
+  opacity: 0.6;
+}
+
+/* Empurra o volume e o ecra inteiro para a direita. */
+.pc-vazio {
+  flex: 1;
+}
+
+.pc-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pc-volume-tilho {
+  width: 72px;
+  height: 18px;
+  accent-color: var(--accent, var(--accent));
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .pc-volume-tilho {
+    display: none;
+  }
+
+  .pc-linha {
+    gap: 0;
+  }
+
+  .pc-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pc-linha .pc-config-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pc-btn-pip,
+  .pc-btn-vel {
+    display: none;
+  }
+
+  .pc-tempo {
+    padding: 0 var(--space-1);
+  }
+}
+@media (max-width: 560px) {
+  .pc-linha {
+    gap: 0;
+  }
+
+  .pc-volume {
+    display: none;
+  }
+
+  .pc-tempo-de {
+    display: none;
+  }
+
+  .pc-btn-fonte {
+    display: none;
+  }
+}
+
+/* Telemovel em retrato: os botoes encolhem mais um pouco e o chip do sono fica
+   so' com o icone (o tempo que falta le-se no painel). */
+@media (max-width: 420px) {
+  .pc-btn,
+  .pc-config-btn,
+  .pc-linha .pc-config-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pc-sono {
+    gap: 0;
+    font-size: 0;
+  }
+}
+
+/* Em ecras de 340 px ou menos (telemoveis muito estreitos) nem assim cabia:
+   os ±10 s saem (a barra de progresso continua a dar para arrastar). */
+@media (max-width: 340px) {
+  .pc-btn-skip {
+    display: none;
+  }
+}
+.pc-qual {
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.pc-qual-btn {
+  width: auto;
+  min-width: 34px;
+  padding: 0 var(--space-2);
+}
+
+.pc-qual-txt {
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* O popup da qualidade fica alinhado pela DIREITA do botao (como o das
+   legendas) para nao sair do ecra quando o botao esta' a meio da barra. */
+.pc-qual-pop {
+  width: auto;
+  min-width: 168px;
+}
+
+/* ===== Botao de fontes na barra (o "Servers" do cinejoy) ================ */
+.pc-fonte {
+  /* `static` para o popup ficar encostado a' direita da BARRA, como os das
+     legendas/qualidade (ver o comentario de `.pc-qual`). */
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.pc-btn-fonte {
+  width: 34px;
+  height: 34px;
+}
+
+.pc-pop.pc-fonte-pop {
+  width: auto;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 28px));
+}
+
+.pc-fonte-pop .pc-pop-titulo {
+  margin-top: var(--space-1);
+}
+
+/* Nome comprido (ex.: "Nativo (filmes/series, legendas)") corta com "..." em
+   vez de esticar o popup ou sair do ecra; o visto fica na mesma a' direita. */
+.pc-fonte-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}

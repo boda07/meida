@@ -1,3 +1,4 @@
+import LinkFicha from "../components/LinkFicha.jsx";
 // Perfil de um utilizador: cabeçalho com avatar/bio, botão de seguir e as
 // abas Biblioteca / Listas / Seguidores / A seguir.
 //
@@ -15,6 +16,8 @@ import LoadingStatus from "../components/LoadingStatus.jsx";
 import { GridSkeleton } from "../components/Skeletons.jsx";
 import { CheckIcon } from "../components/icons.jsx";
 import ProfileStats from "../components/ProfileStats.jsx";
+import PainelDiario from "../components/PainelDiario.jsx";
+import { useDiario } from "../library/useDiario.js";
 import FeedSection from "../components/FeedSection.jsx";
 import Compatibilidade from "../components/Compatibilidade.jsx";
 import { statsFrom } from "../components/profileStats.js";
@@ -84,7 +87,7 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
         // partido, dava um ecra em branco sem forma de sair (2026-10-11).
         const titulo = displayTitle(it, romaji);
         return (
-          <Link
+          <LinkFicha
             key={`${it.type}-${it.tmdbId}`}
             to={`/details/${it.type}/${it.tmdbId}`}
             className="card card-portrait"
@@ -108,7 +111,7 @@ function PosterGrid({ items, empty, romaji, porPagina = 60 }) {
                 <h3 className="card-title">{titulo}</h3>
               </div>
             </div>
-          </Link>
+          </LinkFicha>
         );
       })}
       </div>
@@ -158,10 +161,6 @@ export default function UserProfile() {
   // pergunta que a Home responde. A biblioteca continua a um clique.
   const [tab, setTab] = useState("activity");
   const [items, setItems] = useState(null);
-  // Quantos titulos a pessoa esta a ver AGORA. Sai do diario (status
-  // "watching"), nao da biblioteca: e' o unico sitio onde "a ver"
-  // significa mesmo o presente. So existe no teu proprio perfil.
-  const [aVerAgora, setAVerAgora] = useState(null);
   const [lists, setLists] = useState(null);
   const [openList, setOpenList] = useState(null);
   const [openListItems, setOpenListItems] = useState(null);
@@ -204,6 +203,11 @@ export default function UserProfile() {
   }, [username, t.idioma]);
 
   const canView = Boolean(profile?.canView);
+  const diarioId = canView && profile?.isMe && user?.id === profile.user?.id ? user.id : null;
+  const diario = useDiario(diarioId);
+  const aVerAgora = diarioId && !diario.loading && !diario.erro
+    ? diario.items.filter((item) => item.status === "watching").length
+    : null;
 
   // A biblioteca carrega sempre que se pode ver, e nao so quando a aba
   // "Biblioteca" esta' activa: e' dela que saem a capa e os numeros, e esses
@@ -216,28 +220,6 @@ export default function UserProfile() {
       .then((d) => setItems(d.items || []))
       .catch(() => setItems([]));
   }, [canView, username, items]);
-
-  // Diario, so para contar o "a ver agora". Num perfil que nao e' o teu nao
-  // se pede (o diario de outra pessoa nao e' publico) e o numero fica a null,
-  // o que faz a UI esconder a linha em vez de mostrar um 0 enganador.
-  useEffect(() => {
-    if (!profile?.isMe || !canView) {
-      setAVerAgora(null);
-      return;
-    }
-    let vivo = true;
-    api
-      .progress()
-      .then((d) => {
-        if (!vivo) return;
-        const n = (d.items || []).filter((i) => i.status === "watching").length;
-        setAVerAgora(n);
-      })
-      .catch(() => vivo && setAVerAgora(null));
-    return () => {
-      vivo = false;
-    };
-  }, [profile?.isMe, canView, username]);
 
   // O resto das abas carrega so quando pedidas.
   useEffect(() => {
@@ -496,6 +478,7 @@ export default function UserProfile() {
         {[
           { id: "activity", label: "Atividade" },
           { id: "library", label: "Biblioteca" },
+          ...(diarioId ? [{ id: "diary", label: "Diário" }] : []),
           { id: "lists", label: "Listas" },
           { id: "stats", label: "Estatísticas" },
           { id: "followers", label: "Seguidores" },
@@ -528,6 +511,8 @@ export default function UserProfile() {
         <FeedSection username={username} />
       ) : tab === "library" ? (
         <PosterGrid items={items} empty={t("A biblioteca está vazia.")} romaji={romaji} />
+      ) : tab === "diary" ? (
+        diarioId && <PainelDiario key={diarioId} {...diario} />
       ) : tab === "stats" ? (
         <ProfileStats items={items} dono={isMe} />
       ) : tab === "lists" ? (

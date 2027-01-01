@@ -258,15 +258,19 @@ export default function HlsPlayer({
     if (!video) return;
     const aplicar = () => {
       if (startAt != null && video.currentTime < 2) video.currentTime = startAt;
-      onLoaded?.();
     };
-    const onMeta = () => aplicar();
-    video.addEventListener("loadedmetadata", onMeta);
+    const pronto = () => onLoaded?.();
+    video.addEventListener("loadedmetadata", aplicar);
+    video.addEventListener("canplay", pronto);
     // O `startAt` pode chegar depois dos metadados (ex.: abrir a ficha vindo do
     // mini-player, que procura o progresso guardado): se o video ainda esta'
     // no inicio, aplica-se ja' em vez de esperar por outro loadedmetadata.
     if (video.readyState >= 1) aplicar();
-    return () => video.removeEventListener("loadedmetadata", onMeta);
+    if (video.readyState >= 3) pronto();
+    return () => {
+      video.removeEventListener("loadedmetadata", aplicar);
+      video.removeEventListener("canplay", pronto);
+    };
   }, [src, startAt, onLoaded]);
 
   // Segundo atual sempre a mao: o clique na fonte ou a saida da ficha leem o
@@ -382,7 +386,7 @@ export default function HlsPlayer({
         </video>
         {erroFonte && (
           <div className="player-erro" role="alert">
-            <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>
+            <span className="player-erro-texto">{t("Não foi possível carregar o vídeo.")}</span>
             {onTentar && (
               <button
                 type="button"
@@ -508,6 +512,8 @@ export default function HlsPlayer({
         )}
         <PlayerControls
           videoRef={videoRef}
+          src={src}
+          isM3U8={isM3U8 !== false}
           intro={intro}
           outro={outro}
           erro={erroFonte}

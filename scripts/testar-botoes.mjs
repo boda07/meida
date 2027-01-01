@@ -2,6 +2,7 @@
 // mesmos estados em todas as classes. As classes antigas mantem so' a cor, a
 // borda e o peso que as distinguem; nao repetem medidas nem estados proprios.
 // O teste e' estatico e as mutacoes confirmam que apanha regressoes.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,7 @@ function ok(rotulo, cond, extra = "") {
   }
 }
 
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 const styleguide = ler("web/src/pages/Styleguide.jsx");
 const login = ler("web/src/pages/Login.jsx");
 

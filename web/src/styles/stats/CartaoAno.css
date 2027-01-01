@@ -1,0 +1,32 @@
+.cartao-ano-bloco {
+  margin-top: var(--space-5);
+}
+
+.cartao-ano-canvas {
+  display: none;
+}
+
+.cartao-ano-btn {
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 700;
+  padding: var(--space-2) var(--space-4);
+  min-height: 40px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cartao-ano-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cartao-ano-erro {
+  font-size: var(--text-14);
+  margin: var(--space-2) 0 0;
+}

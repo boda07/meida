@@ -1,0 +1,94 @@
+/* ===== Continua a ver (Home) ===== */
+.cw-card {
+  width: clamp(226px, 42vw, 320px);
+  aspect-ratio: 16 / 9;
+  background: var(--bg-surface2);
+}
+
+.cw-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+}
+
+.cw-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.cw-caption {
+  position: absolute;
+  inset: auto var(--space-3) var(--space-3);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cw-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-30));
+  border-radius: 50%;
+}
+
+.cw-copy {
+  min-width: 0;
+}
+
+.cw-meta {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+
+.cw-remove {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cw-remove:hover {
+  background: var(--accent);
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .cw-remove {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.progresso-visual {
+  appearance: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background: rgb(var(--overlay) / var(--alpha-30));
+  z-index: 2;
+}
+
+.progresso-visual::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progresso-visual::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progresso-visual::-moz-progress-bar {
+  background: var(--accent);
+}

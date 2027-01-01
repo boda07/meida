@@ -1,0 +1,315 @@
+/* ===== Watch / tabs / fontes ===== */
+.watch {
+  padding: clamp(12px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  scroll-margin-top: 84px;
+}
+
+.watch-player {
+  position: relative;
+}
+
+.watch-player .player:not(:fullscreen) .pc-fonte {
+  display: none;
+}
+
+.watch-player .pc-btn-fonte .pc-fonte-nome {
+  display: none;
+}
+
+.watch-player[data-mode="torrents"]:not(:has(.vplayer)) {
+  padding-top: var(--space-7);
+}
+
+.menu-reproducao {
+  position: absolute;
+  z-index: 8;
+  top: var(--space-2);
+  left: var(--space-2);
+}
+
+.menu-reproducao > summary,
+.lista-opcoes-torrent > summary {
+  width: fit-content;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-12);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-reproducao-painel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  width: min(390px, calc(100vw - 76px));
+  max-height: min(60vh, 430px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.menu-reproducao .mode-tabs {
+  flex-wrap: wrap;
+}
+
+.menu-reproducao .mode-tabs button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg-surface);
+}
+
+.player-estado,
+.player-a-preparar {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.player-a-preparar {
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.lista-opcoes-torrent {
+  margin-block: var(--space-2);
+}
+
+.ficha-leitor-episodio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ficha-leitor-episodio strong {
+  color: var(--text);
+}
+
+.ficha-extras {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.ficha-extras > :is(.comments, .row, .details-creditos) {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.ficha-biblioteca {
+  padding: clamp(12px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.ficha-biblioteca .lib-controls {
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0;
+}
+
+.ficha-biblioteca .lib-rating-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 460px;
+}
+
+.scrobble-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.scrobble-btn {
+  background: var(--accent);
+  color: var(--text);
+}
+.mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: var(--radius-pill);
+  margin-bottom: var(--space-4);
+  cursor: default;
+}
+
+.anime-audio-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.anime-audio-bar .mode-tabs {
+  margin-bottom: 0;
+}
+
+.mode-tabs button {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.mode-tabs button:hover:not(:disabled):not(.active) {
+  color: var(--text);
+}
+
+.mode-tabs button.active {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.sources-container {
+  margin-bottom: var(--space-4);
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.sources-external {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed rgb(var(--overlay) / var(--alpha-08));
+}
+
+.source-btn.external-btn {
+  background: var(--line-soft);
+  border-color: rgb(var(--overlay) / var(--alpha-14));
+  color: var(--text-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.source-btn.external-btn:hover {
+  background: rgb(var(--overlay) / var(--alpha-12));
+  color: var(--text);
+  border-color: rgb(var(--overlay) / var(--alpha-30));
+}
+
+.sources-label {
+  font-size: var(--text-14);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.sources-list {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.source-btn {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.source-btn:hover {
+  color: var(--text);
+  border-color: rgb(var(--overlay) / var(--alpha-20));
+}
+
+.source-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Provider sinalizado pelo health-check como em baixo. */
+.source-btn.dead {
+  opacity: 0.45;
+  border-style: dashed;
+  text-decoration: line-through;
+}
+
+.source-btn.dead:hover {
+  opacity: 0.7;
+}
+
+.source-dead-tag {
+  margin-left: var(--space-2);
+  font-size: var(--text-11);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vbar {
+  display: inline-block;
+  width: 160px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--neutral-600);
+  overflow: hidden;
+}
+
+.vbar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s;
+}
+
+.vstop {
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid rgba(255, 80, 80, 0.5);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 80, 80, 0.12);
+  color: var(--danger-text);
+  font-size: var(--text-12);
+  cursor: pointer;
+}
+
+.vstop:hover {
+  background: rgba(255, 80, 80, 0.25);
+}
+
+.vstop:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

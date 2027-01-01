@@ -5,6 +5,7 @@
 // ja' e' consultada para o id e o banner; a mesma consulta pede staff,
 // studios, characters e voiceActors. Este teste cobre a normalizacao pura e
 // confirma que as duas consultas e a ficha usam os dados.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -374,7 +375,7 @@ console.log("  4) a ficha recebe e mostra os creditos");
     /credito-iniciais/.test(comp) && /iniciais\(v\.character\)/.test(comp) && /iniciais\(p\.name\)/.test(comp)
   );
 
-  const css = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const css = lerEstilos();
   ok_(
     "o bloco de creditos tem estilos",
     /\.details-creditos \{/.test(css) && /\.creditos-lista \{/.test(css) && /\.credito-foto \{/.test(css)

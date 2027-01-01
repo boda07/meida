@@ -1,0 +1,157 @@
+/* ===== Rows ===== */
+.rows {
+  margin-top: var(--space-4);
+  position: relative;
+  z-index: 5;
+  padding: 0 clamp(20px, 4vw, 60px) 110px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+.catalog-page.home .rows > * {
+  animation: row-reveal 0.6s ease both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 22%;
+}
+
+@keyframes row-reveal {
+  from {
+    transform: translateY(30px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-page.home .rows > * {
+    animation: none;
+  }
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* "Ver todos" — o antigo par de setas no cabecalho passou a ser este link. */
+.row-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  font-size: var(--text-14);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.row-more:hover {
+  color: var(--text);
+  gap: var(--space-2);
+}
+
+.row-more svg {
+  flex: 0 0 auto;
+}
+
+.row-title {
+  font-size: var(--text-21);
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.row-body {
+  position: relative;
+}
+
+.row-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 48px;
+  height: 48px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.row-arrow-left {
+  left: 2px;
+}
+
+.row-arrow-right {
+  right: 2px;
+}
+
+.row:hover .row-arrow,
+.row-arrow:focus-visible {
+  opacity: 1;
+}
+
+.row-arrow:hover {
+  transform: translateY(-50%) scale(1.15);
+  background: transparent;
+  border: none;
+}
+
+.row-scroll {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  /* Espaco vertical (e lateral) para o cartao crescer no hover sem ser cortado,
+     ja que overflow-x:auto faz o overflow-y recortar. A margem negativa alinha
+     o primeiro cartao com o titulo da fila. */
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-4) var(--space-2) var(--space-5);
+  scrollbar-width: none;
+}
+
+.row-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.row-scroll-ranked {
+  margin-block: 0;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  list-style: none;
+}
+
+.row-ranked-item {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+
+.row-rank {
+  width: 2.15ch;
+  margin-inline-end: var(--space-1);
+  color: var(--text-secondary);
+  font: 900 clamp(2.6rem, 6vw, 5rem)/1 Archivo, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  user-select: none;
+}

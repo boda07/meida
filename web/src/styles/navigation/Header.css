@@ -1,0 +1,141 @@
+/* ===== Nav bar (pílula) ===== */
+.nav-bar {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: rgba(18, 18, 22, 0.72);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  box-shadow: var(--shadow-nav);
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  /* `flex-shrink: 0` impede que o flex encolha o nav-left sozinho (por espaco
+     insuficiente na barra); so encolhe quando a pesquisa abre, via `width: 0`. */
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-16);
+  font-family: "Archivo", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-right: var(--space-2);
+}
+
+.logo::before {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.logo span {
+  color: var(--text);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.nav-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: var(--text-14);
+  color: rgb(var(--overlay) / var(--alpha-80));
+  transition: all 0.2s;
+}
+
+.nav-links a:hover {
+  background: var(--line);
+}
+
+.nav-links a.active {
+  background: var(--text);
+  color: var(--ink);
+}
+
+/* Atalho "Escolhe algo para mim": so o dado, sem texto. */
+.nav-links a.nav-dice {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* O feed tambem e' um atalho de icone: a pagina e' social, nao uma categoria. */
+.nav-links a.nav-feed {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* O calendario e' o outro atalho de icone da barra. */
+.nav-links a.nav-calendar {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* "Descarregar a app": so aparece no site (ver `lib/web.js`). Nao e' um
+   `NavLink` — nao muda de pagina, abre a release no GitHub. Por isso leva
+   `target="_blank"`, e por isso o ecra nao "pisca" como nos outros links. */
+.nav-links a.nav-descarregar {
+  margin-left: var(--space-1);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-30));
+  color: rgb(var(--overlay) / var(--alpha-90));
+}
+
+.nav-links a.nav-descarregar:hover {
+  background: rgb(var(--overlay) / var(--alpha-14));
+  border-color: rgb(var(--overlay) / var(--alpha-50));
+}
+
+/* Em ecrã estreito nao ha espaco para o texto: fica so a seta. O `title` e' o
+   que diz o que e' (e e' o que o leitor de ecra le). */
+@media (max-width: 720px) {
+  .nav-links a.nav-descarregar span {
+    display: none;
+  }
+
+  .nav-links a.nav-descarregar {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+.nav-links svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+}
+
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  fill: none;
+}

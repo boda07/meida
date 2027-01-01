@@ -1,0 +1,63 @@
+/* ===== Escolhe algo para mim ===== */
+.pick-page .want {
+  color: var(--success);
+}
+.pick-page .avoid {
+  color: var(--danger);
+}
+
+.genre-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.genre-chip {
+  border-color: var(--neutral-600);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.genre-chip:hover:not(:disabled):not(.want):not(.avoid) {
+  color: var(--text);
+  border-color: var(--neutral-400);
+}
+
+.genre-chip.want {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  border-color: var(--success);
+  color: var(--success-text);
+}
+
+.genre-chip.avoid {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: var(--danger);
+  color: var(--danger-text);
+  text-decoration: line-through;
+}
+
+.pick-btn {
+  margin-top: var(--space-2);
+  background: var(--accent);
+  color: var(--text);
+  font-size: var(--text-16);
+  font-weight: 800;
+}
+
+.pick-btn:hover:not(:disabled) {
+  background: var(--accent-hover, var(--accent));
+}
+
+.pick-result {
+  margin-top: var(--space-5);
+}
+
+.pick-result-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}

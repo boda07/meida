@@ -1,0 +1,24 @@
+/* ===== Lista completa de uma row ("Ver todos") ===== */
+.all-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.all-page-num {
+  font-size: var(--text-14);
+}
+
+.all-page .grid {
+  margin-top: var(--space-4);
+}
+
+/* Mudar de pagina mantem os cartoes que ja' la' estao, so' esbatidos: sem isto
+   a grelha piscava para "a carregar" a cada clique. */
+.all-grid.is-loading {
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}

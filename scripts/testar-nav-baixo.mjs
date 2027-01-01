@@ -17,6 +17,7 @@
 // deixaria uma faixa de 20 px com a barra em baixo E os botoes por cima dela:
 // a mesma sobreposicao, mais pequena e mais dificil de ver. E' o que se
 // apanha nesta seccao.
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ import {
 } from "../web/src/components/navBaixo.js";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CSS = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+const CSS = lerEstilos();
 const JSX = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "NavBaixo.jsx"), "utf8");
 const APP = fs.readFileSync(path.join(RAIZ, "web", "src", "App.jsx"), "utf8");
 

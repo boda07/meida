@@ -1,0 +1,171 @@
+/* ===== Compatibilidade de gosto e «Escolher para os dois» ===== */
+.profile-compat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.profile-compat-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.profile-compat-num {
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-compat-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.profile-compat-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-16);
+}
+
+.profile-compat-sub {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.profile-compat-div h4 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-14);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.profile-compat-div ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.profile-compat-div li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-14);
+}
+
+.profile-compat-item {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-compat-item:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.profile-compat-scores {
+  font-size: var(--text-12);
+}
+
+.profile-compat-diff {
+  margin-left: auto;
+  color: var(--danger-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-page {
+  width: 100%;
+}
+
+.duo-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.duo-head-id {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.duo-head-id .row-title {
+  margin-bottom: var(--space-1);
+}
+
+.duo-section {
+  margin-top: var(--space-6);
+}
+
+.duo-hint {
+  margin-bottom: var(--space-3);
+}
+
+.duo-save-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.duo-save-block .pick-btn {
+  margin-top: 0;
+}
+
+.duo-msg {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.duo-watchlist-grid {
+  margin-top: var(--space-5);
+}
+
+.duo-card {
+  position: relative;
+}
+
+.duo-card-remove {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgb(0 0 0 / 0.65);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.duo-card-remove:hover {
+  background: var(--danger);
+}
+
+.people-compat {
+  margin-left: auto;
+  font-size: var(--text-12);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.lib-list-owner {
+  font-size: var(--text-12);
+  margin-left: var(--space-1);
+}

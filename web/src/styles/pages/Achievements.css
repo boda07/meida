@@ -1,0 +1,88 @@
+/* ===== Conquistas ===== */
+.achievements-page {
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.ach-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.ach-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-16);
+}
+
+.ach-streak-num {
+  font-weight: 700;
+  font-size: var(--text-21);
+  color: var(--accent-text);
+}
+
+.ach-streak-best {
+  color: var(--neutral-200);
+  font-size: var(--text-12);
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.ach-card {
+  background: var(--bg-surface2);
+  border: 1px solid var(--neutral-700);
+  border-radius: 12px;
+  padding: var(--space-3);
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  transition: transform 0.1s, border-color 0.1s;
+}
+
+.ach-card:hover {
+  border-color: var(--neutral-500);
+}
+
+.ach-card.unlocked {
+  border-color: var(--accent);
+}
+
+.ach-card.locked {
+  opacity: 0.45;
+  border-color: var(--neutral-700);
+}
+
+.ach-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+
+.ach-card.locked .ach-icon {
+  color: var(--neutral-400);
+}
+
+.ach-body h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-16);
+}
+
+.ach-desc {
+  margin: 0;
+  font-size: var(--text-12);
+}

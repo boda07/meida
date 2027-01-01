@@ -5,13 +5,13 @@ import { useSettings } from "../settings/SettingsContext.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useWatchParty } from "../watchparty/WatchPartyContext.jsx";
 import SourceSelector from "../components/SourceSelector.jsx";
+import MenuReproducao from "../components/MenuReproducao.jsx";
 import LibraryControls from "../components/LibraryControls.jsx";
 import CompareRating from "../components/CompareRating.jsx";
 import Trailer from "../components/Trailer.jsx";
 import AddToList from "../components/AddToList.jsx";
 import ProgressoVisual from "../components/ProgressoVisual.jsx";
 import { PlayIcon } from "../components/icons.jsx";
-import Torrents from "../components/Torrents.jsx";
 import MediaRow from "../components/MediaRow.jsx";
 import Comments from "../components/Comments.jsx";
 import CreditosAnime from "../components/CreditosAnime.jsx";
@@ -45,6 +45,7 @@ import { protocoloDoEmbed } from "../lib/embedSync.js";
 const Player = lazy(() => import("../components/Player.jsx"));
 const Extract = lazy(() => import("../components/Extract.jsx"));
 const AnimeExtract = lazy(() => import("../components/AnimeExtract.jsx"));
+const Torrents = lazy(() => import("../components/Torrents.jsx"));
 
 // Aviso "Ainda estás a ver?": depois de N episodios abertos sozinhos em
 // sequencia, o fim do episodio pergunta antes de abrir o seguinte.
@@ -64,12 +65,13 @@ function Ficha() {
   const navigate = useNavigate();
   const { type, id } = useParams();
   const [searchParams] = useSearchParams();
+  const pediuPlay = searchParams.get("play") === "1";
   const pediuRetoma = searchParams.get("resume") === "1";
+  const [arrancou, setArrancou] = useState(pediuPlay && !pediuRetoma);
   const { settings, update } = useSettings();
-  const chaveDoTitulo = chaveLogo({ type, id });
-  const logoDaFicha = useLogosTitulos(chaveDoTitulo, t.idioma, settings.titleLang)(chaveDoTitulo);
   const { user } = useAuth();
   const party = useWatchParty();
+  const aReproduzir = arrancou || Boolean(party?.active);
   const { abrir: abrirMini, fechar: fecharMini } = useMiniPlayer();
   const abrirMiniRef = useRef(abrirMini);
   useEffect(() => {
@@ -84,7 +86,6 @@ function Ficha() {
   const {
     details,
     error,
-    setError,
     season,
     setSeason,
     episodes,
@@ -103,6 +104,8 @@ function Ficha() {
     t,
     retoma,
   });
+  const chaveDoTitulo = chaveLogo(type === "anime" ? details?.logoTmdb : { type, id });
+  const logoDaFicha = useLogosTitulos(chaveDoTitulo, t.idioma, settings.titleLang)(chaveDoTitulo);
   // Sub/dub por episodio, do catalogo do Anikoto. Uma chamada por serie; sem
   // resposta, a lista fica sem etiquetas e continua a funcionar.
   const audiosAnime = useAudiosAnime(details);
@@ -111,9 +114,7 @@ function Ficha() {
     details,
     animeAudioDefault: settings.animeAudio,
   });
-  const { mode, setMode, extractOn, animeExtractorOn } = useAbasPlayer(
-    pediuRetoma ? "providers" : settings.defaultTab
-  );
+  const { mode, setMode, extractOn, animeExtractorOn } = useAbasPlayer();
   const {
     embeds,
     active,
@@ -126,7 +127,10 @@ function Ficha() {
     wantedSourceRef,
     activeProviderRef,
     deadProviders,
-  } = useFontes({ details, season, episode, animeAudio, settings, update, onError: setError });
+    aCarregarFontes,
+    erroFontes,
+    tentarFontes,
+  } = useFontes({ details, season, episode, animeAudio, settings, update, aReproduzir });
 
   // O VidRift sincroniza o play/pausa no Watch Party por postMessage; nas
   // outras fontes em iframe o aviso continua a fazer sentido.
@@ -250,6 +254,13 @@ function Ficha() {
     escolherFonteBase(e);
   }
 
+  function escolherModo(novo) {
+    const tempo = tempoVivoRef.current || posicaoRef.current;
+    if (Number.isFinite(tempo) && tempo > 1) setPosicaoTroca(tempo);
+    if (novo === "providers" && (fonteManual || mode === "providers")) tentarFontes();
+    setMode(novo);
+  }
+
   // O tempo exato do player nativo (`tempoVivoRef`) so' vale enquanto essa
   // fonte esta' ativa: ao trocar para um iframe (VidRift/VixSrc), limpa-se para
   // nao passar a fonte seguinte o tempo antigo do nativo em vez da posicao
@@ -322,12 +333,15 @@ function Ficha() {
   const watchRef = useRef(null);
   const scrollFeitoRef = useRef(null);
   const [sinopseAberta, setSinopseAberta] = useState(false);
-  const pediuPlay = searchParams.get("play") === "1";
   const iniciaRetoma = pediuRetoma &&
     (!searchParams.has("s") || Number(searchParams.get("s")) === season) &&
     (!searchParams.has("e") || Number(searchParams.get("e")) === episode);
   const overview = details?.overview || "";
   const sinopseLonga = overview.length > 320;
+
+  useEffect(() => {
+    if (details && iniciaRetoma) setArrancou(true);
+  }, [details, iniciaRetoma]);
 
   useEffect(() => {
     if (!details || !pediuPlay) return;
@@ -485,7 +499,13 @@ function Ficha() {
             selected={episode}
             audioByEpisode={audiosAnime}
             progress={progress}
-            onSelect={setEpisode}
+            onSelect={(n) => {
+              setEpisode(n);
+              setArrancou(true);
+              const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+              watchRef.current?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+              watchRef.current?.focus({ preventScroll: true });
+            }}
             headingId="ficha-episodios"
             loading={episodesLoading}
             seasonPicker={seletorTemporada}
@@ -521,258 +541,124 @@ function Ficha() {
             </p>
           )}
         </header>
-        {details.isAnime ? (
-        <>
-          <div className="anime-audio-bar">
-            <span className="muted" style={{ fontSize: 12 }}>
-              {t("Áudio deste título:")}
-            </span>
-            <div className="mode-tabs" style={{ margin: 0 }}>
-              <button
-                className={animeAudio === "sub" ? "active" : ""}
-                onClick={() => escolherAudio("sub")}
-              >
-                {t("Legendado")}
-              </button>
-              <button
-                className={animeAudio === "dub" ? "active" : ""}
-                onClick={() => escolherAudio("dub")}
-              >
-                {t("Dobrado")}
-              </button>
-            </div>
-          </div>
-          {(animeExtractorOn || details.imdbId) && (
-            <div className="mode-tabs">
-              <button
-                className={mode !== "extract" && mode !== "torrents" ? "active" : ""}
-                onClick={() => setMode("providers")}
-              >
-                {t("Fontes")}
-              </button>
-              {animeExtractorOn && (
-                <button
-                  className={mode === "extract" ? "active" : ""}
-                  onClick={() => setMode("extract")}
-                >
-                  {t("Sem anúncios")}
-                </button>
+        {aReproduzir ? (
+          <div className="watch-player" data-mode={mode}>
+            <Suspense fallback={<div className="player player-estado" role="status">{t("A preparar o vídeo…")}</div>}>
+              {mode === "torrents" && details.imdbId ? (
+                <Torrents
+                  type={details.isAnime ? (isMovieLike ? "movie" : "tv") : details.type}
+                  imdb={details.imdbId}
+                  title={details.title}
+                  season={details.isAnime ? 1 : season}
+                  episode={isMovieLike ? 1 : episode}
+                  anime={details.isAnime}
+                  defaultAudio={animeAudio}
+                  onAudioChange={escolherAudio}
+                  startAt={startAtEfetivo}
+                  onProgress={aoProgresso}
+                />
+              ) : mode === "extract" && details.isAnime && animeExtractorOn ? (
+                <AnimeExtract
+                  details={details}
+                  episode={isMovieLike ? 1 : episode}
+                  startAt={startAtEfetivo}
+                  onProgress={aoProgresso}
+                  audio={animeAudio}
+                  onEscolherFonte={escolherFonte}
+                />
+              ) : mode === "extract" && !details.isAnime && extractOn ? (
+                <Extract
+                  details={details}
+                  season={season}
+                  episode={episode}
+                  startAt={startAtEfetivo}
+                  onProgress={aoProgresso}
+                />
+              ) : embeds.length ? (
+                <Player
+                  embeds={embeds}
+                  deadIds={deadProviders}
+                  title={details.title}
+                  tipo={details.type || (details.isMovie ? "movie" : "tv")}
+                  id={details.id}
+                  startIndex={playerIndex}
+                  manual={fonteManual}
+                  autoIniciar={arrancou}
+                  startAt={startAtEfetivo}
+                  onProgress={aoProgresso}
+                  audio={animeAudio}
+                  imdb={details.imdbId}
+                  season={details.type === "tv" ? season : null}
+                  episode={isMovieLike ? null : episode}
+                  onEscolherFonte={escolherFonte}
+                  onFonteAtiva={setActiveFonte}
+                  onMiniInfo={aoMiniInfo}
+                  temProximo={temProximo}
+                  pedirConfirmacao={pedirConfirmacao}
+                  onProximo={irParaProximoEpisodio}
+                  tempoVivoRef={tempoVivoRef}
+                />
+              ) : (
+                <div className="player player-estado">
+                  {aCarregarFontes ? (
+                    <p role="status">{t("A preparar o vídeo…")}</p>
+                  ) : (
+                    <>
+                      <p role="status">{erroFontes ? t("Não foi possível carregar o vídeo.") : t("Este vídeo não está disponível de momento.")}</p>
+                      <button type="button" className="btn" onClick={tentarFontes}>{t("Tentar de novo")}</button>
+                    </>
+                  )}
+                </div>
               )}
-              {details.imdbId && (
-                <button
-                  className={mode === "torrents" ? "active" : ""}
-                  onClick={() => setMode("torrents")}
-                >
-                  {t("Torrents")}
-                </button>
-              )}
-            </div>
-          )}
-
-          {animeExtractorOn && mode === "extract" ? (
-            <Suspense fallback={null}>
-            <AnimeExtract
-              details={details}
-              episode={details.isMovie ? 1 : episode}
-              startAt={startAtEfetivo}
-              onProgress={aoProgresso}
-              audio={animeAudio}
-              onEscolherFonte={escolherFonte}
-            />
             </Suspense>
-          ) : mode === "torrents" && details.imdbId ? (
-            <Torrents
-              type={details.isMovie ? "movie" : "tv"}
-              imdb={details.imdbId}
-              title={details.title}
-              season={1}
-              episode={details.isMovie ? 1 : episode}
-              anime
-              defaultAudio={animeAudio}
-              onAudioChange={escolherAudio}
-              startAt={startAtEfetivo}
-              onProgress={aoProgresso}
-            />
-          ) : (
-            <>
-            <SourceSelector
-              embeds={embeds}
-              active={active}
-              savedSource={fonteSalva}
-              onSelect={escolherFonte}
-              deadIds={deadProviders}
-              title={details.title}
-              isMovie={details.isMovie}
-              season={season}
-              episode={episode}
-            />
-            {embeds.length ? (
-              <Suspense fallback={null}>
-              <Player
-                embeds={embeds}
-                deadIds={deadProviders}
-                title={details.title}
-                tipo={details.type || (details.isMovie ? "movie" : "tv")}
-                id={details.id}
-                startIndex={playerIndex}
-                manual={fonteManual}
-                autoIniciar={iniciaRetoma}
-                startAt={startAtEfetivo}
-                onProgress={aoProgresso}
-                audio={animeAudio}
-                imdb={details.imdbId}
-                season={details.type === "tv" ? season : null}
-                episode={details.type === "anime" || details.type === "tv" ? episode : null}
-                onEscolherFonte={escolherFonte}
-                onFonteAtiva={setActiveFonte}
-                onMiniInfo={aoMiniInfo}
-                temProximo={temProximo}
-                pedirConfirmacao={pedirConfirmacao}
-                onProximo={irParaProximoEpisodio}
-                tempoVivoRef={tempoVivoRef}
-              />
-              </Suspense>
-            ) : (
-              <p className="muted">{t("A carregar fontes...")}</p>
-            )}
-            <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
-              {t("Fontes dedicadas de anime (sub/dub via MyAnimeList). O seletor de áudio em cima só afeta este título.")}
-            </p>
-            {party?.active && !embeds[playerIndex]?.native && protocoloFonteAtiva !== "vidrift" && (
-              <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                {t("🔴 Watch Party: estas fontes são em iframe, o play/pausa {nao} sincroniza — usem {torrents} para verem em sincronia.", {
-                  nao: <b>{t("não")}</b>,
-                  torrents: <b>{t("Torrents")}</b>,
-                })}
-              </p>
-            )}
-            </>
-          )}
-        </>
-      ) : (
-      <>
-        <div className="mode-tabs">
-          <button
-            className={mode === "providers" ? "active" : ""}
-            onClick={() => setMode("providers")}
-          >
-            {t("Providers")}
-          </button>
-          {extractOn && (
-            <button
-              className={mode === "extract" ? "active" : ""}
-              onClick={() => setMode("extract")}
+            <MenuReproducao
+              mode={mode}
+              onModo={escolherModo}
+              manual={fonteManual}
+              extrator={details.isAnime ? animeExtractorOn : extractOn}
+              torrents={Boolean(details.imdbId)}
             >
-              {t("Sem anúncios")}
-            </button>
-          )}
-          <button
-            className={mode === "torrents" ? "active" : ""}
-            onClick={() => setMode("torrents")}
-          >
-            {t("Torrents")}
+              {(fechar) => (
+                <>
+                  {details.isAnime && (
+                    <div className="mode-tabs" role="group" aria-label={t("Áudio deste título:")}>
+                      {["sub", "dub"].map((audio) => (
+                        <button key={audio} type="button" aria-pressed={animeAudio === audio} onClick={() => { escolherAudio(audio); fechar(); }}>
+                          {audio === "sub" ? t("Legendado") : t("Dobrado")}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <SourceSelector
+                    embeds={embeds}
+                    active={active}
+                    savedSource={fonteSalva}
+                    onSelect={(fonte) => {
+                      escolherFonte(fonte);
+                      setMode("providers");
+                      fechar();
+                    }}
+                    deadIds={deadProviders}
+                    title={details.title}
+                    isMovie={isMovieLike}
+                    season={season}
+                    episode={episode}
+                  />
+                  {mode === "providers" && active && !active.native && (
+                    <p className="muted">{t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}</p>
+                  )}
+                  {party?.active && mode === "providers" && active && !active.native && protocoloFonteAtiva !== "vidrift" && (
+                    <p className="muted">{t("Esta fonte não sincroniza a reprodução com o grupo. Experimenta outra opção do player.")}</p>
+                  )}
+                </>
+              )}
+            </MenuReproducao>
+          </div>
+        ) : (
+          <button type="button" className="btn" onClick={irParaPlayer}>
+            <PlayIcon /> {acaoPrincipal}
           </button>
-        </div>
-
-        {mode === "providers" && (
-          <>
-            <SourceSelector
-              embeds={embeds}
-              active={active}
-              savedSource={fonteSalva}
-              onSelect={escolherFonte}
-              deadIds={deadProviders}
-              title={details.title}
-              isMovie={details.isMovie}
-              season={season}
-              episode={episode}
-            />
-            {embeds.length ? (
-              <Suspense fallback={null}>
-              <Player
-                embeds={embeds}
-                deadIds={deadProviders}
-                title={details.title}
-                tipo={details.type || (details.isMovie ? "movie" : "tv")}
-                id={details.id}
-                startIndex={playerIndex}
-                manual={fonteManual}
-                autoIniciar={iniciaRetoma}
-                startAt={startAtEfetivo}
-                onProgress={aoProgresso}
-                audio={animeAudio}
-                imdb={details.imdbId}
-                season={details.type === "tv" ? season : null}
-                episode={details.type === "anime" || details.type === "tv" ? episode : null}
-                onEscolherFonte={escolherFonte}
-                onFonteAtiva={setActiveFonte}
-                onMiniInfo={aoMiniInfo}
-                temProximo={temProximo}
-                pedirConfirmacao={pedirConfirmacao}
-                onProximo={irParaProximoEpisodio}
-                tempoVivoRef={tempoVivoRef}
-              />
-              </Suspense>
-            ) : (
-              <p className="muted">{t("A carregar fontes...")}</p>
-            )}
-            {/* So' quando a fonte escolhida e' um iframe. Numa fonte NATIVA as
-                legendas sao nossas (Cinejoy/OpenSubtitles) e o menu existe — o
-                aviso estava a mentir por baixo do player nativo (visto na app a
-                2026-12-06). */}
-            {!embeds[playerIndex]?.native && (
-            <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
-              {t("As legendas próprias (incl. português) só funcionam no separador {torrents}{extra} (os Providers são páginas externas em iframe).", {
-                torrents: <b>{t("Torrents")}</b>,
-                // `""` e nao `null`: o `traduzir` deixa o `{extra}` LITERAL quando
-                // o valor e' nulo (para um `{n}` em falta nao virar "undefined"),
-                // e o paragrafo aparecia com "Torrents{extra}" no ecra.
-                extra: extractOn ? <> e <b>{t("Sem anúncios")}</b></> : "",
-              })}{" "}
-              {/* O aviso que faltava: nas fontes em iframe o menu das legendas nem
-                  existe (o Player monta so' o <iframe>), por isso quem muda o
-                  aspeto num player nosso e depois volta aqui ve "nada acontece". */}
-              {t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}
-            </p>
-            )}
-            {/* Mesma condicao das legendas: numa fonte nativa o play/pausa E'
-                nosso e sincroniza no Watch Party — o aviso so' faz sentido em
-                iframe. */}
-            {party?.active && !embeds[playerIndex]?.native && protocoloFonteAtiva !== "vidrift" && (
-              <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                {t("🔴 Watch Party: aqui (Providers) o play/pausa {nao} sincroniza — usem {torrents}{extra} para verem em sincronia.", {
-                  nao: <b>{t("não")}</b>,
-                  torrents: <b>{t("Torrents")}</b>,
-                  extra: extractOn ? <> ou <b>{t("Sem anúncios")}</b></> : "",
-                })}
-              </p>
-            )}
-          </>
         )}
-        {mode === "extract" && extractOn && (
-          <Suspense fallback={null}>
-          <Extract
-            details={details}
-            season={season}
-            episode={episode}
-            startAt={startAtEfetivo}
-            onProgress={aoProgresso}
-          />
-          </Suspense>
-        )}
-        {mode === "torrents" && (
-          <Torrents
-            type={details.type}
-            imdb={details.imdbId}
-            title={details.title}
-            season={season}
-            episode={episode}
-            startAt={startAtEfetivo}
-            onProgress={aoProgresso}
-          />
-        )}
-      </>
-      )}
 
       {user && (
         <div className="scrobble-bar">

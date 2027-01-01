@@ -18,6 +18,7 @@
 //     o servidor remoto, onde nao existe: 401.
 //  5. Os links: Home e Categoria passam `/all/<id>`; a pesquisa e a ficha nao
 //     tem uma lista completa equivalente e por isso nao mostram o link.
+import { lerEstilos } from "../web/lerEstilos.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { paginasVisiveis } from "../web/src/lib/paginacao.js";
@@ -156,7 +157,7 @@ ok("a rota /all/:rowId esta' registada", /path="\/all\/:rowId"/.test(app));
 /* ---------- 6) A ultima fila da grelha nao fica com um buraco ---------- */
 
 console.log("  6) grelha centrada");
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 // Numa grelha (`auto-fill`), uma pagina de 20 titulos num ecra de 8 colunas
 // deixava a ultima fila encostada a' esquerda, com metade da largura vazia a'
 // direita. Flex + center centra a ultima fila; nas filas cheias o resultado e'

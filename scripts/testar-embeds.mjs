@@ -144,10 +144,10 @@ console.log("  3) fontes vivas primeiro, mortas no fim");
 console.log("");
 console.log("  4) a fonte marcada acompanha o Player");
 {
-  ok_("os dois SourceSelector recebem active",
-    (DETAILS.match(/<SourceSelector[\s\S]*?active=\{active\}/g) || []).length === 2);
-  ok_("os dois Player avisam quando a fonte ativa muda",
-    (DETAILS.match(/onFonteAtiva=\{setActiveFonte\}/g) || []).length === 2);
+  ok_("o seletor dentro do menu recebe a fonte ativa",
+    /<MenuReproducao[\s\S]*?<SourceSelector[\s\S]*?active=\{active\}/.test(DETAILS));
+  ok_("o Player partilhado avisa quando a fonte ativa muda",
+    (DETAILS.match(/onFonteAtiva=\{setActiveFonte\}/g) || []).length === 1);
   ok_("o Player aceita onFonteAtiva e chama-o quando active muda",
     /onFonteAtiva,/.test(PLAYER) && /if \(active\) onFonteAtiva\?\.\(active\)/.test(PLAYER) &&
       /\[active, onFonteAtiva\]/.test(PLAYER));

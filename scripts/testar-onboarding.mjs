@@ -17,6 +17,7 @@
 //
 // Por isso o `ficheiro` e' a unica porta sempre oferecida, e o `mal`/`anilist`
 // so aparecem com as DUAS metades — servidor configurado **e** conta ligada.
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -38,7 +39,7 @@ import {
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const JSX = fs.readFileSync(path.join(RAIZ, "web", "src", "components", "Onboarding.jsx"), "utf8");
 const APP = fs.readFileSync(path.join(RAIZ, "web", "src", "App.jsx"), "utf8");
-const CSS = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+const CSS = lerEstilos();
 const LIBCTX = fs.readFileSync(path.join(RAIZ, "web", "src", "library", "LibraryContext.jsx"), "utf8");
 
 let ok = 0;

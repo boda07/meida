@@ -1,0 +1,31 @@
+/* ===== Grid (pesquisa/lista) ===== */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-5) var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.grid > * {
+  flex: 0 0 var(--card-w, 184px);
+}
+
+@media (max-width: 600px) {
+  .card-portrait,
+  .skeleton-card {
+    width: min(var(--card-w, 184px), 38vw);
+  }
+
+  .grid > :is(.card-portrait, .skeleton-card) {
+    flex-basis: min(var(--card-w, 184px), 38vw);
+  }
+}
+
+/* Cartazes nas grelhas: forma fixa pela proporcao (nunca esticam). */
+.grid .card-poster {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--poster-ratio, 184 / 272);
+}

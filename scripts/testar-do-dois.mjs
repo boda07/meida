@@ -4,6 +4,7 @@
 // divergencias, interseccao das watchlists) + ligacao estatica entre migracao,
 // store, rotas, cliente, paginas, i18n e CSS. O comportamento com SQLite e
 // handlers vive em `server/test/duo.test.js` (camada servidor).
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -269,7 +270,7 @@ console.log("  4) interface: pagina dos dois, perfil, pesquisa e biblioteca");
       /selList === l\.id && l\.mine !== false/.test(biblioteca)
   );
 
-  const css = ler("web", "src", "styles.css");
+  const css = lerEstilos();
   ok_(
     "CSS tem estilos para compatibilidade, pagina dos dois e pesquisa",
     /\.profile-compat\b/.test(css) &&

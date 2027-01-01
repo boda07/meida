@@ -1,0 +1,189 @@
+/* ===== Perfis e pessoas ===== */
+.profile-page {
+  max-width: none;
+}
+
+/* Identidade: avatar a esquerda, nome e bio ao lado, accoes a direita. Tudo
+   alinhado pelo topo, na mesma linha de base. */
+.profile-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-5);
+  flex-wrap: wrap;
+}
+
+.profile-id {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+/* O nome e' o titulo da pagina: a coisa maior que aqui dentro. Archivo 700
+   com o entreletra apertado, para as letras nao se abrirem em nomes
+   compridos. */
+.profile-username {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--text);
+}
+
+/* Bio: no maximo 62 caracteres por linha, para se ler sem saltar a vista de
+   uma ponta a outra da pagina. */
+.profile-bio {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+/* Selo de perfil privado, por baixo do nome. As contagens de seguidores e a
+   seguir vivem na faixa de numeros abaixo do cabecalho, nao aqui. */
+.profile-social {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.profile-private {
+  font-size: var(--text-12);
+  color: var(--text-muted);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* `align-self: center` e nao o `flex-start` da linha: com o topo, o botao
+   ficava a nivel do topo do avatar (76px) e a leitura era "esta pendurado no
+   ceu". Ao centro, fica a nivel do meio do bloco de identidade. */
+.profile-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-self: center;
+}
+.profile-stats {
+  /* A hairline separa "quem e'" de "o que viu". E' a unica regra do perfil
+     que nao diz nada sobre o conteudo: so divide as duas zonas. */
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--space-5) 0 var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.profile-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: 0 var(--space-5);
+  border-left: 1px solid var(--line);
+}
+
+/* O primeiro numero nao leva linha a esquerda: a faixa comeca sem traco. */
+.profile-stat:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.profile-stat dt {
+  font-size: var(--text-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.profile-stat dd {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+
+/* Seguidores e a seguir: o botao cobre o par inteiro (rotulo e numero) sem
+   tirar a semantica de `<dl>`. O sublinhado no numero e o rotulo aceso dizem
+   que se pode clicar. */
+.profile-stat-btn {
+  position: relative;
+}
+
+.profile-stat-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.profile-stat-btn:hover dt,
+.profile-stat-btn:focus-within dt {
+  color: var(--text);
+}
+
+.profile-stat-btn:hover dd,
+.profile-stat-btn:focus-within dd {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.profile-tabs {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin: var(--space-5) 0 var(--space-5);
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.profile-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+.profile-tab:hover {
+  color: var(--text);
+}
+
+.profile-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+
+@media (max-width: 560px) {
+  .profile-header {
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .profile-username {
+    font-size: var(--text-28);
+  }
+
+  .profile-actions {
+    width: 100%;
+  }
+
+  .profile-stat {
+    padding: 0 var(--space-4);
+  }
+
+  .profile-stat dd {
+    font-size: var(--text-21);
+  }
+}

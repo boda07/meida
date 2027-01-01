@@ -12,6 +12,7 @@
 // Medido a 2026-10-13: sem o `--accent-text`, `#c90303` dava 3,35:1 e
 // `#e50914` 4,20:1 (ambem abaixo). Com ele, todos passam.
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,7 +55,7 @@ function shade(hex, amount) {
   return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 
 /**
  * O MESMO CSS, sem comentarios.

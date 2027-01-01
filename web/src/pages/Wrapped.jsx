@@ -4,6 +4,7 @@ import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import WrappedCard, { imagemWrapped } from "../components/WrappedCard.jsx";
+import { anoInicialWrapped } from "../components/wrappedJanela.js";
 import "./Wrapped.css";
 
 const PRIMEIRO_ANO = 2026;
@@ -79,7 +80,7 @@ export default function Wrapped() {
   const { user } = useAuth();
   const agora = new Date();
   const atual = agora.getFullYear();
-  const [ano, setAno] = useState(atual);
+  const [ano, setAno] = useState(anoInicialWrapped(PRIMEIRO_ANO, agora));
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(false);
   const [tentativa, setTentativa] = useState(0);

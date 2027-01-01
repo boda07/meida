@@ -6,6 +6,7 @@
 // idioma dos titulos (PT -> EN quando nao ha traducao), o filtro de filmes e
 // os campos que a pagina usa. As ligacoes da interface sao verificadas por
 // texto (o JSX nao se monta aqui sem browser).
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -284,7 +285,7 @@ try {
       "a pagina recalcula quando o idioma muda",
       /\[id, tentativa, settings\.titleLang, settings\.overviewLang, t\.idioma\]/.test(pagina)
     );
-    const css = ler("web/src/styles.css");
+    const css = lerEstilos();
     ok_(
       "o link da ficha e a pagina da colecao tem estilos",
       /\.details-collection-link \{/.test(css) &&

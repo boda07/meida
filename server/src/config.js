@@ -95,10 +95,12 @@ export const config = {
 
 export function assertTmdbConfigured() {
   if (!config.tmdb.apiKey && !config.tmdb.accessToken) {
-    throw new Error(
+    const erro = new Error(
       envDesktop
         ? "TMDB nao configurado. Define TMDB_API_KEY ou TMDB_ACCESS_TOKEN em %APPDATA%\\streamapp\\server.env."
         : "TMDB nao configurado. Cria server/.env (ver server/.env.example) e define TMDB_API_KEY ou TMDB_ACCESS_TOKEN."
     );
+    erro.code = "tmdb-por-configurar";
+    throw erro;
   }
 }

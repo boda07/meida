@@ -1,0 +1,60 @@
+/* ===== Error boundary (crash de render) ===== */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 70vh;
+  padding: var(--space-6) 5%;
+  text-align: center;
+}
+.error-boundary .btn {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+.error-boundary-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.error-boundary-actions .btn {
+  margin-top: 0;
+}
+.error-boundary-detail {
+  max-width: 90%;
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: var(--text-12);
+  text-align: left;
+}
+
+.status.error {
+  color: var(--accent-text);
+}
+
+.loading-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 280px;
+  color: var(--text-muted);
+}
+
+.loading-status.compact {
+  min-height: 150px;
+  padding-top: var(--space-7);
+}
+
+.loading-ring {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  animation: loading-rotate 1.15s linear infinite;
+}

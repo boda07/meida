@@ -192,6 +192,34 @@ async function get(path, params = {}, signal) {
   return handle(await fetch(url, { headers: authHeaders(), signal }));
 }
 
+const fichas = new Map();
+const VALIDADE_FICHA = 60_000;
+const LIMITE_FICHAS = 24;
+
+function pedirFicha(type, id) {
+  const path = "/api/details";
+  const params = { type, id: String(id), ...langParams() };
+  const chave = JSON.stringify([fullUrl(path), params, tokenStore.get()]);
+  const guardada = fichas.get(chave);
+  if (guardada && guardada.validaAte > Date.now()) return guardada.pedido;
+
+  const ficha = { validaAte: Infinity };
+  ficha.pedido = get(path, params).then(
+    (dados) => {
+      ficha.validaAte = Date.now() + VALIDADE_FICHA;
+      return dados;
+    },
+    (erro) => {
+      if (fichas.get(chave) === ficha) fichas.delete(chave);
+      throw erro;
+    },
+  );
+  fichas.delete(chave);
+  fichas.set(chave, ficha);
+  if (fichas.size > LIMITE_FICHAS) fichas.delete(fichas.keys().next().value);
+  return ficha.pedido;
+}
+
 async function post(path, body) {
   return handle(
     await fetch(fullUrl(path), {
@@ -230,7 +258,7 @@ export const api = {
   catalogRow: (row, opts = {}) =>
     get(`/api/rows/${encodeURIComponent(row)}`, { ...opts, ...langParams() }),
   search: (q, signal) => get("/api/search", { q, ...langParams() }, signal),
-  details: (type, id) => get("/api/details", { type, id, ...langParams() }),
+  details: pedirFicha,
   collection: (id) => get("/api/collection", { id, ...langParams() }),
   person: (source, id, opts = {}) =>
     get("/api/person", { source, id, ...opts, ...langParams() }),

@@ -1,0 +1,101 @@
+/* ===== Pagina de colecao ("Parte de X") ===== */
+.collection-page {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.collection-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 320px;
+  background-size: cover;
+  background-position: center 20%;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0%, transparent 100%);
+}
+
+.collection-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.collection-poster {
+  flex: 0 0 auto;
+  width: 180px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.collection-info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.collection-etiqueta {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.collection-nome {
+  margin: 0 0 var(--space-3);
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(26px, 3.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.collection-sinopse {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.6;
+}
+
+.collection-filmes {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--space-5);
+}
+
+.collection-filmes .all-grid {
+  margin-top: var(--space-4);
+}
+
+.collection-page.status.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .collection-poster {
+    width: 120px;
+  }
+
+  .collection-head {
+    gap: var(--space-4);
+  }
+}

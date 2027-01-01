@@ -1,0 +1,100 @@
+/* ===== Auth ===== */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 120px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(0, 0, 0, 0.75);
+  padding: var(--space-6);
+  border-radius: var(--radius-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-card h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-28);
+}
+
+.auth-card button[type="submit"] {
+  width: 100%;
+}
+
+/* Enquanto o login espera pela resposta do servidor, o botao mostra o anel
+   de carregamento. Sem isto o botao fica com o texto "..." e nao se percebe se
+   a app continua a funcionar ou se a password esta errada. */
+.auth-card button[type="submit"]:disabled {
+  cursor: wait;
+}
+
+.auth-card button[type="submit"] .loading-status {
+  padding: 0;
+  background: none;
+  color: var(--text);
+}
+
+.auth-card button[type="submit"] .loading-ring {
+  width: 15px;
+  height: 15px;
+  animation-duration: 0.85s;
+}
+
+.auth-card button[type="submit"] .loading-ring span {
+  width: 3px;
+  height: 3px;
+  opacity: 0.35;
+  transform-origin: 50% 7.5px;
+  background: var(--text);
+}
+
+/* O anel gira, por isso os pontos ficam sobre a linha de base do texto. */
+.auth-card button[type="submit"] .loading-copy {
+  min-width: 0;
+  font-size: var(--text-16);
+  align-items: center;
+}
+
+.auth-error {
+  color: var(--danger);
+  font-size: var(--text-14);
+}
+
+.auth-switch {
+  font-size: var(--text-14);
+  color: var(--text-muted);
+  text-align: center;
+  margin: 0;
+}
+
+.auth-switch a {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Entrar/criar conta sem navegacao: cartao centrado e link de volta. */
+.auth-page {
+  align-items: center;
+  min-height: 100vh;
+  padding: 80px var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.auth-voltar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-voltar:hover {
+  color: var(--text);
+}

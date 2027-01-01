@@ -1,0 +1,99 @@
+/* ===== Perfil dropdown ===== */
+.profile {
+  position: relative;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Renderizacao do avatar (imagem / emoji / inicial) */
+.avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-emoji,
+.avatar-initial {
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.avatar-emoji {
+  background: var(--line);
+}
+
+.avatar-initial {
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.avatar:hover .avatar-emoji,
+.avatar:hover .avatar-initial {
+  filter: brightness(1.12);
+}
+
+.profile-menu {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  min-width: 180px;
+  background: rgba(20, 20, 26, 0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-modal);
+  padding: var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-name {
+  padding: var(--space-2) var(--space-4);
+  color: var(--accent-text);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-14);
+}
+
+.profile-menu a,
+.profile-menu button {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: var(--text-14);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.profile-menu a:hover,
+.profile-menu button:hover {
+  background: var(--line);
+}
+
+.profile-menu .profile-sair {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+
+.profile-upd-msg {
+  padding: var(--space-1) var(--space-4) var(--space-2);
+  font-size: var(--text-12);
+  color: var(--text-muted);
+}

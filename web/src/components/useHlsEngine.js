@@ -69,14 +69,18 @@ export function useHlsEngine({ src, isM3U8, videoRef, onErro }) {
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!src || isM3U8 === false) {
-      // Ficheiro progressivo ou sem fonte: nao precisa do hls.js.
-      if (video) video.src = src;
+    // O AirPlay precisa de um URL de vídeo que a TV consiga reproduzir.
+    const hlsAirPlay = typeof video?.webkitShowPlaybackTargetPicker === "function" &&
+      video.canPlayType("application/vnd.apple.mpegurl");
+    if (!src || isM3U8 === false || hlsAirPlay) {
+      const falhou = () => onErroRef.current?.();
+      if (hlsAirPlay) video.addEventListener("error", falhou);
+      if (video) video.src = src || "";
       hlsRef.current = null;
       setNiveis([]);
       setNivelAuto(true);
       setAtivo(0);
-      return;
+      return hlsAirPlay ? () => video.removeEventListener("error", falhou) : undefined;
     }
 
     let cancelado = false;

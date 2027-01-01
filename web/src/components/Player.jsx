@@ -66,9 +66,7 @@ export default function Player({
 
   // Com o autoplay DESLIGADO, o iframe so nasce depois de um clique.
   const [arrancado, setArrancado] = useState(() => autoplay);
-  // Estado de erro da fonte nativa (separado do fallback).
-  const [retoma, setRetoma] = useState(null);
-  const [erroFonte, setErroFonte] = useState(null);
+  const [posicaoFallback, setPosicaoFallback] = useState(null);
 
   // Só entram fontes com URL http(s) — um `data:` URL não é um player.
   const lista = useMemo(
@@ -83,28 +81,13 @@ export default function Player({
     setArrancado(autoplay);
   }, [lista, autoplay]);
 
-  // Auto-fallback de fontes: index, active, loaded, reloadKey, trocada, marcarCarregado.
-  // O hook gere o index (troca por timeout, health-check ou erro fatal) e devolve
-  // o active correspondente. O Player nao calcula active sozinho antes do hook.
+  useEffect(() => setPosicaoFallback(null), [lista, startIndex, manual]);
+
   const {
-    index,
-    active,
-    loaded,
-    reloadKey,
-    trocada,
-    marcarCarregado,
-    setIndex,
-    setLoaded,
-    setTrocada,
-    setReloadKey,
-    nextAlive,
-  } = usePlayerFallback({
-    lista,
-    deadIds,
-    startIndex,
-    manual,
-    arrancado,
-  });
+    index, active, loaded, reloadKey, erro, marcarCarregado, mudarAposFalha, tentarDeNovo,
+  } = usePlayerFallback({ lista, deadIds, startIndex, manual, arrancado });
+  const erroFonte = erro ? active?.name || active?.provider || true : null;
+  const inicio = posicaoFallback ?? startAt;
 
   // Avisa a ficha quando a fonte ativa muda sozinha (timeout/health-check),
   // para o seletor marcar a que esta mesmo a dar. Nao e' escolha manual: quem
@@ -115,7 +98,7 @@ export default function Player({
 
   // O VixSrc aceita `startAt` no URL; no VidRift a retoma vai por postMessage.
   const finalSrc = active
-    ? adicionarInicioNoEmbed(applyPlaybackPrefs(active.embedUrl, { autoplay, autoskip: settings.autoskip }), startAt)
+    ? adicionarInicioNoEmbed(applyPlaybackPrefs(active.embedUrl, { autoplay, autoskip: settings.autoskip }), inicio)
     : null;
 
   // Fonte nativa: o servidor devolve o m3u8 (ou mp4) e as legendas em claro.
@@ -127,7 +110,7 @@ export default function Player({
   // Sem relay configurado, o iframe da fonte abre de imediato — e' o leitor que
   // o site sempre teve.
   const nativoUrl =
-    active?.native && (!noBrowser() || baseNativo()) ? active.embedUrl : null;
+    arrancado && active?.native && (!noBrowser() || baseNativo()) ? active.embedUrl : null;
   const {
     nativoPronto,
     codigo: nativoCodigo,
@@ -140,6 +123,9 @@ export default function Player({
     nativeParams: active?.nativeParams,
   });
   const isNativoPronto = Boolean(nativoPronto);
+  const falhouNativo = Boolean(nativoCodigo || nativoFalhouPedido);
+  // Espera pelo vídeo nativo antes de montar conteúdo de um fornecedor externo.
+  const podeMontarIframe = arrancado && !erro && (!nativoUrl || (manual && falhouNativo));
 
   // Sincronizacao por postMessage dos players em iframe (VidRift/VixSrc):
   // progresso para "Continua a ver" e play/pausa do Watch Party. So' atua
@@ -147,10 +133,10 @@ export default function Player({
   useEmbedSync({
     iframeRef,
     active,
-    startAt,
+    startAt: inicio,
     onProgress,
     reloadKey,
-    montado: arrancado && !isNativoPronto,
+    montado: podeMontarIframe && !isNativoPronto,
   });
 
   // O texto do "pedido falhou" e a traducao do codigo vivem aqui (e nao no
@@ -169,44 +155,28 @@ export default function Player({
         : mensagemNativo(nativoCodigo, t)
       : null;
 
-  // Escolher outra fonte limpa o aviso de erro da anterior.
-  useEffect(() => {
-    setErroFonte(null);
-  }, [active]);
-
   // Sem fonte nativa a dar (iframe, erro ou autoplay desligado) nao ha' mini-player.
   useEffect(() => {
     if (!arrancado || !isNativoPronto || erroFonte) onMiniInfo?.(null);
   }, [arrancado, isNativoPronto, erroFonte, onMiniInfo]);
 
-  // Erro fatal do hls.js na fonte nativa: mesma logica do timeout de 15s,
-  // mas com a escolha manual a tranca e' a mesma: fica na fonte com o aviso e
-  // o botao "Tentar de novo" em vez de saltar para outra sozinho.
   const onErroNativo = useCallback(() => {
-    if (manual) {
-      setErroFonte(active?.name || null);
-      setLoaded(false);
-      return;
-    }
-    const proximo = nextAlive(index, lista, deadIds);
-    if (proximo === index) {
-      // Sem alternativa: fica com a fonte partida e mostra o botao de tentar
-      // de novo. Nao faz sentido marcar loaded, senão o player fica parado.
-      setErroFonte(active?.name || null);
-      setLoaded(false);
-      return;
-    }
-    setTrocada(active?.name || null);
-    setIndex(proximo);
-    setReloadKey((k) => k + 1);
-    setLoaded(false);
-    setErroFonte(null);
-  }, [manual, index, lista, deadIds, active, nextAlive, setIndex, setLoaded, setTrocada, setReloadKey]);
+    const tempo = tempoVivoRef?.current;
+    if (Number.isFinite(tempo) && tempo > 1) setPosicaoFallback(tempo);
+    mudarAposFalha();
+  }, [mudarAposFalha, tempoVivoRef]);
+
+  useEffect(() => {
+    if (arrancado && !manual && nativoUrl && falhouNativo) onErroNativo();
+  }, [arrancado, manual, nativoUrl, falhouNativo, onErroNativo]);
+
+  function repetir(tempo) {
+    if (Number.isFinite(tempo) && tempo > 1) setPosicaoFallback(tempo);
+    if (nativoUrl) tentarNativo();
+    tentarDeNovo();
+  }
 
   if (!active) return null;
-
-  const mesmaTentativa = retoma?.fonte === nativoUrl && retoma.audio === audio &&
-    retoma.season === season && retoma.episode === episode && retoma.reloadKey === reloadKey;
 
   return (
     <>
@@ -218,18 +188,13 @@ export default function Player({
           fonte={active?.name || ""}
           tipo={tipo}
           id={id}
-          startAt={mesmaTentativa ? retoma.tempo : startAt}
+          startAt={inicio}
           autoIniciar={autoIniciar}
           onProgress={onProgress}
           onLoaded={marcarCarregado}
           onErro={onErroNativo}
           erro={erroFonte}
-          onTentar={(tempo) => {
-            setRetoma({ fonte: nativoUrl, audio, season, episode, tempo, reloadKey: reloadKey + 1 });
-            setErroFonte(null);
-            setReloadKey((k) => k + 1);
-            setLoaded(false);
-          }}
+          onTentar={repetir}
           intro={nativoPronto.intro}
           outro={nativoPronto.outro}
           season={season}
@@ -253,22 +218,17 @@ export default function Player({
           }
         />
       ) : (
-        <>
-        {active?.native && nativoMensagem && (
-          <div className="player-aviso" role="status">
-            <div className="player-aviso-texto">
-              <strong>{nativoMensagem}</strong>
-              <span>
-                {t("A usar o leitor alternativo. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo.")}
-              </span>
-            </div>
-            <button type="button" className="player-aviso-btn" onClick={tentarNativo}>
+        <div className="player">
+        {manual && nativoMensagem && (
+          <details className="player-aviso">
+            <summary>{t("Detalhes da fonte")}</summary>
+            <p>{nativoMensagem}</p>
+            <button type="button" className="player-aviso-btn" onClick={() => repetir()}>
               {t("Tentar de novo")}
             </button>
-          </div>
+          </details>
         )}
-        <div className="player">
-          {arrancado ? (
+          {podeMontarIframe ? (
             <iframe
               key={reloadKey}
               ref={iframeRef}
@@ -284,9 +244,10 @@ export default function Player({
               // para fora e' bloqueado SEM abrir o browser. Os popups ja sao
               // negados pelo `setWindowOpenHandler` do Electron.
               onLoad={marcarCarregado}
+              onError={mudarAposFalha}
               allow={`${autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; picture-in-picture`}
             />
-          ) : (
+          ) : !arrancado ? (
             <button
               type="button"
               className="player-arrancar"
@@ -298,17 +259,14 @@ export default function Player({
               </svg>
               <span>{t("Carregar vídeo")}</span>
             </button>
-          )}
-          {arrancado && (
+          ) : null}
+          {podeMontarIframe && (
             <button
               type="button"
               className="player-reload"
-              title={t("Recarregar fonte (se não carregar / erro 520)")}
+              title={t("Recarregar fonte")}
               aria-label={t("Recarregar fonte")}
-              onClick={() => {
-                setReloadKey((k) => k + 1);
-                setLoaded(false);
-              }}
+              onClick={() => repetir()}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="23 4 23 10 17 10" />
@@ -317,39 +275,24 @@ export default function Player({
               </svg>
             </button>
           )}
-          {arrancado && !loaded && active.name && (
-            <span className="player-loading-hint muted" style={{ position: "absolute", right: 8, bottom: 8, fontSize: 12 }}>
-              {t("{nome} · a carregar...", { nome: active.name })}
-            </span>
+          {arrancado && !loaded && !erroFonte && (
+            <div className="player-a-preparar" role="status">{t("A preparar o vídeo…")}</div>
           )}
-          {arrancado && trocada && loaded && (
-            <span className="player-loading-hint muted" style={{ position: "absolute", left: 8, bottom: 8, fontSize: 12 }}>
-              {t("{fonte} não carregou · a usar {nome}", {
-                fonte: trocada,
-                nome: active?.name,
-              })}
-            </span>
-          )}
-          {arrancado && erroFonte && !loaded && (
-            <div className="player-erro">
-              <span className="player-erro-texto">{t("{fonte} falhou", { fonte: erroFonte })}</span>
+          {arrancado && erroFonte && (
+            <div className="player-erro" role="alert">
+              <span className="player-erro-texto">{t("Não foi possível carregar o vídeo.")}</span>
               <button
                 type="button"
                 className="player-reload"
-                onClick={() => {
-                  setErroFonte(null);
-                  setReloadKey((k) => k + 1);
-                  setLoaded(false);
-                }}
+                onClick={() => repetir()}
                 title={t("Tentar de novo")}
               >
                 {t("Tentar de novo")}
               </button>
             </div>
           )}
-          {arrancado && <FullscreenButton targetRef={iframeRef} />}
+          {podeMontarIframe && <FullscreenButton targetRef={iframeRef} />}
         </div>
-        </>
       )}
     </>
   );

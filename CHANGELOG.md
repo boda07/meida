@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.7
+
+- **MEIDA Wrapped até 7 de janeiro** — novo `web/src/components/wrappedJanela.js` (`wrappedVisivel`, `anoInicialWrapped`, `JANEIRO_ATE = 7`): a Home mostra `WrappedLink` em dezembro e de 1 a 7 de janeiro (`Home.jsx`), e em janeiro a página `/wrapped` abre no ano que acabou em vez do ano novo vazio (`Wrapped.jsx`, `useState(anoInicialWrapped(PRIMEIRO_ANO, agora))`). A opção do seletor continua a incluir o ano atual.
+- **Trabalho pendente da pasta Codex** — inclui a divisão de `web/src/styles.css` em módulos em `web/src/styles/` lidos por `web/lerEstilos.js` (o índice só admite `@import` de módulos locais; build e verificações usam a mesma ordem), «Enviar para TV» no leitor (`EnviarParaTv.jsx`, `googleCast.js`, AirPlay/Chromecast), `MenuReproducao.jsx`, `PainelDiario.jsx` com `entradasDiario.js`/`useDiario.js`, `LinkFicha.jsx`, `carregarFicha.js`, `useLarguraGrafico.js` e `fallbackFontes.js` (ordem da fonte inicial e das mortas).
+
 ## 2.0.6
 
 - **Configuração do servidor no Windows** — o `.env` deixa de ir no pacote (`!.env` no filtro de `extraResources` do `package.json`). O app empacotado lê `%APPDATA%\streamapp\server.env` através de `MEIDA_SERVER_ENV` (`electron/main.cjs`, `server/src/config.js`); em desenvolvimento e em servidores continua a usar `server/.env` ou o ambiente. O instalador NSIS (`build/installer.nsh`, `customInit`) copia `$INSTDIR\resources\server\.env` para `%APPDATA%\streamapp\server.env` antes de substituir a instalação, só se o destino não existir; se a cópia falhar, aborta e mantém a versão antiga. `assertTmdbConfigured` e a Home deixam de apontar para `server/.env` no app instalado. `README.md` documenta o caminho.

@@ -1,3 +1,4 @@
+import LinkFicha from "../components/LinkFicha.jsx";
 // «Escolher para os dois»: a interseccao das duas watchlists, a
 // compatibilidade de gosto e a lista partilhada do par.
 //
@@ -34,7 +35,7 @@ function CartaoTitulo({ item, romaji, onRemove }) {
   const poster = imageUrl(item.poster, "w342");
   return (
     <div className="duo-card">
-      <Link
+      <LinkFicha
         to={`/details/${item.type}/${item.tmdbId}`}
         className="card card-portrait"
       >
@@ -50,7 +51,7 @@ function CartaoTitulo({ item, romaji, onRemove }) {
             <h3 className="card-title">{titulo}</h3>
           </div>
         </div>
-      </Link>
+      </LinkFicha>
       {onRemove && (
         <button
           type="button"

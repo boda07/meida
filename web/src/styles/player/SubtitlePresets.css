@@ -1,0 +1,101 @@
+/* ===== Legendas próprias e presets (popup do player) ===== */
+.sub-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pc-pop .sub-preset {
+  width: auto;
+  justify-content: center;
+  padding: var(--space-2) var(--space-2);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-16));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-12);
+}
+
+.pc-pop .sub-preset:hover {
+  border-color: var(--accent);
+}
+
+.pc-pop .sub-preset::after {
+  content: none;
+}
+
+.sub-preset-guardar {
+  border-style: dashed;
+}
+
+.sub-cc-ficheiro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px dashed rgb(var(--overlay) / var(--alpha-25));
+  border-radius: 8px;
+  font-size: var(--text-14);
+  cursor: pointer;
+}
+
+.sub-cc-ficheiro input {
+  display: none;
+}
+
+.sub-cc-ficheiro.on {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sub-cc-dica {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-11);
+  color: var(--muted, var(--neutral-200));
+}
+
+.sub-cc-erro {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-12);
+  color: var(--danger-text);
+}
+
+.sub-cc-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pc-pop .sub-cc-linha > button:first-child {
+  flex: 1;
+}
+
+.sub-cc-apagar {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted, var(--neutral-200));
+  cursor: pointer;
+}
+
+.sub-cc-apagar:hover {
+  color: var(--text);
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+/* Etiqueta de audio por episodio (SUB / DUB). Vem do catalogo do Anikoto e
+   fica no fim da linha, discreta: e' informacao, nao um botao. */
+.ep-audio {
+  margin-left: auto;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  border-radius: 999px;
+  color: var(--muted, var(--neutral-200));
+  font-size: var(--text-11);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}

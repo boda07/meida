@@ -1,0 +1,322 @@
+.player video::cue {
+  font-size: calc(100% * var(--sub-tamanho, 1));
+  color: var(--sub-cor, var(--text));
+  /* A caixa: cor + opacidade vem numa `rgba()` ja' montada em JS
+     (`legendas.js`, `fundoRgba`), porque o `::cue` e' o sitio onde uma sintaxe
+     mais nova falha em silencio. */
+  background: var(--sub-fundo, rgba(0, 0, 0, 0.6));
+  /* O contorno (Character Edge): uma sombra suave, um contorno de 8 sombras de
+     1 px, uma sombra dura para baixo, ou nada — ver `CONTORNOS` em
+     `legendas.js`. */
+  text-shadow: var(--sub-sombra, 0 1px 3px rgba(0, 0, 0, 0.95));
+}
+.player video::-webkit-media-text-track-container {
+  transition: transform 0.25s;
+  transform: translateY(var(--sub-posicao, 0%));
+}
+
+.player:has(.pc-barra:not(.escondida)) video::-webkit-media-text-track-container {
+  transform: translateY(calc(var(--sub-posicao, 0%) - 64px));
+}
+
+.player video.legenda-fonte video::cue {
+  font-family: var(--sub-fonte);
+}
+
+/* O Firefox e' mais picuinhas com `::cue` e ignora `background`; o contorno
+   serve de fallback la (o texto continua legivel sem a caixa). */
+.player video::cue(:focus) {
+  color: var(--sub-cor, var(--text));
+}
+.sub-cc {
+  /* Ver o comentario em `.pc-qual`: o popup ancora a' barra. */
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.sub-cc-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.sub-cc-btn:hover {
+  background: rgb(var(--overlay) / var(--alpha-16));
+}
+
+.sub-cc-btn:active {
+  transform: scale(0.92);
+}
+
+/* Legenda ligada: fundo marcado com a cor de destaque, para se ver sem abrir
+   o menu. */
+.sub-cc-btn.on {
+  background: rgba(201, 3, 3, 0.18);
+  color: var(--accent-text, var(--accent-text));
+  box-shadow: inset 0 -2px 0 var(--accent, var(--accent));
+}
+
+.sub-cc-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.pc-pop {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 10px;
+  width: 268px;
+  /* Num player estreito o popup nao pode sair do ecra pela esquerda. */
+  max-width: calc(100vw - 28px);
+  /* 480 px e' o tecto que cabe acima da barra num player de 16:9 a 1000 px
+     de largura. Com 62vh o topo saia do ecra no laboratorio (558 px). */
+  max-height: min(62vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border-radius: 12px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  background: rgba(15, 15, 19, 0.97);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--overlay) / var(--alpha-20)) transparent;
+  /* 0,14 s: entra sem se fazer esperar. Chega para o olho perceber de onde veio. */
+  animation: pc-pop-entrar 0.14s ease-out;
+}
+
+.pc-pop::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pc-pop::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(var(--overlay) / var(--alpha-20));
+}
+
+@keyframes pc-pop-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pc-pop button {
+  /* `flex` + `space-between`: o visto da opcao escolhida fica na direita, como
+     numa lista de menu, sem precisar de um elemento so' para ele. */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: var(--space-2) var(--space-2);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: var(--text-14);
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.pc-pop button:hover {
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+/* A legenda escolhida. O fundo tingido diz qual esta' ligada mesmo sem ler o
+   texto, e o visto fica na direita (ver o `flex` acima). */
+.pc-pop button.on {
+  color: var(--text);
+  font-weight: 700;
+  background: rgba(201, 3, 3, 0.18);
+}
+
+.pc-pop button.on:hover {
+  background: rgba(201, 3, 3, 0.26);
+}
+
+.pc-pop button.on::after {
+  content: "\2713";
+  color: var(--accent-text, var(--accent-text));
+  font-size: var(--text-12);
+}
+
+/* O popup divide-se em duas secoes: a lista de legendas e as opcoes de como
+   mostrar. O divisor e' fino e semMargem — o popup ja tem o seu padding. */
+.sub-previa {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border-radius: 8px;
+  background:
+    linear-gradient(115deg, rgb(var(--overlay) / var(--alpha-12)), transparent 55%),
+    var(--bg-surface3);
+  text-align: center;
+  font-family: var(--sub-fonte, inherit);
+  color: var(--sub-cor, var(--text));
+  font-size: calc(13px * var(--sub-tamanho, 1));
+  line-height: 1.35;
+  text-shadow: var(--sub-sombra, 0 1px 3px rgba(0, 0, 0, 0.95));
+}
+
+/* O `::cue` pinta a caixa por linha; aqui a linha e' o `<span>`. */
+.sub-previa span {
+  background: var(--sub-fundo, rgba(0, 0, 0, 0.6));
+  border-radius: 3px;
+  padding: 0 var(--space-2);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.pc-pop-sec + .pc-pop-sec {
+  border-top: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.pc-pop-titulo {
+  margin: var(--space-2) var(--space-2) var(--space-1);
+  font-size: var(--text-11);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  font-weight: 800;
+}
+
+/* Cada opcao e' uma linha: nome a esquerda, controlo a direita. */
+.pc-pop-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  border-radius: 8px;
+  font-size: var(--text-12);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A linha realca ao passar o rato: sem isto nao se percebia que o nome e' o
+   rotulo do controlo que esta' ao lado. */
+.pc-pop-linha:hover {
+  background: var(--line-soft);
+}
+
+.pc-pop-linha > span {
+  flex: 1;
+  min-width: 0;
+  color: rgb(var(--overlay) / var(--alpha-90));
+}
+
+/* O `<select>` do sistema traz a caixa do Windows e um triangulo cinzento que
+   nao combinam com o popup escuro. Aqui perde o desenho nativo e ganha o mesmo
+   setao do resto da app (SVG na `background-image`). */
+.pc-pop-linha select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 108px;
+  max-width: 46%;
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border-radius: 8px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  background-color: var(--line-soft);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 9px;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-12);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pc-pop-linha select:hover {
+  border-color: rgb(var(--overlay) / var(--alpha-25));
+  background-color: var(--line);
+}
+
+/* A lista aberta e' do sistema, mas o fundo das opcoes pode ser escuro. */
+.pc-pop-linha select option {
+  background: var(--bg-surface2);
+  color: var(--text);
+}
+
+/* O slider continua o nativo (`accent-color`), que ja' pinta a parte andada e
+   combina com o acento; so' cresce em altura para o dedo o apanhar. */
+.pc-pop-linha input[type="range"] {
+  width: 96px;
+  height: 18px;
+  accent-color: var(--accent, var(--accent));
+  cursor: pointer;
+}
+.pc-pop-linha-slider {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+.pc-pop-linha-slider > span {
+  flex: 1 1 auto;
+}
+
+.pc-pop-linha-slider > em {
+  order: 2;
+}
+
+.pc-pop-linha-slider > input[type="range"] {
+  order: 3;
+  flex: 1 1 100%;
+  width: auto;
+  margin: var(--space-1) 0 var(--space-1);
+}
+
+.pc-pop-linha em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: right;
+  opacity: 0.75;
+}
+
+.sub-cc-repor {
+  justify-content: center;
+  margin: var(--space-2) var(--space-2) var(--space-1);
+  padding: var(--space-2) var(--space-2) !important;
+  font-size: var(--text-12) !important;
+  font-weight: 600;
+  opacity: 0.85;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-16)) !important;
+  border-radius: 8px !important;
+  background: rgb(var(--overlay) / var(--alpha-04)) !important;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.sub-cc-repor:hover {
+  opacity: 1;
+  background: rgb(var(--overlay) / var(--alpha-08)) !important;
+  border-color: rgb(var(--overlay) / var(--alpha-25)) !important;
+}
+
+/* O seletor de qualidade que vivia aqui (`Qualidade:` + `<select>`, por baixo do
+   video) foi para dentro da barra de controlos — ver `QualityMenu.jsx`. Antes
+   ficava a flutuar fora do jogador, o que se via quando a barra ficou nossa. */

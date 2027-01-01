@@ -35,8 +35,14 @@ export function fonteGuardada(porTipo, tipo, lista) {
   return (lista || []).some((e) => e.provider === v) ? v : null;
 }
 
-export function useFontes({ details, season, episode, animeAudio, settings, update, onError }) {
-  const [embeds, setEmbeds] = useState([]);
+const SEM_FONTES = [];
+
+export function useFontes({ details, season, episode, animeAudio, settings, update, aReproduzir }) {
+  const [resultado, setResultado] = useState(null);
+  const [tentativa, setTentativa] = useState(0);
+  const chave = JSON.stringify([details?.type, details?.id, season, episode, animeAudio, tentativa]);
+  const atual = resultado?.chave === chave ? resultado : null;
+  const embeds = atual?.embeds ?? SEM_FONTES;
   const [active, setActive] = useState(null);
   // Indice activo do player (para o Player fazer fallback/timeout a partir dele).
   const [playerIndex, setPlayerIndex] = useState(0);
@@ -103,15 +109,8 @@ export function useFontes({ details, season, episode, animeAudio, settings, upda
     [pickDefault, settings.lastSource, details?.type]
   );
 
-  // Escolher a fonte a mao. **Uma so funcao para os dois `SourceSelector`** (o de
-  // cima e' o de sempre, o de baixo o do separador p2p/torrents) — estavam
-  // duplicados e qualquer correccao a um tinha de ser feita duas vezes, que e'
-  // como nasce um "aqui funciona, ali nao".
-  //
-  // Os tres passos, e o terceiro e' o que faltava:
-  //   1. abre nesta fonte e posiciona o player nela;
-  //   2. trava o auto-fallback (a escolha e' da pessoa);
-  //   3. guarda nas Definicoes, POR TIPO, para o proximo episodio ja abrir nela.
+  // A escolha manual vale para esta reprodução. A preferência fica guardada
+  // por tipo para que o episódio seguinte possa começar pela mesma fonte.
   function escolherFonte(e) {
     setActive(e);
     const idx = embeds.findIndex((x) => x.provider === e?.provider);
@@ -133,47 +132,43 @@ export function useFontes({ details, season, episode, animeAudio, settings, upda
     });
   }
 
-  // Carregar fontes quando temos contexto suficiente.
+  function tentarFontes() {
+    setFonteManual(false);
+    setTentativa((n) => n + 1);
+  }
+
+  // Carregar apenas quando se pede reprodução e descartar respostas de outro episódio.
   useEffect(() => {
-    if (!details) return;
+    if (!details || !aReproduzir) return;
+    let vivo = true;
     setActive(null);
-    // Anime: fontes por id do MyAnimeList (MegaPlay/VidLink/VidSrc.cc), sem TMDB.
-    if (details.isAnime) {
-      api
-        .sources({
-          // **`type` tem de vir.** O servidor usa-o para saber que e' um anime:
-          // sem `type`, um anime que nao tem fontes caia na mensagem de filme
-          // ("falta o parametro tmdb"), que manda quem investiga para o lado
-          // errado — o problema e' a AniList, nao o TMDB. Ate' 2026-10-20 este
-          // `type` faltava e a mensagem de anime nunca era mostrada.
+    setFonteManual(false);
+    const opts = details.isAnime
+      ? {
           type: "anime",
           mal: details.malId,
           anilist: details.anilistId,
           episode: details.isMovie ? 1 : episode,
           audio: animeAudio,
-        })
-        .then((d) => {
-          setEmbeds(d.embeds);
-          abrirEscolhendo(d.embeds);
-        })
-        .catch((e) => onError(e.message));
-      return;
-    }
-
-    const opts = { type: details.type, tmdb: details.id, imdb: details.imdbId };
-    if (details.type === "tv") {
-      opts.season = season;
-      opts.episode = episode;
-    }
+        }
+      : {
+          type: details.type,
+          tmdb: details.id,
+          imdb: details.imdbId,
+          ...(details.type === "tv" && { season, episode }),
+        };
     api
       .sources(opts)
       .then((d) => {
-        setEmbeds(d.embeds);
-        abrirEscolhendo(d.embeds);
+        if (!vivo) return;
+        const lista = (d.embeds || []).filter((e) => /^https?:\/\//i.test(String(e.embedUrl || "")));
+        abrirEscolhendo(lista);
+        setResultado({ chave, embeds: lista, erro: false });
       })
-      .catch((e) => onError(e.message));
+      .catch(() => { if (vivo) setResultado({ chave, erro: true }); });
+    return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [details, season, episode, animeAudio]);
+  }, [aReproduzir, details, chave]);
 
   return {
     embeds,
@@ -188,5 +183,8 @@ export function useFontes({ details, season, episode, animeAudio, settings, upda
     wantedSourceRef,
     activeProviderRef,
     deadProviders,
+    aCarregarFontes: aReproduzir && !atual,
+    erroFontes: Boolean(atual?.erro),
+    tentarFontes,
   };
 }

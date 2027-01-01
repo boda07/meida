@@ -1,0 +1,276 @@
+.st {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-7);
+  align-items: start;
+  margin-bottom: var(--space-6);
+}
+
+/* As tres medidas do topo ocupam a largura toda, acima das colunas: sao a
+   resposta curta, e nao devem ficar prensadas numa coluna. */
+.st-cabecalho {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 0 var(--space-5);
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+.st-cifra {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: 0 var(--space-6) 0 0;
+  margin-right: var(--space-6);
+  border-right: 1px solid var(--line);
+}
+
+.st-cifra:last-child {
+  border-right: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+.st-cifra dt {
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.st-cifra dd {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--accent) 82%, var(--text));
+}
+
+/* A frase: uma leitura em portugues do que os numeros querem dizer. E' o que
+   separa "79" de "as notas estão concentradas na zona alta" — o numero sozinho
+   obriga a pessoa a fazer a conta. */
+.st-frase {
+  grid-column: 1 / -1;
+  margin: calc(var(--space-2) * -1) 0 0;
+  max-width: 70ch;
+  font-size: var(--text-14);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.st-frase strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.st-espectro-linha {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+.st-espectro-marco,
+.st-espectro-mediana {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.st-espectro-marco {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgb(var(--overlay) / var(--alpha-50));
+}
+
+/* A mediana e' o dado principal: mais alta, e' o vermelho da marca. */
+.st-espectro-mediana {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.st-espectro-legendas {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: var(--text-12);
+  color: var(--text-muted);
+}
+
+.st-espectro-legendas strong {
+  display: block;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-16);
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-bloco {
+  min-width: 0;
+}
+
+.st-bloco-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.st-titulo {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-14);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+/* O asterisco ao lado do titulo ("8 de 24") diz que a lista esta cortada, sem
+   ocupar uma linha so para isso. */
+.st-nota {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.st-linhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.st-row {
+  display: grid;
+  grid-template-columns: minmax(60px, 116px) minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.st-name {
+  font-size: var(--text-14);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-bar {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.st-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.st-n {
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text);
+}
+
+/* "Mais vistos": lista com miniatura, porque aqui o titulo e' o conteudo — ao
+   contrario das barras, onde so o genero interessa. */
+.st-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.st-top-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line-soft);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.st-top-linha:hover .st-top-nome {
+  color: var(--accent-text);
+}
+
+.st-top-linha:last-child {
+  border-bottom: none;
+}
+
+.st-top-img {
+  width: 32px;
+  height: 45px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--line-soft);
+}
+.st-top-sem {
+  display: block;
+}
+
+.st-top-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-14);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-top-nota {
+  flex: 0 0 auto;
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+
+.st-vazio {
+  padding: var(--space-5) 0;
+  max-width: 60ch;
+}
+
+@media (max-width: 900px) {
+  .st {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 560px) {
+  .st-cabecalho {
+    gap: var(--space-5) var(--space-5);
+  }
+
+  .st-cifra dd {
+    font-size: var(--text-21);
+  }
+
+  /* Numa coluna estreita o rotulo fica com 40% e a barra com o resto: se o
+     rotulo roubar mais, a barra vira um risco e deixa de se ver a diferenca
+     entre dois generos. */
+  .st-row {
+    grid-template-columns: minmax(52px, 40%) minmax(0, 1fr) 32px;
+    gap: var(--space-2);
+  }
+}

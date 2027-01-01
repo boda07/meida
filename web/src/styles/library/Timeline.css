@@ -1,0 +1,192 @@
+.tl {
+  margin-top: var(--space-3);
+}
+
+.tl-nota {
+  font-size: var(--text-14);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-3);
+}
+
+.tl-nota-fraca {
+  color: var(--neutral-300);
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.tl-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tl-grupo {
+  position: relative;
+  padding-left: var(--space-5);
+  padding-bottom: var(--space-5);
+}
+
+.tl-grupo::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 0;
+  width: 2px;
+  background: var(--neutral-700);
+  border-radius: 1px;
+}
+.tl-mes {
+  position: relative;
+  font-size: var(--text-14);
+  font-weight: 700;
+  text-transform: capitalize;
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.tl-mes::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tl-mes-n {
+  margin-left: var(--space-2);
+  font-weight: 400;
+  color: var(--neutral-300);
+}
+.tl-grupo-sem-data::before {
+  background: var(--bg-surface3);
+}
+
+.tl-grupo-sem-data .tl-mes {
+  color: var(--neutral-300);
+  font-weight: 400;
+}
+
+.tl-grupo-sem-data .tl-mes::before {
+  display: none;
+}
+
+.tl-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tl-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.tl-capa {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 48px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg-surface3);
+}
+
+.tl-capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tl-texto {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.tl-titulo {
+  color: var(--text);
+  font-weight: 600;
+  font-size: var(--text-14);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.tl-ano {
+  font-size: var(--text-12);
+  color: var(--neutral-300);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-nota-num {
+  font-size: var(--text-12);
+  font-weight: 700;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lib-vista {
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-700);
+  background: var(--bg-surface2);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lib-vista.on {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.lib-vista:hover {
+  border-color: var(--accent);
+}
+
+/* Destinos pessoais da biblioteca. */
+.lib-abas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1);
+  border: 1px solid var(--neutral-700);
+  border-radius: var(--radius-modal);
+  background: var(--bg-surface);
+}
+
+.lib-aba {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lib-aba:hover {
+  color: var(--text);
+}
+
+.lib-aba.on {
+  background: var(--accent);
+  color: var(--text);
+}

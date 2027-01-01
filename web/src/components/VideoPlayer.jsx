@@ -109,7 +109,7 @@ export default function VideoPlayer({
         {avisoAtraso !== null && <AtrasoLegendaAviso segundos={avisoAtraso} />}
         {/* O ecra inteiro ja vem na barra (ultimo botao), por isso o
             `FullscreenButton` de topo nao se usa aqui. */}
-        <PlayerControls videoRef={videoRef}>
+        <PlayerControls videoRef={videoRef} src={src}>
           <SubtitleMenu
             videoRef={videoRef}
             subtitles={subtitles}

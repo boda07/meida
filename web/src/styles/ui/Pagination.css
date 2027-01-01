@@ -1,0 +1,41 @@
+/* ===== Paginacao ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.page-btn {
+  min-width: var(--btn-h);
+  padding: 0 var(--space-2);
+  border-color: rgb(var(--overlay) / var(--alpha-14));
+  background: var(--bg-surface);
+  color: var(--text);
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+  background: var(--bg-surface2);
+  border-color: rgb(var(--overlay) / var(--alpha-30));
+}
+
+.page-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.page-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.page-gap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 700;
+  user-select: none;
+}

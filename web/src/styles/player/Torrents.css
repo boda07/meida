@@ -1,0 +1,136 @@
+/* ===== Torrents ===== */
+.torrent-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.tf-qualities {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.torrent-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.torrent-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.torrent-item:hover {
+  border-color: var(--neutral-500);
+}
+
+.torrent-item.active {
+  border-color: var(--accent);
+}
+
+.tq {
+  font-weight: 800;
+  color: var(--accent-text);
+  font-size: var(--text-14);
+}
+
+.tt {
+  font-size: var(--text-14);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tmeta {
+  font-size: var(--text-12);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tplay,
+.tnoplay {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+}
+
+.tplay {
+  color: var(--success-soft);
+  background: rgba(46, 160, 67, 0.15);
+  border: 1px solid rgba(46, 160, 67, 0.4);
+}
+
+.tnoplay {
+  color: var(--warning-text);
+  background: rgba(219, 143, 30, 0.15);
+  border: 1px solid rgba(219, 143, 30, 0.4);
+}
+
+.tf-compat {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.taudio {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+  color: var(--warning-text);
+  background: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.tprovider {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  text-transform: uppercase;
+}
+
+.tinstant {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+  color: var(--success-soft);
+  background: rgba(46, 160, 67, 0.15);
+  border: 1px solid rgba(46, 160, 67, 0.4);
+}

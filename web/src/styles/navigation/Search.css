@@ -1,0 +1,73 @@
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-radius: var(--radius-pill);
+  transition: background 0.25s;
+}
+
+.search.open {
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+.search input {
+  /* `flex: 0 0 auto` para o input ocupar so o que lhe pedem, e nao roubar espaco
+     dos botoes a direita (sino, perfil). */
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-14);
+  /* O cursor na cor de destaque da app: e' o sinal de "podes escrever
+     aqui", e nao precisa de moldura nem de fundo. */
+  caret-color: var(--accent);
+  /* O input nao desenha contorno: o foco e' desenhado pela propria pilula
+     (`.search:focus-within`), com o mesmo anel e um offset negativo para
+     ficar dentro dela. Um outline aqui saia da barra. */
+  outline: none;
+  transition: width 0.25s ease, padding 0.25s ease, opacity 0.15s ease;
+}
+
+/* A largura aberta e' a MESMA que o nav-left liberta (222 px medidos), para a
+   pílula ficar com largura constante. 12 px de padding sao compensados nos 10 px
+   que o nav-left perde, por isso o total bate certo. */
+.search.open input {
+  width: 222px;
+  padding: var(--space-2) var(--space-3);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* O foco e' desenhado pela PILULA (esta regra), com o mesmo anel dos outros
+   controlos. O `outline-offset` negativo desenha o anel por dentro da pilula,
+   para nao sair da barra nem tapar os botoes ao lado. */
+.search:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+.nav-left {
+  white-space: nowrap;
+  transition: width 0.25s ease, opacity 0.15s ease;
+}
+
+.pesquisa-aberta .nav-left {
+  overflow: hidden;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pesquisa-aberta .nav-links:hover,
+.pesquisa-aberta .nav-links:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.search input::placeholder {
+  color: rgb(var(--overlay) / var(--alpha-50));
+}

@@ -1,6 +1,7 @@
 // Pagina de pessoa (TMDB para filmes/series, AniList para anime) e creditos
 // clicaveis. Cobre a normalizacao pura das duas fontes, os IDs nos creditos e
 // as ligacoes da interface (ficha -> pessoa).
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -556,7 +557,7 @@ console.log("  4) rotas, ligacoes e interface");
   );
   const card = ler("web/src/components/MediaCard.jsx");
   ok_("o cartao mostra o papel", /item\.role/.test(card) && /card-role/.test(card));
-  const css = ler("web/src/styles.css");
+  const css = lerEstilos();
   ok_(
     "a pagina de pessoa tem estilos",
     /\.person-page \{/.test(css) && /\.person-header \{/.test(css) && /\.person-foto \{/.test(css) && /\.person-bio \{/.test(css)
@@ -654,7 +655,7 @@ console.log("  5) voltar a ficha de origem");
       /className="btn ghost person-voltar"/.test(pagina) &&
       /to=\{origem\.path\}/.test(pagina)
   );
-  const css = ler("web/src/styles.css");
+  const css = lerEstilos();
   ok_(
     "o botao de voltar tem estilos",
     /\.person-voltar \{/.test(css) && /\.person-voltar-texto \{/.test(css)

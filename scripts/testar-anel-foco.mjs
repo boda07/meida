@@ -6,13 +6,14 @@
 // campos (o `.field` unico e os restantes controlos) nao o desligam. A pesquisa
 // e' a unica excecao: o anel e' desenhado pela pilula, com offset negativo.
 // Duas mutacoes provam que o teste apanha a regressao.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (...partes) => fs.readFileSync(path.join(RAIZ, ...partes), "utf8");
-const cssBruto = ler("web/src/styles.css");
+const cssBruto = lerEstilos();
 const styleguide = ler("web/src/pages/Styleguide.jsx");
 
 let ok = 0;

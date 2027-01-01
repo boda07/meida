@@ -1,0 +1,166 @@
+/* ===== Pagina de pessoa (TMDB/AniList) ===== */
+.person-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.person-voltar {
+  max-width: 100%;
+  margin: 0 0 var(--space-4);
+}
+
+.person-voltar-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.person-foto {
+  flex: 0 0 auto;
+  width: 180px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.person-foto-vazia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-28);
+  font-weight: 800;
+}
+
+.person-info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.person-nome {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.person-funcoes {
+  margin: 0 0 var(--space-3);
+  color: var(--accent-text);
+  font-size: var(--text-14);
+  font-weight: 700;
+}
+
+.person-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+
+.person-dado {
+  min-width: 0;
+}
+
+.person-dado dt {
+  margin: 0 0 2px;
+  color: var(--text-muted);
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.person-dado dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.person-secao-titulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.person-bio {
+  max-width: 72ch;
+}
+
+.person-bio p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.person-bio p:last-child {
+  margin-bottom: 0;
+}
+
+.person-filmografia {
+  margin-top: var(--space-6);
+}
+
+.person-filmografia .grid {
+  justify-content: flex-start;
+}
+
+.person-filtros {
+  margin: 0 0 var(--space-4);
+  gap: var(--space-3) var(--space-5);
+}
+
+.person-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.person-filtro-rotulo {
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.person-ver-mais {
+  margin-top: var(--space-4);
+}
+
+.person-erro-mais {
+  margin: var(--space-2) 0 0;
+}
+
+@media (max-width: 560px) {
+  .person-foto {
+    width: 120px;
+  }
+
+  .person-header {
+    gap: var(--space-4);
+  }
+}

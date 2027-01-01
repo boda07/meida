@@ -1,5 +1,6 @@
 // Revisão externa apple-design-skill: guarda as correções para não voltarem.
 // Estático (sem browser) e com mutações para provar que apanha regressões.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +20,7 @@ function ok(rotulo, cond, extra = "") {
   }
 }
 
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 const styleguide = ler("web/src/pages/Styleguide.jsx");
 const styleguideCss = ler("web/src/pages/Styleguide.css");
 const hero = ler("web/src/components/Hero.jsx");
@@ -29,7 +30,7 @@ const library = ler("web/src/pages/Library.jsx");
 const login = ler("web/src/pages/Login.jsx");
 const app = ler("web/src/App.jsx");
 const category = ler("web/src/pages/Category.jsx");
-const diary = ler("web/src/pages/Diary.jsx");
+const diary = ler("web/src/components/PainelDiario.jsx");
 const changelog = ler("web/src/components/ChangelogModal.jsx");
 const trailer = ler("web/src/components/Trailer.jsx");
 const compare = ler("web/src/components/CompareRating.jsx");

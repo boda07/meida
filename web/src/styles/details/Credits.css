@@ -1,0 +1,193 @@
+/* ===== Ficha: elenco e realizadores (anime) ===== */
+.details-creditos {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.creditos-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+
+.creditos-bloco {
+  min-width: 0;
+}
+
+.creditos-titulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.creditos-subtitulo {
+  margin: 0 0 var(--space-2);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-11);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.creditos-equipa {
+  margin-top: var(--space-4);
+}
+
+.creditos-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.credito-pessoa {
+  font-size: var(--text-14);
+  color: var(--text-secondary);
+}
+
+.credito-pessoa strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Cartao de credito clicavel (pessoa no TMDB ou no AniList). */
+.credito-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.credito-link:hover .credito-foto {
+  border-color: var(--accent);
+}
+
+a.credito-link:hover strong {
+  color: var(--accent-text);
+}
+
+.credito-pessoa-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.credito-pessoa-link:hover strong {
+  color: var(--accent-text);
+}
+
+.creditos-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.creditos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.credito-card {
+  flex: 0 0 auto;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  scroll-snap-align: start;
+}
+
+.credito-foto {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--radius-card);
+  object-fit: cover;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.credito-iniciais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-21);
+  font-weight: 800;
+}
+
+.credito-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.credito-texto strong {
+  font-size: var(--text-14);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.credito-texto .muted {
+  font-size: var(--text-12);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.credito-voz {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.credito-voz-foto {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--bg-surface2);
+  border: 1px solid var(--line-soft);
+}
+
+.creditos-mais {
+  margin-top: var(--space-3);
+  min-height: 34px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-12);
+}
+.creditos-lista.aberta {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding-right: 4px;
+}
+
+@media (max-width: 700px) {
+  .credito-card,
+  .credito-foto {
+    width: 112px;
+  }
+
+  .credito-foto {
+    height: 112px;
+  }
+}

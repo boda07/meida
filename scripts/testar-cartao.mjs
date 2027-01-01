@@ -17,6 +17,7 @@
 //   3. **O retina.** Um canvas de 1080 px num ecra de dpr 1.25 sai com 1080
 //      pixis e 81% do tamanho a que se pretende.
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -311,7 +312,7 @@ console.log("  11) os ficheiros do servidor ainda ABREM (parse, sem arrancar nad
 
 console.log("  10) o canvas nao ocupa sitio na pagina");
 {
-  const css = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const css = lerEstilos();
   ok_("o canvas tem `display: none`", /\.cartao-ano-canvas \{[^}]*display: none;/.test(css));
   // Nao `width: 0`: um canvas e' um elemento de substituicao com dimensao
   // propria, e a 0x0 o `toBlob` pode devolver um PNG de 0 bytes.

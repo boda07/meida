@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo } from "react";
 import { WrappedLink } from "../components/WrappedLink.jsx";
+import { wrappedVisivel } from "../components/wrappedJanela.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import LimiteAdiado from "../components/LimiteAdiado.jsx";
@@ -28,7 +29,8 @@ export default function Home({ generos = "" }) {
   const t = useT();
   const { user } = useAuth();
   const { settings } = useSettings();
-  const { rows, porGenero, error, loading } = useCatalogo(generos);
+  const { rows, porGenero, error, loading, tentarDeNovo } = useCatalogo(generos);
+  const faltaTmdb = error?.code === "tmdb-por-configurar" || /TMDB_API_KEY|TMDB_ACCESS_TOKEN/.test(error?.message ?? "");
   const heroes = useMemo(() => pickHeroes(rows), [rows]);
   const temHero = !error && (loading || heroes.length > 0);
   const fundoAmbiente = (settings.bgStyle || "none") === "none";
@@ -41,7 +43,25 @@ export default function Home({ generos = "" }) {
       ) : heroes.length ? (
         <Hero items={heroes} fundoAmbiente={fundoAmbiente} />
       ) : null}
-      {user && new Date().getMonth() === 11 && <WrappedLink destaque />}
+      {error && (
+        <section className="home-aviso" aria-labelledby="home-aviso-titulo">
+          <div role="status">
+            <h2 id="home-aviso-titulo">{t("Catálogo indisponível")}</h2>
+            <p>{faltaTmdb
+              ? t("Configura a ligação ao TMDB para veres o catálogo.")
+              : t("Não foi possível carregar o catálogo. Tenta novamente.")}</p>
+          </div>
+          <div className="home-aviso-acoes">
+            {faltaTmdb && (
+              <a className="btn ghost" href="https://github.com/boda07/meida#configuração-serverenv" target="_blank" rel="noopener noreferrer">
+                {t("Ver instruções")}
+              </a>
+            )}
+            <button type="button" className="btn" onClick={tentarDeNovo}>{t("Tentar de novo")}</button>
+          </div>
+        </section>
+      )}
+      {user && wrappedVisivel() && <WrappedLink destaque />}
 
       <div className="rows">
         {user ? (
@@ -58,11 +78,7 @@ export default function Home({ generos = "" }) {
             </Suspense>
           </LimiteAdiado>
         ) : null}
-        {error ? (
-          <div className="status error">
-            <p>{t("Não consegui carregar o catálogo: {erro}", { erro: error })}</p>
-          </div>
-        ) : loading ? (
+        {error ? null : loading ? (
           <RowsSkeleton count={3} />
         ) : (
           <>

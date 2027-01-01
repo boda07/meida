@@ -1,0 +1,61 @@
+.gm {
+  margin: 0;
+}
+
+.gm svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Guias horizontais: a linha mais fraca possivel. Sao orientacao, nao dados. */
+.gm-guia {
+  stroke: rgb(var(--overlay) / var(--alpha-08));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.gm-num,
+.gm-rot {
+  fill: var(--text-secondary);
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
+.gm-ano {
+  fill: rgb(var(--overlay) / var(--alpha-80));
+}
+
+/* A coluna. A cor vem do token; o `opacity` põe a barra "normal" um pouco para
+   tras e o hover traz para a frente. So' a opacidade muda, para nao custar
+   animacao ao desenhar 12 rects. */
+.gm-barra {
+  fill: var(--accent);
+  opacity: 0.82;
+  transition: opacity 0.15s ease;
+}
+
+.gm-barra:hover,
+.gm-barra.on {
+  opacity: 1;
+}
+
+/* Mes sem actividade: 3px de barra, nao nada. O zero e' informacao — e' ver que
+   nao houve nada. Se a coluna sumisse, o eixo mentia sobre esse mes. A cor e' a
+   mesma, so' que mais apagada, para nao parecer um mes com muita actividade. */
+.gm-barra.vazia {
+  opacity: 0.22;
+}
+
+.gm-valor {
+  fill: var(--text);
+  font-size: var(--text-11);
+  font-weight: 700;
+}
+
+.gm-legenda {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-12);
+  line-height: 1.5;
+  color: rgb(var(--overlay) / var(--alpha-50));
+  max-width: 62ch;
+}

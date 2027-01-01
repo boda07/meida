@@ -1,0 +1,140 @@
+/* ===== Pagina /stats =====
+   Reaproveita o `.st-*` do perfil (mesmos numeros, mesmos rotulos) e acrescenta
+   so' o que e' desta pagina. */
+.stats-page {
+  max-width: 980px;
+}
+
+.stats-sub {
+  margin: var(--space-1) 0 var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+}
+
+/* O numero pode levar um eco pequeno por baixo (o total exato de um genero, os
+   segundos por baixo das horas). `font-size` menor e cor apagada — nao e' uma
+   segunda figura, e' o detalhe. */
+.st-cifra-de {
+  display: block;
+  margin-top: var(--space-1);
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: var(--text-11);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* As ressalvas. Sao o mais importante desta pagina: sao o que impede de ler um
+   numero parcial como se fosse completo. Deliberadamente mais apagadas que o
+   texto normal — sao notas de rodape, nao conclusoes. */
+.stats-nota {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid rgb(var(--overlay) / var(--alpha-14));
+  background: rgb(var(--overlay) / var(--alpha-02));
+  border-radius: 0 6px 6px 0;
+  font-size: var(--text-12);
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+/* O histograma reusa as classes do grafico de meses; so' a figura precisa de
+   espacamento proprio. */
+.hs {
+  margin: 0;
+}
+
+.hs svg {
+  display: block;
+  overflow: visible;
+}
+.stats-page .st-frase {
+  margin: var(--space-4) 0 0;
+}
+
+/* Espaco entre os blocos. O `.st-bloco` do perfil nao tem margin entre ele e o
+   seguinte porque no perfil estao lado a lado numa grelha; aqui sao empilhados e
+   precisavam de ar. */
+.stats-page .st-bloco {
+  margin-top: var(--space-6);
+}
+
+/* Tempo por mes do historico: uma linha por mes, com o tempo e uma barra
+   relativa ao mes com mais tempo. E' horizontal para 12 rotulos caberem sem
+   um eixo de meses espremido no telemovel. */
+.st-tempo-meses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-tempo-mes {
+  display: grid;
+  grid-template-columns: minmax(86px, 128px) minmax(0, 1fr) minmax(72px, max-content);
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-14);
+}
+
+.st-tempo-mes-rot {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-tempo-mes-trilho {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line-soft);
+}
+
+.st-tempo-mes-trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.st-tempo-mes-val {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Saúde das fontes (tabela em /stats) ===== */
+.st-fontes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-14);
+}
+
+.st-fontes th {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted, var(--neutral-200));
+  font-size: var(--text-11);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.st-fontes td {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.st-fontes td:nth-child(n + 2),
+.st-fontes th:nth-child(n + 2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

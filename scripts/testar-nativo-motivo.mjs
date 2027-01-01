@@ -462,7 +462,7 @@ console.log("  3) o gancho guarda o codigo e o detalhe");
   const hook = fs.readFileSync(HOOK, "utf8");
   ok_(
     "guarda o codigo que o servidor mandou",
-    /const codigo = d\?\.codigo \|\| null;/.test(hook)
+    /const codigo = d\?\.codigo \|\| "sem_video";/.test(hook)
   );
   ok_(
     "guarda o detalhe tecnico",
@@ -478,7 +478,7 @@ console.log("  3) o gancho guarda o codigo e o detalhe");
   );
   ok_(
     "tentar de novo volta a pedir logo (novo ciclo do efeito)",
-    /const tentarDeNovo = useCallback\(\(\) => setRepedido/.test(hook) &&
+    /const tentarDeNovo = useCallback\(\(\) => \{[\s\S]*?setRepedido\(\(n\) => n \+ 1\)/.test(hook) &&
       /\[nativoUrl, audio, imdb, chaveParams, repedido\]/.test(hook)
   );
   ok_("ja' nao usa motivo", !/motivo/.test(hook));
@@ -621,10 +621,9 @@ console.log("  5) o Player mostra a mensagem traduzida");
     /mensagemNativoFilme\(nativoCodigo, t\)/.test(player)
   );
   ok_(
-    "o aviso e' um painel acima do iframe, com botao para tentar de novo",
-    /className="player-aviso"/.test(player) &&
-      /onClick=\{tentarNativo\}/.test(player) &&
-      /t\("A usar o leitor alternativo\. Se o vídeo não começar, escolhe outra fonte acima ou tenta de novo\."\)/.test(player)
+    "o diagnostico fica recolhido e apenas na escolha manual",
+    /manual && nativoMensagem && \([\s\S]*?<details className="player-aviso"/.test(player) &&
+      /onClick=\{\(\) => repetir\(\)\}/.test(player)
   );
 }
 
@@ -809,9 +808,9 @@ console.log("  6) mutacoes");
     [
       "o gancho volta a guardar o motivo",
       HOOK,
-      "const codigo = d?.codigo || null;",
+      'const codigo = d?.codigo || "sem_video";',
       "const codigo = d?.motivo || null;",
-      (s) => /const codigo = d\?\.codigo \|\| null;/.test(s),
+      (s) => /const codigo = d\?\.codigo \|\| "sem_video";/.test(s),
     ],
     [
       "o Player volta a mostrar o motivo cru",

@@ -270,6 +270,25 @@ async function cenarios(dir, alvo, etiqueta) {
   );
   ver("e o <video> recebe o src directo", video2.src === mp4, JSON.stringify(video2.src));
 
+  react.__reset();
+  hls.__limpar();
+  const videoAirPlay = Object.assign(new EventTarget(), {
+    src: "",
+    canPlayType: () => "probably",
+    webkitShowPlaybackTargetPicker() {},
+  });
+  let errosAirPlay = 0;
+  react.__render(modulo.useHlsEngine, {
+    src,
+    isM3U8: true,
+    videoRef: { current: videoAirPlay },
+    onErro: () => { errosAirPlay++; },
+  });
+  await assentar();
+  ver("o Safari usa o URL HLS no vídeo para o AirPlay", videoAirPlay.src === src && hls.instancias.length === 0);
+  videoAirPlay.dispatchEvent(new Event("error"));
+  ver("erros do HLS nativo no Safari chegam ao player", errosAirPlay === 1);
+
   // ---- E) sem isM3U8 o comportamento antigo mantem-se (HLS por omissao) ----
   react.__reset();
   hls.__limpar();
@@ -403,8 +422,8 @@ const MUTACOES = [
   ],
   [
     "le src.isM3U8 (a string) em vez do parametro",
-    "if (!src || isM3U8 === false)",
-    "if (!src || src.isM3U8 === false)",
+    "if (!src || isM3U8 === false || hlsAirPlay)",
+    "if (!src || src.isM3U8 === false || hlsAirPlay)",
   ],
   [
     "tira o isM3U8 das dependencias",

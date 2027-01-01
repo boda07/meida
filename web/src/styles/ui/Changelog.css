@@ -1,0 +1,75 @@
+/* "O que mudou" (novidades depois de atualizar). */
+.whatsnew-list {
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 0 var(--space-5) 0 var(--space-6);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.whatsnew-list li {
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.whatsnew-list li::marker {
+  color: var(--accent-text);
+}
+
+/* Novidades com barra lateral de versoes (ver tambem as antigas). */
+.changelog-modal {
+  width: min(640px, 100%);
+}
+
+.changelog-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.changelog-versions {
+  flex: 0 0 auto;
+  width: 96px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-right: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.changelog-version {
+  text-align: left;
+  padding: var(--space-2) var(--space-2);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--text-12);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.changelog-version:hover {
+  background: var(--line-soft);
+  color: var(--text);
+}
+
+.changelog-version.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.changelog-items {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-6);
+}

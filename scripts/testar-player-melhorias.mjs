@@ -5,6 +5,7 @@
 // Le os componentes, os ganchos, o CSS e o dicionario e falha se qualquer
 // destas pecas desaparecer. A funcao pura do salto de 10 s e' testada a
 // serio, com casos-limite.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +37,7 @@ const vstate = LER(VSTATE);
 const player = LER(PLAYER);
 const fb = LER(FB);
 const details = LER(DETAILS);
-const css = LER(CSS);
+const css = lerEstilos(path.join(RAIZ, CSS));
 const i18n = LER(I18N);
 const vel = LER(VEL);
 const asp = LER(ASP);
@@ -139,19 +140,20 @@ ok_("HlsPlayer manda o tempo atual ao trocar de fonte", hls.includes("onEscolher
 ok_("PlayerControls ja' nao precisa de fontes", !pc.includes("onEscolherFonte") && !pc.includes("fonteIndice"));
 ok_("Player aceita onEscolherFonte com o tempo atual", /onEscolherFonte, \/\/ \(embed, tempoAtual\)/.test(player));
 ok_("Player passa onEscolherFonte e o tempo ao HlsPlayer", /onEscolherFonte=\{\s*onEscolherFonte/.test(player) && player.includes("onEscolherFonte(escolhida, tempoAtual)"));
-ok_("Details liga escolherFonte aos tres Players", (details.match(/onEscolherFonte=\{escolherFonte\}/g) || []).length >= 3);
+ok_("Details liga escolherFonte ao Player unificado e ao extrator de anime", (details.match(/onEscolherFonte=\{escolherFonte\}/g) || []).length === 2);
 
 console.log("  7b) a escolha manual trava o auto-fallback nos outros caminhos");
-ok_("o health-check nao tira a fonte escolhida a mao", /useEffect\(\(\) => \{\s*if \(manual\) return;[\s\S]*?deadIds\.has\(active\.provider\)/.test(fb));
+ok_("o health-check nao tira a fonte escolhida a mao", /if \(!arrancado \|\| manual \|\| !active[\s\S]*?deadIds\?\.has\(active\.provider\)/.test(fb));
 ok_("o timeout nao apaga um load que ja chegou para a mesma fonte", /if \(carregouChaveRef\.current !== chaveFonte\)/.test(fb));
-ok_("manual esta nas dependencias do health-check", /\}, \[deadIds, index, active, lista, manual\]\);/.test(fb));
-ok_("o erro fatal do player nativo respeita a escolha manual", /const onErroNativo = useCallback\(\(\) => \{\s*if \(manual\) \{[\s\S]*?setErroFonte/.test(player));
-ok_("manual esta nas dependencias do onErroNativo", /\[manual, index, lista, deadIds, active, nextAlive/.test(player));
+ok_("manual esta nas dependencias do health-check", /\[active, arrancado, chaveFonte, deadIds, index, lista, manual, mudarAposFalha\]/.test(fb));
+ok_("o erro fatal nativo passa pelo fallback que respeita a escolha manual", /const onErroNativo = useCallback\(\(\) => \{[\s\S]*?mudarAposFalha\(\)/.test(player) &&
+  /const proximo = manual \? -1 : indiceSeguinte/.test(fb));
+ok_("o fallback usa o modo manual atual", /\[active, chaveFonte, index, lista, manual\]/.test(fb));
 ok_("HlsPlayer aceita o aviso de erro e o Tentar de novo", /erro: erroFonte = null,[\s\S]*?onTentar,/.test(hls));
 ok_("HlsPlayer desenha a barra de erro com Tentar de novo", /erroFonte && \([\s\S]*?player-erro[\s\S]*?t\("Tentar de novo"\)/.test(hls));
 ok_("o Player passa erro/onTentar ao HlsPlayer", /erro=\{erroFonte\}[\s\S]*?onTentar=\{/.test(player));
 ok_("Tentar de novo remonta o player nativo (reloadKey na key)", /key=\{`\$\{nativoUrl\}-\$\{audio \|\| "sub"\}-\$\{reloadKey\}`\}/.test(player));
-ok_("escolher outra fonte limpa o erro anterior", /useEffect\(\(\) => \{\s*setErroFonte\(null\);\s*\}, \[active\]\);/.test(player));
+ok_("o erro e' local a tentativa da fonte", /erro: Boolean\(chaveFonte && falhada === chaveFonte\)/.test(fb));
 
 console.log("  8) o CSS");
 ok_("existe .pc-config-pop", /\.pc-config-pop\s*\{/.test(css));
@@ -216,7 +218,7 @@ ok_("Details entrega o mini-player so ao sair da ficha", details.includes("abrir
 ok_("Player passa onMiniInfo e nao monta o botao de biblioteca", player.includes("onMiniInfo={onMiniInfo}") && !player.includes("PlayerLibraryMenu") && !player.includes("ferramentas="));
 ok_("HlsPlayer tem modo mini com MiniBarra", hls.includes("if (mini)") && hls.includes("<MiniBarra videoRef={videoRef} />") && MINIBARRA.includes("useVideoState(videoRef)"));
 ok_("HlsPlayer faz a contagem e cancela o proximo episodio", hls.includes('t("Próximo episódio em {n} s"') && hls.includes('t("Cancelar")') && hls.includes("onProximoRef.current?.()"));
-ok_("maratona: Details conta os avancos automaticos e pede confirmacao", details.includes("LIMITE_AUTOPLAY = 3") && details.includes("setAutoplaySeguidos((n) => n + 1)") && details.includes("const pedirConfirmacao = autoplaySeguidos >= LIMITE_AUTOPLAY") && (details.match(/pedirConfirmacao=\{pedirConfirmacao\}/g) || []).length >= 2);
+ok_("maratona: Details conta os avancos automaticos e pede confirmacao", details.includes("LIMITE_AUTOPLAY = 3") && details.includes("setAutoplaySeguidos((n) => n + 1)") && details.includes("const pedirConfirmacao = autoplaySeguidos >= LIMITE_AUTOPLAY") && /<Player[\s\S]*?pedirConfirmacao=\{pedirConfirmacao\}/.test(details));
 ok_("Player passa pedirConfirmacao ao HlsPlayer", /pedirConfirmacao = false,[\s\S]*?onProximo,/.test(player) && player.includes("pedirConfirmacao={pedirConfirmacao}"));
 ok_("HlsPlayer pergunta Ainda estas a ver em vez de contar", hls.includes("pedirConfirmacao = false") && hls.includes('setFim(pedirConfirmacao ? "pergunta" : 5)') && hls.includes('t("Ainda estás a ver?")') && hls.includes('t("Continuar a ver")') && hls.includes('t("Parar")') && hls.includes("onProximoRef.current?.(true)"));
 ok_("HlsPlayer usa um so' estado para a contagem/pergunta", hls.includes("const [fim, setFim] = useState(null);") && !hls.includes("restaProximo") && !hls.includes("avisoMaratona"));
@@ -250,8 +252,8 @@ const mutacoes = [
   ["tirar a regra das pilulas", css.replace(".pc-config-pop .pc-chips button.on::after", ".pc-outra"), (s) => /\.pc-config-pop \.pc-chips button\.on::after\s*\{[^}]*content:\s*none/.test(s)],
   ["voltar a comecar em 360p (testBandwidth true)", eng.replace(/^(\s*)testBandwidth:\s*false,/m, "$1testBandwidth: true,"), (s) => /^\s*testBandwidth:\s*false,/m.test(s)],
   ["tirar o SourceMenu do HlsPlayer", hls.replace("<SourceMenu", "<SemMenu"), (s) => /<SourceMenu[\s\S]*?fontes=\{fontes\}/.test(s)],
-  ["health-check ignora a tranca manual", fb.replace(/if \(manual\) return;\s*\n\s*if \(!deadIds/, "if (!deadIds"), (s) => /if \(manual\) return;[\s\S]*?deadIds\.has\(active\.provider\)/.test(s)],
-  ["erro fatal nativo ignora a tranca manual", player.replace(/if \(manual\) \{\s*setErroFonte\(active\?\.name \|\| null\);\s*setLoaded\(false\);\s*return;\s*\}/, ""), (s) => /const onErroNativo = useCallback\(\(\) => \{\s*if \(manual\) \{/.test(s)],
+  ["health-check ignora a tranca manual", fb.replace("!arrancado || manual || !active", "!arrancado || !active"), (s) => s.includes("!arrancado || manual || !active")],
+  ["erro fatal nativo ignora a tranca manual", fb.replace("manual ? -1 : indiceSeguinte", "indiceSeguinte"), (s) => s.includes("manual ? -1 : indiceSeguinte")],
   ["HlsPlayer sem botao Tentar de novo", hls.replace(/t\("Tentar de novo"\)/g, '""'), (s) => /erroFonte && \([\s\S]*?player-erro[\s\S]*?t\("Tentar de novo"\)/.test(s)],
   ["trocar de fonte perde o tempo atual", hls.replace("onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)", "onEscolherFonte?.(i, null)"), (s) => s.includes("onEscolherFonte?.(i, videoRef.current?.currentTime ?? null)")],
   ["proximo episodio sem contagem de 5 s", hls.replace('setFim(pedirConfirmacao ? "pergunta" : 5)', 'setFim(pedirConfirmacao ? "pergunta" : 0)'), (s) => s.includes('setFim(pedirConfirmacao ? "pergunta" : 5)')],

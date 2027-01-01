@@ -24,7 +24,10 @@ export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
   // Muda quando a pessoa carrega em "Tentar de novo": o efeito recomeca do
   // inicio (limpa o temporizador e pede ja', sem esperar pela espera crescente).
   const [repedido, setRepedido] = useState(0);
-  const tentarDeNovo = useCallback(() => setRepedido((n) => n + 1), []);
+  const tentarDeNovo = useCallback(() => {
+    setNativeState((atual) => ({ ...atual, data: null, codigo: null, detalhe: null, falhouPedido: false }));
+    setRepedido((n) => n + 1);
+  }, []);
 
   // Chave estavel dos parametros: o objecto `nativeParams` e' recriado em cada
   // render do Details, e usa-lo nas dependencias fazia um pedido por render.
@@ -92,7 +95,7 @@ export function useNativeVideoSource({ nativoUrl, audio, imdb, nativeParams }) {
           } else {
             // O servidor devolveu native:false ou sem sources. O codigo e' para
             // traduzir; o detalhe tecnico fica na consola (nunca no ecra).
-            const codigo = d?.codigo || null;
+            const codigo = d?.codigo || "sem_video";
             const detalhe = d?.detalhe || d?.error || null;
             console.warn("[nativo] extraction failed:", codigo, detalhe, {
               url: nativoUrl,

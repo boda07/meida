@@ -5,6 +5,7 @@
 // ajuda e o erro ligam-se por `aria-describedby`, um erro marca `aria-invalid`
 // e aparece com `role="alert"`. As verificacoes do CSS e dos formularios sao
 // estaticas; as mutacoes confirmam que o teste apanha regressoes.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -27,7 +28,7 @@ function ok(rotulo, cond, extra = "") {
   }
 }
 
-const css = ler("web/src/styles.css");
+const css = lerEstilos();
 const fieldSrc = ler("web/src/components/Field.jsx");
 const styleguide = ler("web/src/pages/Styleguide.jsx");
 const styleguideCss = ler("web/src/pages/Styleguide.css");
@@ -45,7 +46,7 @@ const CONSUMIDORES = [
   "web/src/pages/Login.jsx",
   "web/src/pages/Settings.jsx",
   "web/src/pages/Library.jsx",
-  "web/src/pages/Diary.jsx",
+  "web/src/components/PainelDiario.jsx",
   "web/src/pages/Compare.jsx",
   "web/src/pages/Styleguide.jsx",
   "web/src/settings/ApagarConta.jsx",

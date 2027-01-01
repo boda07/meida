@@ -9,6 +9,7 @@
 // nenhuma — nem com o cache em memoria, porque um servidor recem-arrancado nao
 // tem nada.
 import { getGenreVocab } from "../tmdb.js";
+import { findAnimeLogoMatch } from "../tmdb/pesquisa.js";
 import { cacheGet, cacheGetTtl, cacheSet } from "../cache.js";
 import { isOnline, netFetch } from "../net.js";
 import { log } from "../log.js";
@@ -187,6 +188,7 @@ export async function getAnimeDetailsFromAnilist(malId, opts = {}) {
   const creditos = normalizarCreditosAnilist(full);
 
   const isMovie = full?.format === "MOVIE";
+  const logoMatch = findAnimeLogoMatch([full?.title?.english, full?.title?.romaji, full?.title?.native], base.year, isMovie);
   let genres = full?.genres || [];
   try {
     const vocab = await getGenreVocab(opts.genreLang || opts.overviewLang);
@@ -201,6 +203,7 @@ export async function getAnimeDetailsFromAnilist(malId, opts = {}) {
     malId: id,
     anilistId: full?.id || null,
     imdbId: null,
+    logoTmdb: await logoMatch,
     tmdbType: isMovie ? "movie" : "tv",
     isAnime: true,
     isMovie,

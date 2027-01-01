@@ -1,0 +1,221 @@
+/* ===== Episodios / Temporadas ===== */
+.details > :is(.episodes, .watch, .ficha-extras) {
+  width: min(100% - var(--ficha-gutter) * 2, var(--ficha-width));
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.episodes {
+  padding-bottom: var(--space-6);
+}
+
+.ficha-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.ficha-section-head h2 {
+  margin: 0;
+  font: 800 clamp(var(--text-21), 3vw, 2rem) / 1.12 "Archivo", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.episode-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.season-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.season-picker label {
+  font-size: var(--text-14);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+}
+
+.season-picker select {
+  min-width: 0;
+  min-height: var(--btn-h);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.episode-strip { min-width: 0; }
+.episode-arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.episode-arrows button {
+  padding: 0;
+  font-size: var(--text-28);
+  line-height: 1;
+}
+
+.episode-arrows button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.episode-list {
+  --ep-card-width: calc((100% - var(--space-4) * 3) / 4);
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  scroll-padding-inline: var(--space-1);
+}
+
+.episode-btn {
+  display: flex;
+  flex: 0 0 var(--ep-card-width);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  scroll-snap-align: start;
+  text-align: left;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  color: var(--text);
+  cursor: pointer;
+}
+
+.episode-btn:hover {
+  background: var(--bg-surface2);
+  border-color: rgb(var(--overlay) / var(--alpha-18));
+}
+
+.episode-btn.active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+  border-color: var(--accent);
+}
+
+.ep-thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  background: var(--bg-surface2);
+  color: var(--text-muted);
+}
+
+.ep-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ep-copy {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.ep-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.ep-num,
+.ep-runtime,
+.ep-visto {
+  position: absolute;
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--black) 80%, transparent);
+  color: var(--text);
+  font-size: var(--text-12);
+  font-weight: 700;
+}
+.ep-num { inset: var(--space-2) auto auto var(--space-2); }
+.ep-runtime { inset: auto var(--space-2) var(--space-2) auto; }
+.ep-visto {
+  inset: var(--space-2) var(--space-2) auto auto;
+  display: grid;
+  place-items: center;
+  color: var(--success-text);
+}
+
+.ep-placeholder-icon {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.ep-name {
+  font-size: var(--text-16);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ep-overview {
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  line-height: 1.45;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: var(--space-1);
+  overflow: hidden;
+}
+
+.episode-placeholder {
+  display: grid;
+  align-items: center;
+  min-height: var(--btn-h);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+}
+
+/* ===== Blocos de episodios (animes longos) ===== */
+.ep-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}

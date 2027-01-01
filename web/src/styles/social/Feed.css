@@ -1,0 +1,245 @@
+/* A pagina /feed: a mesma largura de leitura do perfil, sem o hero. */
+.feed-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 104px clamp(20px, 4vw, 60px) 90px;
+}
+
+.feed-page .feed-head {
+  margin-bottom: var(--space-2);
+}
+
+.feed-profile {
+  max-width: 860px;
+}
+
+.feed-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5) var(--space-6);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.feed-eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.feed-title {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--text);
+}
+
+.feed-sub {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+}
+
+.feed-people-link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.feed-people-link:hover {
+  border-color: var(--accent);
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: 10px;
+}
+
+.activity-item:hover {
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.activity-avatar {
+  display: flex;
+  text-decoration: none;
+}
+
+.activity-body {
+  min-width: 0;
+}
+
+.activity-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.activity-user-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.activity-user-link:hover {
+  text-decoration: underline;
+}
+
+.activity-title-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.activity-title-link:hover {
+  color: var(--accent-text);
+}
+
+.activity-time {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-12);
+}
+
+/* Um comentario tem duas linhas de texto; o avatar e o cartaz alinham pelo
+   topo, senao ficam a flutuar ao lado da citacao. */
+.activity-item-comment {
+  align-items: start;
+  padding-top: var(--space-3);
+}
+
+.activity-comment {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-2);
+  border-left: 2px solid rgb(var(--overlay) / var(--alpha-14));
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.activity-comment:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.activity-poster {
+  display: block;
+  width: 54px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: 7px;
+  background: var(--bg-surface2);
+  transition: border-color 0.15s;
+}
+
+.activity-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activity-poster:hover {
+  border-color: var(--accent);
+}
+
+.activity-poster-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-21);
+}
+
+.feed-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.feed-empty {
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed rgb(var(--overlay) / var(--alpha-16));
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.feed-empty p {
+  margin: 0 0 var(--space-2);
+}
+
+.feed-empty p.muted {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-14);
+}
+
+.feed-empty .modal-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 560px) {
+  .home-page {
+    padding-top: 88px;
+  }
+
+  .feed-head {
+    align-items: flex-start;
+  }
+
+  .activity-item {
+    grid-template-columns: 34px minmax(0, 1fr) 44px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-1);
+  }
+
+  .activity-poster {
+    width: 44px;
+    height: 66px;
+  }
+
+  .activity-line {
+    font-size: var(--text-14);
+  }
+
+  .activity-time {
+    font-size: var(--text-11);
+  }
+}

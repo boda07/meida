@@ -3,6 +3,7 @@
 //
 // A reproducao usa os providers de anime por id do MAL (ver providers.js).
 import { findTmdbMatch, getExternalImdb, getGenreVocab } from "../tmdb.js";
+import { findAnimeLogoMatch } from "../tmdb/pesquisa.js";
 import { jikanFetch, sleep } from "./fetch.js";
 import { getAnilistMeta, getAnimeDetailsFromAnilist } from "./anilist.js";
 import { isRomaji, normalizeAnime } from "./normalizar.js";
@@ -16,6 +17,7 @@ export async function getAnimeDetails(malId, opts = {}) {
   }
   const base = normalizeAnime(full, isRomaji(opts));
   const isMovie = /movie|music/i.test(full?.type || "");
+  const logoMatch = findAnimeLogoMatch([base.title, full?.title, full?.title_english, full?.title_japanese], base.year, isMovie);
 
   let episodeCount = full?.episodes || 0;
   // Anime a passar/com numero desconhecido: tenta obter o total real do
@@ -88,6 +90,7 @@ export async function getAnimeDetails(malId, opts = {}) {
     malId: Number(malId),
     anilistId,
     imdbId,
+    logoTmdb: await logoMatch,
     tmdbType,
     trailer,
     isAnime: true,

@@ -1,0 +1,185 @@
+.ob-folha {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 75;
+  width: min(400px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: rgba(16, 16, 21, 0.97);
+  backdrop-filter: blur(20px);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-nav);
+}
+
+.ob-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  font-size: var(--text-16);
+}
+
+/* Os passos em linha. O `on` vai ate ao passo actual, nao so ao actual: uma
+   barra com uma marca so nao diz o quanto falta. */
+.ob-passos {
+  list-style: none;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.ob-passo {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(var(--overlay) / var(--alpha-12));
+  font-size: 0;
+}
+
+/* Barra de 3 px e' um elemento grafico, nao texto: a cor cheia. Mesma razao de
+   `.ob-genero.on` — `--accent-text` e' para TEXTO sobre fundo escuro. */
+.ob-passo.on {
+  background: var(--accent);
+}
+
+.ob-corpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.ob-texto {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-14);
+  line-height: 1.5;
+}
+
+.ob-nota {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-12);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ob-msg {
+  margin: 0 var(--space-4) var(--space-2);
+  font-size: var(--text-14);
+  color: var(--success-text);
+}
+
+.ob-erro {
+  margin: 0 var(--space-4) var(--space-2);
+  font-size: var(--text-14);
+  color: var(--danger-text);
+}
+
+.ob-portas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ob-porta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: 12px;
+}
+
+.ob-generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ob-genero {
+  min-height: 38px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  background: rgb(var(--overlay) / var(--alpha-04));
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-14);
+  cursor: pointer;
+}
+.ob-genero.on {
+  border-color: var(--accent);
+  background: rgb(var(--overlay) / var(--alpha-12));
+  color: var(--text);
+}
+
+.ob-cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* 44 px: o guideline de toque. A cor e' o botao inteiro, entao o alvo tem
+   de ser o botao — um `span` de 24 px dentro de um `div` clicavel e' o
+   erro classico de quem copia o Pinterest. */
+.ob-cor {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ob-cor.on {
+  border-color: var(--text);
+}
+
+.ob-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.ob-acoes .btn {
+  flex: 1 1 auto;
+}
+
+/* No telefone a folha e' a tela toda, e as acoes ficam em baixo, ao alcance
+   do polegar — e acima da barra de navegacao, que fica z-index 65. */
+@media (max-width: 720px) {
+  .ob-folha {
+    width: 100vw;
+    z-index: 66;
+  }
+}
+
+/* Seletor de ficheiro nativo do onboarding com o botao estilizado. */
+.field input[type="file"] {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: var(--space-3);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  background: var(--bg-surface3);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button:hover {
+  background: var(--bg-surface2);
+}

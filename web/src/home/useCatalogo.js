@@ -15,7 +15,7 @@ import { useT } from "../i18n/I18nContext.jsx";
  *
  * @param {string} generos  os géneros escolhidos no onboarding, separados por
  *   vírgulas, já em pronto para o `/api/discover`.
- * @returns {{rows: object[], porGenero: object|null, error: string|null, loading: boolean}}
+ * @returns {{rows: object[], porGenero: object|null, error: Error|null, loading: boolean, tentarDeNovo: Function}}
  */
 export function useCatalogo(generos = "") {
   const t = useT();
@@ -24,17 +24,25 @@ export function useCatalogo(generos = "") {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [porGenero, setPorGenero] = useState(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
+    let vivo = true;
     setLoading(true);
+    setError(null);
     api
       .catalog()
       .then((d) => {
-        setRows(d.rows);
+        if (vivo) setRows(d.rows);
       })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [settings.titleLang, settings.overviewLang, t.idioma]);
+      .catch((e) => {
+        if (vivo) setError(e);
+      })
+      .finally(() => {
+        if (vivo) setLoading(false);
+      });
+    return () => { vivo = false; };
+  }, [settings.titleLang, settings.overviewLang, t.idioma, tentativa]);
 
   useEffect(() => {
     if (!generos) {
@@ -64,5 +72,5 @@ export function useCatalogo(generos = "") {
     };
   }, [generos, t]);
 
-  return { rows, porGenero, error, loading };
+  return { rows, porGenero, error, loading, tentarDeNovo: () => setTentativa((n) => n + 1) };
 }

@@ -10,10 +10,10 @@ export default function ProfileMenuPainel({ user, updMsg, onProcurar, onFechar, 
       {user ? (
         <>
           <span className="profile-name">{user.username}</span>
-          <Link to={`/u/${encodeURIComponent(user.username)}`} onClick={onFechar}>
+          <Link className="profile-menu-atalho" to={`/u/${encodeURIComponent(user.username)}`} onClick={onFechar}>
             {t("O meu perfil")}
           </Link>
-          <Link to="/library" onClick={onFechar}>
+          <Link className="profile-menu-atalho" to="/library" onClick={onFechar}>
             {t("A minha lista")}
           </Link>
           <Link to="/settings" onClick={onFechar}>

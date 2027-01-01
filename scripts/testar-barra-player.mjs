@@ -15,6 +15,7 @@
 // A parte 1 nao substitui a medicao no browser: so' o browser diz que um
 // `mousemove` real por cima do <video> chega ao contentor. Mas se o alvo ou os
 // eventos estiverem errados, e' aqui que se sabe primeiro.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +24,7 @@ import { ligarEventosDaBarra } from "../web/src/components/barraPlayer.js";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LER = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
 const CONTROLES = LER("web/src/components/PlayerControls.jsx");
-const CSS = LER("web/src/styles.css");
+const CSS = lerEstilos();
 
 let n = 0;
 let falhou = 0;

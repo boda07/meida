@@ -1,0 +1,214 @@
+/* ===== Calendario de estreias =====
+   A pagina usa a largura e o cabecalho do feed. As semanas sao uma lista de
+   dias; o dia que importa (hoje/amanha) fica a' vista na primeira linha. */
+.cal-refresh {
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cal-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cal-weekbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.cal-seta {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-21);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-seta:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--line-soft);
+}
+
+.cal-seta:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cal-week-nome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  text-align: center;
+}
+
+.cal-week-nome strong {
+  font-size: var(--text-16);
+  font-weight: 700;
+}
+
+.cal-week-nome span {
+  color: var(--text-muted);
+  font-size: var(--text-12);
+}
+
+.cal-aviso {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+}
+
+.cal-semanas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.cal-dia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cal-dia-cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.cal-dia-nome {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-16);
+  font-weight: 800;
+}
+
+.cal-dia-data {
+  color: var(--text-muted);
+  font-size: var(--text-12);
+  text-transform: capitalize;
+}
+
+.cal-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-item {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2);
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.cal-item:hover {
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.cal-poster {
+  display: block;
+  width: 54px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-08));
+  border-radius: 7px;
+  background: var(--bg-surface2);
+}
+
+.cal-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cal-poster-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: "Archivo", sans-serif;
+  font-size: var(--text-21);
+}
+
+.cal-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cal-titulo {
+  color: var(--text);
+  font-size: var(--text-16);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-ep {
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-hora {
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-erro {
+  color: var(--accent-text);
+  margin: 0 0 var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .cal-item {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .cal-poster {
+    width: 44px;
+    height: 66px;
+  }
+
+  .cal-titulo {
+    font-size: var(--text-14);
+  }
+
+  .cal-ep {
+    font-size: var(--text-12);
+  }
+}

@@ -236,7 +236,7 @@ export default function Stats() {
           <div className="st-bloco-topo">
             <h2 className="st-titulo">{t("De que décadas")}</h2>
             {data.decadaFavorita && (
-              <span className="st-nota">{t("mais vistos: {d}s", { d: decadaTexto(data.decadaFavorita) })}</span>
+              <span className="st-nota">{t("mais vistos: {d}", { d: decadaTexto(data.decadaFavorita) })}</span>
             )}
           </div>
           <GraficoMensal

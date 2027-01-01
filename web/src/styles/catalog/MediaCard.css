@@ -1,0 +1,286 @@
+/* ===== Cartões ===== */
+.card {
+  flex: 0 0 auto;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+  position: relative;
+  display: block;
+  box-shadow: 0 0 0 1px var(--line-soft);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card:hover .card-poster img {
+  filter: brightness(0.68);
+  transform: scale(1.05);
+}
+
+.card-preview {
+  position: fixed;
+  z-index: 60;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface2);
+  color: var(--text);
+  box-shadow: var(--shadow-card-hover);
+  animation: card-preview-in var(--dur-base) var(--ease-out) both;
+}
+
+.card-preview-image {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-surface);
+}
+
+.card-preview-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-preview-info {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.card-preview-info h3,
+.card-preview-info p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-preview-info p {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+
+.card-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.card-preview-actions :is(.btn-play, .btn-info) {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-12);
+}
+
+@keyframes card-preview-in {
+  from {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-preview {
+    animation: none;
+  }
+}
+
+.card-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  opacity: 0;
+  transition: all 0.22s ease;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(var(--overlay) / var(--alpha-90));
+  color: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.card-play svg {
+  width: 22px;
+  height: 22px;
+  margin-left: var(--space-1);
+}
+
+.card-play:hover {
+  transform: translate(-50%, -50%) scale(1);
+  background: var(--text);
+}
+
+.card:hover .card-play {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.card-portrait {
+  width: var(--card-w, 184px);
+  aspect-ratio: var(--poster-ratio, 184 / 272);
+}
+
+.card-landscape {
+  width: min(300px, 78vw);
+  aspect-ratio: 16 / 9;
+}
+
+.card-poster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.imagem-capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.imagem-capa[data-carregada] {
+  opacity: 1;
+  animation: mostrar-capa var(--dur-base) var(--ease-out);
+}
+
+@keyframes mostrar-capa {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imagem-capa[data-carregada] {
+    animation: none;
+  }
+}
+
+.card-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out),
+    filter var(--dur-slow) var(--ease-out);
+}
+
+.card-scrim {
+  position: absolute;
+  inset: 0;
+  /* O veu antigo chegava ao titulo com ~35% de preto e os cartazes claros
+     deixavam o texto branco ilegivel. Este segura 78% ate' acima do titulo. */
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.78) 38%,
+    rgba(0, 0, 0, 0.22) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  z-index: 1;
+}
+
+.card-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--text);
+  font-size: var(--text-11);
+  font-weight: 800;
+}
+
+.card-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-3);
+  z-index: 2;
+}
+
+.card-title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  margin: 0;
+  color: var(--text);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.45);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-subtitle {
+  font-size: var(--text-11);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* Papel na filmografia da pagina de pessoa (personagem, realizador, etc.). */
+.card-role {
+  font-size: var(--text-11);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgb(var(--overlay) / var(--alpha-25));
+}
+
+.card-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+/* Capas limpas: o cartaz ja' traz o titulo; o texto e o veu aparecem so' no
+   hover ou com foco do teclado. Cartoes com papel (filmografia) continuam a
+   mostrar o rodape sempre. */
+.card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.card-portrait:not(:has(.card-role)):is(:hover, :focus-visible, :focus-within)
+  :is(.card-footer, .card-scrim) {
+  opacity: 1;
+}
+
+.card-portrait:not(:has(.card-role)):is(:focus-visible, :focus-within) .card-poster img {
+  filter: brightness(0.68);
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-portrait:not(:has(.card-role)) :is(.card-footer, .card-scrim) {
+    transition: none;
+  }
+}

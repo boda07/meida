@@ -1,0 +1,419 @@
+.vplayer {
+  margin-bottom: var(--space-3);
+}
+
+.player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--black);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.player iframe,
+.player video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--black);
+}
+.player-arrancar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  border: none;
+  border-radius: inherit;
+  background: radial-gradient(120% 120% at 50% 40%, var(--bg-surface2), var(--bg-dark));
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-arrancar svg {
+  color: var(--accent-text);
+  /* Um circulo por volta do triangulo: e' o simbolo de "play" que toda a gente
+     reconhece, e mantem o botao legivel sem depender da cor. */
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  box-sizing: content-box;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-16));
+  border-radius: 50%;
+  background: rgba(201, 3, 3, 0.14);
+}
+
+.player-arrancar:hover svg {
+  background: rgba(201, 3, 3, 0.24);
+  border-color: rgb(var(--overlay) / var(--alpha-30));
+}
+
+.player-arrancar:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+}
+
+.player-arrancar:hover {
+  color: var(--text);
+}
+
+/* Botao de ecra inteiro sobreposto ao canto do player */
+.fs-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.player:hover .fs-btn,
+.fs-btn:focus-visible {
+  opacity: 1;
+}
+
+.fs-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Botao "Saltar a abertura" / "Saltar o fim" dos episodios de anime.
+   Fica no canto superior DIREITO, por baixo do fullscreen (`fs-btn`), para nao
+   tapar os controlos nativos do `<video>` (que sao em baixo). */
+.skip-btn {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--text-14);
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.skip-btn:hover {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+.skip-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-btn-sub {
+  font-size: var(--text-11);
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+/* Atraso das legendas no ecra (teclas `[` / `]` / `\`). Por cima da barra,
+   para se ler sem tirar os olhos da legenda; sem eventos, para nao roubar
+   cliques ao video. */
+.aviso-atraso {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 7;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: aviso-atraso-entra 0.15s ease-out;
+}
+
+@keyframes aviso-atraso-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Overlay "Reproduzir" quando o autoplay esta desligado */
+.player-start {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: none;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--bg-surface2) 50%, transparent),
+    var(--black) 80%
+  );
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--text-16);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.player-start svg {
+  width: 64px;
+  height: 64px;
+  padding: var(--space-4);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s;
+}
+
+.player-start:hover svg {
+  transform: scale(1.08);
+}
+
+/* Botao de recarregar (ao lado do fullscreen) */
+.player-reload {
+  position: absolute;
+  top: 12px;
+  right: 60px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.player-reload svg {
+  width: 19px;
+  height: 19px;
+}
+
+.player:hover .player-reload,
+.player-reload:focus-visible {
+  opacity: 1;
+}
+
+.player-reload:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.player:fullscreen .player-reload {
+  opacity: 1;
+}
+
+/* Diagnóstico recolhido para quem escolheu uma fonte manualmente. */
+.player-aviso {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  max-width: min(360px, calc(100% - var(--space-4)));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-14);
+}
+
+.player-aviso > summary {
+  cursor: pointer;
+}
+
+.player-aviso-btn {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-aviso-btn:hover {
+  background: var(--accent-text);
+}
+
+@media (max-width: 560px) {
+  .player-aviso-btn {
+    width: 100%;
+  }
+}
+.player-erro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-align: center;
+}
+
+.player-erro-texto {
+  flex: 1;
+}
+
+.player-erro .player-reload {
+  position: static;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: var(--space-1) var(--space-3);
+  opacity: 1;
+  background: var(--accent);
+  color: var(--text);
+  font-size: var(--text-12);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.player-erro .player-reload:hover {
+  background: var(--accent-text);
+}
+
+.player:fullscreen .player-reload {
+  opacity: 1;
+}
+
+/* Em fullscreen, o container do player ocupa tudo */
+.player:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.player:fullscreen .fs-btn {
+  opacity: 1;
+}
+
+/* ===== Melhorias do player: gestos, biblioteca, proximo episodio ===== */
+
+/* Veu do brilho por gesto (o brilho real das Definicoes usa `filter` no
+   video; este cobre o video e as legendas, como num telemovel). */
+.player-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--black);
+  pointer-events: none;
+  transition: opacity 0.08s linear;
+}
+
+.player-gesto {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Fim do episodio: contagem para o proximo, com cancelar. */
+.player-proximo {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--text);
+  text-align: center;
+}
+
+.player-proximo-texto {
+  margin: 0;
+  font-size: clamp(14px, 2.2vw, 20px);
+  font-weight: 700;
+}
+
+.player-proximo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.player-proximo-ver,
+.player-proximo-cancelar {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.player-proximo-ver {
+  background: var(--accent);
+}
+
+.player-proximo-ver:hover {
+  background: var(--accent-hover);
+}
+
+.player-proximo-cancelar {
+  background: rgb(var(--overlay) / var(--alpha-14));
+}
+
+.player-proximo-cancelar:hover {
+  background: rgb(var(--overlay) / var(--alpha-24));
+}

@@ -1,0 +1,123 @@
+/* ===== Responsividade ===== */
+
+/* Ecrãs médios (tablets / portáteis pequenos): nav em ícones apenas, ficha e
+   hero mais compactos. Os links mantêm o title (tooltip) para os nomes. */
+@media (max-width: 1024px) {
+  .nav-links a span {
+    display: none;
+  }
+  .nav-links a {
+    padding: var(--space-2) var(--space-3);
+  }
+  .hero {
+    height: clamp(320px, 52vh, 520px);
+    margin-top: 74px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .episode-list {
+    --ep-card-width: calc((100% - var(--space-4) * 2) / 3);
+  }
+}
+
+/* Telemóveis: hero mais compacto, navegação apertada. */
+@media (max-width: 700px) {
+  .compare-row {
+    grid-template-columns: 1fr;
+  }
+  .details-head {
+    min-height: 0;
+    padding-block: clamp(200px, 53vw, 350px) var(--space-6);
+  }
+  .details-backdrop {
+    bottom: auto;
+    height: clamp(300px, 75vw, 500px);
+    mask-image: linear-gradient(var(--black) 64%, transparent);
+  }
+  .details-backdrop img {
+    object-position: 58% top;
+  }
+  .details-backdrop::after {
+    background:
+      linear-gradient(0deg, var(--black), rgb(0 0 0 / 72%) 30%, transparent 74%),
+      linear-gradient(180deg, rgb(0 0 0 / 66%), transparent 40%);
+  }
+  .details-actions .details-play {
+    width: 100%;
+  }
+  .episode-list {
+    --ep-card-width: clamp(185px, 71vw, 320px);
+    gap: var(--space-3);
+  }
+  .episode-tools {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .season-picker label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hero {
+    height: auto;
+    min-height: clamp(280px, 44vh, 420px);
+    margin-top: 68px;
+  }
+  /* Em mobile os botoes do hero nao cabiam na largura util e o segundo era
+     cortado. Ficam mais compactos, podem passar para a linha de baixo em ecras
+     muito estreitos, e sobra espaco em baixo para as bolinhas. */
+  .hero-content {
+    padding-bottom: 44px;
+  }
+  .hero-actions {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .hero-actions .btn-play,
+  .hero-actions .btn-info {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-14);
+  }
+  .nav-bar {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+  .nav-links a {
+    padding: var(--space-2) var(--space-2);
+  }
+  .nav-right {
+    margin-left: var(--space-2);
+  }
+  .anime-audio-bar {
+    flex-wrap: wrap;
+  }
+  .mode-tabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .mode-tabs button {
+    flex: 1 1 auto;
+    padding: var(--space-2) var(--space-3);
+  }
+  .anime-audio-bar .mode-tabs button {
+    flex: 1 1 auto;
+    padding: var(--space-2) var(--space-4);
+  }
+}
+
+/* Ecrãs muito largos (≥1600px): centra e limita o conteúdo para não esticar. */
+@media (min-width: 1600px) {
+  .rows,
+  .catalog-page .grid,
+  .episodes {
+    max-width: 1760px;
+    margin-inline: auto;
+  }
+  .card-landscape {
+    width: 340px;
+  }
+}

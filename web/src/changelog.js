@@ -5,6 +5,15 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.7",
+    items: [
+      "O MEIDA Wrapped fica visível na página inicial até 7 de janeiro. Em janeiro abre no ano que acabou.",
+    ],
+    items_en: [
+      "MEIDA Wrapped stays on the home page until 7 January. In January it opens on the year that just ended.",
+    ],
+  },
+  {
     version: "2.0.6",
     items: [
       "Corrigido: ao atualizar a app, as chaves e definições do servidor deixam de se perder. Ficam guardadas numa pasta do utilizador e são copiadas automaticamente na primeira atualização.",

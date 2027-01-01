@@ -1,0 +1,350 @@
+/* ===== Leitor nativo ===================================================== */
+.vplayer .player {
+  container: leitor / size;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-modal);
+  isolation: isolate;
+}
+
+.vplayer .player:fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+
+.vplayer .pc-barra {
+  padding: var(--space-7) clamp(var(--space-3), 2cqw, var(--space-6)) var(--space-3);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--black) 50%, transparent) 42%, color-mix(in srgb, var(--black) 90%, transparent));
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.vplayer .pc-barra:has(:focus-visible, .pc-previa:not([hidden])) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vplayer .player:has(.pc-pop, .pc-barra :focus-visible) {
+  cursor: default;
+}
+
+.vplayer .pc-seek {
+  position: relative;
+  padding: var(--space-3) 0;
+}
+
+.vplayer .pc-seek .pc-seek-trilho {
+  height: 5px;
+  background: rgb(var(--overlay) / var(--alpha-30));
+}
+
+.vplayer .pc-seek .pc-seek-carregado {
+  height: 100%;
+  background: rgb(var(--overlay) / var(--alpha-35));
+}
+
+.vplayer .pc-seek-cheio {
+  background: var(--accent);
+}
+
+.vplayer .pc-seek-bolinha {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--text);
+  border: 2px solid var(--accent);
+}
+
+.pc-previa,
+.pc-espera {
+  position: absolute;
+  pointer-events: none;
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-previa {
+  bottom: 100%;
+  left: clamp(42px, var(--posicao), 100% - 42px);
+  transform: translateX(-50%);
+}
+
+.pc-espera {
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.pc-marca {
+  position: absolute;
+  inset-block: 0;
+  background: rgb(var(--overlay) / var(--alpha-30));
+  border-inline: 2px solid var(--text);
+  border-radius: inherit;
+}
+
+.vplayer .pc-linha {
+  min-height: var(--btn-h);
+  gap: var(--space-1);
+}
+
+.vplayer .pc-btn,
+.vplayer .sub-cc-btn {
+  width: var(--btn-h);
+  height: var(--btn-h);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.vplayer .pc-btn:hover,
+.vplayer .sub-cc-btn:hover {
+  background: rgb(var(--overlay) / var(--alpha-12));
+}
+
+.vplayer .pc-linha > .pc-btn:first-child {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.vplayer .pc-linha > .pc-btn:first-child:hover {
+  background: var(--accent-hover);
+}
+
+.vplayer .pc-btn:focus-visible,
+.vplayer .sub-cc-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.vplayer .sub-cc-btn.on,
+.vplayer .pc-barra button[aria-expanded="true"] {
+  background: var(--bg-surface3);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.vplayer .pc-tempo {
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-size: var(--text-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  gap: var(--space-1);
+}
+
+.vplayer .pc-tempo-de {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.vplayer .pc-volume-tilho {
+  width: 76px;
+  accent-color: var(--accent);
+}
+
+.vplayer .pc-sono {
+  border: 1px solid var(--line);
+  background: var(--bg-surface);
+}
+
+.vplayer .pc-config > .pc-pop,
+.vplayer .sub-cc > .pc-pop {
+  position: absolute;
+  inset: auto var(--space-3) 62px auto;
+  max-width: calc(100cqw - 2 * var(--space-3));
+  max-height: min(520px, 100cqh - 74px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: 0 var(--space-2) var(--space-5) color-mix(in srgb, var(--black) 35%, transparent);
+  backdrop-filter: none;
+  scroll-padding: var(--space-2);
+  z-index: 10;
+}
+
+.vplayer .pc-pop > * {
+  flex-shrink: 0;
+}
+
+.vplayer .pc-pop button {
+  min-height: var(--btn-h);
+  border-radius: var(--radius-sm);
+}
+
+.vplayer .pc-opcoes :is(.pc-qual, .pc-fonte) {
+  display: block;
+}
+
+.vplayer .pc-opcoes .pc-btn {
+  display: flex;
+  width: 100%;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  justify-content: flex-start;
+  font-size: var(--text-14);
+}
+
+.vplayer .pc-opcoes :is(.pc-fonte-nome, .pc-qual-txt) {
+  margin-left: auto;
+  text-align: right;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+
+.vplayer .pc-opcoes .pc-pop {
+  position: static;
+  min-width: 0;
+  width: 100%;
+  max-height: none;
+  background: var(--bg-surface2);
+  box-shadow: none;
+  border-color: var(--line);
+  backdrop-filter: none;
+}
+
+.pc-ritmo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vplayer .pc-ritmo .pc-btn-vel {
+  display: flex;
+  width: auto;
+  color: var(--accent-text);
+}
+
+.vplayer .skip-btn {
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.vplayer .player-erro {
+  z-index: 8;
+  bottom: 56px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  background: color-mix(in srgb, var(--black) 90%, transparent);
+}
+
+.vplayer .player-erro-texto {
+  flex-basis: 100%;
+  font-size: var(--text-16);
+}
+
+.vplayer .player-erro .player-reload {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface3);
+}
+
+.vplayer .player-erro .player-reload:hover {
+  background: var(--neutral-700);
+}
+
+.vplayer .player-erro .player-reload:first-of-type {
+  background: var(--accent);
+}
+
+.vplayer .player-erro .player-reload:first-of-type:hover {
+  background: var(--accent-hover);
+}
+
+@media (pointer: coarse) {
+  .vplayer :is(.pc-btn, .sub-cc-btn, .pc-pop button) {
+    min-height: 44px;
+  }
+
+  .vplayer :is(.pc-btn, .sub-cc-btn) {
+    min-width: 44px;
+  }
+}
+
+@container leitor (max-width: 680px) {
+  .vplayer .pc-barra {
+    padding: 0 var(--space-2) var(--space-1);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--black) 90%, transparent));
+  }
+
+  .vplayer .pc-linha { gap: 0; }
+  .vplayer .pc-seek { padding: var(--space-3) 0 var(--space-2); }
+  .vplayer .pc-tempo { padding: 0; font-size: var(--text-11); }
+  .vplayer .pc-tempo-de { display: inline; }
+  .vplayer .pc-volume { display: flex; padding: 0; }
+  .vplayer .pc-volume-tilho,
+  .vplayer .pc-sono { display: none; }
+
+  .vplayer :is(.pc-btn, .sub-cc-btn, .pc-pop button) {
+    min-height: 44px;
+  }
+
+  .vplayer :is(.pc-btn, .sub-cc-btn) {
+    min-width: 44px;
+  }
+
+  .vplayer .pc-linha > .pc-btn:first-child,
+  .vplayer .pc-linha > .pc-btn-skip {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: calc(100% - 50cqh - var(--space-2));
+    left: 50%;
+    translate: -50% -50%;
+    border-radius: var(--radius-pill);
+    width: 50px;
+    height: 50px;
+  }
+
+  .vplayer .pc-linha > .pc-btn-skip {
+    width: 44px;
+    height: 44px;
+    background: color-mix(in srgb, var(--black) 60%, transparent);
+    left: calc(50% - 76px);
+  }
+
+  .vplayer .pc-linha > .pc-btn-skip + .pc-btn-skip { left: calc(50% + 76px); }
+  .vplayer .pc-linha > .pc-btn:first-child svg { width: 28px; height: 28px; }
+  .vplayer .pc-espera { top: 15%; }
+
+  .vplayer .pc-config > .pc-pop,
+  .vplayer .sub-cc > .pc-pop {
+    bottom: 52px;
+    max-height: calc(100cqh - 60px);
+  }
+
+  .vplayer .pc-barra:has(.pc-pop, .pc-previa:not([hidden])) .pc-linha > :is(.pc-btn:first-child, .pc-btn-skip) {
+    visibility: hidden;
+  }
+
+  .vplayer .player-erro { padding: var(--space-1); }
+  .vplayer .player:has(.player-erro) .pc-linha > :is(.pc-btn:first-child, .pc-btn-skip) { display: none; }
+}
+
+@container leitor (max-width: 305px) {
+  .vplayer .pc-tempo-de { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vplayer :is(.pc-btn, .sub-cc-btn, .pc-barra, .pc-seek-bolinha) {
+    transition: none;
+  }
+
+  .vplayer :is(.pc-pop, .pc-buffering) {
+    animation: none;
+  }
+}

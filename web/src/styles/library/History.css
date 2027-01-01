@@ -1,0 +1,200 @@
+/* ===== Histórico por episódio (/history) =====
+   A pagina e' uma lista longa, agrupada por mes. Os meses no topo sao o mesmo
+   dado em barras: mostram a forma antes de a pessoa ler 300 linhas. */
+.hist-page .hist-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hist-voltar {
+  color: var(--accent-text);
+  font-size: var(--text-14);
+  white-space: nowrap;
+}
+
+.hist-cabecalho {
+  margin-top: var(--space-2);
+}
+
+.hist-meses {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  height: 118px;
+  padding: var(--space-2) 0 0;
+  overflow-x: auto;
+}
+
+.hist-mes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 34px;
+  height: 100%;
+}
+
+.hist-mes-barra {
+  width: 18px;
+  min-height: 4px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.hist-mes-n,
+.hist-mes-rot {
+  font-size: var(--text-11);
+  color: var(--muted, var(--neutral-200));
+}
+
+.hist-mes-rot {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hist-grupo {
+  margin-top: var(--space-5);
+}
+
+/* Tempo por titulo: a mesma pergunta das barras por mes, mas por serie. Uma
+   linha por titulo, com o tempo e uma barra relativa ao maior. */
+.hist-por-titulo {
+  margin-top: var(--space-5);
+}
+
+.hist-por-titulo-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist-por-titulo-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hist-por-titulo-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+}
+
+.hist-por-titulo-poster {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  background: var(--line-soft);
+}
+
+.hist-por-titulo-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-por-titulo-eps {
+  color: var(--muted, var(--neutral-200));
+  font-size: var(--text-12);
+  white-space: nowrap;
+}
+
+.hist-por-titulo-tempo {
+  font-size: var(--text-14);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hist-por-titulo-trilho {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line-soft);
+}
+
+.hist-por-titulo-trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+.hist-grupo-titulo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-14);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, var(--neutral-200));
+}
+
+.hist-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hist-item {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.hist-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1);
+  color: inherit;
+}
+
+.hist-poster {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--line-soft);
+}
+
+.hist-sem-cartaz {
+  display: block;
+}
+
+.hist-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hist-titulo {
+  overflow: hidden;
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-meta {
+  font-size: var(--text-12);
+  color: var(--muted, var(--neutral-200));
+}
+
+.hist-vazio {
+  margin-top: var(--space-4);
+}

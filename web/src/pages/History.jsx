@@ -1,3 +1,4 @@
+import LinkFicha from "../components/LinkFicha.jsx";
 // Historico por episodio: o que acabou, quando, e quanto tempo durou.
 //
 // A tabela `episode_history` existe desde a migracao 14; esta pagina e' a
@@ -170,7 +171,7 @@ export default function History() {
               const eps = s.episodios === 1 ? "1 ep" : `${s.episodios} eps`;
               return (
                 <li key={`${s.type}-${s.tmdbId}`} className="hist-por-titulo-item">
-                  <Link
+                  <LinkFicha
                     to={`/details/${s.type}/${s.tmdbId}`}
                     className="hist-por-titulo-cab"
                   >
@@ -187,7 +188,7 @@ export default function History() {
                     <span className="hist-por-titulo-nome">{s.title || t("Sem título")}</span>
                     <span className="hist-por-titulo-eps">{eps}</span>
                     <span className="hist-por-titulo-tempo">{total ?? "—"}</span>
-                  </Link>
+                  </LinkFicha>
                   <div className="hist-por-titulo-trilho" aria-hidden="true">
                     <span
                       style={{

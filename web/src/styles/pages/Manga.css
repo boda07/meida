@@ -1,0 +1,103 @@
+/* ===== Manga / Manhwa / Manhua ===== */
+/* O cartao de manga e um <button> (abre o MAL no browser): repoe o estilo. */
+.manga-card {
+  border: none;
+  background: var(--bg-surface);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  color: inherit;
+}
+
+.card-noimg {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--neutral-700);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  font-weight: 700;
+  text-align: center;
+  padding: var(--space-2);
+}
+
+.manga-score,
+.manga-status {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-11);
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+}
+.manga-score {
+  left: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--warning-text);
+}
+.manga-status {
+  right: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+
+.manga-toptags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.manga-toptags .genre-chip {
+  cursor: default;
+}
+
+.manga-filter-block {
+  margin-top: var(--space-4);
+}
+.manga-filter-label {
+  display: block;
+  font-size: var(--text-14);
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+.manga-filter-block .lib-filters,
+.manga-filter-block .genre-grid {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.manga-genre-search {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--neutral-600);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-14);
+}
+
+/* A lista de generos/temas de manga e grande: limita a altura com scroll. */
+.manga-page .genre-grid {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+.manga-empty {
+  margin-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.manga-empty .pick-btn {
+  text-decoration: none;
+}

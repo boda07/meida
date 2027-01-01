@@ -1,3 +1,4 @@
+import LinkFicha from "../components/LinkFicha.jsx";
 import Timeline from "../components/Timeline.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -78,6 +79,8 @@ export default function Library() {
     limparGeneros,
   } = useLibraryUrl();
   const [genreOpen, setGenreOpen] = useState(false);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const filtrosAtivos = [filter !== "all", typeFilter !== "all", minScore > 0, genreSel.size > 0].filter(Boolean).length;
   const [wlOpen, setWlOpen] = useState(false); // modal "limpar watchlist"
   const [clearing, setClearing] = useState(false);
   const [page, setPage] = useState(1);
@@ -404,127 +407,139 @@ export default function Library() {
       )}
       {items.length > 0 && (
         <div className="lib-header">
-          <div className="lib-toolbar">
-            <div className="lib-sort">
-              <label htmlFor="lib-sort-sel">{t("Ordenar por")}</label>
-              <select
-                id="lib-sort-sel"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                {SORTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {t(s.label)}
-                  </option>
-                ))}
-              </select>
+          <button
+            type="button"
+            className="lib-filtros-toggle lib-vista"
+            aria-expanded={filtrosAbertos}
+            aria-controls="lib-filtros"
+            onClick={() => setFiltrosAbertos((abertos) => !abertos)}
+          >
+            {filtrosAbertos ? t("Ocultar filtros") : t("Filtros e ordenação")}
+            {filtrosAtivos > 0 && ` (${filtrosAtivos})`}
+          </button>
+          <div id="lib-filtros" className={filtrosAbertos ? "lib-filtros abertos" : "lib-filtros"}>
+            <div className="lib-toolbar">
+              <div className="lib-sort">
+                <label htmlFor="lib-sort-sel">{t("Ordenar por")}</label>
+                <select
+                  id="lib-sort-sel"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
+                  {SORTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {t(s.label)}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="lib-sort-dir"
+                  title={dir === "desc" ? t("Descendente") : t("Ascendente")}
+                  aria-label={dir === "desc" ? t("Descendente") : t("Ascendente")}
+                  onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
+                >
+                  {dir === "desc" ? "↓" : "↑"}
+                </button>
+              </div>
+
+              {/* Filtro por nota minima: vive na URL como os outros (`?nota=80`),
+                  para a vista filtrada voltar igual e poder ser partilhada. */}
+              <div className="lib-sort lib-nota">
+                <label htmlFor="lib-nota-sel">{t("Nota mínima")}</label>
+                <select
+                  id="lib-nota-sel"
+                  value={minScore}
+                  onChange={(e) => setMinScore(Number(e.target.value))}
+                >
+                  <option value={0}>{t("Qualquer nota")}</option>
+                  {NOTAS_MINIMAS.map((n) => (
+                    <option key={n} value={n}>
+                      {t("{n} ou mais", { n })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Duas vistas da MESMA lista. Na timeline o `sort` nao se aplica, e o
+                  botao desliga-se: sem isso quem clicasse em "Titulo" veria a lista
+                  continuar cronologica, sem nenhuma explicacao. */}
               <button
                 type="button"
-                className="lib-sort-dir"
-                title={dir === "desc" ? t("Descendente") : t("Ascendente")}
-                aria-label={dir === "desc" ? t("Descendente") : t("Ascendente")}
-                onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
+                className={"lib-vista" + (vista === "timeline" ? " on" : "")}
+                aria-pressed={vista === "timeline"}
+                onClick={() => setVista(vista === "grade" ? "timeline" : "grade")}
               >
-                {dir === "desc" ? "↓" : "↑"}
+                {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
               </button>
             </div>
 
-            {/* Filtro por nota minima: vive na URL como os outros (`?nota=80`),
-                para a vista filtrada voltar igual e poder ser partilhada. */}
-            <div className="lib-sort lib-nota">
-              <label htmlFor="lib-nota-sel">{t("Nota mínima")}</label>
-              <select
-                id="lib-nota-sel"
-                value={minScore}
-                onChange={(e) => setMinScore(Number(e.target.value))}
-              >
-                <option value={0}>{t("Qualquer nota")}</option>
-                {NOTAS_MINIMAS.map((n) => (
-                  <option key={n} value={n}>
-                    {t("{n} ou mais", { n })}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Duas vistas da MESMA lista. Na timeline o `sort` nao se aplica, e o
-                botao desliga-se: sem isso quem clicasse em "Titulo" veria a lista
-                continuar cronologica, sem nenhuma explicacao. */}
-            <button
-              type="button"
-              className={"lib-vista" + (vista === "timeline" ? " on" : "")}
-              aria-pressed={vista === "timeline"}
-              onClick={() => setVista(vista === "grade" ? "timeline" : "grade")}
-            >
-              {vista === "timeline" ? t("Ver em grelha") : t("Ver por data")}
-            </button>
-          </div>
-
-          <div className="lib-filtros-grupos">
-            <div className="lib-grupo" role="group" aria-label={t("Estado")}>
-              <span className="lib-grupo-rot">{t("Estado")}</span>
-              <div className="lib-filters">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={`tf-chip ${filter === f.id ? "active" : ""}`}
-                    aria-pressed={filter === f.id}
-                    onClick={() => setFilter(f.id)}
-                  >
-                    {t(f.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="lib-grupo" role="group" aria-label={t("Tipo")}>
-              <span className="lib-grupo-rot">{t("Tipo")}</span>
-              <div className="lib-filters">
-                {TYPE_FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
-                    aria-pressed={typeFilter === f.id}
-                    onClick={() => setTypeFilter(f.id)}
-                  >
-                    {t(f.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {hasGenres && (
-              <div className="lib-grupo" role="group" aria-label={t("Género")}>
-                <span className="lib-grupo-rot">{t("Género")}</span>
+            <div className="lib-filtros-grupos">
+              <div className="lib-grupo" role="group" aria-label={t("Estado")}>
+                <span className="lib-grupo-rot">{t("Estado")}</span>
                 <div className="lib-filters">
-                  <button
-                    type="button"
-                    className={`tf-chip ${genreSel.size ? "active" : ""}`}
-                    aria-haspopup="dialog"
-                    aria-expanded={genreOpen}
-                    aria-pressed={genreSel.size > 0}
-                    onClick={() => setGenreOpen(true)}
-                  >
-                    {t("Filtrar por género")}{genreSel.size ? ` (${genreSel.size})` : ""}
-                  </button>
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`tf-chip ${filter === f.id ? "active" : ""}`}
+                      aria-pressed={filter === f.id}
+                      onClick={() => setFilter(f.id)}
+                    >
+                      {t(f.label)}
+                    </button>
+                  ))}
                 </div>
+              </div>
+
+              <div className="lib-grupo" role="group" aria-label={t("Tipo")}>
+                <span className="lib-grupo-rot">{t("Tipo")}</span>
+                <div className="lib-filters">
+                  {TYPE_FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`tf-chip ${typeFilter === f.id ? "active" : ""}`}
+                      aria-pressed={typeFilter === f.id}
+                      onClick={() => setTypeFilter(f.id)}
+                    >
+                      {t(f.label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {hasGenres && (
+                <div className="lib-grupo" role="group" aria-label={t("Género")}>
+                  <span className="lib-grupo-rot">{t("Género")}</span>
+                  <div className="lib-filters">
+                    <button
+                      type="button"
+                      className={`tf-chip ${genreSel.size ? "active" : ""}`}
+                      aria-haspopup="dialog"
+                      aria-expanded={genreOpen}
+                      aria-pressed={genreSel.size > 0}
+                      onClick={() => setGenreOpen(true)}
+                    >
+                      {t("Filtrar por género")}{genreSel.size ? ` (${genreSel.size})` : ""}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {temWatchlist && (
+              <div className="lib-acoes-secundarias">
+                <button
+                  type="button"
+                  className="btn ghost danger lib-wl-clear"
+                  onClick={() => setWlOpen(true)}
+                >
+                  {t("Limpar watchlist")}
+                </button>
               </div>
             )}
           </div>
-
-          {temWatchlist && (
-            <div className="lib-acoes-secundarias">
-              <button
-                type="button"
-                className="btn ghost danger lib-wl-clear"
-                onClick={() => setWlOpen(true)}
-              >
-                {t("Limpar watchlist")}
-              </button>
-            </div>
-          )}
         </div>
       )}
 
@@ -892,10 +907,11 @@ export default function Library() {
             // `titulo`, e nao `t`: `t` ja e' a funcao de traducao (useT()).
             const titulo = displayTitle(it, settings.animeTitleLang === "romaji");
             return (
-            <Link
+            <LinkFicha
               key={`${it.type}-${it.tmdbId}`}
               to={`/details/${it.type}/${it.tmdbId}`}
-              className="card card-portrait"
+              className="card card-portrait lib-card"
+              aria-label={titulo}
               onMouseEnter={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
               onFocus={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
             >
@@ -904,7 +920,7 @@ export default function Library() {
                   path={it.poster}
                   alt={titulo}
                   largura={settings.cardW}
-                  fallback={<div className="card-noposter">{titulo}</div>}
+                  fallback={<div className="lib-card-sem-capa" aria-hidden="true">{titulo}</div>}
                 />
                 <div className="card-scrim" />
                 {it.score ? <span className="card-rating">{it.score}/100</span> : null}
@@ -934,7 +950,7 @@ export default function Library() {
                   <h3 className="card-title">{titulo}</h3>
                 </div>
               </div>
-            </Link>
+            </LinkFicha>
             );
           })}
         </div>

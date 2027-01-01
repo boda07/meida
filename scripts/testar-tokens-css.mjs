@@ -9,12 +9,9 @@
 // tokens no `:root`, a sua utilizacao no corpo e que nenhum valor substituido
 // reapareceu. Tambem muta o corpo de proposito para provar que ainda apanha a
 // regressao.
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { lerEstilos } from "../web/lerEstilos.js";
 
-const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const cssBruto = fs.readFileSync(path.join(RAIZ, "web/src/styles.css"), "utf8");
+const cssBruto = lerEstilos();
 const css = cssBruto.replace(/\/\*[\s\S]*?\*\//g, "");
 const mRoot = css.match(/:root\s*\{([\s\S]*?)\n\}/);
 const root = mRoot ? mRoot[1] : "";

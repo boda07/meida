@@ -34,9 +34,8 @@ console.log("  1) o frontend manda o `type` no ramo anime");
 {
   // O pedido das fontes mudou de casa: vive no gancho `web/src/details/useFontes.js`.
   const f = fs.readFileSync(path.join(RAIZ, "web", "src", "details", "useFontes.js"), "utf8");
-  const ramo = f.split("if (details.isAnime) {")[1] || "";
-  const pedido = ramo.split("api")[1] || "";
-  ok_("o ramo anime manda type: 'anime'", /type:\s*"anime"/.test(pedido.split("})")[0] || ramo),
+  const pedido = f.split("const opts = details.isAnime")[1]?.split(": {\n          type: details.type")[0] || "";
+  ok_("o ramo anime manda type: 'anime'", /type:\s*"anime"/.test(pedido) && /\.sources\(opts\)/.test(f),
     "nao encontrei 'type: \"anime\"' no ramo anime");
   ok_("e continua a mandar mal e anilist", /mal:\s*details\.malId/.test(pedido) && /anilist:\s*details\.anilistId/.test(pedido));
 }

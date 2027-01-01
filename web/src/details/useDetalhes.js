@@ -23,11 +23,13 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
 
   // Carregar detalhes
   useEffect(() => {
+    let active = true;
     setDetails(null);
     setError(null);
     api
       .details(type, id)
       .then((d) => {
+        if (!active) return;
         setDetails(d);
         // O ano do titulo (a "decada favorita" da pagina /stats precisa dele). O
         // catalogo ja o traz nos detalhes, portanto aqui nao custa nenhum pedido
@@ -52,7 +54,10 @@ export function useDetalhes({ type, id, user, settings, idioma, t, retoma }) {
           setSeason(wanted);
         }
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => { active = false; };
   }, [type, id, settings.titleLang, settings.overviewLang, idioma, user, resumeRef]);
 
   // Carregar episodios quando a temporada muda

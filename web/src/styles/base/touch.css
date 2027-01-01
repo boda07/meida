@@ -1,0 +1,109 @@
+/* Alvos de toque: 44 px em telemovel (e ponteiro grosso), como pede a Apple. */
+@media (pointer: coarse), (max-width: 720px) {
+  :root {
+    --btn-h: 44px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .field input[type="file"] {
+    min-height: 44px;
+  }
+
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]) {
+    min-height: 44px;
+  }
+
+  .hero-content {
+    padding-left: 64px;
+    padding-right: 64px;
+    padding-bottom: 56px;
+  }
+
+  .hero-dot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .row-more {
+    min-height: 44px;
+  }
+
+  .lib-aba {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .lib-vista {
+    min-height: 44px;
+  }
+
+  .lib-list-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .lib-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .source-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pc-btn,
+  .sub-cc-btn,
+  .pc-linha .pc-config-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .pc-qual-btn {
+    width: auto;
+    min-width: 44px;
+  }
+
+  .pc-btn-fonte {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ob-genero {
+    min-height: 44px;
+  }
+
+  .details-ler-mais {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .lib-grupo {
+    align-items: flex-start;
+  }
+
+  .lib-grupo-rot {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}

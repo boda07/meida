@@ -1,0 +1,200 @@
+.btn,
+.modal-btn,
+.pick-btn,
+.set-clear,
+.set-choice,
+.lib-watchlist,
+.lib-watched,
+.lib-estado,
+.lib-trailer,
+.lib-letterboxd,
+.lib-pager-btn,
+.scrobble-btn,
+.cmp-btn,
+.tf-chip,
+.genre-chip,
+.page-btn,
+.mode-tabs button,
+.icon-btn,
+.diary-btn,
+.lib-sort-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--btn-h);
+  padding: var(--btn-pad);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* Estados comuns: carregar encolhe, desativado apaga e perde o cursor de
+   clique; o foco fica com o anel global `:focus-visible`. */
+:is(
+  .btn,
+  .modal-btn,
+  .pick-btn,
+  .set-clear,
+  .set-choice,
+  .lib-watchlist,
+  .lib-watched,
+  .lib-estado,
+  .lib-trailer,
+  .lib-letterboxd,
+  .lib-pager-btn,
+  .scrobble-btn,
+  .cmp-btn,
+  .tf-chip,
+  .genre-chip,
+  .page-btn,
+  .mode-tabs button,
+  .icon-btn,
+  .diary-btn,
+  .lib-sort-dir
+):active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+:is(
+  .btn,
+  .modal-btn,
+  .pick-btn,
+  .set-clear,
+  .set-choice,
+  .lib-watchlist,
+  .lib-watched,
+  .lib-estado,
+  .lib-trailer,
+  .lib-letterboxd,
+  .lib-pager-btn,
+  .scrobble-btn,
+  .cmp-btn,
+  .tf-chip,
+  .genre-chip,
+  .page-btn,
+  .mode-tabs button,
+  .icon-btn,
+  .diary-btn,
+  .lib-sort-dir
+):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Aspeto por omissao do .btn. */
+.btn {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--accent-hover, var(--accent));
+}
+
+.btn.ghost {
+  background: rgb(var(--overlay) / var(--alpha-08));
+  color: var(--text);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: rgb(var(--overlay) / var(--alpha-14));
+}
+
+/* Perigo: acao destrutiva. Texto escuro sobre o vermelho para o contraste
+   passar; o vermelho cheio nao serve para texto branco. */
+.btn.danger,
+.modal-btn.danger {
+  background: var(--danger);
+  color: var(--ink);
+}
+
+.btn.danger:hover:not(:disabled),
+.modal-btn.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 82%, var(--text));
+}
+
+/* Icone ou numero: quadrado de `--btn-h`, sem padding. O nome acessivel vai
+   no `aria-label`. */
+.btn.icon,
+.icon-btn,
+.diary-btn,
+.lib-sort-dir {
+  width: var(--btn-h);
+  min-width: var(--btn-h);
+  height: var(--btn-h);
+  padding: 0;
+  flex: 0 0 auto;
+  gap: 0;
+}
+
+.btn.icon {
+  font-size: var(--text-16);
+}
+
+.btn.icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn {
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.diary-btn {
+  border: 1px solid rgb(var(--overlay) / var(--alpha-18));
+  background: transparent;
+  color: var(--text);
+}
+
+.diary-btn:hover:not(:disabled) {
+  background: var(--line);
+  border-color: rgb(var(--overlay) / var(--alpha-35));
+}
+
+.modal-btn {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.modal-btn:hover:not(:disabled) {
+  background: rgb(var(--overlay) / var(--alpha-90));
+}
+
+.modal-btn.ghost {
+  background: var(--line);
+  color: var(--text);
+}
+
+.modal-btn.ghost:hover:not(:disabled) {
+  background: rgb(var(--overlay) / var(--alpha-18));
+}
+
+.lib-pager-btn {
+  border-color: var(--border, rgb(var(--overlay) / var(--alpha-12)));
+  background: var(--bg-surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lib-pager-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--text);
+}

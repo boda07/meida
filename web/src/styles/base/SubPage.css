@@ -1,0 +1,8 @@
+/* ===== Sub-pages (sem hero) ===== */
+.sub-page {
+  padding: 100px 4% var(--space-6);
+}
+
+.sub-page .grid {
+  margin-top: var(--space-5);
+}

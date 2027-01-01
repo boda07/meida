@@ -13,6 +13,7 @@
 // O teste le os ficheiros e ve as duas coisas. Um SVG partido nao da erro nenhum
 // em lado nenhum — e' por isso que estes dois sobreviveram tanto tempo.
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -124,7 +125,7 @@ console.log("  2) Os SVG dentro de botoes/icones levam width e height");
 console.log("");
 console.log("  3) Rede de seguranca: se um SVG sem dimensao se meter, nao some");
 {
-  const css = fs.readFileSync(path.join(SRC, "styles.css"), "utf8");
+  const css = lerEstilos();
   ok_(
     "o CSS da uma dimensao aos SVG dos botoes do hero",
     /\.btn-play\s+svg,\s*\.btn-info\s+svg\s*\{[^}]*width/.test(css) ||

@@ -6,6 +6,7 @@
 // que o `query` SOBREVIVE ao fecho, e que tocar no botao da propria pesquisa nao
 // a fecha (senao fecha no blur e abre no click, a oscilar no mesmo toque).
 
+import { lerEstilos } from "../web/lerEstilos.js";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -143,7 +144,7 @@ console.log("  5) o `Header.jsx` usa as funcoes e nao repete a regra");
 console.log("");
 console.log("  6) o CSS: fechar tem mesmo de mostrar os botoes do menu");
 {
-  const css = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const css = lerEstilos();
   // Se isto deixar de existir, a barra fecha e o menu fica com um vao vazio do
   // tamanho do nav-left — e nenhuma das funcoes acima dá conta.
   ok_(`.pesquisa-aberta encolhe o nav-left a 0`, /\.pesquisa-aberta \.nav-left \{[^}]*width: 0;/.test(css));

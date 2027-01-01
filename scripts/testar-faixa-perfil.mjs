@@ -9,6 +9,7 @@
 //    rotulo em maiusculas com linha vertical de 1px;
 //  - as chaves novas existem em PT e EN.
 // Duas mutacoes provam que o teste apanha a regressao.
+import { lerEstilos } from "../web/lerEstilos.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (...partes) => fs.readFileSync(path.join(RAIZ, ...partes), "utf8");
 const jsx = ler("web/src/pages/UserProfile.jsx");
-const css = ler("web/src/styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = lerEstilos().replace(/\/\*[\s\S]*?\*\//g, "");
 const { DICIONARIO } = await import(
   "file://" + path.join(RAIZ, "web/src/i18n/traducoes.js").replace(/\\/g, "/")
 );

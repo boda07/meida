@@ -10,9 +10,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+// As mutações executam uma cópia deste teste noutra pasta.
+const { lerEstilos } = await import(pathToFileURL(path.join(RAIZ, "web/lerEstilos.js")));
 const MOD = path.join(RAIZ, "server", "src", "services", "legendas.js");
 const MOD_CLIENTE = path.join(RAIZ, "web", "src", "components", "legendas.js");
 
@@ -281,7 +283,7 @@ console.log("  8) O `::cue` consome as variaveis certas");
   // Este teste e' por TEXTO e vale a pena: o bug estava na regra CSS (a cor do
   // texto e a caixa partilhavam a opacidade). Um teste de comportamento exigia
   // um video a dar e um `.vtt`; a regra em si e' o que nao pode voltar atras.
-  const css = fs.readFileSync(path.join(RAIZ, "web", "src", "styles.css"), "utf8");
+  const css = lerEstilos();
   const regra = (css.split(".player video::cue {")[1] || "").split("}")[0];
   ok_("a regra do `::cue` existe", regra.length > 0);
   ok_("a cor do texto vem de --sub-cor", /color:\s*var\(--sub-cor/.test(regra), regra.trim().slice(0, 120));
@@ -406,7 +408,7 @@ console.log("  13) A previa do menu usa as variaveis do ::cue");
   // mente sobre o efeito) ou um exemplo sem as variaveis (que nao muda).
   const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
   const menu = ler("web/src/components/subtitles.jsx");
-  const css = ler("web/src/styles.css");
+  const css = lerEstilos();
   ok_("a linha de exemplo existe", menu.includes('className="sub-previa"'));
   ok_("o exemplo pinta-se com `cssLegendas`", /className="sub-previa"[\s\S]{0,400}cssLegendas\(\{/.test(menu));
   ok_("o exemplo e' decorativo (fora do leitor de ecra)", /className="sub-previa"[\s\S]{0,80}aria-hidden="true"/.test(menu));
@@ -430,7 +432,7 @@ console.log("  14) A pagina do titulo avisa que o estilo nao chega ao iframe");
   const ler = (rel) => fs.readFileSync(path.join(RAIZ, rel), "utf8");
   const detalhes = ler("web/src/pages/Details.jsx");
   const traducoes = ler("web/src/i18n/traducoes.js");
-  ok_("o aviso esta' na aba dos Providers", detalhes.includes("as opções de aspeto — tamanho, cor e fundo — não lhe chegam"));
+  ok_("o aviso fica dentro do menu de reprodução", /<MenuReproducao[\s\S]*?as opções de aspeto — tamanho, cor e fundo — não lhe chegam[\s\S]*?<\/MenuReproducao>/.test(detalhes));
   ok_(
     "o aviso diz que a legenda e' da pagina externa",
     detalhes.includes("Nas fontes em iframe a legenda é a da página externa")
@@ -439,24 +441,17 @@ console.log("  14) A pagina do titulo avisa que o estilo nao chega ao iframe");
     "o aviso tem traducao inglesa",
     traducoes.includes('"On iframe sources the subtitle belongs to the external page')
   );
-  // O `{extra}` opcional tem de ir como `""`, nao `null`: o `traduzir` deixa o
-  // placeholder LITERAL quando o valor e' nulo, e o paragrafo aparecia com
-  // "Torrents{extra}" no ecra (visto ao vivo na pagina do titulo).
-  ok_(
-    "o `{extra}` opcional nao fica literal",
-    detalhes.includes('</> : "",') && !detalhes.includes("</> : null")
-  );
   // Numa fonte NATIVA as legendas sao nossas: o aviso estava a mentir por
   // baixo do player nativo (visto na app a 2026-12-06).
   ok_(
     "o aviso so' aparece em fonte de iframe",
-    /!embeds\[playerIndex\]\?\.native\s*&&/.test(detalhes)
+    /mode === "providers" && active && !active\.native && \([\s\S]*?Nas fontes em iframe/.test(detalhes)
   );
   // O aviso do Watch Party dizia a mesma mentira: numa fonte nativa o
   // play/pausa E' nosso, por isso sincroniza.
   ok_(
     "o aviso do Watch Party tambem so' aparece em iframe",
-    /party\?\.active && !embeds\[playerIndex\]\?\.native/.test(detalhes)
+    /party\?\.active && mode === "providers" && active && !active\.native/.test(detalhes)
   );
 }
 

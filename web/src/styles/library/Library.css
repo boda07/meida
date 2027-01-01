@@ -1,0 +1,364 @@
+.lib-filtros-toggle.lib-vista {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .lib-filtros-toggle.lib-vista {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .lib-filtros-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .lib-filtros-toggle[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .lib-filtros:not(.abertos) {
+    display: none;
+  }
+}
+
+.lib-card-sem-capa {
+  position: absolute;
+  inset: 36px var(--space-2);
+  display: grid;
+  align-content: center;
+  color: var(--text);
+  text-align: center;
+  font-weight: 750;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.lib-card:has(.lib-card-sem-capa) :is(.card-footer, .card-scrim) {
+  display: none;
+}
+
+/* ===== Listas personalizadas: linha de chips abaixo do toolbar. ===== */
+.lib-lists {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.lib-list-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-25));
+  overflow: hidden;
+}
+
+.lib-list-chip.active {
+  border-color: var(--accent);
+  background: var(--line-soft);
+}
+
+.lib-list-open {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: 700;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lib-list-actions {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding-right: var(--space-1);
+}
+
+.lib-list-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-12);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 50%;
+  line-height: 1;
+}
+
+/* Aviso discreto de modo offline ("A minha lista" com dados guardados). */
+.lib-offline {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 193, 7, 0.12);
+  border: 1px solid rgba(255, 193, 7, 0.35);
+  color: var(--text);
+  font-size: var(--text-14);
+}
+
+.lib-list-btn:hover {
+  background: var(--line);
+  color: var(--text);
+}
+
+.lib-list-btn.danger:hover {
+  color: var(--danger);
+}
+
+.lib-list-new {
+  border-style: dashed;
+}
+
+/* Botao de remover titulo de uma lista (so visivel quando ha lista aberta). */
+.card-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text);
+  font-size: var(--text-14);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.card-remove:hover {
+  background: var(--danger);
+  transform: scale(1.1);
+}
+
+/* Menu "Adicionar a lista" nos detalhes. */
+.addtolist {
+  position: relative;
+}
+
+.addtolist-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 260px;
+  max-height: 340px;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--neutral-600);
+  border-radius: var(--radius-modal);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.addtolist-hint {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: 700;
+}
+
+.addtolist-lists {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.addtolist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-14);
+  cursor: pointer;
+  text-align: left;
+}
+
+.addtolist-item:hover {
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+
+.addtolist-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.addtolist-msg {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.lib-header .row-title {
+  margin: 0;
+}
+
+.lib-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lib-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lib-sort label {
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--text-secondary, rgb(var(--overlay) / var(--alpha-60)));
+}
+
+.lib-sort select {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--neutral-600);
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lib-sort-dir {
+  border-color: var(--neutral-600);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: var(--text-16);
+}
+
+.lib-sort-dir:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.lib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lib-filters-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: var(--space-1) var(--space-2);
+  background: rgb(var(--overlay) / var(--alpha-14));
+}
+
+/* Na pesquisa, espaco entre titulo, filtros e as rows de resultados. */
+.sub-page > .lib-filters {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+/* As rows principais ja aparecem depois do Hero; na pesquisa nao ha Hero,
+   por isso damos espaco proprio. O gap entre filas tambem nao
+   precisa de ser tao grande como na Home (o row-scroll ja tem folga vertical). */
+.sub-page .rows {
+  margin-top: var(--space-2);
+  padding: 0 0 var(--space-6);
+  gap: var(--space-1);
+}
+
+.tf-chip {
+  border-color: var(--neutral-600);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tf-chip:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.tf-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Biblioteca: grupos de filtros, acao secundaria e estado vazio. */
+.lib-filtros-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.lib-grupo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lib-grupo-rot {
+  flex: 0 0 auto;
+  min-width: 64px;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lib-grupo .lib-filters {
+  flex: 1 1 auto;
+}
+
+.lib-grupo-listas {
+  margin-bottom: var(--space-4);
+}
+
+.lib-grupo-listas .lib-lists {
+  margin-bottom: 0;
+}
+
+.lib-acoes-secundarias {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--space-3);
+}
+
+.lib-vazio {
+  max-width: 560px;
+  padding: var(--space-5) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.lib-vazio-texto {
+  margin: 0;
+  font-size: var(--text-16);
+  line-height: 1.5;
+  color: var(--text-muted);
+}

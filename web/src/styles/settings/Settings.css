@@ -1,0 +1,241 @@
+/* ===== Pagina de definicoes ===== */
+.settings-page {
+  max-width: 720px;
+}
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-modal);
+  overflow: hidden;
+}
+.settings-tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-14);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A pílula branca é a aba activa; as restantes só mudam de cor, o que não
+   chegava para se perceive que se pode clicar. */
+.settings-tabs button:hover:not(.active) {
+  background: rgb(var(--overlay) / var(--alpha-08));
+}
+.settings-page[data-active-tab] > .set-section {
+  display: none;
+}
+.settings-page[data-active-tab="perfil"] > .set-section[data-tab~="perfil"],
+.settings-page[data-active-tab="aparencia"] > .set-section[data-tab~="aparencia"],
+.settings-page[data-active-tab="reproducao"] > .set-section[data-tab~="reproducao"],
+.settings-page[data-active-tab="conteudo"] > .set-section[data-tab~="conteudo"],
+.settings-page[data-active-tab="contas"] > .set-section[data-tab~="contas"],
+.settings-page[data-active-tab="dados"] > .set-section[data-tab~="dados"],
+.settings-page[data-active-tab="avancado"] > .set-section[data-tab~="avancado"] {
+  display: block;
+}
+/* A ultima seccao da aba nao leva a linha divisoria (a de "App" e a ultima do
+   DOM; nas outras abas fica uma linha fina no fim, inofensiva). */
+.settings-page[data-active-tab] > .set-section:last-of-type {
+  border-bottom: none;
+}
+
+.set-section {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid rgb(var(--overlay) / var(--alpha-08));
+}
+
+.set-section h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-16);
+}
+
+.set-section .muted {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-14);
+}
+
+.set-section .field {
+  max-width: 520px;
+  margin-bottom: var(--space-3);
+}
+
+.set-section .field-com-acao {
+  margin-bottom: var(--space-3);
+}
+
+.set-section .field-com-acao > .field {
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.set-guia {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.set-guia a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.set-guia a:hover {
+  color: var(--text);
+}
+
+.set-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.set-choice {
+  border-color: rgb(var(--overlay) / var(--alpha-12));
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+.set-choice:hover:not(:disabled):not(.active) {
+  color: var(--text);
+  border-color: rgb(var(--overlay) / var(--alpha-25));
+}
+
+.set-choice.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ink);
+}
+
+/* Avatar picker */
+.set-avatar-current {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.avatar-opt {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--overlay) / var(--alpha-12));
+  background: var(--bg-surface);
+  font-size: var(--text-21);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.avatar-opt:hover {
+  border-color: rgb(var(--overlay) / var(--alpha-35));
+  transform: scale(1.08);
+}
+
+.avatar-opt.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.set-clear {
+  border-color: rgb(var(--overlay) / var(--alpha-18));
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.set-clear:hover:not(:disabled) {
+  color: var(--text);
+  border-color: rgb(var(--overlay) / var(--alpha-35));
+}
+
+/* Pre-visualizacao da imagem de fundo escolhida (URL ou ficheiro do PC). */
+.set-bg-preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.set-bg-preview {
+  width: 120px;
+  height: 68px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14));
+  flex-shrink: 0;
+}
+
+/* Definicoes: abas numa so linha, com scroll horizontal em ecras estreitos. */
+.settings-tabs {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-tabs button {
+  flex: 1 0 auto;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.set-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  max-width: 560px;
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  cursor: pointer;
+}
+
+.set-toggle input {
+  margin-top: var(--space-1);
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+/* ===== Definicoes: servidor (desktop) ===== */
+.set-server-row {
+  margin-bottom: var(--space-3);
+}
+
+.set-server-choice {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid rgb(var(--overlay) / var(--alpha-12));
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--text-14);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.set-server-choice:hover {
+  border-color: rgb(var(--overlay) / var(--alpha-30));
+  color: var(--text);
+}
+
+.set-server-choice.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}

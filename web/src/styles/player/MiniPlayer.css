@@ -1,0 +1,164 @@
+/* ===== Mini-player global ===== */
+.mini-player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 55;
+  width: min(340px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid rgb(var(--overlay) / var(--alpha-14, 0.14));
+  border-radius: 12px;
+  background: var(--bg-dark);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+
+.mini-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgb(var(--overlay) / var(--alpha-04));
+}
+
+.mini-titulo {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mini-titulo:hover {
+  color: var(--accent-text);
+}
+
+.mini-fechar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgb(var(--overlay) / var(--alpha-08));
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mini-fechar:hover {
+  background: rgb(var(--overlay) / var(--alpha-18));
+}
+
+.mini-player .mini-player-video {
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.mini-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+}
+
+.mini-btn-play {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mini-btn-play:hover {
+  background: var(--accent);
+}
+
+.mini-progresso {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(var(--overlay) / var(--alpha-25));
+}
+
+.mini-progresso span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.mini-tempo {
+  flex: none;
+  color: var(--text);
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-buffer {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgb(var(--overlay) / var(--alpha-25));
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mini-girar 0.8s linear infinite;
+}
+
+@keyframes mini-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .mini-player {
+    left: auto;
+    right: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    width: min(300px, calc(100vw - 20px));
+  }
+}
+
+/* Em ecra inteiro os controlos nativos sao maiores, por isso o botao sobe mais.
+   A margem a direita tambem cresce (os botoes do video sao maiores), para
+   continuar a esquerda do ⋮. */
+
+.vhint {
+  color: var(--warning-text);
+  font-size: var(--text-14);
+  margin: var(--space-2) 0 0;
+}
+.vhint-erro {
+  color: var(--danger);
+}
+
+.vstatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-14);
+  color: var(--text-muted);
+}

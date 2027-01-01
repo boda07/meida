@@ -1,0 +1,85 @@
+/* ===== Conteudo ===== */
+.content {
+  min-height: 100vh;
+}
+
+.catalog-page {
+  padding-bottom: 50px;
+}
+
+/* Categorias sem hero (ex.: Anime via Jikan) — afasta as linhas da nav. */
+.catalog-page.no-hero .rows {
+  margin-top: 0;
+  padding-top: 104px;
+}
+
+/* Barra de filtros/ordenacao das paginas de categoria. */
+.cat-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4) clamp(var(--space-5), 4vw, 60px);
+  position: relative;
+  z-index: 6;
+}
+
+/* Sem hero (anime / modo discover): a barra fica logo sob a nav fixa. */
+.catalog-page.no-hero .cat-controls {
+  padding-top: 96px;
+}
+
+/* Com a barra presente, as linhas deixam de precisar do tuck/clearance. */
+.cat-controls + .rows {
+  margin-top: 0;
+}
+
+.catalog-page.no-hero .cat-controls + .rows {
+  padding-top: var(--space-2);
+}
+
+.catalog-page .grid {
+  padding: 0 clamp(20px, 4vw, 60px);
+  margin-top: var(--space-3);
+}
+
+/* A Home usa o slideshow por baixo da navegação fixa. */
+.home-page {
+  padding-top: 104px;
+}
+
+/* Com o slideshow no topo, e' a margem do hero que afasta a nav fixa. */
+.home-page.com-hero {
+  padding-top: 0;
+}
+
+.home-aviso {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0 clamp(var(--space-4), 4vw, 60px) var(--space-5);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.home-aviso h2 {
+  margin: 0;
+  font-size: var(--text-21);
+}
+
+.home-aviso p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}
+
+.home-aviso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

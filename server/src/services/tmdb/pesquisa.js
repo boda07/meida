@@ -10,6 +10,42 @@ function isAnimeResult(it) {
   return (it.genre_ids || []).includes(16) && it.original_language === "ja";
 }
 
+const normalizarNome = (nome) => String(nome || "")
+  .normalize("NFKD")
+  .toLowerCase()
+  .replace(/\p{M}/gu, "")
+  .replace(/[^\p{L}\p{N}]+/gu, "");
+
+// Para o logotipo, o primeiro resultado da pesquisa pode ser um remake ou uma
+// adaptação. Confirma o formato, o género, o idioma original e o título.
+export async function findAnimeLogoMatch(titles, year, isMovie) {
+  const nomes = [...new Set(titles.map((title) => title?.trim()).filter(Boolean))].slice(0, 3);
+  const nomesNormalizados = new Set(nomes.map(normalizarNome).filter(Boolean));
+  const type = isMovie ? "movie" : "tv";
+  const matches = new Set();
+  for (const nome of nomes) {
+    try {
+      const data = await tmdbFetch(`/search/${type}`, {
+        query: nome,
+        include_adult: "false",
+        [isMovie ? "year" : "first_air_date_year"]: year || undefined,
+      }, "en-US");
+      for (const item of data.results || []) {
+        if (!isAnimeResult(item)) continue;
+        const ano = (isMovie ? item.release_date : item.first_air_date)?.slice(0, 4);
+        if (year && ano !== String(year)) continue;
+        const aliases = [item.title, item.original_title, item.name, item.original_name];
+        if (aliases.some((alias) => nomesNormalizados.has(normalizarNome(alias)))) matches.add(item.id);
+      }
+    } catch {
+      continue;
+    }
+    if (matches.size === 1) return { type, id: matches.values().next().value };
+    if (matches.size > 1) return null;
+  }
+  return null;
+}
+
 export async function search(query, opts = {}) {
   if (!query) return [];
   const { overview, title } = langsFrom(opts);
