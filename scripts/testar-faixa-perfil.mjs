@@ -52,11 +52,9 @@ function problemasNoCss(texto) {
   if (!/\.profile-stat:first-child \{[\s\S]*?border-left:\s*none;/.test(texto)) {
     p.push("primeiro numero ainda com linha");
   }
-  const botao = bloco(texto, ".profile-stat-open");
-  if (!/position:\s*absolute;/.test(botao) || !/inset:\s*0;/.test(botao)) {
-    p.push("botao nao cobre o par");
-  }
-  if (!/\.profile-stat-btn:hover dd,[\s\S]*?text-decoration:\s*underline;/.test(texto)) {
+  const botao = bloco(texto, ".profile-connections button");
+  if (!/min-height:\s*36px;/.test(botao)) p.push("alvo demasiado pequeno");
+  if (!/\.profile-connections button:hover \{ text-decoration: underline;/.test(texto)) {
     p.push("sem sublinhado no hover");
   }
   if (/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/.test(texto)) p.push("branco cru");
@@ -76,8 +74,8 @@ function problemasNoJsx(texto) {
     p.push("modal nao fecha com Esc");
   }
   if (/profile-social-link/.test(texto)) p.push("links antigos no cabecalho");
-  if (!/<dt>\{t\("Seguidores"\)\}<\/dt>/.test(texto)) p.push("rotulo seguidores");
-  if (!/<dd>\{profile\.followers\}<\/dd>/.test(texto)) p.push("numero seguidores");
+  if (!/<strong>\{profile\.followers\}<\/strong> \{profile\.followers === 1 \? t\("Seguidor"\) : t\("Seguidores"\)\}/.test(texto)) p.push("rotulo seguidores");
+  if (/<dl className="profile-stats">(?:(?!<\/dl>)[^])*<button/.test(texto)) p.push("botão dentro da lista de estatísticas");
   return p;
 }
 
@@ -88,11 +86,9 @@ console.log("  1) O perfil desenha a faixa e abre a lista num modal");
   ok_("problemas no JSX da faixa: nenhum", p.length === 0, p.join(", "));
   ok_(
     "seguidores e a seguir tem numero, botao e nome acessivel",
-    /<dt>\{t\("A seguir"\)\}<\/dt>/.test(jsx) &&
-      /<dd>\{profile\.following\}<\/dd>/.test(jsx) &&
-      /className="profile-stat-open"/.test(jsx) &&
-      /aria-label=\{t\("Ver seguidores"\)\}/.test(jsx) &&
-      /aria-label=\{t\("Ver a seguir"\)\}/.test(jsx)
+    /<strong>\{profile\.following\}<\/strong> \{t\("A seguir"\)\}/.test(jsx) &&
+      /className="profile-connections"/.test(jsx) &&
+      /openPeople\("followers"\)/.test(jsx) && /openPeople\("following"\)/.test(jsx)
   );
   ok_(
     "o modal mostra a lista com avatar e link para o perfil",
@@ -103,8 +99,8 @@ console.log("  1) O perfil desenha a faixa e abre a lista num modal");
       /t\("A carregar\.\.\."\)/.test(jsx)
   );
   ok_(
-    "a faixa aparece mesmo sem biblioteca (so com seguidores)",
-    /<dl className="profile-stats">\s*\{stats && temDados && \(/.test(jsx)
+    "os controlos sociais aparecem mesmo sem biblioteca",
+    /className="profile-connections"[^]*?<\/header>\s*\{stats && temDados && \(\s*<dl className="profile-stats">/.test(jsx)
   );
 }
 

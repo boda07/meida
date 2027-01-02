@@ -13,7 +13,7 @@ const perfil = path.resolve("perfil-electron-teste");
 const ficheiro = path.join(perfil, "desktop-config.json");
 const principal = { workArea: { x: 0, y: 0, width: 1920, height: 1040 } };
 
-function arrancar({ versao, dev = false, config = {}, cache, storage, falharGravacao = false, prazoCurto = false, monitores = [principal], portaEmFicheiro = true }) {
+function arrancar({ versao, dev = false, config = {}, cache, storage, falharGravacao = false, prazoCurto = false, monitores = [principal], anunciar = true, respostas = [] }) {
   const eventos = [];
   const janelas = [];
   const pedidosHealth = [];
@@ -99,7 +99,7 @@ function arrancar({ versao, dev = false, config = {}, cache, storage, falharGrav
   });
   const fs = {
     readFileSync(f) {
-      if (portaEmFicheiro && f === path.join(perfil, "porta.txt")) return "5175";
+      if (f === path.join(perfil, "porta.txt")) return "5175";
       if (!files.has(f)) throw new Error("Ficheiro em falta");
       return files.get(f);
     },
@@ -126,12 +126,14 @@ function arrancar({ versao, dev = false, config = {}, cache, storage, falharGrav
     path, fs,
     http: { get: (url, responder) => {
       pedidosHealth.push(url);
-      responder({ resume: noop });
-      return { on() { return this; }, setTimeout: noop };
+      const req = Object.assign(new EventEmitter(), { setTimeout: noop });
+      queueMicrotask(() => responder({ resume: noop, statusCode: respostas.shift() ?? 200 }));
+      return req;
     } },
     child_process: { spawn: (_exe, _args, opcoes) => {
       assert.equal(opcoes.stdio[3], "ipc");
       eventos.push("backend");
+      if (anunciar) queueMicrotask(() => backend.emit("message", { tipo: "backend-listening", porta: 5175 }));
       return backend;
     } },
     "electron-updater": { autoUpdater: updater },
@@ -179,7 +181,7 @@ const repetido = arrancar({ versao: "2.0.7", config: atualizacao.ler() });
 await tick();
 assert.deepEqual(repetido.eventos, ["backend", "janela", "splash", "janela", "interface"]);
 
-const portaPorIpc = arrancar({ versao: "2.0.7", config: atualizacao.ler(), portaEmFicheiro: false });
+const portaPorIpc = arrancar({ versao: "2.0.7", config: atualizacao.ler(), anunciar: false });
 await tick();
 assert.deepEqual(portaPorIpc.pedidosHealth, []);
 portaPorIpc.backend.emit("message", { tipo: "backend-listening", porta: "5176" });
@@ -189,6 +191,20 @@ portaPorIpc.backend.emit("message", { tipo: "backend-listening", porta: 5176 });
 await tick();
 assert.deepEqual(portaPorIpc.pedidosHealth, ["http://127.0.0.1:5176/api/health"]);
 assert.ok(portaPorIpc.eventos.includes("interface"));
+const consultar = (porta) => portaPorIpc.handlers.get("get-server-config")({
+  senderFrame: { url: `http://127.0.0.1:${porta}/settings` },
+});
+assert.equal(consultar(5176).mode, "local");
+assert.equal(consultar(5175).ok, false);
+assert.equal(consultar(5177).ok, false);
+portaPorIpc.backend.emit("message", { tipo: "backend-listening", porta: 5177 });
+assert.equal(consultar(5177).ok, false);
+const indisponivel = arrancar({ versao: "2.0.7", config: atualizacao.ler(), respostas: [503, 200] });
+await tick();
+assert.equal(indisponivel.eventos.includes("interface"), false);
+await new Promise((resolve) => setTimeout(resolve, 560));
+assert.equal(indisponivel.pedidosHealth.length, 2);
+assert.equal(indisponivel.eventos.filter((v) => v === "interface").length, 1);
 
 const semMarcador = arrancar({ versao: "2.0.7", config: { mode: "local" } });
 await tick();

@@ -108,33 +108,24 @@
   color: var(--accent-text);
 }
 
-/* Seguidores e a seguir: o botao cobre o par inteiro (rotulo e numero) sem
-   tirar a semantica de `<dl>`. O sublinhado no numero e o rotulo aceso dizem
-   que se pode clicar. */
-.profile-stat-btn {
-  position: relative;
+.profile-connections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
-.profile-stat-open {
-  position: absolute;
-  inset: 0;
+.profile-connections button {
+  min-height: 36px;
+  background: transparent;
   border: 0;
   padding: 0;
-  background: none;
-  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
-.profile-stat-btn:hover dt,
-.profile-stat-btn:focus-within dt {
-  color: var(--text);
-}
+.profile-connections strong { color: var(--text); }
+.profile-connections button:hover { text-decoration: underline; }
 
-.profile-stat-btn:hover dd,
-.profile-stat-btn:focus-within dd {
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
 .profile-tabs {
   display: flex;
   gap: var(--space-5);

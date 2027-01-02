@@ -15,6 +15,19 @@
   outline-offset: -3px;
 }
 
+.cw-card .card-poster::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  background: var(--cw-fundo, none) center / cover;
+  filter: blur(14px) brightness(.52);
+}
+
+.cw-card .card-poster img {
+  position: relative;
+  object-fit: contain;
+}
+
 .cw-caption {
   position: absolute;
   inset: auto var(--space-3) var(--space-3);

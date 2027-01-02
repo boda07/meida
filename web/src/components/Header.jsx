@@ -70,7 +70,7 @@ function SearchIcon() {
   );
 }
 
-export default function Header() {
+export default function Header({ conta }) {
   const navigate = useNavigate();
   const location = useLocation();
   const t = useT();
@@ -118,7 +118,7 @@ export default function Header() {
   const submitSearch = (e) => {
     e.preventDefault();
     const q = query.trim();
-    guardarPesquisa(q);
+    guardarPesquisa(q, conta);
     if (!q) navigate("/search", { state: { focarPesquisa: true } });
     if (q) navigate(rotaPesquisa(q));
     // Fecha para o menu voltar aos botoes. O `query` NAO e' limpo: e' o que

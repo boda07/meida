@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePainelVisivel } from "./painelLeitor.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { obterTextoLegenda } from "../api/client.js";
 import {
@@ -185,6 +186,7 @@ export function SubtitleMenu({
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef(null);
   const botaoRef = useRef(null);
+  usePainelVisivel(aberto, caixaRef);
 
   // Preferencias de exibicao (tamanho, opacidade, fonte, cores).
   //
@@ -275,7 +277,11 @@ export function SubtitleMenu({
       </button>
 
       {aberto && (
-        <div className="pc-pop" role="menu">
+        <div className="pc-pop" role="dialog" aria-label={t("Legendas")}>
+          <div className="pc-config-cabecalho">
+            <p className="pc-pop-titulo">{t("Legendas")}</p>
+            <button type="button" className="pc-config-fechar" aria-label={t("Fechar")} onClick={fecharComFoco}>×</button>
+          </div>
           {/* A previa: uma linha de legenda com as MESMAS variaveis do `::cue`
               (ver `cssLegendas`). O popup tapa boa parte do video — sem isto,
               mudar tamanho, cor e opacidade era as cegas. E' decorativa, por
@@ -302,8 +308,7 @@ export function SubtitleMenu({
                 decidir a aparecia das legendas dentro do player". */}
             <button
               type="button"
-              role="menuitemradio"
-              aria-checked={!ligada}
+              aria-pressed={!ligada}
               className={!ligada ? "on" : ""}
               onClick={() => onSelecionar(-1)}
             >
@@ -313,8 +318,7 @@ export function SubtitleMenu({
               <div key={`${s.url}-${i}`} className="sub-cc-linha">
                 <button
                   type="button"
-                  role="menuitemradio"
-                  aria-checked={selecionada === i}
+                  aria-pressed={selecionada === i}
                   className={selecionada === i ? "on" : ""}
                   onClick={() => onSelecionar(i)}
                 >

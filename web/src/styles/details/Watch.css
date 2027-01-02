@@ -11,12 +11,48 @@
   position: relative;
 }
 
-.watch-player .player:not(:fullscreen) .pc-fonte {
+.watch-player:has(.pc-config-btn) > .menu-reproducao {
   display: none;
 }
 
-.watch-player .pc-btn-fonte .pc-fonte-nome {
-  display: none;
+.watch-player .player:not(:fullscreen) {
+  max-width: max(288px, calc((100dvh - 196px) * 16 / 9));
+  margin-inline: auto;
+  scroll-margin-top: 80px;
+}
+
+.pc-fontes-avancado .menu-reproducao,
+.pc-fontes-avancado .menu-reproducao-painel {
+  position: static;
+  width: 100%;
+  max-height: none;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+}
+
+.pc-fontes-avancado .menu-reproducao > summary {
+  width: 100%;
+  background: var(--bg-surface2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-size: var(--text-14);
+}
+
+.pc-fontes-avancado .menu-reproducao-painel {
+  padding-top: var(--space-2);
+}
+
+.pc-fontes-avancado .menu-reproducao-painel button {
+  white-space: normal;
+}
+
+@media (max-width: 720px) {
+  .watch-player .player:not(:fullscreen) {
+    max-width: max(240px, calc((100dvh - 232px) * 16 / 9));
+  }
 }
 
 .watch-player[data-mode="torrents"]:not(:has(.vplayer)) {
@@ -316,4 +352,13 @@
 .vstop:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+body:has(.watch .pc-pop) :is(.nav-bar, .app-fs-btn, .app-back-btn, .app-fwd-btn, .app-news-btn, .nav-baixo) {
+  visibility: hidden;
+}
+
+.watch .pc-config-pop .pc-fontes-avancado button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { imageUrl } from "../api/client.js";
 import { useT } from "../i18n/I18nContext.jsx";
-import { useTeclaEsc } from "./useTeclaEsc.js";
+import { useFocoDialogo } from "./useFocoDialogo.js";
 import { usePaletaComandos } from "./usePaletaComandos.js";
 import { proximoIndice, rotaPesquisa } from "./paleta.js";
 
@@ -38,7 +38,8 @@ export default function PaletaComandos() {
   const [indice, setIndice] = useState(0);
   const inputRef = useRef(null);
 
-  useTeclaEsc(fechar, { active: aberta });
+  const caixaRef = useRef(null);
+  useFocoDialogo(aberta, caixaRef, fechar);
 
   // Cada abertura (e cada mudanca na lista) comeca no primeiro item.
   useEffect(() => {
@@ -127,6 +128,7 @@ export default function PaletaComandos() {
     <div className="paleta-overlay" onClick={fechar}>
       <div
         className="paleta-caixa"
+        ref={caixaRef}
         role="dialog"
         aria-modal="true"
         aria-label={t("Paleta de comandos")}

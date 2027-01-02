@@ -71,9 +71,11 @@ export function useProgresso({
       setSaved(null);
       return;
     }
+    let cancelado = false;
     api
       .progressItem(details.type, details.id)
       .then((d) => {
+        if (cancelado) return;
         const it = d.item;
         setSaved(
           it
@@ -99,6 +101,7 @@ export function useProgresso({
         }
       })
       .catch(() => {});
+    return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, details, embeds]);
 

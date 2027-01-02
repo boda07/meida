@@ -5,6 +5,41 @@
 // versao; quem nao encontra a sua ve o portugues (a lingua original).
 export const CHANGELOG = [
   {
+    version: "2.0.9",
+    items: [
+      "A app abre com mais fiabilidade: espera pelo servidor local na porta certa e, se ele não responder em 30 segundos, mostra um aviso com «Tentar novamente» em vez de um ecrã preto.",
+      "Na ficha podes escrever a nota (1 a 100) e carregar em «Guardar». O botão principal abre logo o episódio guardado, mesmo de outra temporada, e diz «Reproduzir episódio N» quando é outro episódio. Nos filmes, o botão de visto passa a «Registar sessão no diário».",
+      "O menu de definições do leitor junta as legendas e a lista de fontes. Os painéis sobem para ficarem visíveis, e a barra de navegação esconde-se enquanto um menu do leitor está aberto.",
+      "Em «Continua a ver», os cartões usam imagens horizontais e um fundo desfocado quando a imagem não enche o cartão. Episódios sem imagem mostram só o número.",
+      "A Biblioteca ganha título e filtros recolhíveis também no computador, com um resumo dos filtros ativos. A ordenação fica desligada na cronologia e «Limpar watchlist» fica dentro de «Gerir watchlist».",
+      "A pesquisa mostra primeiro o «Título exato» e tem um botão «Limpar» quando não há resultados. As pesquisas recentes ficam separadas por conta.",
+      "«Escolhe algo para mim» tem o botão no topo, mostra os cinco géneros mais populares (com «Mais géneros» e filtro) e, no resultado, o ano, a duração e «Ver detalhes». Numa categoria, escolher géneros só muda os resultados depois de «Aplicar».",
+      "O perfil mostra os seguidores e quem segues no cabeçalho, com número certo no singular. A página de pessoas mostra quem segues enquanto não pesquisas.",
+      "O MEIDA Wrapped mostra os géneros no idioma certo, sem duplicar «Ação» e «Action», e deixa saltar para o ano anterior com atividade quando um ano está vazio. O cartão usa «1 filme» e «1 episódio» quando é um só.",
+      "As Definições guardam a aba no endereço e, no computador, mostram as abas numa barra lateral. Há uma pré-visualização do tamanho dos cartazes; mais textos ficam traduzidos e o diagnóstico técnico fica escondido em «Diagnóstico».",
+      "O Histórico e as Estatísticas dizem «Sem duração registada» em vez de «—», e «Tempo por mês» só aparece quando há duração. A cronologia usa meses no idioma da interface.",
+      "Mais textos e nomes de botões ficam traduzidos: sino, contagem do Watch Party, comparação de notas, listas, conquistas, gráfico de atividade e diário. A paleta de comandos prende o foco do teclado, e os menus de conta e Watch Party fecham com Esc.",
+      "A navegação entre páginas começa no topo, e voltar atrás mantém a posição. Ao mudar de conta, o cabeçalho e a pesquisa reiniciam; ao sair, a app volta à página inicial.",
+      "O Watch Party só envia comandos depois de entrar na sala e volta a pedir o estado a quem criou a sala quando a ligação cai.",
+    ],
+    items_en: [
+      "The app starts more reliably: it waits for the local server on the right port and, if it does not answer within 30 seconds, shows a notice with «Try again» instead of a black screen.",
+      "On the title page you can type the rating (1 to 100) and press «Save». The main button opens the saved episode straight away, even from another season, and says «Play episode N» when it is a different episode. On films, the watched button is now «Log in diary».",
+      "The player settings menu now brings subtitles and the source list together. Panels scroll into view, and the navigation bar hides while a player menu is open.",
+      "In «Continue watching», cards use landscape images and a blurred background when the image does not fill the card. Episodes without an image show only the number.",
+      "The Library has a title and collapsible filters on desktop too, with a summary of active filters. Sorting is disabled in the timeline and «Clear watchlist» is now inside «Manage watchlist».",
+      "Search shows an «Exact title» group first and has a «Clear» button when there are no results. Recent searches are kept separate for each account.",
+      "«Pick something for me» has the button at the top, shows the five most popular genres first (with «More genres» and a filter) and, in the result, the year, runtime and «View details». In a category, choosing genres only changes results after «Apply».",
+      "Profiles show followers and following in the header, with the right singular label. The people page shows who you follow while you are not searching.",
+      "MEIDA Wrapped shows genres in the right language, without duplicating «Ação» and «Action», and lets you jump to the previous year with activity when a year is empty. The card uses «1 film» and «1 episode» for a single item.",
+      "Settings keep the tab in the address and, on desktop, show tabs in a side bar. There is a preview of the poster size; more text is translated and technical diagnostics are hidden under «Diagnostics».",
+      "History and Stats say «No duration recorded» instead of «—», and «Time per month» only appears when there is duration. The timeline uses months in the interface language.",
+      "More text and button names are translated: bell, Watch Party count, rating comparison, lists, achievements, activity chart and diary. The command palette keeps keyboard focus inside, and account and Watch Party menus close with Esc.",
+      "Moving between pages starts at the top, and going back keeps your position. When the account changes, the header and search reset; signing out takes you back to the home page.",
+      "Watch Party only sends commands after you join the room and asks the room creator for the current state again when the connection drops.",
+    ],
+  },
+  {
     version: "2.0.8",
     items: [
       "A navegação, os menus e o leitor têm um novo visual translúcido. No telemóvel, as abas da biblioteca ocupam duas filas.",

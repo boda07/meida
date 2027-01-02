@@ -31,11 +31,17 @@ after(async () => {
 
 const store = await import("../src/store.js");
 const { erro } = await import("../src/services/erros.js");
-const { wrappedFor } = await import("../src/wrapped.js");
+const { wrappedFor, resumirAno } = await import("../src/wrapped.js");
 
 function novoUtilizador(nome) {
   return store.createUser(nome, "h").id;
 }
+test("Wrapped agrega géneros em dois idiomas uma vez por título", () => {
+  const biblioteca = [["Ação", "Action"], ["Action"], [{ name: "Acção" }], ["Sci-Fi"], ["Ficção científica"]]
+    .map((genres, tmdbId) => ({ type: "movie", watched: true, tmdbId, genres, watchedAt: "2026-03-01T10:00:00Z" }));
+  const r = resumirAno({ biblioteca, episodios: [], filmes: [], ano: 2026, tz: "UTC" });
+  assert.deepEqual(r.generos, [["Action", 3], ["Sci-Fi", 2]]);
+});
 
 test("Wrapped usa o ano local, deduplica filmes e só compara amigos elegíveis", () => {
   const userId = novoUtilizador("wrapped-teste");
@@ -60,6 +66,7 @@ test("Wrapped usa o ano local, deduplica filmes e só compara amigos elegíveis"
   assert.equal(resumo.maratona.dia, "2026-12-31");
   assert.equal(resumo.topFilmes.length, 5);
   assert.deepEqual(resumo.generos, [["Drama", 5]]);
+  assert.deepEqual(resumo.anos, [2027, 2026]);
   assert.equal(resumo.afinidade?.compared, 5);
   assert.equal(wrappedFor(userId, 2027, tz).contagem.episodios, 1);
   store.blockUser(amigoId, userId);

@@ -6,7 +6,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { nomeEpisodio } from "./nomes.js";
 
 export default function EpisodeList({
-  episodes, selected, audioByEpisode, progress, onSelect, fallbackImage,
+  episodes, selected, audioByEpisode, progress, onSelect,
   fallbackRuntime, headingId, seasonPicker, loading, children,
 }) {
   const t = useT();
@@ -99,9 +99,7 @@ export default function EpisodeList({
                 <span className="ep-placeholder-icon" aria-hidden="true"><PlayIcon /></span>
                 <ImagemCapa
                   path={ep.still}
-                  alternativo={fallbackImage}
                   formato="episodio"
-                  formatoAlternativo="horizontal"
                   sizes="(max-width: 700px) clamp(185px, 71vw, 320px), (max-width: 1050px) 30vw, min(350px, 23vw)"
                 />
                 <span className="ep-num">E{n}</span>

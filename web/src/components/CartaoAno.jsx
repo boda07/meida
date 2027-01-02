@@ -27,6 +27,7 @@
 // imagem que falhe e' simplesmente saltada em vez de estragar o cartao.
 import { useRef, useState } from "react";
 import { useT } from "../i18n/I18nContext.jsx";
+import { relerCartaz } from "../api/cartaz.js";
 import {
   CARTAO_L,
   CARTAO_A,
@@ -76,22 +77,32 @@ export function carregaImagem(url, doc = document, comTimeoutMs = 6000) {
   return new Promise((resolve) => {
     if (!url) return resolve(null);
     const img = new doc.defaultView.Image();
+    img.crossOrigin = "anonymous";
+    const ctrl = new AbortController();
+    let temporaria;
     let acabou = false;
     const fim = (v) => {
       if (acabou) return;
       acabou = true;
+      clearTimeout(t);
+      ctrl.abort();
+      if (temporaria) URL.revokeObjectURL(temporaria);
       resolve(v);
     };
     const t = setTimeout(() => fim(null), comTimeoutMs);
-    img.onload = () => {
-      clearTimeout(t);
-      fim(img);
+    img.onload = () => fim(img);
+    img.onerror = async () => {
+      // Uma resposta em cache de um <img> sem CORS pode ser recusada pelo canvas.
+      if (acabou || temporaria || !/^https:\/\//i.test(url)) return fim(null);
+      try {
+        const blob = await relerCartaz(url, ctrl.signal);
+        if (!blob || acabou) return fim(null);
+        temporaria = URL.createObjectURL(blob);
+        img.src = temporaria;
+      } catch {
+        fim(null);
+      }
     };
-    img.onerror = () => {
-      clearTimeout(t);
-      fim(null);
-    };
-    img.crossOrigin = "anonymous";
     img.src = url;
   });
 }

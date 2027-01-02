@@ -197,3 +197,12 @@
 .load-more:hover {
   background: var(--line);
 }
+
+.diary-data-completa {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

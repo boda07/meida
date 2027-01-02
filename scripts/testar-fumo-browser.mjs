@@ -761,6 +761,19 @@ async function principal() {
             getComputedStyle(titulo.closest(".cw-caption")).opacity === "1";
         })()`);
         verificar("titulo de Continua a ver fica visivel sem hover", tituloVisivel);
+        await js('document.querySelector(".cw-card").scrollIntoView({ block: "center", behavior: "instant" })');
+        const capasInteiras = await esperar(`(() => {
+          const cartoes = [...document.querySelectorAll(".cw-card")];
+          const capaLocal = cartoes.map((cartao) => cartao.querySelector(".imagem-capa"))
+            .find((capa) => capa?.src.endsWith("logo.png?diario=fumo"));
+          return capaLocal?.naturalWidth > 0 && getComputedStyle(capaLocal).objectFit === "contain";
+        })()`, 12000);
+        const capasDiagnostico = capasInteiras ? "" : await js(`JSON.stringify([...document.querySelectorAll(".cw-card")].map((cartao) => {
+          const capa = cartao.querySelector(".imagem-capa");
+          return { titulo: cartao.querySelector(".card-title")?.textContent, largura: capa?.naturalWidth, fit: capa && getComputedStyle(capa).objectFit };
+        }))`);
+        verificar("Continua a ver preserva o enquadramento da imagem de reserva", Boolean(capasInteiras), capasDiagnostico);
+        await js('window.scrollTo({ top: 0, behavior: "instant" })');
       }
       if (catalogoOk) {
         await pageCdp.send("Emulation.setEmulatedMedia", {
@@ -878,6 +891,19 @@ async function principal() {
       }
 
       if (tituloOk) {
+        const notaAlterada = await js(`(() => {
+          const campo = document.querySelector('.lib-score input[type="number"]');
+          if (!campo) return null;
+          const nota = campo.value === "73" ? 74 : 73;
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(campo, String(nota));
+          campo.dispatchEvent(new Event("input", { bubbles: true }));
+          return nota;
+        })()`);
+        const notaGravada = notaAlterada && (await clicar(".lib-score button")) && await esperar(
+          `document.querySelector(".lib-rating-mine")?.textContent.includes("${notaAlterada}")`,
+          8000
+        );
+        verificar("a ficha permite escrever e guardar a nota diretamente", Boolean(notaGravada));
         verificar("ficha só abre o player depois de Reproduzir", !(await js('!!document.querySelector(".watch-player")')));
         await clicar(".details-play");
         await esperar('!!document.querySelector(".menu-reproducao")', 8000);
@@ -936,6 +962,11 @@ async function principal() {
             10000
           );
           verificar("Watch Party mostra o membro como host", Boolean(membroOk));
+          verificar("Watch Party inclui a contagem no nome acessivel", await js(`(() => {
+            const b = document.querySelector(".wp-on");
+            const n = b?.querySelector(".wp-badge")?.textContent?.trim();
+            return n === "1" && b.getAttribute("aria-label")?.includes(n);
+          })()`));
           const fimSse = Date.now() + 6000;
           while (Date.now() < fimSse && !estado.streamOk) await DORMIR(150);
           verificar("Watch Party abre o stream SSE com 200", Boolean(estado.streamOk));

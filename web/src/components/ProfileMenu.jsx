@@ -1,6 +1,7 @@
 // Botao do menu de conta. O painel com os links vive em
 // `ProfileMenuPainel.jsx` e so' e' descarregado quando o menu abre.
 import { lazy, Suspense, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { UserIcon } from "./icons.jsx";
 import Avatar from "./Avatar.jsx";
@@ -13,6 +14,7 @@ const ProfileMenuPainel = lazy(() => import("./ProfileMenuPainel.jsx"));
 
 export default function ProfileMenu() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const t = useT();
   const [open, setOpen] = useState(false);
   const { updMsg, updBusy, checkUpdate } = useAtualizacao();
@@ -20,7 +22,7 @@ export default function ProfileMenu() {
 
   // Fecha ao clicar fora. Fica sempre ligado (o menu não tem estado "aberto"
   // aqui — o `open` decide só o que se desenha).
-  useClickOutside(ref, () => setOpen(false), { escape: false });
+  useClickOutside(ref, () => setOpen(false), { active: open });
 
   // Sem sessao: o MESMO icone abre um menu com as portas de entrada. Antes era
   // um link directo para /login, e as Definicoes (que nao precisam de conta)
@@ -52,6 +54,7 @@ export default function ProfileMenu() {
               onSair={() => {
                 setOpen(false);
                 logout();
+                navigate("/", { replace: true });
               }}
             />
           </Suspense>

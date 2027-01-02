@@ -95,7 +95,7 @@ const titleSize = (t = "") => {
 // `fundoAmbiente` marca o hero para quem nao escolheu imagem nem padrao de
 // fundo: a imagem ocupa o ecra todo e o fim desvanece para a cor do fundo da
 // Home, para nao haver uma linha no corte.
-export default function Hero({ items, item, fundoAmbiente = false }) {
+export default function Hero({ items, item, children, fundoAmbiente = false }) {
   const t = useT();
   const { settings } = useSettings();
   const list = (items && items.length ? items : item ? [item] : []).filter(
@@ -174,18 +174,19 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
       {list.map((it, i) => {
         const ativo = i === safe;
         const carregar = ativo || i === prevIdx || (list.length > 1 && i === (safe + 1) % list.length);
+        if (!carregar) return null;
         return (
           <img
-            key={it.id}
+            key={`${it.type}-${it.id}`}
             className="hero-bg"
             alt=""
             aria-hidden="true"
             decoding="async"
             loading="eager"
             fetchpriority={ativo ? "high" : "low"}
-            src={carregar ? heroBg(it) : undefined}
-            srcSet={carregar ? heroSrcSet(it) : undefined}
-            sizes={carregar ? "100vw" : undefined}
+            src={heroBg(it)}
+            srcSet={heroSrcSet(it)}
+            sizes="100vw"
             style={{
               opacity: ativo || i === prevIdx ? 1 : 0,
               zIndex: ativo ? 1 : 0,
@@ -236,7 +237,7 @@ export default function Hero({ items, item, fundoAmbiente = false }) {
           </div>
         </div>
       </div>
-
+      {children}
       {/* Pausa/retoma o avanço automático do slideshow. */}
       {list.length > 1 && (
         <button

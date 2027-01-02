@@ -16,7 +16,7 @@ const TYPE_FILTERS = [
   { id: "anime", label: "Anime" },
 ];
 
-export default function Search() {
+export default function Search({ conta }) {
   const t = useT();
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
@@ -25,7 +25,7 @@ export default function Search() {
   const q = texto.trim();
   const [resposta, setResposta] = useState(null);
   const [tentativa, setTentativa] = useState(0);
-  const [recentes, setRecentes] = useState(lerPesquisasRecentes);
+  const [recentes, setRecentes] = useState(() => lerPesquisasRecentes(conta));
   const [typeFilter, setTypeFilter] = useState("all");
   const inputRef = useRef(null);
   const atual = resposta?.q === q ? resposta : null;
@@ -40,7 +40,7 @@ export default function Search() {
   useEffect(() => {
     setResposta(null);
     if (!q) {
-      setRecentes(lerPesquisasRecentes());
+      setRecentes(lerPesquisasRecentes(conta));
       return;
     }
     const pedido = new AbortController();
@@ -58,14 +58,14 @@ export default function Search() {
       clearTimeout(timer);
       pedido.abort();
     };
-  }, [q, tentativa, settings.titleLang, settings.overviewLang, settings.animeTitleLang, t.idioma]);
+  }, [conta, q, tentativa, settings.titleLang, settings.overviewLang, settings.animeTitleLang, t.idioma]);
 
   function atualizarConsulta(value) {
     setParams(value ? { q: value } : {}, { replace: true });
   }
 
   function lembrar(termo) {
-    setRecentes(guardarPesquisa(termo));
+    setRecentes(guardarPesquisa(termo, conta));
   }
 
   function submeter(e) {
@@ -75,15 +75,20 @@ export default function Search() {
   }
 
   // Agrupa por tipo (estilo Stremio): Filmes / Séries / Anime.
+  const exato = (item) => item.title?.trim().toLowerCase() === q.toLowerCase() ? 1 : 0;
+  const destaques = typeFilter === "all" ? results.filter(exato) : [];
+  const restantes = destaques.length ? results.filter((r) => !exato(r)) : results;
+  const porTitulo = (a, b) => exato(b) - exato(a);
   const groups = [
     { type: "movie", label: "Filmes" },
     { type: "tv", label: "Séries" },
     { type: "anime", label: "Anime" },
   ]
     .filter((g) => typeFilter === "all" || typeFilter === g.type)
-    .map((g) => ({ ...g, items: results.filter((r) => r.type === g.type) }))
-    .filter((g) => g.items.length);
-
+    .map((g) => ({ ...g, items: restantes.filter((r) => r.type === g.type).sort(porTitulo) }))
+    .filter((g) => g.items.length)
+    .sort((a, b) => porTitulo(a.items[0], b.items[0]));
+  if (destaques.length) groups.unshift({ type: "exact", label: "Título exato", items: destaques });
   return (
     <div className="sub-page search-page">
       <h2 className="row-title">{t("Pesquisar")}</h2>
@@ -110,7 +115,7 @@ export default function Search() {
             <div className="row-header">
               <h2 className="row-title" id="pesquisas-recentes">{t("Pesquisas recentes")}</h2>
               <button type="button" className="btn ghost" onClick={() => {
-                limparPesquisasRecentes();
+                limparPesquisasRecentes(conta);
                 setRecentes([]);
                 inputRef.current?.focus();
               }}>{t("Limpar pesquisas")}</button>
@@ -162,6 +167,11 @@ export default function Search() {
           ) : !groups.length ? (
             <p className="status muted" role="status">
               {t('Sem resultados para "{q}".', { q })}
+              <button type="button" className="btn ghost" onClick={() => {
+                if (typeFilter === "all") atualizarConsulta("");
+                setTypeFilter("all");
+                inputRef.current?.focus();
+              }}>{typeFilter === "all" ? t("Limpar") : t("Todos")}</button>
             </p>
           ) : (
             <div className="rows" onClickCapture={(event) => {

@@ -155,4 +155,5 @@ test("GET Wrapped de 2026 aceita géneros antigos misturados com os atuais", asy
   assert.equal(resumo.status, 200);
   assert.equal(resumo.json.ano, 2026);
   assert.deepEqual(resumo.json.generos, [["Drama", 1], ["Mistério", 1]]);
+  assert.deepEqual(resumo.json.generosEn, [["Drama", 1], ["Mystery", 1]]);
 });

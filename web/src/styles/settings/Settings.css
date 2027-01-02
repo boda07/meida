@@ -240,3 +240,65 @@
   color: var(--text);
   font-weight: 700;
 }
+
+.set-perfil-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.set-cartaz-previa {
+  float: right;
+  margin: 0 0 var(--space-3) var(--space-5);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(circle at 30% 0, var(--accent), transparent 80%), var(--bg-surface3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  font-size: var(--text-12);
+}
+
+.set-cartaz-previa ~ .set-slider { overflow: hidden; }
+.set-section:has(.set-cartaz-previa)::after { content: ""; display: block; clear: both; }
+.ph-reason summary { cursor: pointer; }
+
+@media (max-width: 580px) {
+  .set-cartaz-previa { float: none; margin: var(--space-3) auto; }
+}
+
+@media (min-width: 960px) {
+  .sub-page.settings-page {
+    position: relative;
+    max-width: 1100px;
+    margin-inline: auto;
+    padding-left: 264px;
+    min-height: 600px;
+  }
+
+  .settings-page .settings-tabs {
+    position: absolute;
+    top: auto;
+    left: var(--space-5);
+    width: 214px;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: var(--radius-modal);
+    border: 1px solid var(--line);
+    background: var(--glass-panel);
+  }
+
+  .settings-page .settings-tabs button {
+    justify-content: flex-start;
+    text-align: left;
+    padding-inline: var(--space-4);
+  }
+}
+
+.set-diagnostico summary {
+  width: fit-content;
+  padding-block: var(--space-2);
+  font-size: var(--text-14);
+  cursor: pointer;
+}

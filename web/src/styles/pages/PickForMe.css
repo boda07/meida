@@ -61,3 +61,5 @@
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
+
+.pick-result-row .btn { margin: 0 var(--space-2) var(--space-2) 0; }

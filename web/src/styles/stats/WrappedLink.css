@@ -20,3 +20,25 @@
 }
 
 .wrapped-link span { color: var(--accent-text); }
+
+.hero .wrapped-link-home {
+  position: absolute;
+  z-index: 4;
+  top: 86px;
+  right: clamp(20px, 5vw, 88px);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  font-size: var(--text-14);
+}
+
+@media (max-width: 760px), (max-height: 640px) {
+  .hero .wrapped-link-home { top: 72px; font-size: var(--text-12); }
+  .hero .wrapped-link-home > span { display: none; }
+}
+
+@media (min-width: 721px) {
+  .hero .wrapped-link-home { top: 88px; right: 74px; }
+}

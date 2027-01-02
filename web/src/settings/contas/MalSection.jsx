@@ -68,9 +68,15 @@ export default function MalSection({ user }) {
   }
   if (!enabled) {
     return (
-      <p className="muted">
-        {t("O servidor não tem o MyAnimeList configurado (falta MAL_CLIENT_ID).")}
-      </p>
+      <div>
+        <p className="muted">{t("A ligação a {servico} está indisponível neste servidor.", { servico: "MyAnimeList" })}</p>
+        <details className="set-diagnostico">
+          <summary>{t("Diagnóstico")}</summary>
+          <p className="muted">
+            {t("O servidor não tem o MyAnimeList configurado (falta MAL_CLIENT_ID).")}
+          </p>
+        </details>
+      </div>
     );
   }
 

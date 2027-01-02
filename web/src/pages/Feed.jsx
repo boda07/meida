@@ -60,9 +60,11 @@ export default function Feed() {
             {t("O que as pessoas que segues viram, avaliaram e comentaram.")}
           </p>
         </div>
-        <Link className="feed-people-link" to="/users">
-          {t("Descobrir pessoas")}
-        </Link>
+        {items?.length > 0 && (
+          <Link className="feed-people-link" to="/users">
+            {t("Descobrir pessoas")}
+          </Link>
+        )}
       </header>
 
       <FeedAtividade items={items} loading={loading} error={error} empty={empty} />

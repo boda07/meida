@@ -77,7 +77,7 @@ export default function HeatmapAtividade({ dias = [], semanas = undefined }) {
         <i className="heatmap-lateral-vazio" />
         {ROTULOS_DIA.map((li) => (
           <span key={li} style={{ gridRow: li + 2 }}>
-            {ABREVIATURA_DIA[li]}
+                {t.idioma === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][li] : ABREVIATURA_DIA[li]}
           </span>
         ))}
       </div>
@@ -87,7 +87,7 @@ export default function HeatmapAtividade({ dias = [], semanas = undefined }) {
         <div className="heatmap-topo" aria-hidden="true">
           {meses.map((m) => (
             <span key={m.mes} style={{ left: m.i * PASSO }}>
-              {MESES_CURTOS[Number(m.mes.slice(5, 7)) - 1] || ""}
+                {t.idioma === "en" ? new Date(m.mes + "-01T12:00Z").toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) : MESES_CURTOS[Number(m.mes.slice(5, 7)) - 1] || ""}
             </span>
           ))}
         </div>

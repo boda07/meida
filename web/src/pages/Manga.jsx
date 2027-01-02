@@ -212,7 +212,7 @@ function ForYou() {
         <p className="muted">
           {t("Liga a tua conta MyAnimeList para receberes recomendações com base no que lês (e já leste).")}
         </p>
-        <Link className="pick-btn" to="/settings">
+        <Link className="pick-btn" to="/settings?tab=contas">
           {t("Ligar o MyAnimeList nas Definições")}
         </Link>
       </div>
@@ -349,7 +349,7 @@ function ToRead() {
           {t('Liga a tua conta MyAnimeList para veres aqui a tua lista de "para ler"')}
           (plan to read).
         </p>
-        <Link className="pick-btn" to="/settings">
+        <Link className="pick-btn" to="/settings?tab=contas">
           {t("Ligar o MyAnimeList nas Definições")}
         </Link>
       </div>

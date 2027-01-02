@@ -94,9 +94,15 @@ export default function AniListSection({ user }) {
   }
   if (!enabled) {
     return (
-      <p className="muted">
-        {t("O servidor não tem o AniList configurado (falta ANILIST_CLIENT_ID).")}
-      </p>
+      <div>
+        <p className="muted">{t("A ligação a {servico} está indisponível neste servidor.", { servico: "AniList" })}</p>
+        <details className="set-diagnostico">
+          <summary>{t("Diagnóstico")}</summary>
+          <p className="muted">
+            {t("O servidor não tem o AniList configurado (falta ANILIST_CLIENT_ID).")}
+          </p>
+        </details>
+      </div>
     );
   }
 

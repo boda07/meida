@@ -20,8 +20,8 @@ export default function WrappedCard({ dados, tempo, username }) {
   const t = useT();
   const [mostrarNome, setMostrarNome] = useState(false);
   const [estado, setEstado] = useState("idle");
-  const filme = t("{n} filmes", { n: dados.contagem.filmes });
-  const episodios = t("{n} episódios", { n: dados.contagem.episodios });
+  const filme = `${dados.contagem.filmes} ${dados.contagem.filmes === 1 ? t("filme") : t("filmes")}`;
+  const episodios = `${dados.contagem.episodios} ${dados.contagem.episodios === 1 ? t("episódio") : t("episódios")}`;
   const nome = mostrarNome ? username : null;
   const genero = dados.generos[0]?.[0];
   const cartazes = dados.cartazes;
@@ -49,11 +49,12 @@ export default function WrappedCard({ dados, tempo, username }) {
       ctx.fillText(String(dados.ano), 80, 334);
       const linhas = [nome && `@${nome}`, `${filme} · ${episodios}`, tempo, genero].filter(Boolean);
       linhas.forEach((linha, i) => {
-        ctx.font = fonteDe("700", tamanhoQueCabe(linha, 900, 46, 22));
-        ctx.fillText(linha, 88, 440 + i * 70, 900);
+        const destaque = linha === `${filme} · ${episodios}`;
+        ctx.font = fonteDe("700", tamanhoQueCabe(linha, 900, destaque ? 66 : 46, 22));
+        ctx.fillText(linha, 88, 444 + i * (linhas.length > 3 ? 87 : 112), 900);
       });
       for (let i = 0; i < imagens.length; i++) {
-        const x = 88 + i * 310;
+        const x = (CARTAO_L - (imagens.length * 310 - 30)) / 2 + i * 310;
         ctx.fillStyle = estilo.getPropertyValue("--bg-surface3").trim();
         ctx.fillRect(x, 794, 280, 420);
         desenharImagem(ctx, imagens[i], x, 794, 280, 420);

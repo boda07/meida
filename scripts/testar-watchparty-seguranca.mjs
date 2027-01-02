@@ -88,9 +88,10 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
   // O `hello` e o `sync-request` iniciais saiam ANTES de o stream abrir (o
   // servidor ainda nao tinha o membro: 403 engolido) e o `hello` morria no
   // contexto, sem chegar ao `useWatchPartySync` (a sessao nunca era enviada).
-  ok_("o hello/sync-request iniciais so' saem depois de o stream abrir",
-    !/if \(!host\) send\("hello", \{\}\);\s*\n\s*\},/.test(fonteCliente) &&
-      /openedRef\.current = true;[\s\S]{0,1000}if \(!hostRef\.current\) \{\s*send\("hello", \{\}\);\s*send\("sync-request", \{\}\);\s*\}/.test(fonteCliente));
+  ok_("o envio só é possível depois da confirmação de presença",
+    /if \(!code \|\| !openedRef\.current\) return;/.test(fonteCliente) &&
+    /if \(msg\.type === "members"\)[\s\S]{0,800}openedRef\.current = true;[\s\S]{0,150}if \(primeiraLista && souHost\) send\("nav"/.test(fonteCliente) &&
+    !/if \(!r\.ok[^\n]*\n\s*openedRef\.current = true/.test(fonteCliente));
   ok_("o hello segue para os subscritores (a sessao e' enviada em resposta)",
     /if \(payload\.kind === "hello"\) \{[\s\S]{0,600}if \(hostRef\.current\) send\("nav", \{ path: pathRef\.current \}\);\s*\}\s*for \(const h of handlersRef\.current\) h\(payload\);/.test(fonteCliente));
 
@@ -122,7 +123,7 @@ const RE = /^\/(?![/\\])[^\s\\]{0,300}$/;
   ok_("o cliente aceita o papel de host que o servidor manda",
     /if \(msg\.type === "members"\) \{[\s\S]{0,500}const souHost = Boolean\(msg\.youAreHost\);\s*const eraHost = hostRef\.current;\s*hostRef\.current = souHost;\s*setIsHost\(souHost\);/.test(fonteCliente));
   ok_("quem perdeu o papel de host pede a sessao e o estado ao novo host",
-    /if \(eraHost && !souHost\) \{[\s\S]{0,400}send\("hello", \{\}\);\s*send\("sync-request", \{\}\);/.test(fonteCliente));
+    /if \(!souHost && \(primeiraLista \|\| eraHost\)\) \{[\s\S]{0,400}send\("hello", \{\}\);\s*send\("sync-request", \{\}\);/.test(fonteCliente));
   ok_("o novo host publica o estado atual (video e VidRift)",
     /if \(isHost && video\.readyState >= 1\) \{\s*send\("playback"/.test(fonteVideo) &&
       /if \(partyIsHost && tempoRef\.current != null && typeof pausadoRef\.current === "boolean"\) \{\s*send\("playback"/.test(fonteEmbed));

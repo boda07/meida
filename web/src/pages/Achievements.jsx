@@ -47,7 +47,7 @@ export default function Achievements() {
         <h2 className="row-title">{t("Conquistas")}</h2>
         <div className="ach-streak">
           <span className="ach-streak-num">{streak}</span>
-          <span className="ach-streak-label">{t("dias de racha")}</span>
+          <span className="ach-streak-label">{streak === 1 ? t("dia seguido") : t("dias seguidos")}</span>
           <span className="ach-streak-best">{t("melhor: {n}", { n: bestStreak })}</span>
         </div>
       </div>

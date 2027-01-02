@@ -10,7 +10,7 @@ import { usePreviaCartao } from "./usePreviaCartao.js";
 import { abrirComTransicaoCapa } from "../details/transicaoCapa.js";
 import ImagemCapa from "./ImagemCapa.jsx";
 
-export default function MediaCard({ item, landscape = false }) {
+export default function MediaCard({ item, rank, landscape = false }) {
   const t = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -66,6 +66,7 @@ export default function MediaCard({ item, landscape = false }) {
     <LinkFicha
       to={path}
       className={`card ${landscape ? "card-landscape" : "card-portrait"}`}
+      data-preview={preview.anchor ? "" : undefined}
       onClick={(event) => abrirComTransicaoCapa(
         event, navigate, path, item.title, event.currentTarget.querySelector(".card-poster img")
       )}
@@ -163,6 +164,7 @@ export default function MediaCard({ item, landscape = false }) {
     {preview.anchor && (
       <PreviaCartao
         item={item}
+        rank={rank}
         path={path}
         anchor={preview.anchor}
         quickAction={canQuickAdd ? quickAdd : null}

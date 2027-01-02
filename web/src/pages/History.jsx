@@ -121,11 +121,11 @@ export default function History() {
         </div>
         <div className="st-cifra">
           <dt>{t("tempo")}</dt>
-          <dd>{tempo ?? "—"}</dd>
+          <dd>{tempo ?? <small>{t("Sem duração registada")}</small>}</dd>
         </div>
       </dl>
 
-      {meses.length > 0 && (
+      {data.comDuracao > 0 && meses.length > 0 && (
         <section className="hist-grupo">
           <h2 className="hist-grupo-titulo">{t("Tempo por mês")}</h2>
           <div className="hist-meses">
@@ -147,12 +147,12 @@ export default function History() {
         </section>
       )}
 
-      {data.comDuracao < data.totalEpisodios && data.totalEpisodios > 0 && (
+      {data.totalEpisodios > 0 && (
         <p className="stats-nota">
           {t(
             data.totalEpisodios === 1
-              ? "A duração só está medida em {n} de {total} episódio."
-              : "A duração só está medida em {n} de {total} episódios. Os mais antigos não têm esse dado.",
+              ? "Duração registada em {n} de {total} episódio."
+              : "Duração registada em {n} de {total} episódios.",
             {
               n: data.comDuracao,
               total: data.totalEpisodios,

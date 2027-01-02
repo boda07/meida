@@ -38,6 +38,7 @@ import {
   paletaAberta,
   subscreverPaleta,
 } from "../web/src/components/paletaStore.js";
+import { guardarPesquisa, lerPesquisasRecentes, limparPesquisasRecentes } from "../web/src/storage/pesquisasRecentes.js";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -53,6 +54,30 @@ function ok_(nome, cond, extra = "") {
   }
 }
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+{
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const dados = new Map([["meida:pesquisas-recentes", '["antiga"]']]);
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (k) => dados.get(k), setItem: (k, v) => dados.set(k, v), removeItem: (k) => dados.delete(k) },
+  });
+  try {
+    const uma = '["local",1]', outra = '["local",2]', visitante = '["local",null]';
+    guardarPesquisa("privada", uma);
+    guardarPesquisa("teste", outra);
+    guardarPesquisa("sem sessão", visitante);
+    guardarPesquisa("sem identidade", null);
+    ok_("histórico por conta", igual(lerPesquisasRecentes(uma), ["privada"]));
+    ok_("histórico do visitante", igual(lerPesquisasRecentes(visitante), ["sem sessão"]));
+    ok_("sem histórico de outro servidor", igual(lerPesquisasRecentes('["remoto",1]'), []));
+    ok_("aguarda autenticação", igual(lerPesquisasRecentes(null), []));
+    limparPesquisasRecentes(uma);
+    ok_("limpar afeta só a conta atual", !lerPesquisasRecentes(uma).length && igual(lerPesquisasRecentes(outra), ["teste"]));
+  } finally {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  }
+}
 
 console.log("");
 console.log("  1) atalho: Ctrl+K / Cmd+K, e mais nada");
@@ -202,7 +227,7 @@ console.log("  7) a componente, o atalho e o App");
   ok_("as opcoes dizem se estao seleccionadas", /role="option"/.test(comp) && /aria-selected=\{i === indice\}/.test(comp));
   ok_("setas usam proximoIndice", /proximoIndice\(i, 1, itens\.length\)/.test(comp) && /proximoIndice\(i, -1, itens\.length\)/.test(comp));
   ok_("Enter escolhe a opcao actual", /escolher\(itens\[indice\]\)/.test(comp));
-  ok_("Esc fecha pelo gancho de tecla", /useTeclaEsc\(fechar, \{ active: aberta \}\)/.test(comp));
+  ok_("Esc e Tab ficam no diálogo", /useFocoDialogo\(aberta, caixaRef, fechar\)/.test(comp) && /ref=\{caixaRef\}/.test(comp));
   ok_("o campo recebe o foco ao abrir", /if \(aberta\) inputRef\.current\?\.focus\(\)/.test(comp));
   ok_("clicar fora fecha", /<div className="paleta-overlay" onClick=\{fechar\}>/.test(comp));
   ok_("o resultado mostra cartaz, ano e tipo", /imageUrl\(o\.poster, "w92"\)/.test(comp) && /rotuloTipo\[o\.tipo\]/.test(comp));

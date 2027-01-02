@@ -9,7 +9,7 @@
 }
 
 .tl-nota-fraca {
-  color: var(--neutral-300);
+  color: var(--text-secondary);
   margin-top: calc(var(--space-2) * -1);
 }
 
@@ -58,14 +58,14 @@
 .tl-mes-n {
   margin-left: var(--space-2);
   font-weight: 400;
-  color: var(--neutral-300);
+  color: var(--text-secondary);
 }
 .tl-grupo-sem-data::before {
   background: var(--bg-surface3);
 }
 
 .tl-grupo-sem-data .tl-mes {
-  color: var(--neutral-300);
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
@@ -206,4 +206,25 @@
     text-align: center;
     white-space: normal;
   }
+}
+
+.sub-page:has(> .lib-abas) {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.sub-page:has(> .lib-abas) :is(.page-title, .ach-header > .row-title),
+.sub-page > .lib-abas ~ .row-title {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.sub-page:has(> .lib-abas) .st-cifra dd small {
+  display: block;
+  font-size: var(--text-16);
+  line-height: 1.3;
+  color: var(--text-secondary);
 }

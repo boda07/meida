@@ -43,7 +43,7 @@ export default function Home({ generos = "" }) {
       {error ? null : loading ? (
         <HeroSkeleton />
       ) : heroes.length ? (
-        <Hero items={heroes} fundoAmbiente={fundoAmbiente} />
+        <Hero items={heroes} fundoAmbiente={fundoAmbiente}>{user && wrappedVisivel() && <WrappedLink destaque />}</Hero>
       ) : null}
       {error && (
         <section className="home-aviso" aria-labelledby="home-aviso-titulo">
@@ -63,7 +63,7 @@ export default function Home({ generos = "" }) {
           </div>
         </section>
       )}
-      {user && wrappedVisivel() && <WrappedLink destaque />}
+      {!temHero && user && wrappedVisivel() && <WrappedLink destaque />}
 
       <div className="rows">
         {user ? (

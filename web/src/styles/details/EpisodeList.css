@@ -129,6 +129,25 @@
   color: var(--text-muted);
 }
 
+.ep-thumb:not(:has(img)) {
+  aspect-ratio: auto;
+  min-height: 76px;
+  background: linear-gradient(115deg, var(--bg-surface2), var(--bg-surface));
+}
+
+.ep-thumb:not(:has(img)) .ep-num {
+  position: static;
+  justify-self: start;
+  margin-left: var(--space-3);
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-20);
+  font-variant-numeric: tabular-nums;
+}
+
+.ep-thumb:not(:has(img)) .ep-placeholder-icon { display: none; }
+
 .ep-thumb img {
   position: absolute;
   inset: 0;

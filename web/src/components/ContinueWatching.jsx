@@ -22,14 +22,16 @@ function ContinueWatchingCard({ item, onRemove, overviewLang }) {
   const { type, tmdbId, season, episode } = item;
 
   useEffect(() => {
-    if (type !== "tv" || season == null || episode == null) return;
     let active = true;
-    const load = () => {
-      api.season(tmdbId, season).then(({ episodes }) => {
-        if (active) {
-          setMetadata({ season, episode, data: episodes.find((ep) => ep.episodeNumber === episode) });
-        }
-      }).catch(() => {});
+    const load = async () => {
+      const episodio = type === "tv" && season != null && episode != null
+        ? await api.season(tmdbId, season)
+          .then(({ episodes }) => episodes.find((ep) => ep.episodeNumber === episode))
+          .catch(() => null)
+        : null;
+      if (!active) return;
+      const ficha = episodio?.still ? null : await api.details(type, tmdbId).catch(() => null);
+      if (active) setMetadata({ season, episode, data: episodio, backdrop: ficha?.backdrop });
     };
     // Só pede metadados para cartões próximos da área visível.
     const observer = typeof IntersectionObserver === "function"
@@ -47,7 +49,8 @@ function ContinueWatchingCard({ item, onRemove, overviewLang }) {
     };
   }, [type, tmdbId, season, episode, overviewLang]);
 
-  const data = metadata?.season === season && metadata?.episode === episode ? metadata.data : null;
+  const atual = metadata?.season === season && metadata?.episode === episode ? metadata : null;
+  const data = atual?.data;
   const duration = item.duration > 0 ? item.duration : data?.runtime * 60;
   const remaining = Math.ceil((duration - (item.position ?? 0)) / 60);
   const caption = [
@@ -58,11 +61,16 @@ function ContinueWatchingCard({ item, onRemove, overviewLang }) {
   return (
     <article className="card cw-card" ref={cardRef}>
       <LinkFicha to={resumeLink(item)} className="cw-link">
-        <div className="card-poster">
+        <div className="card-poster" onLoadCapture={({ target, currentTarget }) => {
+          if (target.tagName !== "IMG") return;
+          const ratio = target.naturalWidth / target.naturalHeight;
+          currentTarget.style.setProperty("--cw-fundo", ratio > 1.9 || ratio < 1.6
+            ? `url(${JSON.stringify(target.currentSrc)})` : "none");
+        }}>
           <ImagemCapa
-            path={data?.still}
+            path={data?.still || atual?.backdrop}
             alternativo={item.poster}
-            formato="episodio"
+            formato="horizontal"
             sizes="(max-width: 538px) 226px, (max-width: 761px) 42vw, 320px"
           />
           <div className="card-scrim" />

@@ -5,9 +5,25 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
 import WrappedCard, { imagemWrapped } from "../components/WrappedCard.jsx";
 import { anoInicialWrapped } from "../components/wrappedJanela.js";
+import { ROTULO_GENERO } from "../components/profileStats.js";
 import "./Wrapped.css";
 
 const PRIMEIRO_ANO = 2026;
+
+// Compatibilidade com servidores que enviam só os nomes guardados na biblioteca.
+function generosDoResumo(resumo, idioma) {
+  if (!resumo) return [];
+  if (resumo.generosEn) return idioma === "en" ? resumo.generosEn : resumo.generos;
+  const totais = new Map();
+  const nomes = Object.entries(ROTULO_GENERO);
+  for (const [nome, n] of resumo.generos ?? []) {
+    const igual = (s) => s.toLowerCase() === nome.toLowerCase();
+    const traducao = nomes.find(([en, pt]) => igual(en) || igual(pt));
+    const chave = traducao?.[idioma === "en" ? 0 : 1] ?? nome;
+    totais.set(chave, (totais.get(chave) ?? 0) + n);
+  }
+  return [...totais].sort((a, b) => b[1] - a[1]);
+}
 
 function dataLocal(iso, locale, opcoes) {
   return new Intl.DateTimeFormat(locale, { ...opcoes, timeZone: "UTC" })
@@ -101,7 +117,10 @@ export default function Wrapped() {
     return () => pedido.abort();
   }, [ano, tentativa, user?.id]);
 
-  const pronto = user && dados?.userId === user.id && dados.resumo.ano === ano ? dados.resumo : null;
+  const resumo = user && dados?.userId === user.id && dados.resumo.ano === ano ? dados.resumo : null;
+  const generos = generosDoResumo(resumo, t.idioma);
+  const pronto = resumo && { ...resumo, generos };
+  const outroAno = pronto?.anos?.find((a) => a !== ano && a >= PRIMEIRO_ANO && a <= atual);
   const c = pronto?.contagem;
   const temVistos = Boolean(c && c.filmes + c.episodios > 0);
   useEffect(() => {
@@ -170,7 +189,10 @@ export default function Wrapped() {
     if (!passos[seguinte]) return;
     setPasso(seguinte);
     // O título é o primeiro elemento da página nova para quem usa teclado ou leitor de ecrã.
-    requestAnimationFrame(() => foco.current?.focus());
+    requestAnimationFrame(() => {
+      foco.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
   }
 
   let aviso = null;
@@ -197,7 +219,7 @@ export default function Wrapped() {
         ir(e.key === "ArrowRight" ? 1 : -1);
       }
     }}>
-      <header className="wrapped-header">
+      <header className={passo ? "wrapped-header compacto" : "wrapped-header"}>
         <div><Link to="/stats">{t("Estatísticas")}</Link><h1>{t("MEIDA Wrapped")}</h1></div>
         <select aria-label={t("Ano da retrospectiva")} value={ano} onChange={(e) => {
           setAno(Number(e.target.value));
@@ -209,7 +231,16 @@ export default function Wrapped() {
         </select>
       </header>
       {aviso}
-      {pronto && !temVistos && <p>{t("Ainda não tens filmes ou episódios concluídos neste ano.")}</p>}
+      {pronto && !temVistos && (
+        <div className="wrapped-slide">
+          <p>{t("Ainda não tens filmes ou episódios concluídos neste ano.")}</p>
+          {outroAno ? (
+            <button type="button" className="btn" onClick={() => { setAno(outroAno); setPasso(0); setFalha(null); }}>
+              {t("Ver {ano}", { ano: outroAno })}
+            </button>
+          ) : <Link className="btn" to="/">{t("Voltar ao catálogo")}</Link>}
+        </div>
+      )}
       {passos[passo] && (
         <>
           <progress className="wrapped-progresso" max={passos.length} value={passo + 1} aria-label={t("Progresso da retrospectiva")} />

@@ -286,10 +286,10 @@ export default function Styleguide() {
             </p>
           </TypeRow>
           <TypeRow label=".st-cifra" spec={MEDIDAS.number}>
-            <div className="st-cifra">
+            <dl className="st-cifra">
               <dt>{t("títulos")}</dt>
               <dd>1 248</dd>
-            </div>
+            </dl>
           </TypeRow>
         </div>
       </Section>

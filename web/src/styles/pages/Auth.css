@@ -98,3 +98,13 @@
 .auth-voltar:hover {
   color: var(--text);
 }
+
+.auth-marca {
+  display: block;
+  width: fit-content;
+  margin: var(--space-4) 0;
+  font-size: var(--text-16);
+  letter-spacing: .2em;
+  font-weight: 900;
+  border-bottom: 3px solid var(--accent);
+}

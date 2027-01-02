@@ -11,19 +11,19 @@
 // "ordenar por titulo" deixava de ser cronologica. Os filtros e a pesquisa
 // continuam a aplicar-se — e' a mesma lista, vista de outra maneira.
 import { Link } from "react-router-dom";
+import { imageUrl } from "../api/client.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { gruposDaTimeline, quantosSemData } from "./timeline.js";
 
 /** Um poster (ou o que o lugar dele ocupa enquanto nao ha imagem). */
-function Capa({ it, alt }) {
+function Capa({ it }) {
   return (
     <span className="tl-capa">
       {it.poster ? (
-        <img src={it.poster} alt="" loading="lazy" />
+        <img src={imageUrl(it.poster, "w92")} alt="" loading="lazy" />
       ) : (
         <span className="tl-capa-vazia" aria-hidden="true" />
       )}
-      <span className="sr-only">{alt}</span>
     </span>
   );
 }
@@ -48,8 +48,8 @@ export default function Timeline({ itens, tituloDe }) {
         <p className="tl-nota">
           {t(
             semData === 1
-              ? "1 dos teus títulos vistos não tem data de visionamento: foi marcado antes de a app a guardar. Fica no fim, sem mês." // i18n
-              : "{n} dos teus títulos vistos não têm data de visionamento: foram marcados antes de a app a guardar. Ficam no fim, sem mês.", // i18n
+              ? "1 título sem data de visionamento." // i18n
+              : "{n} títulos sem data de visionamento.",
             { n: semData }
           )}
         </p>
@@ -69,7 +69,7 @@ export default function Timeline({ itens, tituloDe }) {
         {grupos.map((g) => (
           <li key={g.chave} className={`tl-grupo ${g.comData ? "" : "tl-grupo-sem-data"}`}>
             <h3 className="tl-mes">
-              {g.comData ? g.rotulo : t("Sem data de visionamento")}
+              {g.comData ? new Date(g.ano, g.mes - 1, 1).toLocaleDateString(t.idioma === "en" ? "en-GB" : "pt-PT", { month: "long", year: "numeric" }) : t("Sem data de visionamento")}
               <span className="tl-mes-n">{g.itens.length}</span>
             </h3>
             <ul className="tl-itens">
@@ -78,7 +78,7 @@ export default function Timeline({ itens, tituloDe }) {
                   {/* A linha vertical do cronologico esta' no `::before` do CSS,
                       aqui dentro do `li` para nao precisar de um elemento a
                       mais so' para a linha. */}
-                  <Capa it={it} alt={tituloDe(it)} />
+                  <Capa it={it} />
                   <span className="tl-texto">
                     <Link className="tl-titulo" to={`/details/${it.type}/${it.tmdbId}`}>
                       {tituloDe(it)}

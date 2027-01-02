@@ -6,7 +6,7 @@ import { useT } from "../i18n/I18nContext.jsx";
 import { PlayIcon } from "./icons.jsx";
 import { abrirComTransicaoCapa } from "../details/transicaoCapa.js";
 
-export default function PreviaCartao({ item, path, anchor, quickAction, quickLabel, onEnter, onLeave }) {
+export default function PreviaCartao({ item, rank, path, anchor, quickAction, quickLabel, onEnter, onLeave }) {
   const t = useT();
   const navigate = useNavigate();
   const panel = useRef(null);
@@ -48,6 +48,7 @@ export default function PreviaCartao({ item, path, anchor, quickAction, quickLab
     >
       <Link to={path} className="card-preview-image" aria-label={t("Ver detalhes")} onClick={abrirFicha}>
         {src && <img key={src} src={src} alt="" onError={() => setBrokenImage(src)} hidden={brokenImage === src} />}
+        {rank && <strong className="preview-rank">#{rank}</strong>}
       </Link>
       <div className="card-preview-info">
         <h3>{item.title}</h3>

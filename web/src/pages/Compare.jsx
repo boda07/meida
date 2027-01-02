@@ -268,8 +268,8 @@ export default function Compare() {
       </p>
 
       <div className="compare-filters">
-        <span className="muted">{t("Filtra por tipo:")}</span>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+        <label htmlFor="cmp-tipo" className="muted">{t("Filtra por tipo:")}</label>
+        <select id="cmp-tipo" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
           <option value="all">{t("todos")}</option>
           <option value="movie">{t("filmes")}</option>
           <option value="tv">{t("séries")}</option>
@@ -288,7 +288,7 @@ export default function Compare() {
             <div className="compare-center-col">
               <CenterControls
                 it={pair[0]}
-                label="Esquerda"
+                label={t("Esquerda")}
                 busy={busy}
                 onScore={(s) => saveScore(pair[0], s)}
                 onAdjust={(d) => adjust(pair[0], d)}
@@ -306,7 +306,7 @@ export default function Compare() {
               <div className="cmp-divider">VS</div>
               <CenterControls
                 it={pair[1]}
-                label="Direita"
+                label={t("Direita")}
                 busy={busy}
                 onScore={(s) => saveScore(pair[1], s)}
                 onAdjust={(d) => adjust(pair[1], d)}

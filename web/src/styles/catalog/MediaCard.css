@@ -16,7 +16,7 @@
   box-shadow: var(--shadow-card-hover);
 }
 
-.card:hover .card-poster img {
+.card:not(.cw-card):hover .card-poster img {
   filter: brightness(0.68);
   transform: scale(1.05);
 }

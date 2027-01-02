@@ -351,6 +351,14 @@ export default function UserProfile() {
         <div className="profile-id">
           <h1 className="profile-username">{u.username}</h1>
           {u.bio && <p className="profile-bio">{u.bio}</p>}
+          <div className="profile-connections">
+            <button type="button" onClick={() => openPeople("followers")}>
+              <strong>{profile.followers}</strong> {profile.followers === 1 ? t("Seguidor") : t("Seguidores")}
+            </button>
+            <button type="button" onClick={() => openPeople("following")}>
+              <strong>{profile.following}</strong> {t("A seguir")}
+            </button>
+          </div>
           {!u.isPublic && (
             <div className="profile-social">
               <span className="profile-private">{t("Perfil privado")}</span>
@@ -359,7 +367,7 @@ export default function UserProfile() {
         </div>
         <div className="profile-actions">
           {isMe ? (
-            <Link className="modal-btn ghost" to="/settings">
+            <Link className="modal-btn ghost" to="/settings?tab=perfil">
               {t("Editar perfil")}
             </Link>
           ) : (
@@ -395,9 +403,8 @@ export default function UserProfile() {
         </div>
       </header>
 
-      <dl className="profile-stats">
-        {stats && temDados && (
-          <>
+      {stats && temDados && (
+        <dl className="profile-stats">
           <div className="profile-stat">
             <dt>{stats.total === 1 ? t("título") : t("títulos")}</dt>
             <dd>{stats.total}</dd>
@@ -442,29 +449,8 @@ export default function UserProfile() {
               <dd>{stats.media}</dd>
             </div>
           )}
-          </>
-        )}
-        <div className="profile-stat profile-stat-btn">
-          <dt>{t("Seguidores")}</dt>
-          <dd>{profile.followers}</dd>
-          <button
-            type="button"
-            className="profile-stat-open"
-            aria-label={t("Ver seguidores")}
-            onClick={() => openPeople("followers")}
-          />
-        </div>
-        <div className="profile-stat profile-stat-btn">
-          <dt>{t("A seguir")}</dt>
-          <dd>{profile.following}</dd>
-          <button
-            type="button"
-            className="profile-stat-open"
-            aria-label={t("Ver a seguir")}
-            onClick={() => openPeople("following")}
-          />
-        </div>
-      </dl>
+        </dl>
+      )}
       </div>
 
       <Compatibilidade

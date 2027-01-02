@@ -103,7 +103,7 @@ export default function MediaRow({ title, items, href, ranked = false, landscape
             return (
               <li key={key} className="row-ranked-item">
                 <span className="row-rank" aria-hidden="true">{index + 1}</span>
-                <MediaCard item={item} />
+                <MediaCard item={item} rank={index + 1} />
               </li>
             );
           })}

@@ -6,6 +6,8 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useWatchParty } from "../watchparty/WatchPartyContext.jsx";
 import SourceSelector from "../components/SourceSelector.jsx";
 import MenuReproducao from "../components/MenuReproducao.jsx";
+import { createPortal } from "react-dom";
+import { DestinoFontes } from "../components/painelLeitor.js";
 import LibraryControls from "../components/LibraryControls.jsx";
 import CompareRating from "../components/CompareRating.jsx";
 import Trailer from "../components/Trailer.jsx";
@@ -333,6 +335,28 @@ function Ficha() {
   // player e poe o foco la'. A sinopse longa fica recolhida em 5 linhas.
   const watchRef = useRef(null);
   const scrollFeitoRef = useRef(null);
+  const [painelFontes, setPainelFontes] = useState(null);
+  const escolhaFeita = useRef(searchParams.has("e") || searchParams.has("s"));
+  const { loadedSeasonRef } = retoma;
+  useEffect(() => {
+    if (escolhaFeita.current || party?.active || !details || episodesLoading ||
+        saved?.status !== "watching" || !saved.episode || isMovieLike) return;
+    if (details.type === "tv" && saved.season != null && saved.season !== season) {
+      if (!details.seasons?.some((s) => s.seasonNumber === saved.season)) return;
+      setSeason(saved.season);
+      return;
+    }
+    // A seleção só é válida quando a lista já pertence à temporada guardada.
+    if (details.type === "tv" && loadedSeasonRef.current !== season) return;
+    const bloco = animeSeasons.find((s) => s.episodes.some((ep) => ep.episodeNumber === saved.episode));
+    if (bloco) {
+      setSeason(bloco.seasonNumber);
+      setEpisodes(bloco.episodes);
+    } else if (!episodes.some((ep) => ep.episodeNumber === saved.episode)) return;
+    escolhaFeita.current = true;
+    setEpisode(saved.episode);
+  }, [details, episodesLoading, saved, party?.active, isMovieLike, season, episodes,
+    animeSeasons, loadedSeasonRef, setSeason, setEpisodes, setEpisode]);
   const [sinopseAberta, setSinopseAberta] = useState(false);
   const iniciaRetoma = pediuRetoma &&
     (!searchParams.has("s") || Number(searchParams.get("s")) === season) &&
@@ -345,7 +369,7 @@ function Ficha() {
   }, [details, iniciaRetoma]);
 
   useEffect(() => {
-    if (!details || !pediuPlay) return;
+    if (!details || !pediuPlay || !aReproduzir) return;
     const chave = `${details.type}-${details.id}`;
     if (scrollFeitoRef.current === chave) return;
     const alvo = watchRef.current;
@@ -354,7 +378,7 @@ function Ficha() {
     const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
     alvo.focus({ preventScroll: true });
-  }, [details, pediuPlay]);
+  }, [details, pediuPlay, aReproduzir]);
 
   useEffect(() => {
     if (details && capa && document.activeElement === document.body) {
@@ -395,7 +419,9 @@ function Ficha() {
         value={season}
         onChange={(event) => {
           const n = Number(event.target.value);
+          escolhaFeita.current = true;
           setSeason(n);
+          setEpisode(1);
           if (details.isAnime) {
             const lista = animeSeasons.find((s) => s.seasonNumber === n)?.episodes;
             if (lista?.length) {
@@ -413,6 +439,9 @@ function Ficha() {
       </select>
     </div>
   );
+
+  const coincide = continuar && episode === saved.episode &&
+    (details.type !== "tv" || season === saved.season);
 
   function irParaPlayer() {
     const destino = resumeLink({
@@ -432,6 +461,51 @@ function Ficha() {
     alvo?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
     alvo?.focus({ preventScroll: true });
   }
+
+  const menuFontes = (
+    <MenuReproducao
+      mode={mode}
+      onModo={escolherModo}
+      manual={fonteManual}
+      extrator={details.isAnime ? animeExtractorOn : extractOn}
+      torrents={Boolean(details.imdbId)}
+    >
+      {(fechar) => (
+        <>
+          {details.isAnime && (
+            <div className="mode-tabs" role="group" aria-label={t("Áudio deste título:")}>
+              {["sub", "dub"].map((audio) => (
+                <button key={audio} type="button" aria-pressed={animeAudio === audio} onClick={() => { escolherAudio(audio); fechar(); }}>
+                  {audio === "sub" ? t("Legendado") : t("Dobrado")}
+                </button>
+              ))}
+            </div>
+          )}
+          <SourceSelector
+            embeds={embeds}
+            active={active}
+            savedSource={fonteSalva}
+            onSelect={(fonte) => {
+              escolherFonte(fonte);
+              setMode("providers");
+              fechar();
+            }}
+            deadIds={deadProviders}
+            title={details.title}
+            isMovie={isMovieLike}
+            season={season}
+            episode={episode}
+          />
+          {mode === "providers" && active && !active.native && (
+            <p className="muted">{t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}</p>
+          )}
+          {party?.active && mode === "providers" && active && !active.native && protocoloFonteAtiva !== "vidrift" && (
+            <p className="muted">{t("Esta fonte não sincroniza a reprodução com o grupo. Experimenta outra opção do player.")}</p>
+          )}
+        </>
+      )}
+    </MenuReproducao>
+  );
 
   return (
     <div className="details">
@@ -494,13 +568,13 @@ function Ficha() {
       {(details.type === "tv" || (details.isAnime && !details.isMovie)) && (
         <section className="episodes" aria-labelledby="ficha-episodios">
           <EpisodeList
-            fallbackImage={details.backdrop || details.poster}
             fallbackRuntime={details.isAnime ? Number(/^\s*(\d+)\s*min\b/i.exec(details.runtime)?.[1]) : undefined}
             episodes={visibleEpisodes}
             selected={episode}
             audioByEpisode={audiosAnime}
             progress={progress}
             onSelect={(n) => {
+              escolhaFeita.current = true;
               setEpisode(n);
               setArrancou(true);
               const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -530,7 +604,7 @@ function Ficha() {
         </section>
       )}
 
-      <section className="watch" ref={watchRef} tabIndex={-1} aria-labelledby="ficha-reproducao">
+      <section className="watch" ref={watchRef} hidden={isMovieLike && !aReproduzir} tabIndex={-1} aria-labelledby="ficha-reproducao">
         <header className="ficha-section-head">
           <h2 id="ficha-reproducao">{t("Reprodução")}</h2>
           {!isMovieLike && (
@@ -544,6 +618,7 @@ function Ficha() {
         </header>
         {aReproduzir ? (
           <div className="watch-player" data-mode={mode}>
+            <DestinoFontes.Provider value={setPainelFontes}>
             <Suspense fallback={<div className="player player-estado" role="status">{t("A preparar o vídeo…")}</div>}>
               {mode === "torrents" && details.imdbId ? (
                 <Torrents
@@ -613,52 +688,18 @@ function Ficha() {
                 </div>
               )}
             </Suspense>
-            <MenuReproducao
-              mode={mode}
-              onModo={escolherModo}
-              manual={fonteManual}
-              extrator={details.isAnime ? animeExtractorOn : extractOn}
-              torrents={Boolean(details.imdbId)}
-            >
-              {(fechar) => (
-                <>
-                  {details.isAnime && (
-                    <div className="mode-tabs" role="group" aria-label={t("Áudio deste título:")}>
-                      {["sub", "dub"].map((audio) => (
-                        <button key={audio} type="button" aria-pressed={animeAudio === audio} onClick={() => { escolherAudio(audio); fechar(); }}>
-                          {audio === "sub" ? t("Legendado") : t("Dobrado")}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <SourceSelector
-                    embeds={embeds}
-                    active={active}
-                    savedSource={fonteSalva}
-                    onSelect={(fonte) => {
-                      escolherFonte(fonte);
-                      setMode("providers");
-                      fechar();
-                    }}
-                    deadIds={deadProviders}
-                    title={details.title}
-                    isMovie={isMovieLike}
-                    season={season}
-                    episode={episode}
-                  />
-                  {mode === "providers" && active && !active.native && (
-                    <p className="muted">{t("Nas fontes em iframe a legenda é a da página externa: as opções de aspeto — tamanho, cor e fundo — não lhe chegam.")}</p>
-                  )}
-                  {party?.active && mode === "providers" && active && !active.native && protocoloFonteAtiva !== "vidrift" && (
-                    <p className="muted">{t("Esta fonte não sincroniza a reprodução com o grupo. Experimenta outra opção do player.")}</p>
-                  )}
-                </>
-              )}
-            </MenuReproducao>
+            </DestinoFontes.Provider>
+            {painelFontes ? createPortal(menuFontes, painelFontes) : menuFontes}
           </div>
         ) : (
-          <button type="button" className="btn" onClick={irParaPlayer}>
-            <PlayIcon /> {acaoPrincipal}
+          <button type="button" className="btn" disabled={episodesLoading && !isMovieLike}
+            onClick={() => {
+              escolhaFeita.current = true;
+              setArrancou(true);
+              watchRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+              watchRef.current?.focus({ preventScroll: true });
+            }}>
+            <PlayIcon /> {coincide ? acaoPrincipal : t("Reproduzir {episodio}", { episodio: numeroEpisodio })}
           </button>
         )}
 
@@ -669,13 +710,13 @@ function Ficha() {
             onClick={async () => {
               if (await markFinished()) updateEpisode(episode, { completed: true });
             }}
-            disabled={finishing}
+            disabled={finishing || (!isMovieLike && episodesLoading)}
           >
             {finishing
               ? t("A guardar...")
               : isMovieLike
-              ? t("✓ Marcar como visto")
-              : t("✓ Terminei o episódio {n}", { n: episode })}
+              ? t("Registar sessão no diário")
+              : t("✓ Terminei {episodio}", { episodio: numeroEpisodio })}
           </button>
           {!isMovieLike && (
             <span className="muted" style={{ fontSize: 12 }}>
@@ -685,7 +726,7 @@ function Ficha() {
                 // ver"`), e com a interface em ingles o texto de fora traduzia e
                 // este de dentro nao — lia-se 'moves "Continua a ver" to the
                 // next episode' (2026-10-12).
-                b: `"${t("Continua a ver")}"`,
+                b: t("Continua a ver"),
                 mal: details.isAnime ? " " + t("(e marca no MAL)") : "",
               })}
               .

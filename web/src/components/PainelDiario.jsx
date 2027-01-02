@@ -156,7 +156,7 @@ export default function PainelDiario({ items, setItems, loading, erro, tentar })
         <section key={grupo.mes} className="diary-mes">
           <h3>{grupo.data ? grupo.data.toLocaleDateString(locale, { month: "long", year: "numeric" }) : t("Sem data de visionamento")}</h3>
           <ul className="diary-list">
-            {grupo.entradas.map(({ item: it, data, evento }) => {
+            {grupo.entradas.map(({ item: it, data, evento }, index) => {
               const episodio = pos(it, t);
               const biblioteca = lib?.getEntry(it.type, it.tmdbId);
               const nota = biblioteca?.score;
@@ -167,8 +167,11 @@ export default function PainelDiario({ items, setItems, loading, erro, tentar })
               return (
                 <li key={`${it.type}-${it.tmdbId}-${evento}`} className="diary-row">
                   {data ? (
-                    <time className="diary-dia" dateTime={data.toISOString()} aria-label={data.toLocaleDateString(locale, { dateStyle: "long" })}>
-                      {data.getDate()}
+                    <time className="diary-dia" dateTime={data.toISOString()}>
+                      <span className="diary-data-completa">{data.toLocaleDateString(locale, { dateStyle: "long" })}</span>
+                      {data.toDateString() !== grupo.entradas[index - 1]?.data?.toDateString() && (
+                        <span aria-hidden="true">{data.getDate()}</span>
+                      )}
                     </time>
                   ) : <span className="diary-dia" aria-hidden="true">–</span>}
                   <LinkFicha to={resumeLink(it)} className="diary-main">

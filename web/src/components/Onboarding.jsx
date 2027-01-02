@@ -440,13 +440,10 @@ export default function Onboarding({ forcar = false, onFechar }) {
 
       <div className="ob-acoes">
         {passo !== ULTIMO ? (
-          <>
-            <button type="button" className="btn ghost" onClick={avancar}>{t("Continuar")}</button>
-            {passo === "importar" ? <button type="button" className="btn ghost" onClick={avancar}>{t("Agora não")}</button> : null}
-          </>
+          <button type="button" className="btn" onClick={avancar}>{t("Continuar")}</button>
         ) : (
           <>
-            <button type="button" className="btn" onClick={() => { avancar(); navigate("/"); }}>{t("Ver a minha biblioteca")}</button>
+            <button type="button" className="btn" onClick={() => { avancar(); navigate("/library"); }}>{t("Ver a minha biblioteca")}</button>
             <Link className="btn ghost" to="/settings" onClick={fechar}>{t("Definições")}</Link>
           </>
         )}

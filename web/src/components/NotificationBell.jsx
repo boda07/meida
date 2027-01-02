@@ -85,7 +85,7 @@ export default function NotificationBell() {
         onClick={abrir}
         aria-expanded={aberto}
         aria-label={
-          naoLidas > 0 ? `Notificações: ${naoLidas} por ler` : "Notificações"
+          naoLidas > 0 ? t("Notificações, {n} por ler", { n: naoLidas }) : t("Notificações")
         }
         title={t("Notificações")}
       >

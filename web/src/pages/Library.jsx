@@ -400,6 +400,7 @@ export default function Library() {
   return (
     <div className="sub-page">
       <NavBiblioteca />
+      <h1 className="page-title">{t("Biblioteca")}</h1>
       {offline && (
         <p className="lib-offline" role="status">
           {t("Sem internet — a mostrar os dados guardados.")}
@@ -417,6 +418,13 @@ export default function Library() {
             {filtrosAbertos ? t("Ocultar filtros") : t("Filtros e ordenação")}
             {filtrosAtivos > 0 && ` (${filtrosAtivos})`}
           </button>
+          {!filtrosAbertos && filtrosAtivos > 0 && (
+            <p className="muted lib-resumo">{[
+              filter !== "all" && t(FILTERS.find((f) => f.id === filter)?.label),
+              typeFilter !== "all" && t(TYPE_FILTERS.find((f) => f.id === typeFilter)?.label),
+              minScore > 0 && t("{n} ou mais", { n: minScore }), ...genreSel,
+            ].filter(Boolean).join(" · ")}</p>
+          )}
           <div id="lib-filtros" className={filtrosAbertos ? "lib-filtros abertos" : "lib-filtros"}>
             <div className="lib-toolbar">
               <div className="lib-sort">
@@ -424,6 +432,7 @@ export default function Library() {
                 <select
                   id="lib-sort-sel"
                   value={sort}
+                  disabled={vista === "timeline"}
                   onChange={(e) => setSort(e.target.value)}
                 >
                   {SORTS.map((s) => (
@@ -435,6 +444,7 @@ export default function Library() {
                 <button
                   type="button"
                   className="lib-sort-dir"
+                  disabled={vista === "timeline"}
                   title={dir === "desc" ? t("Descendente") : t("Ascendente")}
                   aria-label={dir === "desc" ? t("Descendente") : t("Ascendente")}
                   onClick={() => setDir(dir === "desc" ? "asc" : "desc")}
@@ -528,8 +538,9 @@ export default function Library() {
               )}
             </div>
 
-            {temWatchlist && (
-              <div className="lib-acoes-secundarias">
+            {temWatchlist && filter === "watchlist" && selList == null && (
+              <details className="lib-acoes-secundarias">
+                <summary>{t("Gerir watchlist")}</summary>
                 <button
                   type="button"
                   className="btn ghost danger lib-wl-clear"
@@ -537,7 +548,7 @@ export default function Library() {
                 >
                   {t("Limpar watchlist")}
                 </button>
-              </div>
+              </details>
             )}
           </div>
         </div>
@@ -569,7 +580,7 @@ export default function Library() {
                   type="button"
                   className="lib-list-open"
                   aria-pressed={selList === l.id}
-                  aria-label={t("Abrir lista {nome}", { nome: l.name })}
+                  title={t("Abrir lista {nome}", { nome: l.name })}
                   onClick={() => setSelList(l.id)}
                 >
                   {l.name} <span className="muted">{l.count}</span>
@@ -583,7 +594,7 @@ export default function Library() {
                       type="button"
                       className="lib-list-btn"
                       title={t("Renomear")}
-                      aria-label={`Renomear lista ${l.name}`}
+                      aria-label={t("Renomear lista {nome}", { nome: l.name })}
                       onClick={() => openListModal("rename", l.id, l.name)}
                     >
                       ✎
@@ -592,7 +603,7 @@ export default function Library() {
                       type="button"
                       className="lib-list-btn danger"
                       title={t("Apagar lista")}
-                      aria-label={`Apagar lista ${l.name}`}
+                      aria-label={t("Apagar lista {nome}", { nome: l.name })}
                       onClick={() => openListModal("delete", l.id)}
                     >
                       ✕
@@ -911,7 +922,7 @@ export default function Library() {
               key={`${it.type}-${it.tmdbId}`}
               to={`/details/${it.type}/${it.tmdbId}`}
               className="card card-portrait lib-card"
-              aria-label={titulo}
+              aria-label={it.score ? `${titulo} ${it.score}/100` : titulo}
               onMouseEnter={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
               onFocus={() => setCartaoAtivo({ type: it.type, tmdbId: it.tmdbId })}
             >

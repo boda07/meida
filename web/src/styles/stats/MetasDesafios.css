@@ -132,7 +132,7 @@
 }
 
 .decada.falta {
-  color: var(--neutral-300);
+  color: var(--text-secondary);
   border-style: dashed;
 }
 

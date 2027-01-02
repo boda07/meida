@@ -37,6 +37,7 @@ export default function Login({ mode = "login" }) {
         <Link className="auth-voltar" to="/">
           <span aria-hidden="true">←</span> {t("Voltar ao catálogo")}
         </Link>
+        <strong className="auth-marca">MEIDA</strong>
         <h1>{isRegister ? t("Criar conta") : t("Entrar")}</h1>
         {error && <p className="auth-error">{error}</p>}
         <Field label={t("Utilizador")}>
@@ -83,7 +84,9 @@ export default function Login({ mode = "login" }) {
             </>
           )}
         </p>
-        {!isRegister && (
+        {isRegister ? (
+          <p className="auth-switch">{t("Guarda a palavra-passe. Se a perderes, só o administrador do servidor a pode repor.")}</p>
+        ) : (
           <p className="auth-switch">
             {t(
               "Esqueceste-te da palavra-passe? Sem email, pede ao administrador do servidor para a repor."

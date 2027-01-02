@@ -5,21 +5,26 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import Avatar from "../components/Avatar.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function Users() {
   const t = useT();
+  const { user } = useAuth();
   const [q, setQ] = useState("");
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const term = q.trim();
-    if (!term) {
-      setResults(null);
-      setLoading(false);
-      return;
-    }
     let alive = true;
+    setResults(null);
+    if (!term) {
+      setLoading(false);
+      if (user) api.userFollowing(user.username)
+        .then((d) => alive && setResults(d.users || []))
+        .catch(() => {});
+      return () => { alive = false; };
+    }
     setLoading(true);
     // Pequeno atraso para não disparar um pedido a cada tecla.
     const t = setTimeout(() => {
@@ -33,7 +38,7 @@ export default function Users() {
       alive = false;
       clearTimeout(t);
     };
-  }, [q]);
+  }, [q, user]);
 
   return (
     <div className="sub-page users-page">
@@ -42,6 +47,7 @@ export default function Users() {
         className="users-search"
         type="search"
         placeholder={t("Escreve um nome de utilizador...")}
+        aria-label={t("Encontrar pessoas")}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoFocus
@@ -49,7 +55,8 @@ export default function Users() {
 
       {loading && <p className="muted">{t("A procurar...")}</p>}
 
-      {!loading && results !== null && results.length === 0 && (
+      {!q.trim() && <p className="muted">{results?.length ? t("A seguir") : t("Pesquisa pelo nome de utilizador para encontrares amigos.")}</p>}
+      {!loading && q.trim() && results !== null && results.length === 0 && (
         <p className="muted">{t("Nenhum utilizador encontrado.")}</p>
       )}
 

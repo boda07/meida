@@ -197,10 +197,7 @@ function isTrustedSender(event) {
   try {
     const url = event?.senderFrame?.url || event?.sender?.getURL?.() || "";
     const origin = new URL(url).origin;
-    if (origin === new URL(PROD_URL).origin) return true;
-    if (isDev && origin === new URL(DEV_URL).origin) return true;
-    if (serverMode === "remote" && remoteUrl && origin === new URL(remoteUrl).origin) return true;
-    return false;
+    return origensDaApp().has(origin);
   } catch {
     return false;
   }
@@ -295,10 +292,20 @@ function aplicarAutoplay(ligado) {
 
 const isDev = process.env.ELECTRON_DEV === "1";
 const DEV_URL = "http://localhost:5173";
-const PROD_PORT_DEFAULT = 5175;
-// O backend pode ficar noutra porta se a 5175 estiver ocupada (fiz-lo morrer
-// antes deixava a janela preta sem explicacao). Ele escreve a porta escolhida
-// neste ficheiro, e aqui le-se para a app abrir na porta certa.
+function origemLocal() {
+  if (isDev) return DEV_URL;
+  return portaBackend ? `http://127.0.0.1:${portaBackend}` : null;
+}
+
+function origensDaApp() {
+  const origens = new Set();
+  const local = origemLocal();
+  if (local) origens.add(local);
+  if (isDev) origens.add("http://localhost:5175");
+  if (serverMode === "remote" && remoteUrl) origens.add(new URL(remoteUrl).origin);
+  return origens;
+}
+// O filho anuncia a porta por IPC e mantém este ficheiro para diagnóstico.
 const PORT_FILE = () => path.join(app.getPath("userData"), "porta.txt");
 
 // Pasta dos registos, a mesma onde o backend escreve arranque-*.log e onde o
@@ -318,9 +325,7 @@ if (tempos) {
     }
   });
 }
-// Apaga a porta de uma sessao anterior. Sem isto a app pode ir buscar o
-// servidor a uma porta onde ele ja nao esta (porque na sessao passada ficou
-// noutra), e a janela falha ao abrir com um erro interno.
+// Um registo anterior não descreve a sessão atual.
 function limparPortaAntiga() {
   try {
     fs.unlinkSync(PORT_FILE());
@@ -328,34 +333,21 @@ function limparPortaAntiga() {
     /* nao existia: nada a fazer */
   }
 }
+// Só o filho desta instância pode indicar a porta. O ficheiro é apenas diagnóstico.
 async function prodUrl() {
-  // Espera ate 5s que o servidor escreva o ficheiro da porta.
-  // Sem isto, se o servidor ainda nao arrancou, usamos a porta por omissao
-  // (5175), que pode estar ocupada por outro processo, fazendo com que a janela
-  // nao consiga ligar e fique em branco.
-  for (let i = 0; i < 50; i++) {
-    if (portaBackend) return `http://127.0.0.1:${portaBackend}`;
-    try {
-      const p = parseInt(fs.readFileSync(PORT_FILE(), "utf8").trim(), 10);
-      if (p > 0 && p < 65536) return `http://127.0.0.1:${p}`;
-    } catch {
-      /* sem ficheiro ainda: o servidor nao terminou de arrancar */
-    }
-    // O IPC acorda a espera imediatamente. A leitura do ficheiro fica como
-    // fallback se a mensagem não chegar.
+  if (!portaBackend && serverProc?.exitCode === null) {
     await new Promise((resolve) => {
-      const concluir = () => {
+      const prazo = setTimeout(concluir, 30000);
+      function concluir() {
         clearTimeout(prazo);
         acordarPorta = null;
         resolve();
-      };
-      const prazo = setTimeout(concluir, 100);
+      }
       acordarPorta = concluir;
     });
   }
-  return `http://127.0.0.1:${portaBackend || PROD_PORT_DEFAULT}`;
+  return origemLocal();
 }
-const PROD_URL = isDev ? "http://localhost:5175" : "http://127.0.0.1:5175";
 
 let serverProc = null;
 let portaBackend = null;
@@ -464,7 +456,7 @@ function startServer() {
     stdio: ["ignore", logFd, logFd, "ipc"],
   });
   serverProc.on("message", (mensagem) => {
-    if (mensagem?.tipo !== "backend-listening" || !Number.isInteger(mensagem.porta) ||
+    if (portaBackend || mensagem?.tipo !== "backend-listening" || !Number.isInteger(mensagem.porta) ||
         mensagem.porta < 1 || mensagem.porta > 65535) return;
     portaBackend = mensagem.porta;
     acordarPorta?.();
@@ -473,6 +465,8 @@ function startServer() {
 
   // Se o backend morrer, escreve no log porque. Antes falhava em silencio.
   serverProc.on("exit", (code, signal) => {
+    portaBackend = null;
+    acordarPorta?.();
     const msg =
       `[backend] morreu: codigo=${code} sinal=${signal} ` +
       `(${new Date().toISOString()})\n`;
@@ -495,7 +489,7 @@ function startServer() {
             `${LOG_DIR()}\n\n` +
             `Manda essa pasta a quem te deu a app.`,
           buttons: ["Fechar"],
-        });
+        }).then(() => app.quit());
       } catch {
         /* o dialogo falhou: o backend ja morreu e nao ha ecra para o dizer */
       }
@@ -543,8 +537,8 @@ function reiniciarApp() {
 // Abre as Definicoes no servidor local (rede de seguranca: mesmo com o remoto
 // em baixo, o layout local permite corrigir o endereco).
 function openLocalSettings() {
-  const base = isDev ? DEV_URL : PROD_URL;
-  loadWithRetry(base + "/settings");
+  const base = origemLocal();
+  if (base) loadWithRetry(base + "/settings?tab=dados");
 }
 
 // Menu da app: acessivel com Alt (a barra fica escondida). Da sempre uma forma
@@ -640,30 +634,9 @@ function createWindow() {
   } else {
     installAdBlock(win.webContents.session);
   }
-
-  // Uma navegacao so' e' da janela quando e' o frame PRINCIPAL a ir para uma
-  // origem nossa. **O `will-redirect` tambem dispara para iframes**: o MoviesAPI
-  // faz 302 para o vidspark.to dentro do player, e tratar isso como navegacao da
-  // janela abria o browser a cada episodio (e deixava o iframe sem player).
-  // Ver electron/navegacao.cjs — a decisao esta' numa funcao pura, testada.
-  const appOrigins = new Set([
-    new URL(isDev ? DEV_URL : PROD_URL).origin,
-    ...(serverMode === "remote" && remoteUrl ? [new URL(remoteUrl).origin] : []),
-  ]);
-
-  // O `setPermissionCheckHandler` (mais abaixo) usa-a para deixar a nossa
-  // origem pedir `automatic-fullscreen` e negar a um iframe de provider. Tem de
-  // existir: a 1.7.2 removeu-a ao trocar o handler de navegacao e a app morria
-  // com "ReferenceError: origemPermitida is not defined" no processo principal.
   function origemPermitida(url) {
     try {
-      const origem = new URL(url).origin;
-      if (appOrigins.has(origem)) return true;
-      // A origem atual da janela tambem conta: se a 5175 estiver ocupada o
-      // backend arranca noutra porta (porta.txt) e a app abre la'; sem isto o
-      // `automatic-fullscreen` era negado nessa sessao.
-      const atual = win && win.webContents ? win.webContents.getURL() : "";
-      return Boolean(atual) && new URL(atual).origin === origem;
+      return origensDaApp().has(new URL(url).origin);
     } catch {
       return false;
     }
@@ -677,19 +650,7 @@ function createWindow() {
       url: (detalhes && detalhes.url) || urlSolta,
       isMainFrame: !detalhes || detalhes.isMainFrame !== false,
     };
-    // A origem onde a janela esta' AGORA tambem conta: se a 5175 estiver ocupada
-    // o backend arranca noutra porta (porta.txt) e a app abre la'; sem isto um
-    // F5 nessa sessao era bloqueado (o `appOrigins` so' tem a porta por omissao).
-    const origensPermitidas = new Set(appOrigins);
-    try {
-      const atual = win && win.webContents ? win.webContents.getURL() : "";
-      if (atual) origensPermitidas.add(new URL(atual).origin);
-    } catch {
-      /* sem URL atual: ficam so' as origens conhecidas */
-    }
-    // Bloqueia sem shell.openExternal: um anuncio dentro do player nao pode
-    // abrir o browser do sistema. Links externos a serio usam o IPC
-    // "open-external", que so' a origem da app consegue chamar.
+    const origensPermitidas = origensDaApp();
     if (deveBloquear(d, origensPermitidas)) detalhes.preventDefault();
   }
 
@@ -827,28 +788,40 @@ win.webContents.session.setPermissionCheckHandler(
   if (isDev) {
     loadWithRetry(DEV_URL);
   } else {
-    // Espera que o backend escreva a porta escolhida (ou que a janela apanhe a
-    // porta por omissao) antes de abrir a interface.
-    const abrir = async (tentativas) => {
+    const falha = async () => {
+      if (janela.isDestroyed() || paragemServidor) return;
+      closeSplash();
+      const { response } = await dialog.showMessageBox({
+        type: "error", title: "MEIDA",
+        message: "O servidor local não respondeu a tempo.",
+        buttons: ["Tentar novamente", "Fechar"], cancelId: 1,
+      });
+      if (response === 0) reiniciarApp();
+      else app.quit();
+    };
+    const abrir = async () => {
       const url = await prodUrl();
+      if (janela.isDestroyed() || paragemServidor || serverProc?.exitCode) return;
+      if (!url) return falha();
       tempos?.marcar("health-pedido");
-      const teste = http
-        .get(`${url}/api/health`, (res) => {
+      const limite = Date.now() + 30000;
+      const tentar = () => {
+        if (janela.isDestroyed() || paragemServidor || origemLocal() !== url) return;
+        if (Date.now() >= limite) return falha();
+        const repetir = () => setTimeout(tentar, 500);
+        const teste = http.get(`${url}/api/health`, (res) => {
+          teste.off("error", repetir);
           tempos?.marcar("health-primeira-resposta", { status: res.statusCode });
           res.resume();
-          loadWithRetry(url);
-        })
-        .on("error", () => {
-          if (tentativas > 0) {
-            setTimeout(() => abrir(tentativas - 1), 500);
-          } else {
-            // Nao respondeu: mostra o erro em vez de deixar preto.
-            loadWithRetry(url);
-          }
+          if (res.statusCode !== 200) return repetir();
+          if (!janela.isDestroyed() && origemLocal() === url) loadWithRetry(url);
         });
-      teste.setTimeout(4000, () => teste.destroy());
+        teste.once("error", repetir);
+        teste.setTimeout(4000, () => teste.destroy());
+      };
+      tentar();
     };
-    abrir(60);
+    abrir();
   }
 
   if (isDev) win.webContents.openDevTools({ mode: "detach" });

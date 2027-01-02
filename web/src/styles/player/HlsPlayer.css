@@ -350,15 +350,22 @@
     max-width: none;
     max-height: calc(100cqh - 2 * var(--space-2));
   }
+}
 
-  .vplayer .pc-config-cabecalho {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--glass-panel);
-    backdrop-filter: var(--glass-filter);
-    border-radius: var(--radius-card);
-  }
+.vplayer .pc-config-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  border-radius: var(--radius-card);
+  padding-left: var(--space-2);
+}
+
+.vplayer .pc-config > .pc-pop,
+.vplayer .sub-cc > .pc-pop {
+  scroll-padding-top: 60px;
+  padding-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

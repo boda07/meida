@@ -74,7 +74,7 @@ export function WatchPartyProvider({ children }) {
   // Envia um evento para a sala (POST ao servidor, que difunde aos outros).
   const send = useCallback((kind, data) => {
     const code = roomRef.current;
-    if (!code) return;
+    if (!code || !openedRef.current) return;
     // Passa pelo client (levar o token e a base certa) e engole o erro: a sala
     // pode fechar-se entre o envio e a resposta, e isso nao e' um erro do
     // utilizador.
@@ -133,10 +133,11 @@ export function WatchPartyProvider({ children }) {
         const eraHost = hostRef.current;
         hostRef.current = souHost;
         setIsHost(souHost);
-        if (eraHost && !souHost) {
-          // A ligacao caiu e o servidor ja' promoveu outro: volta a pedir a
-          // sessao e o estado ao novo host. O hello/sync-request do `abrir`
-          // nao sairam, porque nessa altura ainda se julgava host.
+        const primeiraLista = !openedRef.current;
+        openedRef.current = true;
+        setError(null);
+        if (primeiraLista && souHost) send("nav", { path: pathRef.current });
+        if (!souHost && (primeiraLista || eraHost)) {
           send("hello", {});
           send("sync-request", {});
         }
@@ -196,21 +197,13 @@ export function WatchPartyProvider({ children }) {
             cache: "no-store",
           });
           if (!r.ok || !r.body) throw new Error("stream");
-          openedRef.current = true;
-          // So' agora e' que o servidor registou esta ligacao como membro da
-          // sala. O `hello` e o `sync-request` enviados antes de o stream abrir
-          // levavam 403 (o erro era engolido) e o host nunca respondia com a
-          // rota, a sessao nem o estado da reproducao. Repete-se em cada
-          // (re)ligacao para recuperar o estado depois de uma queda.
-          if (!hostRef.current) {
-            send("hello", {});
-            send("sync-request", {});
-          }
+          if (ctrl.signal.aborted) return;
           const leitor = r.body.getReader();
           const dec = new TextDecoder();
           let buffer = "";
           for (;;) {
             const { value, done } = await leitor.read();
+            if (ctrl.signal.aborted) return;
             if (done) break;
             buffer += dec.decode(value, { stream: true });
             let pos;
@@ -231,9 +224,10 @@ export function WatchPartyProvider({ children }) {
           // caiu ou o servidor nao responde: tenta de novo abaixo
         }
         if (ctrl.signal.aborted) return;
-        // Se nunca chegou a ligar (server em baixo), avisa uma vez.
-        if (!openedRef.current && !controlo.aviso) {
+        openedRef.current = false;
+        if (!controlo.aviso) {
           controlo.aviso = setTimeout(() => {
+            controlo.aviso = null;
             if (!openedRef.current && !ctrl.signal.aborted) {
               setError(t("Sem ligação ao Watch Party."));
             }
@@ -243,7 +237,7 @@ export function WatchPartyProvider({ children }) {
       };
       abrir();
     },
-    [handleStream, send, t]
+    [handleStream, t]
   );
 
   const createRoom = useCallback(
@@ -270,6 +264,7 @@ export function WatchPartyProvider({ children }) {
   const leave = useCallback(() => {
     ctrlRef.current?.parar?.();
     ctrlRef.current = null;
+    openedRef.current = false;
     hostRef.current = false;
     roomRef.current = null;
     setRoom(null);

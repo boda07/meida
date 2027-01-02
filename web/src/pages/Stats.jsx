@@ -112,7 +112,7 @@ export default function Stats() {
       <dl className="st-cabecalho stats-resumo">
         <div className="st-cifra stats-tempo-total">
           <dt>{t("tempo visto")}</dt>
-          <dd>{tempo ?? "—"}</dd>
+          <dd>{tempo ?? <small>{t("Sem duração registada")}</small>}</dd>
         </div>
         <div className="st-cifra">
           <dt>{data.titulos === 1 ? t("título") : t("títulos")}</dt>

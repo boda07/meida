@@ -126,8 +126,8 @@ ok_("importa ./navegacao.cjs", /require\("\.\/navegacao\.cjs"\)/.test(MAIN));
 ok_("aoNavegar existe", blocoNavegar.length > 0);
 ok_("aoNavegar chama deveBloquear", /deveBloquear\(d,\s*origensPermitidas\)/.test(blocoNavegar));
 ok_(
-  "aoNavegar aceita a porta onde a janela esta' (backend em 5176)",
-  /getURL\(\)/.test(blocoNavegar) && /origensPermitidas\.add\(/.test(blocoNavegar)
+  "aoNavegar usa a porta confirmada pelo processo filho",
+  /origensPermitidas = origensDaApp\(\)/.test(blocoNavegar) && !/getURL\(/.test(blocoNavegar)
 );
 ok_(
   "will-navigate usa aoNavegar",
@@ -227,16 +227,16 @@ const mutacoes = [
     },
   },
   {
-    nome: "deixa de aceitar a porta onde a janela esta'",
+    nome: "deixa de aceitar a porta do backend",
     fonte: MAIN,
-    mutar: (s) => s.replace("origensPermitidas.add(new URL(atual).origin);", "void atual;"),
+    mutar: (s) => s.replace("const origensPermitidas = origensDaApp();", "const origensPermitidas = new Set();"),
     passa: (s) => {
       const b = (() => {
         const ini = s.indexOf("function aoNavegar");
         const fim = s.indexOf("\n  }", ini);
         return ini === -1 ? "" : semComentarios(s.slice(ini, fim + 4));
       })();
-      return /origensPermitidas\.add\(/.test(b);
+      return /origensPermitidas = origensDaApp\(\)/.test(b);
     },
   },
   {

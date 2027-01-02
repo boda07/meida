@@ -38,6 +38,7 @@ export default function Category({ category, title }) {
   const [allGenres, setAllGenres] = useState([]); // [{id,name}]
   const [genreSel, setGenreSel] = useState(() => new Set());
   const [genreOpen, setGenreOpen] = useState(false);
+  const [draft, setDraft] = useState(genreSel);
   const genreRef = useRef(null);
 
   // Resultados do discover.
@@ -50,7 +51,7 @@ export default function Category({ category, title }) {
   const discoverActive = sort !== "featured" || genreSel.size > 0;
 
   const toggleGenre = (id) =>
-    setGenreSel((prev) => {
+    setDraft((prev) => {
       const next = new Set(prev);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
@@ -181,7 +182,7 @@ export default function Category({ category, title }) {
             aria-haspopup="dialog"
             aria-expanded={genreOpen}
             aria-pressed={genreSel.size > 0}
-            onClick={() => setGenreOpen(true)}
+            onClick={() => { setDraft(genreSel); setGenreOpen(true); }}
           >
             {t("Género")}{genreSel.size ? ` (${genreSel.size})` : ""}
           </button>
@@ -255,8 +256,8 @@ export default function Category({ category, title }) {
                 <button
                   key={g.id}
                   type="button"
-                  className={`tf-chip ${genreSel.has(g.id) ? "active" : ""}`}
-                  aria-pressed={genreSel.has(g.id)}
+                  className={`tf-chip ${draft.has(g.id) ? "active" : ""}`}
+                  aria-pressed={draft.has(g.id)}
                   onClick={() => toggleGenre(g.id)}
                 >
                   {g.name}
@@ -267,15 +268,15 @@ export default function Category({ category, title }) {
               <button
                 type="button"
                 className="modal-btn ghost"
-                disabled={!genreSel.size}
-                onClick={() => setGenreSel(new Set())}
+                disabled={!draft.size}
+                onClick={() => setDraft(new Set())}
               >
-                {t("Limpar{n}", { n: genreSel.size ? ` (${genreSel.size})` : "" })}
+                {t("Limpar{n}", { n: draft.size ? ` (${draft.size})` : "" })}
               </button>
               <button
                 type="button"
                 className="modal-btn"
-                onClick={() => setGenreOpen(false)}
+                onClick={() => { setGenreSel(draft); setGenreOpen(false); }}
               >
                 {t("Aplicar")}
               </button>

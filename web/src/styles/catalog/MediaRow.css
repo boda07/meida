@@ -146,6 +146,10 @@
   isolation: isolate;
 }
 
+.row-ranked-item:has([data-preview]) .row-rank {
+  visibility: hidden;
+}
+
 .row-rank {
   width: 2.15ch;
   margin-inline-end: var(--space-1);
@@ -154,4 +158,17 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
   user-select: none;
+}
+
+.card-preview .preview-rank {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-filter);
+  font: 900 var(--text-20)/1.4 Archivo, sans-serif;
+  color: var(--text);
 }

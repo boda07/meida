@@ -1,6 +1,6 @@
 import Onboarding from "./components/OnboardingLazy.jsx";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef } from "react";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import AppFullscreen from "./components/AppFullscreen.jsx";
 import NavBaixo from "./components/NavBaixo.jsx";
@@ -74,8 +74,18 @@ function generosEscolhidos() {
 
 export default function App() {
   const t = useT();
-  const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { user, ready } = useAuth();
+  const servidor = window.MEIDA_REMOTE_DATA_BASE || window.MEIDA_API_BASE || "local";
+  const conta = ready ? JSON.stringify([servidor, user?.id ?? null]) : null;
+  const { pathname, hash } = useLocation();
+  const navegacao = useNavigationType();
+  const anterior = useRef(pathname);
+  useLayoutEffect(() => {
+    if (anterior.current !== pathname && navegacao !== "POP" && !hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    anterior.current = pathname;
+  }, [pathname, hash, navegacao]);
   const semChrome = pathname === "/login" || pathname === "/register";
   useCssRestante();
   useRegistarServiceWorker();
@@ -129,7 +139,7 @@ export default function App() {
           <ErrorBoundary fallback={null}>
             <PaletaComandos />
           </ErrorBoundary>
-          <Header />
+          <Header key={conta} conta={conta} />
           {/* A barra de baixo, pela mesma razao: e' navegacao, e uma pagina que
               rebenta nao pode levar a navegacao com ela. So se ve abaixo de
               `LIMITE` (720 px) — e' CSS, nao JavaScript, para nao haver um estado
@@ -158,7 +168,7 @@ export default function App() {
               <Route path="/movies" element={<Category key="movies" category="movies" title={t("Filmes")} />} />
               <Route path="/series" element={<Category key="tv" category="tv" title={t("Séries")} />} />
               <Route path="/anime" element={<Category key="anime" category="anime" title={t("Anime")} />} />
-              <Route path="/search" element={<Search />} />
+              <Route path="/search" element={<Search key={conta} conta={conta} />} />
               <Route path="/all/:rowId" element={<AllRow />} />
               <Route
                 path="/details/:type/:id"

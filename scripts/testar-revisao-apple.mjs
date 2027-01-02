@@ -125,7 +125,7 @@ function problemasHero(fonte, textoCss) {
   if (!/padding-right:\s*64px;/.test(blocoMobile(textoCss))) p.push("setas ainda por cima do texto");
   if (!/useLogosTitulos\(/.test(fonte) || !/className="hero-logo"/.test(fonte)) p.push("hero sem logotipo TMDB");
   if (/⭐/.test(fonte) || !/className="hero-rating"/.test(fonte)) p.push("nota do hero sem icone proprio");
-  if (!/height:\s*80dvh;/.test(textoCss) || /height:\s*100dvh;/.test(textoCss)) p.push("hero ainda ocupa 100dvh");
+  if (!/height:\s*clamp\(362px, 60dvh, 660px\);/.test(textoCss) || /height:\s*100dvh;/.test(textoCss)) p.push("hero ainda ocupa 100dvh");
   if (!/\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(textoCss)) p.push("bloco do hero ainda separado");
   if (!/\.card-portrait:not\(\.cw-card,\s*:has\(\.card-role\)\)/.test(textoCss)) p.push("capas ainda com texto fixo");
   return p;
@@ -152,8 +152,8 @@ function problemasBiblioteca(fonte) {
   if (!/className="btn ghost danger lib-wl-clear"/.test(fonte) || !/lib-acoes-secundarias/.test(fonte)) {
     p.push("Limpar watchlist ainda misturado com os filtros");
   }
-  if (!/aria-label=\{t\("Abrir lista \{nome\}", \{ nome: l\.name \}\)\}/.test(fonte)) {
-    p.push("lib-list-open sem aria-label");
+  if (!/className="lib-list-open"[^]*?title=\{t\("Abrir lista \{nome\}"[^]*?\{l\.name\} <span/.test(fonte)) {
+    p.push("lib-list-open sem nome visível ou título");
   }
   return p;
 }

@@ -397,6 +397,11 @@ export default function PlayerControls({ videoRef, children, opcoes, intro, outr
 
           <PlayerSettings
             opcoes={opcoes}
+            onLegendas={() => {
+              const atalho = videoRef.current?.closest(".player")?.querySelector(".sub-cc-btn");
+              atalho?.focus({ preventScroll: true });
+              atalho?.click();
+            }}
             salto={salto}
             onSalto={(valor) => update({ saltoSegundos: valor })}
             recap={chaveRecap ? {

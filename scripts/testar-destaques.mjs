@@ -93,7 +93,7 @@ console.log("  2) a Home volta a abrir com o slideshow");
     "escolhe uma vez por catalogo",
     /const heroes = useMemo\(\(\) => pickHeroes\(rows\), \[rows\]\);/.test(home)
   );
-  ok_("desenha o slideshow", /<Hero items=\{heroes\} fundoAmbiente=\{fundoAmbiente\} \/>/.test(home));
+  ok_("desenha o slideshow com a campanha no destaque", /<Hero items=\{heroes\} fundoAmbiente=\{fundoAmbiente\}>.*<WrappedLink destaque \/>.*<\/Hero>/.test(home));
   ok_(
     "o fundo ambiente e' so' para quem nao tem fundo escolhido",
     /const fundoAmbiente = \(settings\.bgStyle \|\| "none"\) === "none";/.test(home)
@@ -112,8 +112,8 @@ console.log("  2) a Home volta a abrir com o slideshow");
       /await img\.decode\(\)/.test(logos) && /className="hero-logo"/.test(hero) && /logoAtual \?/.test(hero)
   );
   ok_(
-    "o hero ocupa 80dvh e junta o texto em baixo",
-    /height:\s*80dvh;/.test(css) &&
+    "o hero deixa a primeira fila visível e junta o texto em baixo",
+    /height:\s*clamp\(362px, 60dvh, 660px\);/.test(css) &&
       !/height:\s*100dvh;/.test(css) &&
       /\.hero-content\s*\{[^}]*justify-content:\s*flex-end;/s.test(css)
   );

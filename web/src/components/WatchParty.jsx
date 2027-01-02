@@ -26,20 +26,25 @@ export default function WatchParty() {
   const ref = useRef(null);
 
   // Fecha ao clicar fora.
-  useClickOutside(ref, () => setOpen(false), { escape: false });
+  useClickOutside(ref, () => setOpen(false), { active: open });
 
   if (!party?.enabled) return null; // Watch Party não configurado neste build
+  const total = party.members.length;
+  const nome = party.active
+    ? t(total === 1 ? "Watch Party, 1 participante" : "Watch Party, {n} participantes", { n: total })
+    : t("Watch Party");
 
   return (
     <div className="wp" ref={ref}>
       <button
         className={`icon-btn ${party.active ? "wp-on" : ""}`}
         title={t("Watch Party")}
-        aria-label={t("Watch Party")}
+        aria-label={nome}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <PeopleIcon />
-        {party.active && <span className="wp-badge">{party.members.length}</span>}
+        {party.active && <span className="wp-badge">{total}</span>}
       </button>
 
       {open && (

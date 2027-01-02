@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { DestinoFontes, usePainelVisivel } from "./painelLeitor.js";
 import { useT } from "../i18n/I18nContext.jsx";
 import { useClickOutside } from "./useClickOutside.js";
 import { useTeclaEsc } from "./useTeclaEsc.js";
@@ -14,6 +15,7 @@ import { INTERVALOS_SALTO } from "./tempoPlayer.js";
 // pelo `PlayerControls`; aqui so' se desenha.
 export default function PlayerSettings({
   opcoes,
+  onLegendas,
   ciclo,
   janela,
   salto,
@@ -33,8 +35,8 @@ export default function PlayerSettings({
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef(null);
   const botaoRef = useRef(null);
-  const velocidadeRef = useRef(null);
-  const aspetoRef = useRef(null);
+  const destino = useContext(DestinoFontes);
+  usePainelVisivel(aberto, caixaRef);
   useClickOutside(caixaRef, () => setAberto(false), { active: aberto, escape: false });
   useTeclaEsc(() => {
     if (caixaRef.current?.contains(document.activeElement)) botaoRef.current?.focus();
@@ -43,13 +45,6 @@ export default function PlayerSettings({
 
   const rotuloAspeto = (id) =>
     id === "original" ? t("Original") : id === "preencher" ? t("Preencher") : t("Esticar");
-
-  function abrirGrupo(ref) {
-    if (!ref.current) return;
-    ref.current.open = true;
-    ref.current.querySelector("summary")?.focus();
-    ref.current.scrollIntoView({ block: "nearest", behavior: "auto" });
-  }
 
   return (
     <div className="pc-config" ref={caixaRef}>
@@ -77,11 +72,15 @@ export default function PlayerSettings({
               <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
           </div>
-          <div className="pc-config-resumo">
-            <button type="button" onClick={() => abrirGrupo(velocidadeRef)}><span>{t("Velocidade")}</span><strong>{velocidade}x</strong></button>
-            <button type="button" onClick={() => abrirGrupo(aspetoRef)}><span>{t("Encaixe")}</span><strong>{rotuloAspeto(aspeto)}</strong></button>
+          <div className="pc-opcoes">
+            {opcoes}
+            <button type="button" className="pc-btn" onClick={() => {
+              setAberto(false);
+              onLegendas();
+            }}>{t("Legendas")}</button>
+            {janela}
           </div>
-          <div className="pc-opcoes">{opcoes}{janela}</div>
+          {destino && <div className="pc-fontes-avancado" ref={destino} />}
           <details className="pc-config-grupo">
             <summary>{t("Intervalo dos saltos")} <span>{salto} s</span></summary>
           <div className="pc-pop-sec">
@@ -115,7 +114,7 @@ export default function PlayerSettings({
             </div>
             </details>
           )}
-          <details className="pc-config-grupo" ref={velocidadeRef}>
+          <details className="pc-config-grupo">
             <summary>{t("Velocidade")} <span>{velocidade}x</span></summary>
           <div className="pc-pop-sec">
             <div className="pc-ritmo">
@@ -138,7 +137,7 @@ export default function PlayerSettings({
           </div>
           </details>
 
-          <details className="pc-config-grupo" ref={aspetoRef}>
+          <details className="pc-config-grupo">
             <summary>{t("Encaixe")} <span>{rotuloAspeto(aspeto)}</span></summary>
           <div className="pc-pop-sec">
             <p className="pc-pop-titulo">{t("Encaixe")}</p>

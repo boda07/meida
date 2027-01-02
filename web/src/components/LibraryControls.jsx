@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { openExternal } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -40,23 +41,6 @@ export default function LibraryControls({ details }) {
         {watched ? t("✓ Visto") : t("Marcar como visto")}
       </button>
 
-      <label className="lib-score">
-        {t("Nota:")}
-        <select
-          value={score}
-          onChange={(e) =>
-            save({ score: e.target.value ? Number(e.target.value) : null })
-          }
-        >
-          <option value="">—</option>
-          {Array.from({ length: 100 }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
-
       {/* Estados que a watchlist nao cobre: comecar e parar, ou desistir de
           vez. Atribuir um destes LIMPA a watchlist — senao o titulo contava
           duas vezes, como "em pausa" e como "para ver". */}
@@ -86,11 +70,51 @@ export default function LibraryControls({ details }) {
         </button>
       )}
 
-      {/* Barra: a tua nota vs a média da comunidade (ambas em 0-100). */}
+      <NotaFicha key={JSON.stringify([details.type, details.id])} score={score} save={save} />
       <CommunityRatingBar community={details.rating} user={entry?.score} />
 
       {erroPedido && <span className="auth-error">{erroPedido}</span>}
     </div>
+  );
+}
+
+function NotaFicha({ score, save }) {
+  const t = useT();
+  const [rascunho, setRascunho] = useState(null);
+  const [aGuardar, setAGuardar] = useState(false);
+  const valor = rascunho ?? String(score);
+  const alterada = valor !== String(score);
+
+  async function guardar(event) {
+    event.preventDefault();
+    if (aGuardar || !alterada) return;
+    setAGuardar(true);
+    const resultado = await save({ score: valor === "" ? null : Number(valor) });
+    if (resultado) setRascunho(null);
+    setAGuardar(false);
+  }
+
+  return (
+    <form className="lib-score" onSubmit={guardar}>
+      <label>
+        {t("Nota:")}
+        <input
+          type="number"
+          min="1"
+          max="100"
+          step="1"
+          inputMode="numeric"
+          value={valor}
+          placeholder="—"
+          readOnly={aGuardar}
+          onChange={(event) => setRascunho(event.target.value)}
+        />
+        <span>/ 100</span>
+      </label>
+      <button type="submit" className="btn ghost" disabled={aGuardar || !alterada}>
+        {aGuardar ? t("A guardar...") : t("Guardar")}
+      </button>
+    </form>
   );
 }
 

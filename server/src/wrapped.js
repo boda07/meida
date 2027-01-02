@@ -3,23 +3,40 @@ import { dayOf } from "./services/dias.js";
 import { compararGostos } from "./services/compatibilidade.js";
 import { getMeta } from "./services/tmdb/meta.js";
 import { canViewProfile, getUserById, isBlocked, listFollowers, listFollowing, listLibrary } from "./store.js";
+import { ANIME_GENRES_PT } from "./services/tmdb/generos.js";
+
+// Os ficheiros importados podem conter nomes em vez de identificadores.
+// A chave estável evita depender do idioma ativo e de pedidos à TMDB.
+const nomesPt = {
+  ...ANIME_GENRES_PT, Animation: "Animação", Family: "Família", Documentary: "Documentário",
+  History: "História", War: "Guerra", Western: "Faroeste", Thriller: "Thriller",
+  Crime: "Crime", "Action & Adventure": "Ação e aventura", "Sci-Fi & Fantasy": "Ficção científica e fantasia",
+  "War & Politics": "Guerra e política", News: "Notícias", "TV Movie": "Cinema TV",
+};
+const chaveGenero = (valor) => valor.trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const equivalentes = new Map();
+for (const [en, pt] of Object.entries(nomesPt)) {
+  equivalentes.set(chaveGenero(en), en);
+  equivalentes.set(chaveGenero(pt), en);
+}
+equivalentes.set("science fiction", "Sci-Fi");
+equivalentes.set("accao", "Action");
+equivalentes.set("faroeste", "Western");
 
 const chave = ({ type, tmdbId }) => `${type}:${tmdbId}`;
 const titulo = ({ type, tmdbId, title, poster, score }) => ({ type, tmdbId, title, poster, score });
 
-function diaVisto(data, ano, tz) {
-  const dia = data && dayOf(data, tz);
-  return dia?.startsWith(`${ano}-`) ? dia : null;
-}
 
 export function resumirAno({ ano, tz, biblioteca, episodios, filmes }) {
   const metadados = new Map(biblioteca.map((item) => [chave(item), item]));
   const vistos = new Map();
   const sessoes = new Map();
+  const anos = new Set();
 
   function incluir(item, id) {
-    const dia = diaVisto(item.watchedAt, ano, tz);
-    if (!dia || sessoes.has(id)) return;
+    const dia = dayOf(item.watchedAt, tz);
+    if (dia) anos.add(Number(dia.slice(0, 4)));
+    if (!dia?.startsWith(`${ano}-`) || sessoes.has(id)) return;
     const meta = metadados.get(chave(item));
     const dados = { ...meta, ...item, title: meta?.title ?? item.title, poster: meta?.poster ?? item.poster, score: meta?.score ?? null };
     vistos.set(chave(item), dados);
@@ -54,7 +71,7 @@ export function resumirAno({ ano, tz, biblioteca, episodios, filmes }) {
     const nomes = (Array.isArray(item.genres) ? item.genres : [])
       .map((genero) => typeof genero === "string" ? genero : genero?.name)
       .filter((nome) => typeof nome === "string" && nome.trim())
-      .map((nome) => nome.trim());
+      .map((nome) => equivalentes.get(chaveGenero(nome)) ?? nome.trim());
     for (const nome of new Set(nomes)) generos.set(nome, (generos.get(nome) ?? 0) + 1);
   }
   const notas = lista.filter((item) => Number.isFinite(item.score));
@@ -62,6 +79,7 @@ export function resumirAno({ ano, tz, biblioteca, episodios, filmes }) {
   const dia = [...dias.values()].sort((a, b) => b.segundos - a.segundos || b.concluidos - a.concluidos || a.dia.localeCompare(b.dia))[0];
   return {
     ano, contagem, notas, vistos, dias,
+    anos: [...anos].sort((a, b) => b - a),
     media: notas.length ? notas.reduce((total, item) => total + item.score, 0) / notas.length : null,
     topFilmes: notas.filter((item) => item.filme).slice(0, 5).map(titulo),
     topSeries: notas.filter((item) => !item.filme).slice(0, 5).map(titulo),
@@ -113,7 +131,9 @@ export function wrappedFor(userId, ano, tz) {
   const { notas, vistos, dias, ...resumo } = lerAno(userId, ano, tz);
   const cartazes = [...new Map([...resumo.topFilmes, ...resumo.topSeries, ...vistos.values()]
     .filter((item) => item.poster).map((item) => [chave(item), titulo(item)])).values()].slice(0, 3);
-  return { ...resumo, totalNotas: notas.length, diasAtivos: dias.size, cartazes, afinidade: afinidade(userId, ano, tz, notas) };
+  const generosPt = resumo.generos.map(([nome, n]) => [Object.hasOwn(nomesPt, nome) ? nomesPt[nome] : nome, n]);
+  return { ...resumo, generos: generosPt, generosEn: resumo.generos,
+    totalNotas: notas.length, diasAtivos: dias.size, cartazes, afinidade: afinidade(userId, ano, tz, notas) };
 }
 
 export async function compararAnoTmdb(userId, ano, tz) {

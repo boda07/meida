@@ -84,9 +84,9 @@ for (const texto of ["Entrar", "Criar conta", "Definições"]) {
 
 console.log("  5) fechar ao clicar fora");
 ok(
-  "o fechar ao clicar fora continua",
+  "fecha ao clicar fora ou premir Escape enquanto aberto",
   /useClickOutside\(ref, \(\) => setOpen\(false\)/.test(MENU) &&
-    /escape: false/.test(MENU)
+    /active: open/.test(MENU) && !/escape: false/.test(MENU)
 );
 
 /* ---------- Resumo ---------- */

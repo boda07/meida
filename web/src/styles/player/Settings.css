@@ -39,38 +39,13 @@
   font-weight: 700;
 }
 
-.pc-config-pop .pc-config-fechar {
+.pc-pop .pc-config-fechar {
   width: 32px;
   min-width: 32px;
   height: 32px;
   justify-content: center;
   border-radius: 8px;
   font-size: 22px;
-}
-
-.pc-config-resumo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.pc-config-pop .pc-config-resumo > button {
-  display: grid;
-  justify-content: stretch;
-  gap: 6px;
-  min-width: 0;
-  min-height: 76px;
-  padding: 13px;
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-card);
-  background: var(--glass-light);
-  box-shadow: var(--glass-rim);
-}
-
-.pc-config-pop .pc-config-resumo > button:hover {
-  border-color: rgb(255 255 255 / 24%);
-  background: rgb(255 255 255 / 10%);
 }
 
 .pc-config-pop :is(button, input):focus-visible {
@@ -81,19 +56,6 @@
 .pc-config-pop button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.pc-config-resumo span {
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.pc-config-resumo strong {
-  overflow: hidden;
-  font-size: 16px;
-  text-overflow: ellipsis;
 }
 
 .pc-config-grupo {

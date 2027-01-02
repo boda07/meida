@@ -36,7 +36,7 @@ export default function AddToList({ details }) {
         title: details.title,
         poster: details.poster,
       });
-      setMsg(`Adicionado a "${name}"`);
+      setMsg(t("Adicionado a {nome}", { nome: name }));
       setTimeout(() => {
         setOpen(false);
         setMsg(null);

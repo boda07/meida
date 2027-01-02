@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useSettings } from "../settings/SettingsContext.jsx";
 import { useT } from "../i18n/I18nContext.jsx";
@@ -83,14 +83,10 @@ export default function Settings() {
 
   // Aba activa. Guardada no browser para não voltar ao "Perfil" a cada visita
   // (e para não perder o scroll de quem só anda a ver as contas linked).
-  const [tab, setTab] = useState(() => {
-    try {
-      const saved = settingsTabStore.get();
-      return TABS.some((t) => t.id === saved) ? saved : "perfil";
-    } catch {
-      return "perfil";
-    }
-  });
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const saved = settingsTabStore.get();
+  const tab = [requested, saved].find((id) => TABS.some((t) => t.id === id)) || "perfil";
 
   const tabsRef = useRef(null);
 
@@ -170,7 +166,10 @@ export default function Settings() {
             role="tab"
             aria-selected={tab === tabDef.id}
             className={tab === tabDef.id ? "active" : ""}
-            onClick={() => setTab(tabDef.id)}
+            onClick={() => {
+              setParams({ tab: tabDef.id }, { replace: true });
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
           >
             {t(tabDef.label)}
           </button>
@@ -341,10 +340,10 @@ export default function Settings() {
         </p>
         <div className="set-row">
           <Choice value="sub" current={settings.animeAudio} onPick={(v) => update({ animeAudio: v })}>
-            Sub (legendado)
+              {t("Legendado")}
           </Choice>
           <Choice value="dub" current={settings.animeAudio} onPick={(v) => update({ animeAudio: v })}>
-            Dub (dobrado)
+              {t("Dobrado")}
           </Choice>
         </div>
       </section>
@@ -409,13 +408,19 @@ export default function Settings() {
         <p className="muted">
           {t("Ajusta a largura e a altura dos posters (útil em ecrãs pequenos).")}
         </p>
+        <div className="set-cartaz-previa" aria-hidden="true"
+          style={{ width: (settings.cardW || 184) / 2, height: (settings.cardH || 272) / 2 }}>
+          <strong>MEIDA</strong>
+          <span>{settings.cardW || 184} × {settings.cardH || 272}</span>
+        </div>
         <div className="set-slider">
-          <label>
+          <label htmlFor="cartaz-w">
             <span>{t("Largura")}</span>
             <b>{settings.cardW || 184}px</b>
           </label>
           <input
             type="range"
+            id="cartaz-w" aria-valuetext={`${settings.cardW || 184} px`}
             min="110"
             max="280"
             step="2"
@@ -424,12 +429,13 @@ export default function Settings() {
           />
         </div>
         <div className="set-slider">
-          <label>
+          <label htmlFor="cartaz-h">
             <span>{t("Altura")}</span>
             <b>{settings.cardH || 272}px</b>
           </label>
           <input
             type="range"
+            id="cartaz-h" aria-valuetext={`${settings.cardH || 272} px`}
             min="150"
             max="420"
             step="2"
@@ -607,14 +613,14 @@ export default function Settings() {
             onClick={() => exportData("json")}
             disabled={exporting !== null}
           >
-            {exporting === "json" ? t("A exportar...") : "Exportar JSON"}
+            {exporting === "json" ? t("A exportar...") : t("Exportar JSON")}
           </button>
           <button
             className="set-choice"
             onClick={() => exportData("csv")}
             disabled={exporting !== null}
           >
-            {exporting === "csv" ? t("A exportar...") : "Exportar CSV"}
+            {exporting === "csv" ? t("A exportar...") : t("Exportar CSV")}
           </button>
         </div>
         {exportMsg && <span className="muted" style={{ display: "block", marginTop: 8 }}>{exportMsg}</span>}
@@ -962,13 +968,10 @@ export default function Settings() {
                   {p.ok ? "●" : "✕"} {p.name}
                 </span>
                 {!p.ok && p.error && (
-                  // `t()` em volta: o motivo vem do servidor, em portugues, e
-                  // sao as razoes que became mais uteis com o probe do nativo
-                  // (ver `probeNativo`). Sem traduzir, quem esta' em ingles le
-                  // o motivo em portugues — e o `t()` devolve a propria chave
-                  // quando nao a conhece, entao os motivos antigos (HTTP 500,
-                  // timeout) ficam como estavam.
-                  <span className="ph-reason muted">({t(p.error)})</span>
+                  <details className="ph-reason muted">
+                    <summary>{t("Diagnóstico")}</summary>
+                    {t(p.error)}
+                  </details>
                 )}
               </div>
             ))}
@@ -1000,7 +1003,7 @@ export default function Settings() {
           <p className="muted">
             {t("Procura uma versão nova da MEIDA. Não precisas de ter conta.")}
           </p>
-          <button onClick={checkUpdate} disabled={updBusy}>
+          <button className="btn ghost" onClick={checkUpdate} disabled={updBusy}>
             {updBusy ? t("A procurar...") : t("Procurar atualização")}
           </button>
           {updMsg && <p className="muted">{updMsg}</p>}

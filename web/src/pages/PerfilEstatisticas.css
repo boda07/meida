@@ -1,5 +1,5 @@
 /* Superfícies e métricas comuns ao perfil e às estatísticas pessoais. */
-.sub-page:is(.profile-page, .stats-page) {
+.sub-page.profile-page {
   max-width: 1440px;
 }
 
@@ -61,6 +61,8 @@
 }
 
 .profile-overview .profile-stats {
+  display: flex;
+  flex-wrap: wrap;
   margin-top: var(--space-5);
 }
 
@@ -96,18 +98,6 @@
   text-transform: none;
 }
 
-.profile-overview .profile-stat-btn {
-  border-color: color-mix(in srgb, var(--accent-text) 32%, var(--line));
-}
-
-.profile-overview .profile-stat-btn dd {
-  color: var(--accent-text);
-}
-
-.profile-overview .profile-stat-btn:is(:hover, :focus-within) {
-  background: var(--bg-surface3);
-}
-
 .profile-page .profile-tabs {
   gap: var(--space-2);
   flex-wrap: nowrap;
@@ -136,24 +126,18 @@
   color: var(--text);
 }
 
+.profile-overview .profile-stat { flex: 1 1 106px; }
+
+
 @media (max-width: 560px) {
   .profile-overview .profile-stats {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
     margin-top: var(--space-4);
   }
 
   .profile-overview .profile-stat {
-    grid-column: span 2;
+    flex-basis: 84px;
     padding: var(--space-2);
     gap: var(--space-1);
-  }
-
-  .profile-overview .profile-stat-btn {
-    grid-column: span 3;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: var(--space-2);
   }
 
   .profile-page .profile-tabs {
